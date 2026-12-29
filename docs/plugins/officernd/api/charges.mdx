@@ -1,0 +1,296 @@
+---
+title: "OfficeRnD Flex API: Charges"
+sidebarTitle: "Charges"
+description: "OfficeRnD Flex API reference for Charges: 4 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`charges.create`
+
+Record a payment for an invoice. The amount counts as received, also when you give no status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.charges.create({
+	payment: '6080186f490fcf6e0547ec50',
+	date: '2024-10-31T13:00:00.000Z',
+	amount: 1000,
+	account: 'Cash',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `string \| number` | Yes | The payment for which the charge should be created |
+| `date` | `string` | Yes | The date of the charge |
+| `amount` | `number` | Yes | The amount of the charge. |
+| `account` | `string` | Yes | The account with which the charge will be associated. |
+| `reference` | `string` | No | A short description of the charge |
+| `providerChargeReference` | `string` | No | Provider payment gateway charge reference used for reconciliation and operational tooling. |
+| `status` | `pending \| fail \| success \| refund` | No | success counts as money received, and is what OfficeRnD sets when you give none. |
+| `source` | `string` | No | The origin of the charge, you should denote entries created from the API accordingly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `account` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payment` | `string \| number \| null` | No | — |
+| `providerChargeReference` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`charges.delete`
+
+Delete a payment recorded for an invoice. The amount no longer counts as received.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.charges.delete({ chargeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chargeId` | `string \| number` | Yes | Id of the charge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `account` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payment` | `string \| number \| null` | No | — |
+| `providerChargeReference` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`charges.list`
+
+List the payments received for invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.charges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Filter by the _id of the charge. |
+| `idIn` | `string[]` | No | One or more of these. |
+| `status` | `string` | No | Filter by status of the invoice, credit note, or overpayment. |
+| `statusIn` | `string[]` | No | One or more of these. |
+| `payment` | `string \| number` | No | Filter by reference to the invoice, to which the charge belongs to. |
+| `source` | `string` | No | Filter by the source of the charge. The source will be an accounting integration if the charge is synced from an integration. |
+| `dateFrom` | `string` | No | At or after this. |
+| `dateBefore` | `string` | No | Before this. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+| `sort` | `string` | No | Field and direction, such as createdAt:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | null,
+  account?: string | number | null,
+  reference?: string | number | null,
+  date?: string | number | null,
+  accounting?: {
+    provider?: string | number | null,
+    providerId?: string | number | null,
+    externalOrgId?: string | number | null,
+    deepLink?: string | number | null,
+    lastSync?: string | number | null,
+    error?: string | number | null
+  } | null,
+  source?: string | number | null,
+  status?: string | number | null,
+  payment?: string | number | null,
+  providerChargeReference?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: string | number | null,
+  modifiedAt?: string | number | null,
+  modifiedBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`charges.update`
+
+Change a payment recorded for an invoice. Give the status charges.list shows for it, because OfficeRnD sets success when it is missing, and success counts as money received.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.charges.update({
+	chargeId: 'abc123',
+	payment: '6080186f490fcf6e0547ec50',
+	status: 'pending',
+	reference: 'Bank transfer 311',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chargeId` | `string \| number` | Yes | Id of the charge. |
+| `payment` | `string \| number` | Yes | The id of the payment for which the charge should be updated |
+| `date` | `string` | No | The date of the charge |
+| `amount` | `number` | No | The amount of the charge. |
+| `reference` | `string` | No | A short description of the charge |
+| `providerChargeReference` | `string` | No | Provider payment gateway charge reference used for reconciliation and operational tooling. |
+| `status` | `pending \| fail \| success \| refund` | Yes | Send the status the charge has, as charges.list shows it, unless you want to change it. success counts as money received. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `account` | `string \| number \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `accounting` | `object \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `payment` | `string \| number \| null` | No | — |
+| `providerChargeReference` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `modifiedBy` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounting full type">
+
+```text
+{
+  provider?: string | number | null,
+  providerId?: string | number | null,
+  externalOrgId?: string | number | null,
+  deepLink?: string | number | null,
+  lastSync?: string | number | null,
+  error?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

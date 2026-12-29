@@ -1,0 +1,112 @@
+---
+title: "outbound.dev API: Me"
+sidebarTitle: "Me"
+description: "outbound.dev API reference for Me: 2 `outbounddev.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`me.get`
+
+Get the calling key. Which key is calling and for which organization: the key's scope, and what it spent today against its daily cap. Free, for any key.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `object \| null` | No | — |
+| `org` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  prefix?: string | null,
+  lastFour?: string | null,
+  scope?: {
+    kind?: string | null,
+    products?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  dailySpend?: {
+    spentUsd?: string | null,
+    capUsd?: string | null,
+    remainingUsd?: string | null,
+    resetsAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="org full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`me.revoke`
+
+Revoke the calling key. Revokes the key that makes this call. This call succeeds; the key's next call is refused with `api_key_revoked`. Use it when a key may have leaked. Free, with its own limit, so a leaked key flooding other calls cannot block its own revoke.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.me.revoke({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

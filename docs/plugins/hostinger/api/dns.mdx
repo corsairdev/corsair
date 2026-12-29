@@ -1,0 +1,477 @@
+---
+title: "Hostinger API: Dns"
+sidebarTitle: "Dns"
+description: "Hostinger API reference for Dns: 10 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRecord
+
+`dns.addRecord`
+
+Add one DNS record to the selected domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.addRecord({
+	domain: 'example.com',
+	body: { name: 'example', type: 'A', content: '192.0.2.1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA,
+  content: string,
+  ttl?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## checkPropagation
+
+`dns.checkPropagation`
+
+Check whether a DNS record of a domain or host name has propagated to public resolvers around the world.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.checkPropagation({ domain: 'example.com', type: 'A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `type` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authoritative` | `object` | Yes | — |
+| `vantage_points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authoritative full type">
+
+```text
+{
+  zone?: string | null,
+  nameservers?: JsonValue[] | null
+}
+```
+</Accordion>
+
+<Accordion title="vantage_points full type">
+
+```text
+{
+  ip?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRecords
+
+`dns.deleteRecords`
+
+Delete matching records. Without content this removes every record of that name and type, including SPF entries in TXT records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.deleteRecords({
+	domain: 'example.com',
+	body: {
+		filters: [{ name: 'example', type: 'A' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters: {
+    name: string,
+    type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA,
+    content?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## getSnapshot
+
+`dns.getSnapshot`
+
+Retrieve particular DNS snapshot with contents of DNS zone records.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.getSnapshot({ domain: 'example.com', snapshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `snapshotId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `reason` | `string \| null` | No | — |
+| `snapshot` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecords
+
+`dns.listRecords`
+
+Retrieve DNS zone records for a specific domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.listRecords({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  records?: JsonValue[] | null,
+  ttl?: number | string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSnapshots
+
+`dns.listSnapshots`
+
+Retrieve DNS snapshots for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.listSnapshots({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  reason?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetRecords
+
+`dns.resetRecords`
+
+Restore DNS defaults. Mail records are reset too unless explicitly preserved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.resetRecords({
+	domain: 'example.com',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sync?: boolean,
+  reset_email_records?: boolean,
+  whitelisted_record_types?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## restoreSnapshot
+
+`dns.restoreSnapshot`
+
+Overwrite the current DNS zone with the selected snapshot. Newer records will be lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.restoreSnapshot({ domain: 'example.com', snapshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `snapshotId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateRecord
+
+`dns.updateRecord`
+
+Replace the value of exactly one DNS record of the selected domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.dns.updateRecord({
+	domain: 'example.com',
+	body: {
+		name: 'example',
+		type: 'A',
+		content: '192.0.2.1',
+		new_content: '192.0.2.2',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA,
+  content: string,
+  new_content: string,
+  ttl?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## validateRecords
+
+`dns.validateRecords`
+
+Validate DNS records prior to update for the selected domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.dns.validateRecords({
+	domain: 'example.com',
+	body: {
+		zone: [{
+			name: 'example',
+			records: [{ content: '192.0.2.1' }],
+			type: 'A',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  overwrite?: boolean,
+  zone: {
+    name: string,
+    records: {
+      content: string
+    }[],
+    ttl?: number,
+    type: A | AAAA | CNAME | ALIAS | MX | TXT | NS | SOA | SRV | CAA
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+

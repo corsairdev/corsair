@@ -1,0 +1,357 @@
+---
+title: "Less Annoying CRM API: Groups"
+sidebarTitle: "Groups"
+description: "Less Annoying CRM API reference for Groups: 10 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`groups.addContact`
+
+Adds a contact to a group, by GroupId or GroupName.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.addContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The Id of the contact or company that will become a member of a group. |
+| `GroupId` | `string \| number` | No | The Id of the group the contact should be a member of. |
+| `GroupName` | `string` | No | You can optionally identify groups by their name instead of GroupId , although we generally don't recommend it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`groups.create`
+
+Creates a group. It is private unless Sharing says otherwise, up to everyone in the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.create({ Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the group. |
+| `Sharing` | `Public \| Private \| Teams` | No | Who should be able to see this group? By default, groups are private and can only be seen by the user who creates the group (Note: This doesn't mean the contacts in the group are private, just the group and group memberships are private). If you're an admin, you can make it public so all users can see the group (again, this won't impact contact permissions) or assign the group to another user. If you're using the teams feature, you can limit group access to only members of specific teams. |
+| `TeamIds` | `(string \| number)[]` | No | If you passed Team as the sharing option, you must also pass at least one TeamId so we know which team(s) can see this group. |
+| `Color` | `Blue \| LightBlue \| Cyan \| Teal \| Green \| LimeGreen \| Yellow \| Orange \| Red \| Pink \| Magenta \| Purple \| Indigo \| Gray \| null` | No | Color of the group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes an existing group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.delete({ GroupId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `string \| number` | Yes | The Id of the group you want to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Gets information about an individual group.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.get({ GroupId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `string \| number` | Yes | The Id of the group you want to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `number \| string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `Sharing` | `string \| null` | No | — |
+| `TeamIds` | `(number \| string)[] \| null` | No | — |
+| `Color` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Gets a list of all your groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReturnNumberOfContacts` | `boolean` | No | If set to true, will also return the number of contacts in each group. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  GroupId?: number | string | null,
+  Name?: string | null,
+  Sharing?: string | null,
+  TeamIds?: (number | string)[] | null,
+  Color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`groups.listContacts`
+
+Gets all of the contacts that are members of a specific group
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.listContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `string \| number` | No | The Id of the group you're getting the members of. |
+| `GroupName` | `string` | No | You can optionally identify groups by their name instead of GroupId , although we generally don't recommend it. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  ContactId?: number | string | null,
+  GroupId?: number | string | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`groups.listForContact`
+
+Gets all of the groups a contact is a member of.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The Id of the contact or company to whom the groups are attached. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  ContactId?: number | string | null,
+  GroupId?: number | string | null,
+  GroupMetaData?: {
+    Name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContact
+
+`groups.removeContact`
+
+Removes a contact from a group. The contact stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.removeContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The Id of the contact or company that will become a member of a group. |
+| `GroupId` | `string \| number` | No | The Id of the group the contact should be a member of. |
+| `GroupName` | `string` | No | You can optionally identify groups by their name instead of GroupId , although we generally don't recommend it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## share
+
+`groups.share`
+
+Changes who can see a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.share({ GroupId: '4146238435982383232929390227415', Sharing: 'Public' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `string \| number` | Yes | The Id of the group you want to edit. |
+| `Sharing` | `Public \| Private \| Teams \| null` | Yes | Who should be able to see this group? By default, groups are private and can only be seen by the user who creates the group (Note: This doesn't mean the contacts in the group are private, just the group and group memberships are private). If you're an admin, you can make it public so all users can see the group (again, this won't impact contact permissions) or assign the group to another user. If you're using the teams feature, you can limit group access to only members of specific teams. |
+| `TeamIds` | `(string \| number)[] \| null` | No | If you passed Team as the sharing option, you must also pass at least one TeamId so we know which team(s) can see this group. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`groups.update`
+
+Renames a group or changes its color. Use groups.share for who can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.groups.update({ GroupId: '4146238435982383232929390227415', Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `string \| number` | Yes | The Id of the group you want to edit. |
+| `Name` | `string \| null` | No | The name of the group. |
+| `Color` | `Blue \| LightBlue \| Cyan \| Teal \| Green \| LimeGreen \| Yellow \| Orange \| Red \| Pink \| Magenta \| Purple \| Indigo \| Gray \| null` | No | Color of the group. |
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,2699 @@
+---
+title: "EveryInfra API reference"
+sidebarTitle: "API"
+description: "API reference for the EveryInfra plugin in Corsair: every `everyinfra.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read-only and free: not charged and not counted against your per-minute limit. Works with any API key regardless of its product-line scope. Amounts are USD. Every paid response also carries `billing.balance_after_usd`, so you can track the balance without calling this endpoint after every request. Responses are private (`Cache-Control: private, no-store`).
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `balance` | `object \| null` | No | Wallet balance. Bonus balance is spent first. |
+| `discount` | `object \| null` | No | Monthly top-up discount, based on top-ups credited in the current calendar month (Beijing time), at face value: 10% off from USD 500; 20% off from USD 1,000; 30% off from USD 2,000 — applies from the next call once reached and resets on the 1st; credit codes and bonus credit over $1 each count like top-ups, but trial credit and amounts of $1 or less do not. null when your prices are set by a reseller plan. |
+| `rate_limit` | `object \| null` | No | Requests per minute for paid calls, shared by every key on the account. The AI API has its own tiers. |
+| `key` | `object \| null` | No | The API key used for this request |
+| `usage_24h` | `object \| null` | No | Calls and actual spend (refunds excluded) over the last 24 hours, whole account; `this_key` is this key alone. May lag up to a minute. |
+| `as_of` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  total_usd?: number | null,
+  paid_usd?: number | null,
+  bonus_usd?: number | null,
+  bonus_expiring?: {
+    amount_usd?: number | null,
+    expires_at?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  month?: string | null,
+  timezone?: string | null,
+  month_topup_usd?: number | null,
+  rate?: number | null,
+  next?: {
+    rate?: number | null,
+    threshold_usd?: number | null,
+    gap_usd?: number | null
+  } | null | null,
+  tiers?: {
+    threshold_usd?: number | null,
+    rate?: number | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rate_limit full type">
+
+```text
+{
+  scope?: string | null,
+  requests_per_minute?: number | null,
+  key_requests_per_minute?: number | null,
+  source?: string | null,
+  package?: {
+    requests_per_minute?: number | null,
+    expires_at?: string | null | null,
+    active?: boolean | null
+  } | null | null,
+  gift?: {
+    requests_per_minute?: number | null,
+    expires_at?: string | null | null,
+    active?: boolean | null
+  } | null | null,
+  recharge?: {
+    requests_per_minute?: number | null,
+    next?: {
+      requests_per_minute?: number | null,
+      threshold_usd?: number | null,
+      gap_usd?: number | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  prefix?: string | null,
+  created_at?: string | null | null,
+  expires_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage_24h full type">
+
+```text
+{
+  calls?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  spent_usd?: number | null,
+  window_hours?: number | null,
+  this_key?: {
+    calls?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    spent_usd?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPreferences
+
+`account.getPreferences`
+
+Console language, time zone and notification switches. Needs an API key with account scope `account:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.account.getPreferences({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### getQuality
+
+`account.getQuality`
+
+For each capability called over the last `days` UTC days (today included, up to now): calls, how many succeeded (`ok`, including `empty` ones: the call worked, there was nothing to return and it was not charged) and failed, the success rate, the median and 95th percentile latency of the successful calls, and the failures by kind (`client`, `rate_limit`, `quota`, `service`). MCP handshakes are not counted. Needs an API key with account scope `requests:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.account.getQuality({ days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Window in UTC days, today included |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `object \| null` | No | — |
+| `as_of` | `string \| null` | No | — |
+| `totals` | `object \| null` | No | Sums of the `by_capability` rows |
+| `by_capability` | `object[] \| null` | No | At most 100 rows, one per capability, most calls first |
+
+<AccordionGroup>
+<Accordion title="range full type">
+
+```text
+{
+  timezone?: string | null,
+  start?: string | null,
+  end?: string | null,
+  requested_days?: number | null,
+  point_count?: number | null,
+  last_bucket_partial?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  calls?: number | null,
+  ok?: number | null,
+  empty?: number | null,
+  failed?: number | null,
+  success_rate?: number | null | null,
+  errors_by_kind?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="by_capability full type">
+
+```text
+{
+  platform?: string | null,
+  action?: string | null,
+  calls?: number | null,
+  ok?: number | null,
+  empty?: number | null,
+  failed?: number | null,
+  success_rate?: number | null | null,
+  errors_by_kind?: Record<string, number> | null,
+  p50_ms?: number | null | null,
+  p95_ms?: number | null | null,
+  latency_samples?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRequest
+
+`account.getRequest`
+
+The call's status, latency, rows and charge, plus how its charge settled (charged, refunded, partially refunded) and the async job it started, if any. Needs an API key with account scope `requests:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.account.getRequest({ request_id: 'req_0128' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | The X-Request-Id header of the call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The X-Request-Id of that call |
+| `key_id` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `platform` | `string \| null \| null` | No | — |
+| `action` | `string \| null \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `error_kind` | `string \| null \| null` | No | — |
+| `latency_ms` | `number \| null \| null` | No | — |
+| `items` | `number \| null \| null` | No | — |
+| `charged` | `boolean \| null \| null` | No | null while the outcome of a refund is not confirmed yet |
+| `amount` | `object \| null` | No | — |
+| `occurred_at` | `string \| null` | No | — |
+| `job_id` | `string \| null \| null` | No | — |
+| `settlement` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="settlement full type">
+
+```text
+{
+  reference?: string | null,
+  status?: string | null,
+  original_amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null | null,
+  refund_status?: string | null,
+  refund_amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCalls
+
+`account.listCalls`
+
+List account calls as JSON using the supplied filters, date range and cursor. The first page includes totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.account.listCalls({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_at` | `string` | No | Start, ISO 8601 with a timezone (inclusive); default 7 days before to_at |
+| `to_at` | `string` | No | End, ISO 8601 with a timezone (exclusive); default now. At most 366 days |
+| `key_id` | `string` | No | Only calls made with this key |
+| `platform` | `string` | No | Only this platform, e.g. xiaohongshu |
+| `endpoint` | `string` | No | Only this capability, e.g. xiaohongshu.search |
+| `result` | `ok \| error` | No | Only successful or failed calls |
+| `mode` | `sync \| async` | No | Only sync or async calls |
+| `request_id` | `string` | No | Only this call (within the range) |
+| `order` | `desc \| asc` | No | Newest first (default) or oldest first |
+| `limit` | `number` | No | Calls per page |
+| `cursor` | `string` | No | next_cursor from the previous page |
+| `tz` | `string` | No | IANA timezone for `daily` when the account has not set one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  request_id?: string | null,
+  ts?: string | null,
+  endpoint?: string | null,
+  mode?: string | null,
+  result?: string | null,
+  status?: number | null,
+  latency_ms?: number | null | null,
+  items?: number | null | null,
+  charged?: boolean | null | null,
+  amount?: {
+    base?: string | null,
+    amount?: number | null
+  } | null,
+  refund_state?: string | null,
+  refunded?: {
+    base?: string | null,
+    amount?: number | null
+  } | null | null,
+  net_amount?: {
+    base?: string | null,
+    amount?: number | null
+  } | null | null,
+  key_id?: string | null,
+  key_name?: string | null | null,
+  job?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listUsage
+
+`account.listUsage`
+
+Calls and spend per day over the last `days` days, by product line. Needs an API key with account scope `requests:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.account.listUsage({ days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Window in days |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Billing
+
+### get
+
+`billing.get`
+
+Spend by product, by capability and by API key (`by_key`), free (uncharged) calls and the discount in effect over the last `days` days. Needs an API key with account scope `billing:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.billing.get({ days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Window in days |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getMonthlyDiscount
+
+`billing.getMonthlyDiscount`
+
+How far this account is into this month's top-up discount: top-ups credited this Beijing-time month (face value, channel fees excluded), the multiplier in effect now, the tier reached, the next tier and how much more to top up to reach it (`remaining_usd`), when the count resets and every tier. Balance adjustments and credit codes over $1 each count too; $1 and smaller ones do not. Amounts are plain USD numbers; the response is `Cache-Control: private, no-store`. Needs an API key with account scope `billing:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.billing.getMonthlyDiscount({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `applies` | `boolean \| null` | No | false for service-provider accounts and their customers, whose prices come from the provider; the progress fields are then null |
+| `currency` | `string \| null` | No | — |
+| `policy` | `string \| null` | No | Rule version, e.g. `monthly_topup_v1` |
+| `timezone` | `string \| null` | No | `Asia/Shanghai`: months are Beijing-time calendar months |
+| `month` | `string \| null` | No | The month being counted, `YYYY-MM` |
+| `resets_at` | `string \| null` | No | When the count starts again: the 1st of next month, 00:00 Beijing time |
+| `topped_up_usd` | `number \| null \| null` | No | Top-ups credited this month that count, at face value |
+| `rate` | `number \| null \| null` | No | Multiplier on list price right now; 1.0 below the first tier |
+| `current_tier` | `object \| null` | No | The tier reached; null below the first tier |
+| `next_tier` | `object \| null` | No | The next tier; null at the top tier |
+| `remaining_usd` | `number \| null \| null` | No | How much more to top up this month to reach next_tier; null (not 0) at the top tier |
+| `tiers` | `object[] \| null` | No | Every tier, lowest threshold first |
+| `as_of` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current_tier full type">
+
+```text
+{
+  threshold_usd?: number | null,
+  rate?: number | null,
+  label?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="next_tier full type">
+
+```text
+{
+  threshold_usd?: number | null,
+  rate?: number | null,
+  label?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+(
+  {
+    threshold_usd?: number | null,
+    rate?: number | null,
+    label?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDaily
+
+`billing.listDaily`
+
+One row per day for the last `days` days, today included, split on the account's day (`day_timezone`): `spend` (call charges and rate packages, net of their refunds), `topup` (paid top-ups), `bonus` (credit codes, top-up bonuses and credit added to the account), `refund` (money returned to the payment method), `expired` (time-limited bonus credit that ran out), `adjustment` (everything else, signed) and `closing_balance` at the end of the day (today: now), each in `credits` (integers) and `usd`. Every day, the previous closing balance + topup + bonus + adjustment - spend - refund - expired = closing balance. Every `GET /portal/api/ledger` entry carries the `category` it is counted in. Needs an API key with account scope `billing:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.billing.listDaily({ days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Window in days, today included |
+| `tz` | `string` | No | IANA timezone for the day when the account has not set one |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listLedger
+
+`billing.listLedger`
+
+Append-only wallet entries, newest first: top-ups, charges, refunds, bonus credit and expiries. With `group=day`, call charges and their refunds become one `usage_day` row per day (split on the account's day, `day_timezone`), whose `calls` window lists that day's calls on `GET /portal/api/calls`; every other entry stays as it is. Each entry's `category` is the column it is counted in on `GET /portal/api/ledger/daily`. Needs an API key with account scope `billing:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.billing.listLedger({ limit: 20, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Entries per page |
+| `offset` | `number` | No | Entries to skip |
+| `group` | `day` | No | day: one row per day for call charges |
+| `tz` | `string` | No | IANA timezone for group=day when the account has not set one |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Catalog
+
+### getAvailability
+
+`catalog.getAvailability`
+
+The same health view as `GET /api/v1/social/availability`, for the other product lines: each search tool, each AI model, captcha types, SMS numbers and rentals, email sending and proxy orders: level and health in percent for the last 24 hours (hourly) and 30 days (daily), plus the average time. Call counts are not published. Not an SLA. No API key needed. For data APIs use `GET /api/v1/social/availability`.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.catalog.getAvailability({ line: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line` | `search \| ai \| sms \| email \| proxy \| captcha` | Yes | Product line. |
+| `item` | `string` | No | One item, e.g. a search tool (`web`), an AI model (`chat:gemini-3.6-flash`) or a captcha type; omit it to get every item of the line. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `checked_at` | `string \| null` | No | — |
+| `stale` | `boolean \| null` | No | true = an older snapshot served while a refresh failed |
+| `items` | `object[] \| null` | No | Present when `item` is omitted |
+| `line` | `string \| null` | No | — |
+| `item` | `string \| null` | No | — |
+| `status` | `string \| null` | No | State over the last 24 hours, read with `level`: `operational`; `degraded` = some recent calls are failing; `down` = recent calls are failing; `paused` = temporarily unavailable while we restore it (failed calls are not charged) |
+| `cause` | `string \| null \| null` | No | Why, when `status` is not `operational`: `source_unavailable` = the data source is temporarily unavailable; `timeout` = calls are timing out; `paused` = paused; `empty_results` = calls mostly return no results; `other`; null when operational |
+| `level` | `string \| null` | No | `normal` = working normally; no health percent for that period |
+| `score_24h` | `number \| null \| null` | No | Health in percent; null when the level is `normal` |
+| `avg_ms_24h` | `number \| null \| null` | No | Average time (ms); null when the level is `normal` |
+| `hourly_24h` | `object[] \| null` | No | 24 hourly UTC buckets, oldest first; the last is partial |
+| `daily_30d` | `object[] \| null` | No | 30 daily UTC buckets, oldest first; the last is partial |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  line?: string | null,
+  item?: string | null,
+  status?: string | null,
+  cause?: string | null | null,
+  level?: string | null,
+  score_24h?: number | null | null,
+  avg_ms_24h?: number | null | null,
+  hourly_24h?: {
+    start?: string | null,
+    level?: string | null,
+    score?: number | null | null,
+    avg_ms?: number | null | null,
+    partial?: boolean | null
+  }[] | null,
+  daily_30d?: {
+    start?: string | null,
+    level?: string | null,
+    score?: number | null | null,
+    avg_ms?: number | null | null,
+    partial?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hourly_24h full type">
+
+```text
+{
+  start?: string | null,
+  level?: string | null,
+  score?: number | null | null,
+  avg_ms?: number | null | null,
+  partial?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="daily_30d full type">
+
+```text
+{
+  start?: string | null,
+  level?: string | null,
+  score?: number | null | null,
+  avg_ms?: number | null | null,
+  partial?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getHealth
+
+`catalog.getHealth`
+
+The last 24 hours for every data capability and every product-line item in one response: level and health in percent. Each platform and product line also carries its overall level and how many entries sit at each level. Call counts are not published. Not an SLA. No API key needed. Hourly and daily history: `GET /api/v1/social/availability` and `GET /api/v1/availability`.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.catalog.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `window` | `string \| null` | No | — |
+| `checked_at` | `string \| null` | No | — |
+| `stale` | `boolean \| null` | No | true = an older snapshot served while a refresh failed |
+| `totals` | `object \| null` | No | — |
+| `platforms` | `object[] \| null` | No | Every data platform |
+| `lines` | `object[] \| null` | No | Search, AI, captcha, SMS, email and proxy |
+| `unread_lines` | `string[] \| null` | No | Product lines that could not be read right now: no status is implied |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  items?: number | null,
+  level?: string | null,
+  status?: string | null,
+  by_level?: {
+    healthy?: number | null,
+    available?: number | null,
+    limited?: number | null,
+    down?: number | null,
+    normal?: number | null
+  } | null,
+  by_status?: {
+    operational?: number | null,
+    degraded?: number | null,
+    down?: number | null,
+    paused?: number | null
+  } | null,
+  unavailable?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="platforms full type">
+
+```text
+{
+  platform?: string | null,
+  level?: string | null,
+  status?: string | null,
+  by_level?: {
+    healthy?: number | null,
+    available?: number | null,
+    limited?: number | null,
+    down?: number | null,
+    normal?: number | null
+  } | null,
+  by_status?: {
+    operational?: number | null,
+    degraded?: number | null,
+    down?: number | null,
+    paused?: number | null
+  } | null,
+  capabilities?: {
+    action?: string | null,
+    supply?: string | null | null,
+    status?: string | null,
+    cause?: string | null | null,
+    level?: string | null,
+    score_24h?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  line?: string | null,
+  level?: string | null,
+  status?: string | null,
+  by_level?: {
+    healthy?: number | null,
+    available?: number | null,
+    limited?: number | null,
+    down?: number | null,
+    normal?: number | null
+  } | null,
+  by_status?: {
+    operational?: number | null,
+    degraded?: number | null,
+    down?: number | null,
+    paused?: number | null
+  } | null,
+  items?: {
+    item?: string | null,
+    status?: string | null,
+    cause?: string | null | null,
+    level?: string | null,
+    score_24h?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`catalog.list`
+
+Every product line in one envelope with a uniform shape, so you don't have to learn six different catalog formats. Free, no auth. Returns counts by default — pass `?line=captcha` to expand one line's individual capabilities. ⚠ `sellable` is **three-state**: `true` (buyable now), `false` (listed but not currently available), and `null` (that line's catalog does not report availability — absence of the signal, not absence of capacity). Do not collapse `null` into `false`. ⚠ Line `status` distinguishes `selling` / `empty` (nothing stocked) / `blocked` (stocked but not currently reachable) / `unknown` (availability not reported).
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.catalog.list({ line: 'data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line` | `string` | No | Expand a single line's capabilities. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Chat
+
+### complete
+
+`chat.complete`
+
+Run a non-streaming chat completion. Chat requires an account top-up. Discover model IDs with models.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.everyinfra.api.chat.complete({
+	model: 'gemini-3.6-flash',
+	messages: [{ role: 'user', content: 'Summarize the supplied product notes.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Available model IDs: gemini-3.6-flash / gemini-flash-lite |
+| `messages` | `object[]` | Yes | OpenAI-style chat messages |
+| `temperature` | `number` | No | — |
+| `stream` | `false` | No | Return one JSON completion. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant | developer,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  model?: string | null,
+  choices?: {
+    index?: number | null,
+    message?: {
+      role?: string | null,
+      content?: string | null
+    } | null,
+    finish_reason?: string | null
+  }[] | null,
+  usage?: {
+    prompt_tokens?: number | null,
+    completion_tokens?: number | null,
+    total_tokens?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Data
+
+### collect
+
+`data.collect`
+
+Collect public data for a platform and action from data.listCapabilities. The selected action determines its parameters and price. Use async mode for bulk or slow requests and poll jobs.get. Set idempotencyKey to reuse an existing logical request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.everyinfra.api.data.collect({
+	platform: 'tiktok',
+	action: 'search',
+	mode: 'async',
+	params: { keyword: 'AI infrastructure', limit: 10 },
+	idempotencyKey: 'infra-search-20260701',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1-255 visible ASCII characters, one new key per logical request. Synchronous calls: the same key with the same platform/action/params within 24 hours replays the first successful response (same `billing`, not run or charged again, `replayed: true`, header `Idempotent-Replayed: true`); different params → `409 idempotency_conflict`; first request still running → `409 idempotency_in_progress` + Retry-After; a first request that did not succeed releases the key. Async submissions: the same key returns the original job; without a key, identical async submissions within the same 5-minute window are deduplicated. A failed job whose charge was refunded is not replayed. |
+| `platform` | `string` | Yes | Platform: xiaohongshu / twitter / reddit / tiktok / youtube / facebook / threads / linkedin / instagram / web |
+| `action` | `string` | Yes | Action: search / post / profile / user_posts / discover / persona |
+| `params` | `object` | No | Neutral params for the capability, e.g. &#123;"keyword": "...", "limit": 20&#125; |
+| `mode` | `sync \| async` | No | sync (default) waits for the result; async applies to EVERY capability and returns 202 + job_id immediately — poll GET /api/v1/jobs/&#123;job_id&#125;. Use async for slow tasks or large limits to stay clear of the 85s sync budget. Async submissions accept an `Idempotency-Key` header (see the header parameter) |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  replayed?: boolean | null,
+  platform?: string | null,
+  action?: string | null,
+  results?: {
+    platform?: string | null | null,
+    id?: string | null | null,
+    url?: string | null | null,
+    type?: string | null | null,
+    rank?: string | null | null,
+    title?: string | null | null,
+    text?: string | null | null,
+    description?: string | null | null,
+    posted_at?: string | null | null,
+    created_at?: string | null | null,
+    language?: string | null | null,
+    tags?: any[] | null | null,
+    hashtags?: any[] | null | null,
+    category?: string | null | null,
+    location?: string | null | null,
+    like_count?: number | null | null,
+    comment_count?: number | null | null,
+    share_count?: number | null | null,
+    view_count?: number | null | null,
+    collect_count?: number | null | null,
+    repost_count?: number | null | null,
+    reply_count?: number | null | null,
+    review_count?: number | null | null,
+    rating?: number | null | null,
+    rating_scale?: number | null | null,
+    rating_count?: number | null | null,
+    author_name?: string | null | null,
+    author_avatar_url?: string | null | null,
+    author_username?: string | null | null,
+    author_id?: string | null | null,
+    author_url?: string | null | null,
+    author_follower_count?: number | null | null,
+    name?: string | null | null,
+    username?: string | null | null,
+    display_name?: string | null | null,
+    user_id?: string | null | null,
+    bio?: string | null | null,
+    avatar_url?: string | null | null,
+    follower_count?: number | null | null,
+    following_count?: number | null | null,
+    post_count?: number | null | null,
+    is_verified?: boolean | null | null,
+    website?: string | null | null,
+    image_url?: string | null | null,
+    image_urls?: any[] | null | null,
+    images?: any[] | null | null,
+    thumbnail_url?: string | null | null,
+    is_video?: boolean | null | null,
+    duration_seconds?: number | null | null,
+    duration_sec?: string | null | null,
+    recent_videos?: any[] | null | null,
+    price?: number | null | null,
+    currency?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    country?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    emails?: any[] | null | null,
+    owner_response?: {
+    } | null | null
+  }[] | {
+    platform?: string | null | null,
+    id?: string | null | null,
+    url?: string | null | null,
+    type?: string | null | null,
+    rank?: string | null | null,
+    title?: string | null | null,
+    text?: string | null | null,
+    description?: string | null | null,
+    posted_at?: string | null | null,
+    created_at?: string | null | null,
+    language?: string | null | null,
+    tags?: any[] | null | null,
+    hashtags?: any[] | null | null,
+    category?: string | null | null,
+    location?: string | null | null,
+    like_count?: number | null | null,
+    comment_count?: number | null | null,
+    share_count?: number | null | null,
+    view_count?: number | null | null,
+    collect_count?: number | null | null,
+    repost_count?: number | null | null,
+    reply_count?: number | null | null,
+    review_count?: number | null | null,
+    rating?: number | null | null,
+    rating_scale?: number | null | null,
+    rating_count?: number | null | null,
+    author_name?: string | null | null,
+    author_avatar_url?: string | null | null,
+    author_username?: string | null | null,
+    author_id?: string | null | null,
+    author_url?: string | null | null,
+    author_follower_count?: number | null | null,
+    name?: string | null | null,
+    username?: string | null | null,
+    display_name?: string | null | null,
+    user_id?: string | null | null,
+    bio?: string | null | null,
+    avatar_url?: string | null | null,
+    follower_count?: number | null | null,
+    following_count?: number | null | null,
+    post_count?: number | null | null,
+    is_verified?: boolean | null | null,
+    website?: string | null | null,
+    image_url?: string | null | null,
+    image_urls?: any[] | null | null,
+    images?: any[] | null | null,
+    thumbnail_url?: string | null | null,
+    is_video?: boolean | null | null,
+    duration_seconds?: number | null | null,
+    duration_sec?: string | null | null,
+    recent_videos?: any[] | null | null,
+    price?: number | null | null,
+    currency?: string | null | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    country?: string | null | null,
+    phone?: string | null | null,
+    email?: string | null | null,
+    emails?: any[] | null | null,
+    owner_response?: {
+    } | null | null
+  } | null,
+  count?: number | null,
+  next_page_token?: string | null | null,
+  pagination?: {
+    page?: number | null,
+    has_more?: boolean | null,
+    stop_reason?: string | null | null
+  } | null,
+  empty_reason?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  source_notice?: {
+    code?: string | null,
+    message?: string | null,
+    missing_fields?: string[] | null
+  } | null,
+  partial?: boolean | null,
+  missed?: string[] | null,
+  empty_targets?: {
+    input?: string | null,
+    empty_reason?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  persona?: {
+    industry?: string | null,
+    niche?: string | null,
+    authenticity?: string | null,
+    summary?: string | null
+  } | null | null,
+  billing?: {
+    charged?: boolean | null,
+    credits?: number | null,
+    cny?: number | null,
+    list_price_credits?: number | null,
+    tier_credits?: number | null,
+    units?: number | null,
+    price_per?: string | null,
+    billed_minutes?: number | null,
+    held_minutes?: number | null,
+    duration_sec?: number | null,
+    discount_rate?: number | null,
+    reason?: string | null,
+    amount?: {
+      credits?: number | null,
+      base?: string | null,
+      amount?: number | null,
+      display?: Record<string, number> | null,
+      per_1k?: Record<string, number> | null,
+      rate_source?: string | null
+    } | null | null,
+    charged_usd?: number | null | null,
+    balance_after_usd?: number | null | null
+  } | null,
+  refund?: {
+    status?: string | null,
+    credits?: number | null
+  } | null,
+  quota?: {
+    remaining_cny?: number | null | null,
+    remaining_credits?: number | null | null,
+    remaining?: {
+      credits?: number | null,
+      base?: string | null,
+      amount?: number | null,
+      display?: Record<string, number> | null,
+      per_1k?: Record<string, number> | null,
+      rate_source?: string | null
+    } | null | null
+  } | null,
+  async_hint?: string | null
+} | {
+  id?: string | null,
+  platform?: string | null,
+  action?: string | null,
+  status?: string | null,
+  job_id?: string | null,
+  poll_url?: string | null,
+  replayed?: boolean | null,
+  billing?: {
+    charged?: boolean | null,
+    credits?: number | null,
+    cny?: number | null,
+    list_price_credits?: number | null,
+    tier_credits?: number | null,
+    units?: number | null,
+    price_per?: string | null,
+    billed_minutes?: number | null,
+    held_minutes?: number | null,
+    duration_sec?: number | null,
+    discount_rate?: number | null,
+    reason?: string | null,
+    amount?: {
+      credits?: number | null,
+      base?: string | null,
+      amount?: number | null,
+      display?: Record<string, number> | null,
+      per_1k?: Record<string, number> | null,
+      rate_source?: string | null
+    } | null | null,
+    charged_usd?: number | null | null,
+    balance_after_usd?: number | null | null
+  } | null,
+  refund?: {
+    status?: string | null,
+    credits?: number | null
+  } | null,
+  quota?: {
+    remaining_cny?: number | null | null,
+    remaining_credits?: number | null | null,
+    remaining?: {
+      credits?: number | null,
+      base?: string | null,
+      amount?: number | null,
+      display?: Record<string, number> | null,
+      per_1k?: Record<string, number> | null,
+      rate_source?: string | null
+    } | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getAvailability
+
+`data.getAvailability`
+
+Health of each data capability: level and health in percent for the last 24 hours with hourly buckets and for the last 30 days with daily buckets, plus the average time. Call counts are not published. Not an SLA. No API key needed. Snapshots refresh every 5 (24h) or 10 (30d) minutes; if the observations cannot be read the answer is 503, never an assumed status.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.data.getAvailability({ platform: 'tiktok', action: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | Yes | Platform, e.g. `taobao`. |
+| `action` | `string` | No | One capability; omit it to get every capability of the platform. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `checked_at` | `string \| null` | No | — |
+| `stale` | `boolean \| null` | No | true = an older snapshot served while a refresh failed |
+| `capabilities` | `object[] \| null` | No | Present when `action` is omitted |
+| `overall` | `object \| null` | No | Present when `action` is omitted: the platform as a whole; scores are health in percent |
+| `platform` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `supply` | `string \| null \| null` | No | Same statement as the catalog `supply_note`, plus what recent calls show: `unavailable` = temporarily unavailable while we restore it (calls are refused with 503 `unavailable`, error.reason `temporarily_unavailable`, and Retry-After; not charged), or recent calls could not be served (failed calls are not charged); `paging_unavailable` = calls with `page_token` currently cannot be served, calls without it work; `peak` = may be temporarily unavailable at peak times (failed calls are not charged); null = no statement |
+| `status` | `string \| null` | No | State over the last 24 hours, read with `level`: `operational`; `degraded` = some recent calls are failing; `down` = recent calls are failing; `paused` = temporarily unavailable while we restore it (failed calls are not charged) |
+| `cause` | `string \| null \| null` | No | Why, when `status` is not `operational`: `source_unavailable` = the data source is temporarily unavailable; `timeout` = calls are timing out; `paused` = paused; `empty_results` = calls mostly return no results; `other`; null when operational |
+| `level` | `string \| null` | No | `normal` = working normally; no health percent for that period |
+| `score_24h` | `number \| null \| null` | No | Health in percent; null when the level is `normal` |
+| `avg_ms_24h` | `number \| null \| null` | No | Average time (ms); null when the level is `normal` |
+| `hourly_24h` | `object[] \| null` | No | 24 hourly UTC buckets, oldest first; the last is partial |
+| `daily_30d` | `object[] \| null` | No | 30 daily UTC buckets, oldest first; the last is partial |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  platform?: string | null,
+  action?: string | null,
+  supply?: string | null | null,
+  status?: string | null,
+  cause?: string | null | null,
+  level?: string | null,
+  score_24h?: number | null | null,
+  avg_ms_24h?: number | null | null,
+  hourly_24h?: {
+    start?: string | null,
+    level?: string | null,
+    score?: number | null | null,
+    avg_ms?: number | null | null,
+    partial?: boolean | null
+  }[] | null,
+  daily_30d?: {
+    start?: string | null,
+    level?: string | null,
+    score?: number | null | null,
+    avg_ms?: number | null | null,
+    partial?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overall full type">
+
+```text
+{
+  level?: string | null,
+  status?: string | null,
+  score_24h?: number | null | null,
+  daily_30d?: {
+    start?: string | null,
+    level?: string | null,
+    score?: number | null | null,
+    partial?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hourly_24h full type">
+
+```text
+{
+  start?: string | null,
+  level?: string | null,
+  score?: number | null | null,
+  avg_ms?: number | null | null,
+  partial?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="daily_30d full type">
+
+```text
+{
+  start?: string | null,
+  level?: string | null,
+  score?: number | null | null,
+  avg_ms?: number | null | null,
+  partial?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCapabilities
+
+`data.listCapabilities`
+
+Every supported platform/action pair and its required params. **Pick the smallest view you need** — the full response is ~2.2MB: - `?compact=1` — all 871 capabilities, minimal fields (~320KB). Best first call for an AI client: enough to issue a correct request. - `?platform=<name>` — one platform in full detail (params, allowed values, return fields). Use after you know which platform you want. - no params — everything, in full detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.data.listCapabilities({ platform: 'tiktok', compact: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `compact` | `string` | No | Set to 1 for the minimal actionable view (~320KB instead of ~2.2MB). |
+| `platform` | `string` | No | Only this platform's capabilities, e.g. xiaohongshu. |
+| `fields` | `string` | No | Set to meanings to append the shared field glossary. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platforms` | `string[] \| null` | No | — |
+| `capabilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  platform?: string | null,
+  action?: string | null,
+  action_label?: string | null,
+  required_params?: string[] | null,
+  optional_params?: string[] | null,
+  mode?: string | null,
+  cost_credits?: number | null,
+  price_cny?: number | null,
+  price_usd?: number | null,
+  rows_per_unit?: number | null,
+  price_per?: string | null,
+  max_duration_sec?: {
+    sync?: number | null,
+    async?: number | null
+  } | null,
+  billed_by?: string | null,
+  charged_empty_reasons?: string[] | null,
+  available?: boolean | null,
+  field_note?: string | null,
+  supply_note?: string | null,
+  market_products?: {
+    id?: string | null,
+    title?: string | null
+  }[] | null,
+  returns_list?: boolean | null,
+  param_meanings?: Record<string, {
+    description?: string | null,
+    allowed_values?: string[] | null,
+    type?: string | null,
+    format?: string | null
+  }> | null,
+  response_fields?: string[] | null,
+  platform_field_meanings?: Record<string, string> | null,
+  default_limit?: number | null,
+  max_limit?: number | null,
+  limit_over_max?: string | null,
+  whole_pages_of?: number | null,
+  page_size?: number | null,
+  page_size_varies?: boolean | null,
+  pagination?: {
+    page_token?: boolean | null,
+    token_ttl_hours?: number | null,
+    max_rows?: number | null,
+    sync_max_rows?: number | null
+  } | null,
+  limit_ignored?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFields
+
+`data.listFields`
+
+What every returned field means. No params = the full cross-platform dictionary; `platform` (optionally with `action`) narrows it to the fields that capability actually returns. Long-tail platform-specific fields are listed under `undocumented` **without invented meanings** — those keep their original platform semantics.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.data.listFields({ platform: 'tiktok', action: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | No | Narrow to one platform. |
+| `action` | `string` | No | Narrow further to one capability (needs `platform`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Fetch an async job: poll until `status` is `succeeded` (rows in `results`) or `failed` (`error.reason`, `error.charged`). `submit_unknown` means the submission could not be confirmed — do not resubmit, follow `next_action`. Polling is free and does not count against the per-minute limit. Any API key on the account that may call the job's capability can read it. MCP clients use the `everyinfra_get_job` tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.jobs.get({ job_id: 'job_0128' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Request id — the same value as the `X-Request-Id` header and, on errors, `error.request_id`. Quote it when reporting a problem. |
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Keep polling while `submitting`, `running` or `finalizing`. Stop at `succeeded` or `failed`. `submit_unknown`: we could not confirm the submission — do **not** resubmit; read `next_action` and poll again later. |
+| `platform` | `string \| null` | No | Present when status is succeeded |
+| `action` | `string \| null` | No | Present when status is succeeded |
+| `results` | `object[] \| object \| null` | No | Present when status is succeeded — an array for list actions, one object for single-object actions (catalog `returns_list`) |
+| `count` | `number \| null` | No | Rows in `results` (list actions, succeeded) |
+| `empty_reason` | `object \| null` | No | Present only when there are no results and we know why (e.g. `not_a_video`: the Xiaohongshu note is an image post; `video_unavailable`: Xiaohongshu is not showing that video right now; `note_unavailable`: Xiaohongshu is not showing that note right now; `shop_not_found`: the Taobao shop does not exist; `item_not_found`: the 1688 or Taobao product has been taken down or does not exist; `account_not_found`: the TikTok account or Zhihu user does not exist; `post_unavailable`: the Facebook post, Instagram post, Douyin video or Kuaishou video does not exist or cannot be viewed (for example, it was deleted, is not public or is still under review); `post_not_found`: the TikTok video does not exist or has been deleted; `post_private`: the TikTok video has been set to private by its author; `account_unavailable`: the Douyin account has been deleted or banned; `post_geo_restricted`: the Instagram post exists but the poster limited which regions can view it; `post_age_restricted`: the Instagram post exists but has an age restriction; `post_restricted`: the Instagram post exists but Instagram restricts access to it, with no reason given; `no_speech`: no speech was detected in the audio; `no_transcript`: the Douyin video has no transcript of its own speech; `no_comments`: the Xiaohongshu note has no comments; `article_data_not_retrieved`: no data could be retrieved for the WeChat article, commonly because the link is incomplete, is an expired temporary link, or the article was deleted; `replies_not_visible`: the X post exists and X shows it has replies, but none can be viewed; `creator_not_found`: no TikTok Shop creator profile was found for the username in the requested market; `live_room_not_found`: no live room was found for the TikTok username, because the account has never gone live or the username does not exist; `comments_closed`: comments are turned off on the Pinterest Pin or Telegram message, or are not public; `not_a_user`: the Telegram username belongs to a channel or group, not a personal account or bot; `review_moved`: the Bilibili game review is no longer on or next to the given `comment_page`, so fetch `game_reviews` again and pass its current page). Such calls are not charged, except calls with `shop_not_found`, `no_comments` or `note_unavailable`, which are charged as one call. |
+| `source_notice` | `object \| null` | No | Present only when the main source did not answer the request. Responses answered by the main source don't include this key. Synchronous responses and job results carry the same object. `code` identifies the case, and `message` explains it in one sentence. For example, `code` is `backup_source` when a backup source answered 1688 `product_detail`. `missing_fields` lists the result fields that are empty for this reason. An empty array means no field is empty for this reason, and `message` has the details. The request is charged as usual. |
+| `partial` | `boolean \| null` | No | true = (taobao.shop) page 1 returned at most its first 20 items |
+| `persona` | `object \| null` | No | Only for instagram/persona: an AI-written read of the profile, the same object in the synchronous response and in GET /api/v1/jobs/&#123;job_id&#125;. `null` when it could not be generated; a key the model left empty is omitted. The profile in `results` is still complete. |
+| `next_page_token` | `string \| null \| null` | No | Present on actions that can be paged (catalog `pagination`). Send the same request with `page_token` set to this value for the next page; null on the last page. Opaque, tied to your account and this request, valid for 24 hours. |
+| `pagination` | `object \| null` | No | Present on actions that can be paged (catalog `pagination`). |
+| `billing_state` | `string \| null` | No | Whether the job's charge stands |
+| `refund_state` | `string \| null` | No | `refunded` once a failed or empty job, or a job whose result lacked the core fields named in its capability's documentation, was refunded; `partially_refunded` when blocks of a `rows_per_unit` action were not filled; `unknown` while unconfirmed |
+| `refunded_credits` | `number \| null` | No | Present when partially_refunded |
+| `billed_units` | `number \| null` | No | Present when partially_refunded |
+| `requested_units` | `number \| null` | No | Present when partially_refunded |
+| `rows_per_unit` | `number \| null` | No | Present when partially_refunded |
+| `price_per` | `string \| null` | No | Present once a job of a per-minute action (catalog `price_per`) is settled |
+| `billed_minutes` | `number \| null` | No | With `price_per`: minutes charged, the audio length rounded up |
+| `held_minutes` | `number \| null` | No | With `price_per`: minutes charged at submission; the difference from `billed_minutes` was refunded |
+| `duration_sec` | `number \| null` | No | With `price_per`: length of the audio in seconds |
+| `submission_outcome` | `string \| null` | No | Present when status is submit_unknown |
+| `next_action` | `string \| null` | No | Present when status is submit_unknown: what to do (never resubmit) |
+| `error` | `object \| null` | No | Present when status is failed |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | {
+} | null
+```
+</Accordion>
+
+<Accordion title="empty_reason full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source_notice full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  missing_fields?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="persona full type">
+
+```text
+{
+  industry?: string | null,
+  niche?: string | null,
+  authenticity?: string | null,
+  summary?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  has_more?: boolean | null,
+  stop_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  reason?: string | null,
+  charged?: boolean | null | null,
+  retry_after?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Keys
+
+### getUsage
+
+`keys.getUsage`
+
+Calls made with one key over the last `days` days, counted back from now: how many succeeded and failed, the success rate, what they were charged (`spend`), the last call, and which of the key's alert thresholds are reached (`alerts`). MCP handshakes are not counted. Needs an API key with account scope `requests:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.keys.getUsage({ key_id: 'key_0128', days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | From GET /portal/api/keys |
+| `days` | `number` | No | Window in days, counted back from now |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `key_id` | `string \| null` | No | — |
+| `days` | `number \| null` | No | The window used, 1 to 90 |
+| `calls` | `number \| null` | No | — |
+| `succeeded` | `number \| null` | No | Calls that succeeded, those that returned nothing included |
+| `failed` | `number \| null` | No | — |
+| `success_rate` | `number \| null \| null` | No | succeeded / calls, 0 to 1; null without calls |
+| `spend` | `object \| null` | No | Charged for this key's calls in the window |
+| `last_used_at` | `string \| null \| null` | No | Last call in the window; null without one |
+| `alerts` | `object[] \| null` | No | The key's alert thresholds reached in the window; empty when none are, or alerts are off for this key |
+| `as_of` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spend full type">
+
+```text
+{
+  base?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alerts full type">
+
+```text
+{
+  code?: string | null,
+  value?: any | null,
+  threshold?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`keys.list`
+
+Every key's name, masked prefix, status, product-line and account scopes, per-minute limit, USD spend limit (`spend_limit`, `spent`, `spend_limit_remaining`; the limit and the remainder are null when the key has none) and last use. Key secrets are never returned here. Needs an API key with account scope `account:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.keys.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  key_id?: string | null,
+  name?: string | null,
+  prefix?: string | null,
+  status?: string | null,
+  scope_mode?: string | null,
+  account_scopes?: string[] | null,
+  effective_rpm_limit?: number | null,
+  spend_limit?: {
+    base?: string | null,
+    amount?: number | null
+  } | null | null,
+  spent?: {
+    base?: string | null,
+    amount?: number | null
+  } | null,
+  spend_limit_remaining?: {
+    base?: string | null,
+    amount?: number | null
+  } | null | null,
+  accessed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Market
+
+### estimate
+
+`market.estimate`
+
+Estimate data collection cost from a custom budget or quantity.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.market.estimate({
+	family: 'data',
+	product: 'tiktok',
+	capability: 'search',
+	mode: 'quantity',
+	units: 1000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `family` | `string` | Yes | — |
+| `product` | `string` | Yes | — |
+| `capability` | `string` | Yes | — |
+| `mode` | `budget \| quantity` | No | — |
+| `budget_source` | `custom` | No | Use the supplied custom budget for an anonymous estimate. |
+| `budget_usd` | `number \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `batch_size` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  object?: string | null,
+  offering_id?: string | null | null,
+  mode?: string | null,
+  status?: string | null,
+  units?: number | null | null,
+  rows_per_unit?: number | null,
+  billed_units?: number | null,
+  batch_size?: number | null,
+  quantity?: {
+  } | null | null,
+  unit_amount?: {
+  } | null,
+  total?: {
+  } | null,
+  budget?: {
+  } | null,
+  remaining?: {
+  } | null,
+  budget_source?: string | null | null,
+  pricing_scope?: string | null,
+  binding?: boolean | null,
+  issued_at?: string | null,
+  valid_until?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getOffering
+
+`market.getOffering`
+
+Free. Locates a single offering by family, product and capability id.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.market.getOffering({ family: 'data', product: 'tiktok', capability: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `family` | `string` | Yes | — |
+| `product` | `string` | Yes | — |
+| `capability` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `family` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `offering` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="family full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="offering full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getProduct
+
+`market.getProduct`
+
+Free. Returns the family summary plus one product and every offering under it, so clients do not have to download the whole family to find a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.market.getProduct({ family: 'data', product: 'tiktok' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `family` | `string` | Yes | — |
+| `product` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `family` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="family full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`market.list`
+
+Free Infra Marketplace discovery endpoint. The default view lists product families; pass `family` to expand that family into products and offerings. API, MCP, SDK and SOCKS5 are access methods, not product categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.market.list({ family: 'data' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `family` | `string` | No | Expand one family, for example data, proxy or sms. |
+| `view` | `listing` | No | `listing` returns every family flattened into one row per offering, with its type, facts and logo key: the list the EveryInfra marketplace page shows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `name` | `Record<string, string> \| null` | No | — |
+| `contract` | `object \| null` | No | — |
+| `families` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contract full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="families full type">
+
+```text
+{
+  family?: string | null,
+  title?: string | null,
+  lifecycle?: string | null,
+  availability?: string | null,
+  products?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### quote
+
+`market.quote`
+
+Estimate the total for `units` of one offering at the caller's current discount tier. Quotes are valid for 15 minutes and carry the rate snapshot they were priced with. Offerings priced by quote return `status: contact_required` instead of a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.market.quote({
+	family: 'data',
+	product: 'tiktok',
+	capability: 'search',
+	units: 1000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `family` | `string` | Yes | — |
+| `product` | `string` | Yes | — |
+| `capability` | `string` | Yes | — |
+| `units` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  object?: string | null,
+  offering_id?: string | null,
+  status?: string | null,
+  pricing_model?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+List the current AI model IDs. Default: gemini-3.6-flash. No API key needed.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.models.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `default_model` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  owned_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Search
+
+### listTools
+
+`search.listTools`
+
+Every tool, what it is good at, its params and price. Free, no auth. Small enough to read in full — start here rather than guessing tool names.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.search.listTools({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `unit_price_cny` | `number \| null` | No | — |
+| `tools` | `object[] \| null` | No | One entry per tool: what it does, its params and its price. |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### run
+
+`search.run`
+
+Run one of the catalog search tools. Pass the tool and its parameters in request. Prices and limits depend on the tool. Some harvest requests can take several minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.search.run({
+	request: {
+		tool: 'crosscheck',
+		params: { q: 'does prompt caching reduce cost', depth: 'standard' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  tool: crawl,
+  params: {
+    url: string,
+    num?: string | boolean | number | string[],
+    instructions?: string | boolean | number | string[]
+  }
+} | {
+  tool: crawl,
+  url: string,
+  num?: string | boolean | number | string[],
+  instructions?: string | boolean | number | string[]
+} | {
+  tool: crosscheck,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[],
+    since?: string | boolean | number | string[],
+    read_top?: string | boolean | number | string[],
+    depth?: quick | standard | deep,
+    mechanisms?: string | boolean | number | string[]
+  }
+} | {
+  tool: crosscheck,
+  q: string,
+  num?: string | boolean | number | string[],
+  since?: string | boolean | number | string[],
+  read_top?: string | boolean | number | string[],
+  depth?: quick | standard | deep,
+  mechanisms?: string | boolean | number | string[]
+} | {
+  tool: deep,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[],
+    full?: string | boolean | number | string[]
+  }
+} | {
+  tool: deep,
+  q: string,
+  num?: string | boolean | number | string[],
+  full?: string | boolean | number | string[]
+} | {
+  tool: forum,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[],
+    sites?: string | boolean | number | string[]
+  }
+} | {
+  tool: forum,
+  q: string,
+  num?: string | boolean | number | string[],
+  sites?: string | boolean | number | string[]
+} | {
+  tool: harvest,
+  params: {
+    target: string,
+    fields?: string | boolean | number | string[],
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: harvest,
+  target: string,
+  fields?: string | boolean | number | string[],
+  num?: string | boolean | number | string[]
+} | {
+  tool: lens,
+  params: {
+    url: string,
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: lens,
+  url: string,
+  num?: string | boolean | number | string[]
+} | {
+  tool: map,
+  params: {
+    url: string,
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: map,
+  url: string,
+  num?: string | boolean | number | string[]
+} | {
+  tool: media,
+  params: {
+    q: string,
+    kind?: image | video,
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: media,
+  q: string,
+  kind?: image | video,
+  num?: string | boolean | number | string[]
+} | {
+  tool: news,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: news,
+  q: string,
+  num?: string | boolean | number | string[]
+} | {
+  tool: places,
+  params: {
+    q: string,
+    location?: string | boolean | number | string[],
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: places,
+  q: string,
+  location?: string | boolean | number | string[],
+  num?: string | boolean | number | string[]
+} | {
+  tool: read,
+  params: {
+    url: string
+  }
+} | {
+  tool: read,
+  url: string
+} | {
+  tool: scholar,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[],
+    kind?: papers | patents
+  }
+} | {
+  tool: scholar,
+  q: string,
+  num?: string | boolean | number | string[],
+  kind?: papers | patents
+} | {
+  tool: semantic,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[],
+    mode?: quick | deep
+  }
+} | {
+  tool: semantic,
+  q: string,
+  num?: string | boolean | number | string[],
+  mode?: quick | deep
+} | {
+  tool: shopping,
+  params: {
+    q: string,
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: shopping,
+  q: string,
+  num?: string | boolean | number | string[]
+} | {
+  tool: similar,
+  params: {
+    url: string,
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: similar,
+  url: string,
+  num?: string | boolean | number | string[]
+} | {
+  tool: suggest,
+  params: {
+    q: string
+  }
+} | {
+  tool: suggest,
+  q: string
+} | {
+  tool: web,
+  params: {
+    q: string,
+    site?: string | boolean | number | string[],
+    location?: string | boolean | number | string[],
+    after?: string | boolean | number | string[],
+    before?: string | boolean | number | string[],
+    page?: string | boolean | number | string[],
+    num?: string | boolean | number | string[]
+  }
+} | {
+  tool: web,
+  q: string,
+  site?: string | boolean | number | string[],
+  location?: string | boolean | number | string[],
+  after?: string | boolean | number | string[],
+  before?: string | boolean | number | string[],
+  page?: string | boolean | number | string[],
+  num?: string | boolean | number | string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  tool?: string | null,
+  results?: {
+    title?: string | null,
+    url?: string | null,
+    snippet?: string | null,
+    published?: string | null,
+    content?: string | null,
+    address?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    category?: string | null,
+    categories?: string[] | null,
+    phone?: string | null,
+    website?: string | null,
+    opening_hours?: {
+    } | null,
+    thumbnail_url?: string | null,
+    place_id?: string | null,
+    rating?: number | null,
+    rating_count?: number | null,
+    price?: string | null,
+    merchant?: string | null,
+    image_url?: string | null,
+    product_id?: string | null,
+    delivery?: string | null
+  }[] | null,
+  answer?: string | null,
+  location?: {
+    requested?: string | null,
+    applied?: boolean | null,
+    country?: string | null,
+    note?: string | null
+  } | null,
+  billing?: {
+    charged?: boolean | null,
+    credits?: number | null,
+    cny?: number | null,
+    list_price_credits?: number | null,
+    tier_credits?: number | null,
+    units?: number | null,
+    price_per?: string | null,
+    billed_minutes?: number | null,
+    held_minutes?: number | null,
+    duration_sec?: number | null,
+    discount_rate?: number | null,
+    reason?: string | null,
+    amount?: {
+      credits?: number | null,
+      base?: string | null,
+      amount?: number | null,
+      display?: Record<string, number> | null,
+      per_1k?: Record<string, number> | null,
+      rate_source?: string | null
+    } | null | null,
+    charged_usd?: number | null | null,
+    balance_after_usd?: number | null | null
+  } | null,
+  refund?: {
+    status?: string | null,
+    credits?: number | null
+  } | null,
+  quota?: {
+    remaining_cny?: number | null | null,
+    remaining_credits?: number | null | null,
+    remaining?: {
+      credits?: number | null,
+      base?: string | null,
+      amount?: number | null,
+      display?: Record<string, number> | null,
+      per_1k?: Record<string, number> | null,
+      rate_source?: string | null
+    } | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Tickets
+
+### create
+
+`tickets.create`
+
+Opens a ticket with EveryInfra's human support team using any API key on the account (no extra scope; keys limited to specific products work too; nothing is charged). The account owner sees the same ticket in the console at the returned `url`, support replies there, and every reply also triggers an email to the account's verified address with a link (never the reply text). Human support is online 24/7, with a first reply within 10 minutes on average. Write one line in `subject`; in `description` say what you called (platform/action or endpoint), when (UTC), the error code and message and what you expected, and pass that call's `request_id` (and `job_id` for an async job). Never put API keys or passwords in a ticket: a description that looks like it contains one is refused with 422 `secret_in_ticket`. Write other IDs with a label (`job_id: job_…`): a bare long ID reads as a secret. Send an `Idempotency-Key` header and keep it when retrying: the same key with the same content returns the ticket opened earlier (200, `replayed: true`, header `Idempotent-Replayed: true`) and a different content gets 409 `idempotency_conflict`. Without the header, the same subject and description sent again within 24 hours return the same ticket. Check progress and support's replies with `GET /api/v1/support/tickets/{ticket_id}` (MCP: `everyinfra_get_ticket`) using the same key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.everyinfra.api.tickets.create({ subject: 'TikTok search result count', description: 'The async search job returned zero rows for a term that has public results.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | 1-255 visible ASCII characters; reuse it when retrying the same ticket |
+| `subject` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `category` | `general \| product \| integration \| billing \| order \| incident` | No | incident: looks like an outage; integration: a call returns an error, parameters, auth, SDK or MCP setup; product: questions about data, platforms and fields, or asking for new ones; billing: top-ups, charges, refunds; order: resources such as proxies or numbers; general: anything else |
+| `request_id` | `string` | No | The X-Request-Id of the call this ticket is about |
+| `job_id` | `string` | No | The job_id of the async job this ticket is about |
+| `contact_email` | `string` | No | An extra address support can reach you at; reply emails still go to the account's verified email |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  object?: string | null,
+  ticket_id?: number | null,
+  url?: string | null,
+  subject?: string | null,
+  status?: string | null | null,
+  status_text?: string | null,
+  resolution_pending?: boolean | null,
+  category?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  last_message?: {
+    from?: string | null,
+    at?: string | null
+  } | null | null,
+  next_step?: string | null,
+  support_hours?: string | null,
+  submitted?: {
+    via?: string | null,
+    category?: string | null | null,
+    request_id?: string | null | null,
+    request_found?: boolean | null | null,
+    job_id?: string | null | null,
+    job_found?: boolean | null | null,
+    contact_email?: string | null | null
+  } | null | null,
+  replayed?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tickets.get`
+
+Status, what happens next and the latest 100 messages of one ticket. A key can always read the tickets it opened itself; reading the account's other tickets (opened in the console or with other keys) needs the `support:read` account scope, which the account owner enables under API Keys in the console. Anything else is 404 `ticket_not_found`. Not charged; counted in the 60 account requests per minute. The MCP tool `everyinfra_get_ticket` (argument `ticket_id`) follows the same rules and returns the same object.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.tickets.get({ ticket_id: 128 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number` | Yes | The ticket number returned when it was opened |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `ticket_id` | `number \| null` | No | The ticket number (#N in the console and in emails) |
+| `url` | `string \| null` | No | The ticket in the console, for the account owner |
+| `subject` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `resolution_pending` | `boolean \| null` | No | Support asked the account owner to confirm the problem is solved |
+| `category` | `string \| null \| null` | No | The ticket's category as support files it |
+| `created_at` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+| `last_message` | `object \| null` | No | — |
+| `next_step` | `string \| null` | No | What happens next and what to do, in one sentence |
+| `support_hours` | `string \| null` | No | — |
+| `submitted` | `object \| null` | No | What this key sent when opening it |
+| `messages` | `object[] \| null` | No | Up to the latest 100 messages, oldest first |
+| `messages_truncated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="last_message full type">
+
+```text
+{
+  from?: string | null,
+  at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="submitted full type">
+
+```text
+{
+  via?: string | null,
+  category?: string | null | null,
+  request_id?: string | null | null,
+  request_found?: boolean | null | null,
+  job_id?: string | null | null,
+  job_found?: boolean | null | null,
+  contact_email?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: number | null,
+  from?: string | null,
+  text?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### delete
+
+`webhooks.delete`
+
+Stop deliveries; queued events are cancelled. Needs an API key with the write scope `settings:write`. Write scopes are off by default and only the account owner can grant them, signed in to the console. Every change made with a key shows up in the console's notifications. Not charged; counted in the same 60 requests per minute per account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.everyinfra.api.webhooks.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  deleted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Endpoint, events, balance threshold and signing-secret hint. Needs an API key with account scope `account:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.webhooks.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### listDeliveries
+
+`webhooks.listDeliveries`
+
+Each event's status, attempts and the last attempt's HTTP status, latency and error kind. Needs an API key with account scope `account:read`. Full-access keys have the three read scopes (`account:read`, `requests:read`, `billing:read`) by default; keys limited to specific products do not, until the account owner enables them under API Keys in the console. Not charged; limited to 60 requests per minute per account.
+
+**Risk:** `read`
+
+```ts
+await corsair.everyinfra.api.webhooks.listDeliveries({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### sendTest
+
+`webhooks.sendTest`
+
+One signed `webhook.test` delivery now, not retried; at most 5 per minute. Needs an API key with the write scope `settings:write`. Write scopes are off by default and only the account owner can grant them, signed in to the console. Every change made with a key shows up in the console's notifications. Not charged; counted in the same 60 requests per minute per account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.everyinfra.api.webhooks.sendTest({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

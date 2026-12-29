@@ -1,0 +1,1371 @@
+---
+title: "Weaviate API: Schema"
+sidebarTitle: "Schema"
+description: "Weaviate API reference for Schema: 15 `weaviate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Weaviate API reference](/plugins/weaviate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dump
+
+`schema.dump`
+
+Get all collection definitions
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.schema.dump({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classes` | `object[]` | Yes | — |
+| `maintainer` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="classes full type">
+
+```text
+{
+  class: string,
+  vectorConfig?: Record<string, {
+    vectorizer?: Record<string, JsonValue> | null,
+    vectorIndexType?: string | null,
+    vectorIndexConfig?: Record<string, JsonValue> | null
+  }> | null,
+  vectorIndexType?: string | null,
+  vectorIndexConfig?: Record<string, JsonValue> | null,
+  shardingConfig?: Record<string, JsonValue> | null,
+  replicationConfig?: {
+    factor?: number | null,
+    asyncConfig?: {
+      hashtreeHeight?: number | null,
+      frequency?: number | null,
+      frequencyWhilePropagating?: number | null,
+      loggingFrequency?: number | null,
+      diffBatchSize?: number | null,
+      diffPerNodeTimeout?: number | null,
+      prePropagationTimeout?: number | null,
+      propagationTimeout?: number | null,
+      propagationLimit?: number | null,
+      propagationDelay?: number | null,
+      propagationConcurrency?: number | null,
+      propagationBatchSize?: number | null
+    } | null,
+    deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null
+  } | null,
+  invertedIndexConfig?: {
+    cleanupIntervalSeconds?: number | null,
+    bm25?: {
+      k1?: number | null,
+      b?: number | null
+    } | null,
+    stopwords?: {
+      preset?: string | null,
+      additions?: string[] | null,
+      removals?: string[] | null
+    } | null,
+    indexTimestamps?: boolean | null,
+    indexNullState?: boolean | null,
+    indexPropertyLength?: boolean | null,
+    usingBlockMaxWAND?: boolean | null,
+    tokenizerUserDict?: {
+      tokenizer?: string | null,
+      replacements?: JsonValue[] | null
+    }[] | null,
+    stopwordPresets?: Record<string, string[]> | null
+  } | null,
+  multiTenancyConfig?: {
+    enabled?: boolean | null,
+    autoTenantCreation?: boolean | null,
+    autoTenantActivation?: boolean | null
+  } | null,
+  objectTtlConfig?: {
+    enabled?: boolean | null,
+    defaultTtl?: number | null,
+    deleteOn?: string | null,
+    filterExpiredObjects?: boolean | null
+  } | null,
+  vectorizer?: string | null,
+  moduleConfig?: Record<string, JsonValue> | null,
+  description?: string | null,
+  properties?: {
+    dataType?: string[] | null,
+    description?: string | null,
+    moduleConfig?: Record<string, JsonValue> | null,
+    name: string,
+    indexInverted?: boolean | null,
+    bucketGeneration?: number | null,
+    searchableBlockmax?: boolean | null,
+    indexFilterable?: boolean | null,
+    indexSearchable?: boolean | null,
+    indexRangeFilters?: boolean | null,
+    tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null,
+    nestedProperties?: {
+      dataType?: JsonValue | null,
+      description?: JsonValue | null,
+      name?: JsonValue | null,
+      indexFilterable?: JsonValue | null,
+      indexSearchable?: JsonValue | null,
+      indexRangeFilters?: JsonValue | null,
+      tokenization?: JsonValue | null,
+      nestedProperties?: JsonValue | null,
+      textAnalyzer?: JsonValue | null
+    }[] | null,
+    disableDuplicatedReferences?: boolean | null,
+    textAnalyzer?: {
+      asciiFold?: boolean | null,
+      asciiFoldIgnore?: JsonValue[] | null,
+      stopwordPreset?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectsCreate
+
+`schema.objectsCreate`
+
+Create a new collection
+
+**Risk:** `write`
+
+```ts
+await corsair.weaviate.api.schema.objectsCreate({
+	body: { class: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  class: string,
+  vectorConfig?: Record<string, {
+    vectorizer?: Record<string, JsonValue>,
+    vectorIndexType?: string,
+    vectorIndexConfig?: Record<string, JsonValue>
+  }>,
+  vectorIndexType?: string,
+  vectorIndexConfig?: Record<string, JsonValue>,
+  shardingConfig?: Record<string, JsonValue>,
+  replicationConfig?: {
+    factor?: number,
+    asyncConfig?: {
+      hashtreeHeight?: number,
+      frequency?: number,
+      frequencyWhilePropagating?: number,
+      loggingFrequency?: number,
+      diffBatchSize?: number,
+      diffPerNodeTimeout?: number,
+      prePropagationTimeout?: number,
+      propagationTimeout?: number,
+      propagationLimit?: number,
+      propagationDelay?: number,
+      propagationConcurrency?: number,
+      propagationBatchSize?: number
+    },
+    deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution
+  },
+  invertedIndexConfig?: {
+    cleanupIntervalSeconds?: number,
+    bm25?: {
+      k1?: number,
+      b?: number
+    },
+    stopwords?: {
+      preset?: string,
+      additions?: string[],
+      removals?: string[]
+    },
+    indexTimestamps?: boolean,
+    indexNullState?: boolean,
+    indexPropertyLength?: boolean,
+    usingBlockMaxWAND?: boolean,
+    tokenizerUserDict?: {
+      tokenizer?: string,
+      replacements?: {
+        source: string,
+        target: string
+      }[]
+    }[],
+    stopwordPresets?: Record<string, string[]>
+  },
+  multiTenancyConfig?: {
+    enabled?: boolean,
+    autoTenantCreation?: boolean,
+    autoTenantActivation?: boolean
+  },
+  objectTtlConfig?: {
+    enabled?: boolean,
+    defaultTtl?: number,
+    deleteOn?: string,
+    filterExpiredObjects?: boolean
+  },
+  vectorizer?: string,
+  moduleConfig?: Record<string, JsonValue>,
+  description?: string,
+  properties?: {
+    dataType?: string[],
+    description?: string,
+    moduleConfig?: Record<string, JsonValue>,
+    name: string,
+    indexInverted?: boolean,
+    bucketGeneration?: number,
+    searchableBlockmax?: boolean,
+    indexFilterable?: boolean,
+    indexSearchable?: boolean,
+    indexRangeFilters?: boolean,
+    tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch,
+    nestedProperties?: {
+      dataType?: JsonValue,
+      description?: JsonValue,
+      name?: JsonValue,
+      indexFilterable?: JsonValue,
+      indexSearchable?: JsonValue,
+      indexRangeFilters?: JsonValue,
+      tokenization?: JsonValue,
+      nestedProperties?: JsonValue,
+      textAnalyzer?: JsonValue
+    }[],
+    disableDuplicatedReferences?: boolean,
+    textAnalyzer?: {
+      asciiFold?: boolean,
+      asciiFoldIgnore?: string[],
+      stopwordPreset?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `class` | `string` | Yes | — |
+| `vectorConfig` | `object \| null` | No | — |
+| `vectorIndexType` | `string \| null` | No | — |
+| `vectorIndexConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `shardingConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `replicationConfig` | `object \| null` | No | — |
+| `invertedIndexConfig` | `object \| null` | No | — |
+| `multiTenancyConfig` | `object \| null` | No | — |
+| `objectTtlConfig` | `object \| null` | No | — |
+| `vectorizer` | `string \| null` | No | — |
+| `moduleConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vectorConfig full type">
+
+```text
+Record<string, {
+  vectorizer?: Record<string, JsonValue> | null,
+  vectorIndexType?: string | null,
+  vectorIndexConfig?: Record<string, JsonValue> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="replicationConfig full type">
+
+```text
+{
+  factor?: number | null,
+  asyncConfig?: {
+    hashtreeHeight?: number | null,
+    frequency?: number | null,
+    frequencyWhilePropagating?: number | null,
+    loggingFrequency?: number | null,
+    diffBatchSize?: number | null,
+    diffPerNodeTimeout?: number | null,
+    prePropagationTimeout?: number | null,
+    propagationTimeout?: number | null,
+    propagationLimit?: number | null,
+    propagationDelay?: number | null,
+    propagationConcurrency?: number | null,
+    propagationBatchSize?: number | null
+  } | null,
+  deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invertedIndexConfig full type">
+
+```text
+{
+  cleanupIntervalSeconds?: number | null,
+  bm25?: {
+    k1?: number | null,
+    b?: number | null
+  } | null,
+  stopwords?: {
+    preset?: string | null,
+    additions?: string[] | null,
+    removals?: string[] | null
+  } | null,
+  indexTimestamps?: boolean | null,
+  indexNullState?: boolean | null,
+  indexPropertyLength?: boolean | null,
+  usingBlockMaxWAND?: boolean | null,
+  tokenizerUserDict?: {
+    tokenizer?: string | null,
+    replacements?: JsonValue[] | null
+  }[] | null,
+  stopwordPresets?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multiTenancyConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  autoTenantCreation?: boolean | null,
+  autoTenantActivation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="objectTtlConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  defaultTtl?: number | null,
+  deleteOn?: string | null,
+  filterExpiredObjects?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  dataType?: string[] | null,
+  description?: string | null,
+  moduleConfig?: Record<string, JsonValue> | null,
+  name: string,
+  indexInverted?: boolean | null,
+  bucketGeneration?: number | null,
+  searchableBlockmax?: boolean | null,
+  indexFilterable?: boolean | null,
+  indexSearchable?: boolean | null,
+  indexRangeFilters?: boolean | null,
+  tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null,
+  nestedProperties?: {
+    dataType?: JsonValue | null,
+    description?: JsonValue | null,
+    name?: JsonValue | null,
+    indexFilterable?: JsonValue | null,
+    indexSearchable?: JsonValue | null,
+    indexRangeFilters?: JsonValue | null,
+    tokenization?: JsonValue | null,
+    nestedProperties?: JsonValue | null,
+    textAnalyzer?: JsonValue | null
+  }[] | null,
+  disableDuplicatedReferences?: boolean | null,
+  textAnalyzer?: {
+    asciiFold?: boolean | null,
+    asciiFoldIgnore?: JsonValue[] | null,
+    stopwordPreset?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectsDelete
+
+`schema.objectsDelete`
+
+Delete a collection (and all associated data)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsDelete({ className: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+## objectsGet
+
+`schema.objectsGet`
+
+Get a single collection
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.schema.objectsGet({ className: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `class` | `string` | Yes | — |
+| `vectorConfig` | `object \| null` | No | — |
+| `vectorIndexType` | `string \| null` | No | — |
+| `vectorIndexConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `shardingConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `replicationConfig` | `object \| null` | No | — |
+| `invertedIndexConfig` | `object \| null` | No | — |
+| `multiTenancyConfig` | `object \| null` | No | — |
+| `objectTtlConfig` | `object \| null` | No | — |
+| `vectorizer` | `string \| null` | No | — |
+| `moduleConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vectorConfig full type">
+
+```text
+Record<string, {
+  vectorizer?: Record<string, JsonValue> | null,
+  vectorIndexType?: string | null,
+  vectorIndexConfig?: Record<string, JsonValue> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="replicationConfig full type">
+
+```text
+{
+  factor?: number | null,
+  asyncConfig?: {
+    hashtreeHeight?: number | null,
+    frequency?: number | null,
+    frequencyWhilePropagating?: number | null,
+    loggingFrequency?: number | null,
+    diffBatchSize?: number | null,
+    diffPerNodeTimeout?: number | null,
+    prePropagationTimeout?: number | null,
+    propagationTimeout?: number | null,
+    propagationLimit?: number | null,
+    propagationDelay?: number | null,
+    propagationConcurrency?: number | null,
+    propagationBatchSize?: number | null
+  } | null,
+  deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invertedIndexConfig full type">
+
+```text
+{
+  cleanupIntervalSeconds?: number | null,
+  bm25?: {
+    k1?: number | null,
+    b?: number | null
+  } | null,
+  stopwords?: {
+    preset?: string | null,
+    additions?: string[] | null,
+    removals?: string[] | null
+  } | null,
+  indexTimestamps?: boolean | null,
+  indexNullState?: boolean | null,
+  indexPropertyLength?: boolean | null,
+  usingBlockMaxWAND?: boolean | null,
+  tokenizerUserDict?: {
+    tokenizer?: string | null,
+    replacements?: JsonValue[] | null
+  }[] | null,
+  stopwordPresets?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multiTenancyConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  autoTenantCreation?: boolean | null,
+  autoTenantActivation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="objectTtlConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  defaultTtl?: number | null,
+  deleteOn?: string | null,
+  filterExpiredObjects?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  dataType?: string[] | null,
+  description?: string | null,
+  moduleConfig?: Record<string, JsonValue> | null,
+  name: string,
+  indexInverted?: boolean | null,
+  bucketGeneration?: number | null,
+  searchableBlockmax?: boolean | null,
+  indexFilterable?: boolean | null,
+  indexSearchable?: boolean | null,
+  indexRangeFilters?: boolean | null,
+  tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null,
+  nestedProperties?: {
+    dataType?: JsonValue | null,
+    description?: JsonValue | null,
+    name?: JsonValue | null,
+    indexFilterable?: JsonValue | null,
+    indexSearchable?: JsonValue | null,
+    indexRangeFilters?: JsonValue | null,
+    tokenization?: JsonValue | null,
+    nestedProperties?: JsonValue | null,
+    textAnalyzer?: JsonValue | null
+  }[] | null,
+  disableDuplicatedReferences?: boolean | null,
+  textAnalyzer?: {
+    asciiFold?: boolean | null,
+    asciiFoldIgnore?: JsonValue[] | null,
+    stopwordPreset?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectsIndexCancel
+
+`schema.objectsIndexCancel`
+
+Cancel the in-flight reindex task on a property's inverted index
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsIndexCancel({ className: 'item', propertyName: 'item', indexName: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+| `indexName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## objectsIndexesGet
+
+`schema.objectsIndexesGet`
+
+Get index status for all properties of a collection
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.schema.objectsIndexesGet({ className: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  dataType?: string | null,
+  description?: string | null,
+  indexes?: {
+    type?: filterable | searchable | rangeFilters | null,
+    status?: ready | indexing | pending | failed | cancelled | partial | null,
+    progress?: number | null,
+    migratedTenants?: number | null,
+    totalTenants?: number | null,
+    taskId?: string | null,
+    tokenization?: string | null,
+    targetTokenization?: string | null,
+    algorithm?: wand | blockmax | null,
+    targetAlgorithm?: wand | blockmax | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectsIndexRebuild
+
+`schema.objectsIndexRebuild`
+
+Rebuild a property's inverted index with unchanged configuration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsIndexRebuild({ className: 'item', propertyName: 'item', indexName: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+| `indexName` | `string` | Yes | — |
+| `tenants` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## objectsIndexUpsert
+
+`schema.objectsIndexUpsert`
+
+Declaratively create or migrate a property's inverted index
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsIndexUpsert({
+	className: 'item',
+	propertyName: 'item',
+	indexName: 'item',
+	body: { tokenization: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+| `indexName` | `string` | Yes | — |
+| `tenants` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tokenization?: string,
+  algorithm?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## objectsPropertiesAdd
+
+`schema.objectsPropertiesAdd`
+
+Add a property to a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.weaviate.api.schema.objectsPropertiesAdd({
+	className: 'item',
+	body: {
+		name: 'title',
+		dataType: ['text'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dataType: string[],
+  description?: string,
+  moduleConfig?: Record<string, JsonValue>,
+  name: string,
+  indexInverted?: boolean,
+  bucketGeneration?: number,
+  searchableBlockmax?: boolean,
+  indexFilterable?: boolean,
+  indexSearchable?: boolean,
+  indexRangeFilters?: boolean,
+  tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch,
+  nestedProperties?: {
+    dataType?: JsonValue,
+    description?: JsonValue,
+    name?: JsonValue,
+    indexFilterable?: JsonValue,
+    indexSearchable?: JsonValue,
+    indexRangeFilters?: JsonValue,
+    tokenization?: JsonValue,
+    nestedProperties?: JsonValue,
+    textAnalyzer?: JsonValue
+  }[],
+  disableDuplicatedReferences?: boolean,
+  textAnalyzer?: {
+    asciiFold?: boolean,
+    asciiFoldIgnore?: string[],
+    stopwordPreset?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataType` | `string[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `moduleConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `indexInverted` | `boolean \| null` | No | — |
+| `bucketGeneration` | `number \| null` | No | — |
+| `searchableBlockmax` | `boolean \| null` | No | — |
+| `indexFilterable` | `boolean \| null` | No | — |
+| `indexSearchable` | `boolean \| null` | No | — |
+| `indexRangeFilters` | `boolean \| null` | No | — |
+| `tokenization` | `word \| lowercase \| whitespace \| field \| trigram \| gse \| kagome_kr \| kagome_ja \| gse_ch \| null` | No | — |
+| `nestedProperties` | `object[] \| null` | No | — |
+| `disableDuplicatedReferences` | `boolean \| null` | No | — |
+| `textAnalyzer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nestedProperties full type">
+
+```text
+{
+  dataType?: JsonValue | null,
+  description?: JsonValue | null,
+  name?: JsonValue | null,
+  indexFilterable?: JsonValue | null,
+  indexSearchable?: JsonValue | null,
+  indexRangeFilters?: JsonValue | null,
+  tokenization?: JsonValue | null,
+  nestedProperties?: JsonValue | null,
+  textAnalyzer?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="textAnalyzer full type">
+
+```text
+{
+  asciiFold?: boolean | null,
+  asciiFoldIgnore?: JsonValue[] | null,
+  stopwordPreset?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectsPropertiesDelete
+
+`schema.objectsPropertiesDelete`
+
+Delete a property's inverted index
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsPropertiesDelete({ className: 'item', propertyName: 'item', indexName: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+| `indexName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+## objectsPropertiesTokenize
+
+`schema.objectsPropertiesTokenize`
+
+Tokenize text using a property's configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.schema.objectsPropertiesTokenize({
+	className: 'item',
+	propertyName: 'item',
+	body: { text: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `propertyName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `indexed` | `string[] \| null` | No | — |
+| `query` | `string[] \| null` | No | — |
+
+
+
+---
+
+## objectsShardsGet
+
+`schema.objectsShardsGet`
+
+Get the shards status of a collection
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.schema.objectsShardsGet({ className: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `tenant` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  per_node_status?: Record<string, string> | null,
+  vectorQueueSize?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## objectsShardsUpdate
+
+`schema.objectsShardsUpdate`
+
+Update a shard status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsShardsUpdate({
+	className: 'item',
+	shardName: 'item',
+	body: { status: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `shardName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## objectsUpdate
+
+`schema.objectsUpdate`
+
+Update collection definition
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsUpdate({
+	className: 'item',
+	body: { class: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  class: string,
+  vectorConfig?: Record<string, {
+    vectorizer?: Record<string, JsonValue>,
+    vectorIndexType?: string,
+    vectorIndexConfig?: Record<string, JsonValue>
+  }>,
+  vectorIndexType?: string,
+  vectorIndexConfig?: Record<string, JsonValue>,
+  shardingConfig?: Record<string, JsonValue>,
+  replicationConfig?: {
+    factor?: number,
+    asyncConfig?: {
+      hashtreeHeight?: number,
+      frequency?: number,
+      frequencyWhilePropagating?: number,
+      loggingFrequency?: number,
+      diffBatchSize?: number,
+      diffPerNodeTimeout?: number,
+      prePropagationTimeout?: number,
+      propagationTimeout?: number,
+      propagationLimit?: number,
+      propagationDelay?: number,
+      propagationConcurrency?: number,
+      propagationBatchSize?: number
+    },
+    deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution
+  },
+  invertedIndexConfig?: {
+    cleanupIntervalSeconds?: number,
+    bm25?: {
+      k1?: number,
+      b?: number
+    },
+    stopwords?: {
+      preset?: string,
+      additions?: string[],
+      removals?: string[]
+    },
+    indexTimestamps?: boolean,
+    indexNullState?: boolean,
+    indexPropertyLength?: boolean,
+    usingBlockMaxWAND?: boolean,
+    tokenizerUserDict?: {
+      tokenizer?: string,
+      replacements?: {
+        source: string,
+        target: string
+      }[]
+    }[],
+    stopwordPresets?: Record<string, string[]>
+  },
+  multiTenancyConfig?: {
+    enabled?: boolean,
+    autoTenantCreation?: boolean,
+    autoTenantActivation?: boolean
+  },
+  objectTtlConfig?: {
+    enabled?: boolean,
+    defaultTtl?: number,
+    deleteOn?: string,
+    filterExpiredObjects?: boolean
+  },
+  vectorizer?: string,
+  moduleConfig?: Record<string, JsonValue>,
+  description?: string,
+  properties?: {
+    dataType?: string[],
+    description?: string,
+    moduleConfig?: Record<string, JsonValue>,
+    name: string,
+    indexInverted?: boolean,
+    bucketGeneration?: number,
+    searchableBlockmax?: boolean,
+    indexFilterable?: boolean,
+    indexSearchable?: boolean,
+    indexRangeFilters?: boolean,
+    tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch,
+    nestedProperties?: {
+      dataType?: JsonValue,
+      description?: JsonValue,
+      name?: JsonValue,
+      indexFilterable?: JsonValue,
+      indexSearchable?: JsonValue,
+      indexRangeFilters?: JsonValue,
+      tokenization?: JsonValue,
+      nestedProperties?: JsonValue,
+      textAnalyzer?: JsonValue
+    }[],
+    disableDuplicatedReferences?: boolean,
+    textAnalyzer?: {
+      asciiFold?: boolean,
+      asciiFoldIgnore?: string[],
+      stopwordPreset?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `class` | `string` | Yes | — |
+| `vectorConfig` | `object \| null` | No | — |
+| `vectorIndexType` | `string \| null` | No | — |
+| `vectorIndexConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `shardingConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `replicationConfig` | `object \| null` | No | — |
+| `invertedIndexConfig` | `object \| null` | No | — |
+| `multiTenancyConfig` | `object \| null` | No | — |
+| `objectTtlConfig` | `object \| null` | No | — |
+| `vectorizer` | `string \| null` | No | — |
+| `moduleConfig` | `Record<string, JsonValue> \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vectorConfig full type">
+
+```text
+Record<string, {
+  vectorizer?: Record<string, JsonValue> | null,
+  vectorIndexType?: string | null,
+  vectorIndexConfig?: Record<string, JsonValue> | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="replicationConfig full type">
+
+```text
+{
+  factor?: number | null,
+  asyncConfig?: {
+    hashtreeHeight?: number | null,
+    frequency?: number | null,
+    frequencyWhilePropagating?: number | null,
+    loggingFrequency?: number | null,
+    diffBatchSize?: number | null,
+    diffPerNodeTimeout?: number | null,
+    prePropagationTimeout?: number | null,
+    propagationTimeout?: number | null,
+    propagationLimit?: number | null,
+    propagationDelay?: number | null,
+    propagationConcurrency?: number | null,
+    propagationBatchSize?: number | null
+  } | null,
+  deletionStrategy?: NoAutomatedResolution | DeleteOnConflict | TimeBasedResolution | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invertedIndexConfig full type">
+
+```text
+{
+  cleanupIntervalSeconds?: number | null,
+  bm25?: {
+    k1?: number | null,
+    b?: number | null
+  } | null,
+  stopwords?: {
+    preset?: string | null,
+    additions?: string[] | null,
+    removals?: string[] | null
+  } | null,
+  indexTimestamps?: boolean | null,
+  indexNullState?: boolean | null,
+  indexPropertyLength?: boolean | null,
+  usingBlockMaxWAND?: boolean | null,
+  tokenizerUserDict?: {
+    tokenizer?: string | null,
+    replacements?: JsonValue[] | null
+  }[] | null,
+  stopwordPresets?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multiTenancyConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  autoTenantCreation?: boolean | null,
+  autoTenantActivation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="objectTtlConfig full type">
+
+```text
+{
+  enabled?: boolean | null,
+  defaultTtl?: number | null,
+  deleteOn?: string | null,
+  filterExpiredObjects?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  dataType?: string[] | null,
+  description?: string | null,
+  moduleConfig?: Record<string, JsonValue> | null,
+  name: string,
+  indexInverted?: boolean | null,
+  bucketGeneration?: number | null,
+  searchableBlockmax?: boolean | null,
+  indexFilterable?: boolean | null,
+  indexSearchable?: boolean | null,
+  indexRangeFilters?: boolean | null,
+  tokenization?: word | lowercase | whitespace | field | trigram | gse | kagome_kr | kagome_ja | gse_ch | null,
+  nestedProperties?: {
+    dataType?: JsonValue | null,
+    description?: JsonValue | null,
+    name?: JsonValue | null,
+    indexFilterable?: JsonValue | null,
+    indexSearchable?: JsonValue | null,
+    indexRangeFilters?: JsonValue | null,
+    tokenization?: JsonValue | null,
+    nestedProperties?: JsonValue | null,
+    textAnalyzer?: JsonValue | null
+  }[] | null,
+  disableDuplicatedReferences?: boolean | null,
+  textAnalyzer?: {
+    asciiFold?: boolean | null,
+    asciiFoldIgnore?: JsonValue[] | null,
+    stopwordPreset?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectsVectorsDelete
+
+`schema.objectsVectorsDelete`
+
+Delete a collection's vector index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.schema.objectsVectorsDelete({ className: 'item', vectorIndexName: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `className` | `string` | Yes | — |
+| `vectorIndexName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---

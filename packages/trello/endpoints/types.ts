@@ -239,6 +239,8 @@ const ListsGetInputSchema = z.object({
 const ListsListInputSchema = z.object({
 	boardId: z.string(),
 	filter: z.enum(['all', 'closed', 'none', 'open']).optional(),
+	// Comma-separated list fields, or `all` (Trello's default)
+	fields: z.string().optional(),
 });
 
 const ListsCreateInputSchema = z.object({
@@ -271,6 +273,17 @@ const CardsListInputSchema = z.object({
 	filter: z.enum(['all', 'closed', 'none', 'open', 'visible']).optional(),
 	fields: z.string().optional(),
 	limit: z.number().optional(),
+	before: z.string().optional(),
+	since: z.string().optional(),
+});
+
+// Trello's nested cards resource caps a page at 1000; page older cards with
+// `before` (a date or the last card id) and newer ones with `since`.
+const CardsListOnBoardInputSchema = z.object({
+	boardId: z.string(),
+	filter: z.enum(['all', 'closed', 'none', 'open', 'visible']).optional(),
+	fields: z.string().optional(),
+	limit: z.number().int().min(1).max(1000).optional(),
 	before: z.string().optional(),
 	since: z.string().optional(),
 });
@@ -378,13 +391,19 @@ const BoardsDeleteResponseSchema = z.object({
 });
 
 const ListsGetResponseSchema = TrelloListSchema;
-const ListsListResponseSchema = z.array(TrelloListSchema);
+// With `cards` set, Trello nests each list's cards under `cards`.
+const ListsListResponseSchema = z.array(
+	TrelloListSchema.extend({
+		cards: z.array(TrelloCardSchema).optional(),
+	}),
+);
 const ListsCreateResponseSchema = TrelloListSchema;
 const ListsUpdateResponseSchema = TrelloListSchema;
 const ListsArchiveResponseSchema = TrelloListSchema;
 
 const CardsGetResponseSchema = TrelloCardSchema;
 const CardsListResponseSchema = z.array(TrelloCardSchema);
+const CardsListOnBoardResponseSchema = z.array(TrelloCardSchema);
 const CardsCreateResponseSchema = TrelloCardSchema;
 const CardsUpdateResponseSchema = TrelloCardSchema;
 const CardsDeleteResponseSchema = z.object({
@@ -415,6 +434,11 @@ const ChecklistsDeleteResponseSchema = z.object({
 // ── Endpoint I/O Maps ─────────────────────────────────────────────────────────
 
 export const TrelloEndpointInputSchemas = {
+	webhooksCreate: z.object({
+		idModel: z.string().min(1),
+		callbackURL: z.url({ protocol: /^https?$/ }),
+		description: z.string().optional(),
+	}),
 	boardsGet: BoardsGetInputSchema,
 	boardsList: BoardsListInputSchema,
 	boardsCreate: BoardsCreateInputSchema,
@@ -427,6 +451,7 @@ export const TrelloEndpointInputSchemas = {
 	listsArchive: ListsArchiveInputSchema,
 	cardsGet: CardsGetInputSchema,
 	cardsList: CardsListInputSchema,
+	cardsListOnBoard: CardsListOnBoardInputSchema,
 	cardsCreate: CardsCreateInputSchema,
 	cardsUpdate: CardsUpdateInputSchema,
 	cardsDelete: CardsDeleteInputSchema,
@@ -443,6 +468,15 @@ export const TrelloEndpointInputSchemas = {
 } as const;
 
 export const TrelloEndpointOutputSchemas = {
+	webhooksCreate: z.object({
+		id: z.string(),
+		idModel: z.string(),
+		callbackURL: z.string(),
+		active: z.boolean(),
+		description: z.string().nullable().optional(),
+		consecutiveFailures: z.number().optional(),
+		firstConsecutiveFailDate: z.string().nullable().optional(),
+	}),
 	boardsGet: BoardsGetResponseSchema,
 	boardsList: BoardsListResponseSchema,
 	boardsCreate: BoardsCreateResponseSchema,
@@ -455,6 +489,7 @@ export const TrelloEndpointOutputSchemas = {
 	listsArchive: ListsArchiveResponseSchema,
 	cardsGet: CardsGetResponseSchema,
 	cardsList: CardsListResponseSchema,
+	cardsListOnBoard: CardsListOnBoardResponseSchema,
 	cardsCreate: CardsCreateResponseSchema,
 	cardsUpdate: CardsUpdateResponseSchema,
 	cardsDelete: CardsDeleteResponseSchema,
@@ -494,6 +529,7 @@ export type ListsUpdateInput = TrelloEndpointInputs['listsUpdate'];
 export type ListsArchiveInput = TrelloEndpointInputs['listsArchive'];
 export type CardsGetInput = TrelloEndpointInputs['cardsGet'];
 export type CardsListInput = TrelloEndpointInputs['cardsList'];
+export type CardsListOnBoardInput = TrelloEndpointInputs['cardsListOnBoard'];
 export type CardsCreateInput = TrelloEndpointInputs['cardsCreate'];
 export type CardsUpdateInput = TrelloEndpointInputs['cardsUpdate'];
 export type CardsDeleteInput = TrelloEndpointInputs['cardsDelete'];
@@ -520,6 +556,8 @@ export type ListsUpdateResponse = TrelloEndpointOutputs['listsUpdate'];
 export type ListsArchiveResponse = TrelloEndpointOutputs['listsArchive'];
 export type CardsGetResponse = TrelloEndpointOutputs['cardsGet'];
 export type CardsListResponse = TrelloEndpointOutputs['cardsList'];
+export type CardsListOnBoardResponse =
+	TrelloEndpointOutputs['cardsListOnBoard'];
 export type CardsCreateResponse = TrelloEndpointOutputs['cardsCreate'];
 export type CardsUpdateResponse = TrelloEndpointOutputs['cardsUpdate'];
 export type CardsDeleteResponse = TrelloEndpointOutputs['cardsDelete'];

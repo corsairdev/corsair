@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	webflowEndpointMeta as generatedWebflowEndpointMeta,
 	webflowEndpointSchemas,
@@ -25,7 +26,7 @@ export const webflowEndpointMeta =
 	>;
 
 export type WebflowPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalWebflowPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -50,6 +51,7 @@ const defaultAuthType: AuthTypes = 'api_key' as const;
 export const webflowAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type BaseWebflowPlugin<T extends WebflowPluginOptions> = CorsairPlugin<
@@ -113,7 +115,13 @@ export function webflow<const T extends WebflowPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: WebflowKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
+			if (
+				source === 'endpoint' &&
+				options.key &&
+				(ctx.authType ?? options.authType) !== 'managed'
+			) {
 				return options.key;
 			}
 
@@ -131,6 +139,11 @@ export function webflow<const T extends WebflowPluginOptions>(
 					throw new AuthMissingError('webflow', 'oauth_2');
 				}
 				return res;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				// Webflow tokens don't expire and come without a refresh token.
+				return resolveManagedAccessToken(ctx, 'webflow');
 			}
 
 			throw new AuthMissingError('webflow', ctx.authType);

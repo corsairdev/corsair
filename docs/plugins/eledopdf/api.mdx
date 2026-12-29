@@ -1,0 +1,204 @@
+---
+title: "Eledo API reference"
+sidebarTitle: "API"
+description: "API reference for the Eledo plugin in Corsair: every `eledopdf.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Documents
+
+### createFile
+
+`documents.createFile`
+
+Store a file for later PDF generation. Set temporary to delete after first download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eledopdf.api.documents.createFile({ templateId: 'invoice', file: null, temporary: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `templateVersion` | `number` | No | — |
+| `file` | `Record<string, JsonValue> \| null` | Yes | — |
+| `temporary` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+### generate
+
+`documents.generate`
+
+Render one PDF and return base64. This can consume quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.eledopdf.api.documents.generate({
+	templateId: 'invoice',
+	file: { name: 'Demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | — |
+| `templateVersion` | `number` | No | — |
+| `file` | `Record<string, JsonValue> \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string` | Yes | — |
+
+
+
+---
+
+## Profile
+
+### get
+
+`profile.get`
+
+Identify the Eledo account for the stored key.
+
+**Risk:** `read`
+
+```ts
+await corsair.eledopdf.api.profile.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | — |
+
+
+
+---
+
+## Templates
+
+### getSchema
+
+`templates.getSchema`
+
+Read native field definitions for a template version or omit the version for the latest.
+
+**Risk:** `read`
+
+```ts
+await corsair.eledopdf.api.templates.getSchema({ template_id: 'invoice', template_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `template_version` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  key: string,
+  type: string,
+  list?: boolean | null,
+  children?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List private or public templates by page and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.eledopdf.api.templates.list({ scope: 'Mine', page: 1, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `Mine \| Public` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: string,
+  name: string,
+  version: number,
+  bulk?: boolean | null,
+  date?: number | null,
+  thumbnailUrl?: string | null,
+  type?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

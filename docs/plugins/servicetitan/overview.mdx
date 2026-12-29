@@ -1,0 +1,163 @@
+---
+title: "ServiceTitan plugin"
+sidebarTitle: "Overview"
+description: "Manage ServiceTitan customers, locations, jobs, appointments and notes. Read dispatch, pricebook, project and accounting records."
+---
+
+Use **ServiceTitan** through Corsair: one client, typed API calls.
+
+Register your app and connect it to a tenant in the [developer portal](https://developer.servicetitan.io/). Grant CRM Customers Read for the connection check. Each operation identifies its additional scope. Use only authorized tenants and keep access within your application under the [API terms](https://developer.servicetitan.io/uploads/servicetitan-api-terms-latest.pdf).
+
+Use the tenant’s OAuth client secret as `key` and set `clientId`, `appKey` and `tenantId`. The ServiceTitan tenant ID is distinct from the Corsair tenant. A new connection defaults to `production`. When reconnecting, set `environment` explicitly to `production` or `integration`. Omitting it can retain a previously stored environment. Set `environment` to `integration` to use test credentials and test data. ServiceTitan uses the OAuth client credentials grant. The plugin requests and reuses short-lived access tokens and obtains a new grant before expiry.
+
+For every create, update or delete, set `target.accountId` to the selected Corsair account row ID (`corsair_accounts.id`). Use `default` for a client with local credentials and no database. Set `target.tenantId` to the ServiceTitan tenant ID and `target.environment` to the intended environment. The plugin checks all three approval arguments against the connection before sending a write. It keeps them out of the request body.
+
+When a tenant has multiple connections, select the intended account explicitly. Deferred execution can select the default account. If that account differs from the target, execution stops. Use the originally selected client for an approved call and verify the account before requesting another approval.
+
+Pause calls and cancel outstanding approvals before reconnecting. After saving all fields, run `customers.list` and confirm the expected tenant’s records before resuming. Run each approval once. If a write is interrupted, check ServiceTitan before submitting it again.
+
+Pages start at 1. Increase `page` while `hasMore` is true. Set `includeTotal` for counts where supported. Times use ISO 8601 with a UTC offset. Supply only the fields you intend to change on updates. Tag arrays replace the previous selection.
+
+For each tenant, store the client secret, client ID, application key, tenant ID and environment together. API calls default to production, but connection status can remain partial until you store the environment. A client secret alone cannot authenticate this connection.
+
+For manual setup, initialize the account’s encryption key once. Store the secret with `set_api_key` and the remaining fields with the matching setters. This example assumes you already initialized the account and loaded the values from your secret store.
+
+```ts
+const service = corsair.withTenant('acme', {
+  accounts: { servicetitan: 'acme-service' },
+}).servicetitan;
+await service.keys.set_client_id(clientId);
+await service.keys.set_api_key(clientSecret);
+await service.keys.set_app_key(appKey);
+await service.keys.set_tenant_id(tenantId);
+await service.keys.set_environment(environment);
+await service.api.customers.list({ pageSize: 1 });
+```
+
+**What you get:**
+
+- 69 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/servicetitan better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/servicetitan better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/servicetitan better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/servicetitan better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { servicetitan } from '@corsair-dev/servicetitan';
+
+export const corsair = createCorsair({
+	plugins: [
+		servicetitan({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the ServiceTitan credentials for the selected tenant and account. Supply `api_key`, `client_id`, `app_key`, `tenant_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+servicetitan({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'servicetitan',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List customers. Requires tn.crm.customers:r.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.servicetitan.api.customers.list({ page: 1, pageSize: 10, includeTotal: true });
+```
+
+
+**Create a customer note. Requires tn.crm.customers:w.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.servicetitan.api.customerNotes.create({
+	target: { accountId: 'acme-service', tenantId: '123456', environment: 'production' },
+	id: 123,
+	body: { text: 'Follow up after inspection', pinToTop: false },
+});
+```
+
+
+See the full list on the [API](/plugins/servicetitan/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/servicetitan/api">
+    Every `servicetitan.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

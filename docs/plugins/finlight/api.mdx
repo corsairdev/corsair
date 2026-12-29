@@ -1,0 +1,491 @@
+---
+title: "Finlight API reference"
+sidebarTitle: "API"
+description: "API reference for the Finlight plugin in Corsair: every `finlight.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Articles
+
+### get
+
+`articles.get`
+
+Retrieve a single article by its Finlight article ID. Each call costs one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.finlight.api.articles.get({
+	id: 'pXhK9f2aQ1mZ0bT7cY3rLw',
+	include: ['companies', 'events'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `(content \| companies \| events)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  id?: string | null,
+  link?: string | null,
+  source?: {
+    domain?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  summary?: string | null,
+  language?: string | null,
+  media?: {
+    url?: string | null
+  }[] | null,
+  publishedAt?: string | null,
+  firstSeenAt?: string | null,
+  revisedAt?: string | null,
+  availableAt?: string | null,
+  countries?: string[] | null,
+  categories?: string[] | null,
+  content?: string | null,
+  sentiment?: {
+    label?: string | null,
+    confidence?: number | null
+  } | null,
+  companies?: {
+    companyId?: number | null,
+    name?: string | null,
+    isin?: string | null,
+    primaryListing?: {
+      ticker?: string | null,
+      mic?: string | null,
+      country?: string | null,
+      active?: boolean | null
+    } | null,
+    confidence?: number | null,
+    role?: string | null,
+    relevance?: number | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    direction?: string | null,
+    importance?: string | null,
+    confidence?: number | null,
+    companyIds?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getByLink
+
+`articles.getByLink`
+
+Resolve an article by its source URL. Custom-source articles need the custom-source entitlement.
+
+**Risk:** `read`
+
+```ts
+await corsair.finlight.api.articles.getByLink({ link: 'https://www.reuters.com/technology/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string` | Yes | — |
+| `include` | `(content \| companies \| events)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="article full type">
+
+```text
+{
+  id?: string | null,
+  link?: string | null,
+  source?: {
+    domain?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  summary?: string | null,
+  language?: string | null,
+  media?: {
+    url?: string | null
+  }[] | null,
+  publishedAt?: string | null,
+  firstSeenAt?: string | null,
+  revisedAt?: string | null,
+  availableAt?: string | null,
+  countries?: string[] | null,
+  categories?: string[] | null,
+  content?: string | null,
+  sentiment?: {
+    label?: string | null,
+    confidence?: number | null
+  } | null,
+  companies?: {
+    companyId?: number | null,
+    name?: string | null,
+    isin?: string | null,
+    primaryListing?: {
+      ticker?: string | null,
+      mic?: string | null,
+      country?: string | null,
+      active?: boolean | null
+    } | null,
+    confidence?: number | null,
+    role?: string | null,
+    relevance?: number | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    direction?: string | null,
+    importance?: string | null,
+    confidence?: number | null,
+    companyIds?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`articles.search`
+
+Search financial articles with a cursor and optional company and event data. Each result page costs one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.finlight.api.articles.search({
+	query: 'ticker:NVDA',
+	limit: 5,
+	include: ['companies', 'events'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `sources` | `string[]` | No | — |
+| `optInSources` | `string[]` | No | — |
+| `excludeSources` | `string[]` | No | — |
+| `sourceTypes` | `(newswire \| press_release \| financial_media \| general_media \| aggregator \| blog \| government)[]` | No | — |
+| `excludeSourceTypes` | `(newswire \| press_release \| financial_media \| general_media \| aggregator \| blog \| government)[]` | No | — |
+| `from` | `string \| string` | No | — |
+| `to` | `string \| string` | No | — |
+| `languages` | `string[]` | No | — |
+| `tickers` | `string[]` | No | — |
+| `countries` | `string[]` | No | — |
+| `categories` | `string[]` | No | — |
+| `hasContent` | `boolean` | No | — |
+| `roles` | `(acquirer \| target \| seller \| defendant \| subject \| counterparty \| supplier \| customer \| competitor \| mentioned)[]` | No | — |
+| `minRelevance` | `number` | No | — |
+| `eventTypes` | `(earnings \| guidance \| mna \| ipo_listing \| capital_action \| rating_action \| management_change \| legal \| regulatory \| bankruptcy_distress \| product_partnership \| investment_expansion \| operational_incident \| labor_restructuring \| macro \| geopolitics)[]` | No | — |
+| `eventDirections` | `(positive \| negative \| neutral \| unclear)[]` | No | — |
+| `minImportance` | `low \| medium \| high \| critical` | No | — |
+| `sectors` | `string[]` | No | — |
+| `companyCountries` | `string[]` | No | — |
+| `exchanges` | `string[]` | No | — |
+| `orderBy` | `publishedAt \| firstSeenAt \| revisedAt \| availableAt` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `include` | `(content \| companies \| events)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  id?: string | null,
+  link?: string | null,
+  source?: {
+    domain?: string | null,
+    type?: string | null
+  } | null,
+  title?: string | null,
+  summary?: string | null,
+  language?: string | null,
+  media?: {
+    url?: string | null
+  }[] | null,
+  publishedAt?: string | null,
+  firstSeenAt?: string | null,
+  revisedAt?: string | null,
+  availableAt?: string | null,
+  countries?: string[] | null,
+  categories?: string[] | null,
+  content?: string | null,
+  sentiment?: {
+    label?: string | null,
+    confidence?: number | null
+  } | null,
+  companies?: {
+    companyId?: number | null,
+    name?: string | null,
+    isin?: string | null,
+    primaryListing?: {
+      ticker?: string | null,
+      mic?: string | null,
+      country?: string | null,
+      active?: boolean | null
+    } | null,
+    confidence?: number | null,
+    role?: string | null,
+    relevance?: number | null
+  }[] | null,
+  events?: {
+    type?: string | null,
+    direction?: string | null,
+    importance?: string | null,
+    confidence?: number | null,
+    companyIds?: number[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  returned?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Companies
+
+### get
+
+`companies.get`
+
+Retrieve one company record or revalidate a cached copy with its ETag. Each call, including a 304, costs one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.finlight.api.companies.get({ companyId: 7847 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `object \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `cacheControl` | `string \| null` | No | — |
+| `notModified` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  companyId?: number | null,
+  name?: string | null,
+  country?: string | null,
+  sector?: string | null,
+  industry?: string | null,
+  isins?: string[] | null,
+  primaryListing?: {
+    ticker?: string | null,
+    mic?: string | null,
+    country?: string | null,
+    active?: boolean | null
+  } | null,
+  listings?: {
+    ticker?: string | null,
+    mic?: string | null,
+    country?: string | null,
+    active?: boolean | null
+  }[] | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`companies.list`
+
+Resolve one ticker, name, ISIN or listing notation, or look up to ten company IDs. Each call costs one credit. Supply If-None-Match to revalidate using a previously returned weak ETag.
+
+**Risk:** `read`
+
+```ts
+await corsair.finlight.api.companies.list({ q: 'XNAS:NVDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `mic` | `string` | No | — |
+| `ids` | `number[]` | No | — |
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `notModified` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  companyId?: number | null,
+  name?: string | null,
+  country?: string | null,
+  sector?: string | null,
+  industry?: string | null,
+  isins?: string[] | null,
+  primaryListing?: {
+    ticker?: string | null,
+    mic?: string | null,
+    country?: string | null,
+    active?: boolean | null
+  } | null,
+  listings?: {
+    ticker?: string | null,
+    mic?: string | null,
+    country?: string | null,
+    active?: boolean | null
+  }[] | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sources
+
+### list
+
+`sources.list`
+
+List the source catalog in domain order. Each call costs one credit. Supply If-None-Match to revalidate using a previously returned weak ETag.
+
+**Risk:** `read`
+
+```ts
+await corsair.finlight.api.sources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifNoneMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[] \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `notModified` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  domain?: string | null,
+  name?: string | null,
+  type?: string | null,
+  isDefault?: boolean | null,
+  hasContent?: boolean | null,
+  isCustom?: boolean | null,
+  country?: string | null,
+  languages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

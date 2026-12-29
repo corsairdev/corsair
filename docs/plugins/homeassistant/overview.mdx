@@ -1,0 +1,156 @@
+---
+title: "Home Assistant plugin"
+sidebarTitle: "Overview"
+description: "Read device states and history, run actions and fire events on your Home Assistant instance."
+---
+
+Use **Home Assistant** through Corsair: one client, typed API calls.
+
+Use Home Assistant Core 2026.10 or later with the [REST API](https://contributors.home-assistant.io/core/internals/rest-api/) enabled. The default configuration includes history and logbook. Set `baseUrl` to the address reachable from Corsair, such as `https://home.example.org:8123`. Use HTTPS except on loopback. Only connect an instance you trust. Dashboard and profile links work too. If a proxy path resembles a dashboard path, enter the full API URL, for example `https://gateway.example/home/ha/api/`.
+
+**Connect with a long-lived access token.** In Home Assistant, open Profile → Security and create a long-lived access token. Choose API Key in Corsair and enter the token as `api_key` together with the instance address as `base_url`. In a local SDK app, use `homeassistant({baseUrl: process.env.HA_URL, key: process.env.HA_TOKEN})`. The token has the permissions of the user who made it.
+
+**Custom SDK [OAuth](https://contributors.home-assistant.io/core/internals/auth-api/) only.** Corsair’s standard OAuth connect link and callback require a client secret. Home Assistant uses a public client. The connect-link example below applies only to API Key. To implement your own sign-in, use `homeassistant({authType: 'oauth_2', baseUrl})` with a fixed instance. Redirect to that instance’s `/auth/authorize` with the app’s website URL as client ID, a same-origin callback, state and an S256 PKCE challenge. Verify state in your callback and call `exchangeHomeAssistantCode(baseUrl, clientId, code, verifier)` from `@corsair-dev/homeassistant`. Store `client_id` on the integration. Save `base_url`, `access_token`, `refresh_token` and `expires_at` (current Unix seconds plus `expires_in`) on the account. Keep that account bound to the issuing instance. Use a new account to switch servers.
+
+Start with `states.list` to find entity IDs and `services.list` to check action names and parameters. State edits replace attributes and can trigger automations. To change a physical device, call its service. Camera, image and media player access tokens and picture URLs are omitted from state records. No signed REST webhooks are documented.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/homeassistant better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/homeassistant better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/homeassistant better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/homeassistant better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { homeassistant } from '@corsair-dev/homeassistant';
+
+export const corsair = createCorsair({
+	plugins: [
+		homeassistant({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Home Assistant credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+homeassistant({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Custom SDK flow only. The normal connect link requires a client secret. For that link use a long-lived token with api_key instead. For custom OAuth, supply baseUrl when constructing the plugin, handle the S256 PKCE callback yourself and call exchangeHomeAssistantCode(baseUrl, clientId, code, verifier).
+
+```ts
+homeassistant({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'homeassistant',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the position of the sun**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.homeassistant.api.states.get({ entity_id: 'sun.sun' });
+```
+
+
+**Turn on the kitchen light**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.homeassistant.api.services.call({
+	domain: 'light',
+	service: 'turn_on',
+	data: { entity_id: 'light.kitchen' },
+});
+```
+
+
+See the full list on the [API](/plugins/homeassistant/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/homeassistant/api">
+    Every `homeassistant.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

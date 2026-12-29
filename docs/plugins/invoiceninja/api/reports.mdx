@@ -1,0 +1,134 @@
+---
+title: "Invoice Ninja API: Reports"
+sidebarTitle: "Reports"
+description: "Invoice Ninja API reference for Reports: 3 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFile
+
+`reports.getFile`
+
+Gets the file of a report. It fails with 409 while the report is being made: try again after a few seconds. It can be read once, within an hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.reports.getFile({ hash: '0b0f8f5e-6b0a-4b0e-9a57-0d7ae0a6b8a1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string \| number` | Yes | Id from reports.start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getRows
+
+`reports.getRows`
+
+Gets the rows of a report that was started with output rows. It fails with 409 while the report is being made: try again after a few seconds. It can be read once, within an hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.reports.getRows({ hash: '0b0f8f5e-6b0a-4b0e-9a57-0d7ae0a6b8a1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hash` | `string \| number` | Yes | Id from reports.start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[]` | Yes | — |
+| `rows` | `JsonValue[][]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  identifier: string | number,
+  display_value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`reports.start`
+
+Starts a report and gives its id. Read it with reports.getRows, or with reports.getFile when output is file. 20 reports a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.reports.start({ report: 'invoices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `activities \| ar_detail_report \| ar_summary_report \| client_balance_report \| client_contacts \| client_sales_report \| clients \| credits \| documents \| expenses \| invoice_items \| invoices \| locations \| payments \| product_sales \| products \| profitloss \| projects \| purchase_order_items \| purchase_orders \| quote_items \| quotes \| recurring_invoice_items \| recurring_invoices \| tasks \| tax_period_report \| tax_summary_report \| user_sales_report \| vendors` | Yes | Which report. ar_detail_report and ar_summary_report show who owes what |
+| `output` | `file \| rows` | No | file without it: a CSV, PDF or XLSX. rows only works for lists of records, not for the profit, tax, sales and balance reports |
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | No | all_time without it |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `report_keys` | `string[]` | No | Columns, such as invoice.number, invoice.amount or client.name. The usual ones without it |
+| `status` | `string` | No | States, comma separated, such as paid,overdue |
+| `client_id` | `string \| number` | No | Only this client, for product_sales |
+| `product_key` | `string` | No | Only this product |
+| `include_deleted` | `boolean` | No | — |
+| `is_income_billed` | `boolean` | No | profitloss: count what was billed, not what was paid. true without it |
+| `is_expense_billed` | `boolean` | No | profitloss: count all expenses, not only paid ones. true without it |
+| `include_tax` | `boolean` | No | profitloss |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+

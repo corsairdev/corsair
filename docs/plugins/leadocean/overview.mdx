@@ -1,0 +1,137 @@
+---
+title: "LeadOcean plugin"
+sidebarTitle: "Overview"
+description: "Search and enrich people and companies, check account usage, and run LeadOcean CSV exports."
+---
+
+Use **LeadOcean** through Corsair: one client, typed API calls.
+
+Store a separate key for each connected account. The key option applies only to the default tenant when the SDK confirms that no account was selected. Older SDKs require stored credentials.
+
+Use a LeadOcean API key with search and enrich scopes. Search and exports can spend one or more records per result. Use the free count operations to size a search. Start an export, poll its status, then download with the same account key.
+
+**What you get:**
+
+- 30 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/leadocean better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/leadocean better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/leadocean better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/leadocean better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { leadocean } from '@corsair-dev/leadocean';
+
+export const corsair = createCorsair({
+	plugins: [
+		leadocean(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the LeadOcean API key before the first call: `pnpm corsair setup --plugin=leadocean --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+leadocean()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'leadocean',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read account usage and plan**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leadocean.api.account.get({});
+```
+
+
+**Start a 25-row CSV export**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leadocean.api.exports.start({
+	filters: {
+		title: ['Sales'],
+		country: ['US'],
+	},
+	limit: 25,
+});
+```
+
+
+See the full list on the [API](/plugins/leadocean/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/leadocean/api">
+    Every `leadocean.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

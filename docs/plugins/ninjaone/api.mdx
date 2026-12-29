@@ -1,0 +1,1020 @@
+---
+title: "NinjaOne API reference"
+sidebarTitle: "API"
+description: "API reference for the NinjaOne plugin in Corsair: every `ninjaone.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activities
+
+### list
+
+`activities.list`
+
+List activity metadata, ordered newest first, with time and activity ID filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.activities.list({ pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | Return activities recorded prior to specified date |
+| `after` | `string` | No | Return activities recorded after to specified date |
+| `olderThan` | `number` | No | Return activities recorded that are newer than specified activity ID |
+| `newerThan` | `number` | No | Return activities recorded that are older than specified activity ID |
+| `type` | `string` | No | Return activities of type |
+| `status` | `string` | No | Return activities with status(es) |
+| `pageSize` | `number` | No | Limit number of activities to return |
+| `startTime` | `string` | No | Start timestamp (ISO-8601) |
+| `endTime` | `string` | No | End timestamp (ISO-8601) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  lastActivityId?: number | null,
+  activities?: {
+    id?: number | null,
+    activityTime?: number | null,
+    deviceId?: number | null,
+    severity?: string | null,
+    priority?: string | null,
+    seriesUid?: string | null,
+    activityType?: string | null,
+    statusCode?: string | null,
+    activityResult?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForDevice
+
+`activities.listForDevice`
+
+List activity metadata for one device with time or activity ID filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.activities.listForDevice({ id: 1, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+| `olderThan` | `number` | No | Return activities recorded that are newer than specified activity ID |
+| `newerThan` | `number` | No | Return activities recorded that are older than specified activity ID |
+| `status` | `string` | No | Return activities with status(es) |
+| `pageSize` | `number` | No | Limit number of activities to return |
+| `startTime` | `string` | No | Start time for filtering activities (ISO-8601 format) |
+| `endTime` | `string` | No | End time for filtering activities (ISO-8601 format) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  lastActivityId?: number | null,
+  activities?: {
+    id?: number | null,
+    activityTime?: number | null,
+    deviceId?: number | null,
+    severity?: string | null,
+    priority?: string | null,
+    seriesUid?: string | null,
+    activityType?: string | null,
+    statusCode?: string | null,
+    activityResult?: string | null
+  }[] | null,
+  lastNodeActivityId?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Alerts
+
+### list
+
+`alerts.list`
+
+List active alert metadata for the current NinjaOne account.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.alerts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceType` | `string` | No | Alert Source filter |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  uid?: string | null,
+  deviceId?: number | null,
+  createTime?: number | null,
+  updateTime?: number | null,
+  sourceType?: string | null,
+  priority?: string | null,
+  severity?: string | null,
+  conditionHealthStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForDevice
+
+`alerts.listForDevice`
+
+List active alert classifications and times for a specified device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.alerts.listForDevice({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  uid?: string | null,
+  deviceId?: number | null,
+  createTime?: number | null,
+  updateTime?: number | null,
+  sourceType?: string | null,
+  priority?: string | null,
+  severity?: string | null,
+  conditionHealthStatus?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Devices
+
+### get
+
+`devices.get`
+
+Read the inventory and policy identifiers of one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.devices.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  uid?: string | null,
+  organizationId?: number | null,
+  locationId?: number | null,
+  nodeClass?: string | null,
+  nodeRoleId?: number | null,
+  policyId?: number | null,
+  approvalStatus?: string | null,
+  offline?: boolean | null,
+  displayName?: string | null,
+  systemName?: string | null,
+  created?: number | null,
+  lastContact?: number | null,
+  lastUpdate?: number | null,
+  tags?: string[] | null,
+  deviceType?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`devices.list`
+
+List managed device metadata, with after and pageSize for cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.devices.list({ pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Limit number of devices to return |
+| `after` | `number` | No | Last Node ID from previous page |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  uid?: string | null,
+  organizationId?: number | null,
+  locationId?: number | null,
+  nodeClass?: string | null,
+  nodeRoleId?: number | null,
+  policyId?: number | null,
+  approvalStatus?: string | null,
+  offline?: boolean | null,
+  displayName?: string | null,
+  systemName?: string | null,
+  created?: number | null,
+  lastContact?: number | null,
+  lastUpdate?: number | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForOrganization
+
+`devices.listForOrganization`
+
+List device inventory for one organization, with optional page size and cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.devices.listForOrganization({ id: 1, pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Organization identifier |
+| `pageSize` | `number` | No | Limit number of devices to return |
+| `after` | `number` | No | Last Node ID from previous page |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  uid?: string | null,
+  organizationId?: number | null,
+  locationId?: number | null,
+  nodeClass?: string | null,
+  nodeRoleId?: number | null,
+  policyId?: number | null,
+  approvalStatus?: string | null,
+  offline?: boolean | null,
+  displayName?: string | null,
+  systemName?: string | null,
+  created?: number | null,
+  lastContact?: number | null,
+  lastUpdate?: number | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`devices.rename`
+
+Change a managed device display name through the inventory record.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninjaone.api.devices.rename({ id: 1, displayName: 'Seattle Workstation 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+| `displayName` | `string` | Yes | Display name (User assigned) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+## Inventory
+
+### listDisks
+
+`inventory.listDisks`
+
+Read physical disk models, capacity and health for one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.inventory.listDisks({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  bytesPerSector?: number | null,
+  description?: string | null,
+  interfaceType?: string | null,
+  manufacturer?: string | null,
+  mediaType?: string | null,
+  model?: string | null,
+  name?: string | null,
+  partitionCount?: number | null,
+  size?: number | null,
+  smartCapable?: boolean | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listProcessors
+
+`inventory.listProcessors`
+
+Read model, architecture, clock speed and core counts for one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.inventory.listProcessors({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  architecture?: string | null,
+  maxClockSpeed?: number | null,
+  clockSpeed?: number | null,
+  name?: string | null,
+  numCores?: number | null,
+  numLogicalCores?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSoftware
+
+`inventory.listSoftware`
+
+List installed software versions, publishers and installation dates for one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.inventory.listSoftware({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  installDate?: string | null,
+  name?: string | null,
+  publisher?: string | null,
+  size?: number | null,
+  version?: string | null,
+  productCode?: string | null,
+  isSystemComponent?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVolumes
+
+`inventory.listVolumes`
+
+Read volume labels, capacity, filesystem and encryption status.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.inventory.listVolumes({ id: 1, include: 'bl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+| `include` | `bl` | No | Include BitLocker status for supported volumes. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  driveLetter?: string | null,
+  label?: string | null,
+  deviceType?: string | null,
+  fileSystem?: string | null,
+  autoMount?: boolean | null,
+  compressed?: boolean | null,
+  capacity?: number | null,
+  freeSpace?: number | null,
+  bitLockerStatus?: {
+    conversionStatus?: string | null,
+    encryptionMethod?: string | null,
+    protectionStatus?: string | null,
+    lockStatus?: string | null,
+    initializedForProtection?: boolean | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Locations
+
+### create
+
+`locations.create`
+
+Add a named location to one organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninjaone.api.locations.create({ id: 1, name: 'Seattle Office' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | Location name |
+| `description` | `string` | No | Description |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  description?: string | null,
+  id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`locations.list`
+
+List location names and organization IDs across this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.locations.list({ pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Limit number of locations to return |
+| `after` | `number` | No | Last Location Identifier from previous page |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  description?: string | null,
+  id?: number | null,
+  organizationId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForOrganization
+
+`locations.listForOrganization`
+
+List location display metadata within one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.locations.listForOrganization({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Organization identifier |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  description?: string | null,
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Read an organization record with location and policy identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.organizations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Organization identifier |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  description?: string | null,
+  nodeApprovalMode?: string | null,
+  id?: number | null,
+  locations?: {
+    name?: string | null,
+    description?: string | null,
+    id?: number | null
+  }[] | null,
+  policies?: {
+    nodeRoleId?: number | null,
+    policyId?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`organizations.list`
+
+List managed organizations. Use the last ID as after for the next batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.organizations.list({ pageSize: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Limit number of organizations to return |
+| `after` | `number` | No | Last Organization Identifier from previous page |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  name?: string | null,
+  description?: string | null,
+  nodeApprovalMode?: string | null,
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`organizations.update`
+
+Update an organization name and optional description.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninjaone.api.organizations.update({ id: 1, name: 'Seattle Office' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Organization identifier |
+| `name` | `string` | Yes | Organization full name |
+| `description` | `string` | No | Organization Description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+
+
+
+---
+
+## Patches
+
+### listOperatingSystem
+
+`patches.listOperatingSystem`
+
+List operating-system patch severity, status and version details for one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.patches.listOperatingSystem({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+| `status` | `string` | No | Patch Status filter |
+| `type` | `string` | No | Patch Type filter |
+| `severity` | `string` | No | Patch Severity filter |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  severity?: string | null,
+  status?: string | null,
+  type?: string | null,
+  installedAt?: number | null,
+  releaseDate?: number | null,
+  version?: string | null,
+  os?: string | null,
+  rebootRequired?: string | null,
+  kbNumber?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSoftware
+
+`patches.listSoftware`
+
+List software patch status and release metadata for one device.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.patches.listSoftware({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Device identifier |
+| `status` | `string` | No | Patch Status filter |
+| `type` | `string` | No | Patch Type filter |
+| `impact` | `string` | No | Patch Impact filter |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  productIdentifier?: string | null,
+  title?: string | null,
+  impact?: string | null,
+  status?: string | null,
+  type?: string | null,
+  installedAt?: number | null,
+  releaseDate?: number | null | null,
+  version?: string | null | null,
+  architecture?: string | null | null,
+  os?: string | null | null,
+  vendor?: string | null | null,
+  rebootRequired?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Policies
+
+### list
+
+`policies.list`
+
+List the names and policy IDs associated with each device class.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninjaone.api.policies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: number | null,
+  parentPolicyId?: number | null,
+  name?: string | null,
+  description?: string | null,
+  nodeClass?: string | null,
+  updated?: number | null,
+  nodeClassDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

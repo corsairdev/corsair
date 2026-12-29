@@ -1,0 +1,375 @@
+displayName: Hetzner Cloud
+domain: hetzner.com
+description: "Manage servers, volumes, networks, firewalls, load balancers, IP addresses and DNS zones in a Hetzner Cloud project."
+category: cloud
+readmeAuthLine: "Create a token under Security → API tokens in your Hetzner Cloud project."
+recommendedAuth: api_key
+connect:
+  fields: {"api_key": {"required": true, "label": "Project API token", "placeholder": "Create a token under Security → API tokens in your Hetzner Cloud project"}}
+  check: {"op": "servers.list", "args": {"page": 1, "per_page": 1}}
+overviewNote: |
+  Create a token under Security → API tokens in your Hetzner Cloud project. Connect lists servers in the project. Start with read access for inventory. Set page and per_page to advance through results. Use the returned action ID to follow a change. Server creation and disk changes can incur charges or interrupt service. Creation and rebuild may return a generated root password once. Save it immediately.
+
+  See the [Hetzner Cloud API reference](https://docs.hetzner.cloud/cloud.spec.json).
+examples:
+  read:
+    path: servers.list
+    title: "List Servers."
+    args: {"page": 1, "per_page": 1}
+apiExamples:
+  certificates.createManaged:
+    args: {"body": {"name": "my website cert", "type": "managed", "domain_names": ["example.com", "webmail.example.com", "www.example.com"]}}
+  networks.createWithRoutes:
+    args: {"body": {"name": "routed", "ip_range": "10.0.0.0/16", "routes": [{"destination": "10.1.0.0/16", "gateway": "10.0.0.2"}]}}
+  actions.list:
+    args: {"id": [1]}
+  actions.get:
+    args: {"id": 1}
+  certificates.list:
+    args: {"page": 1, "per_page": 1}
+  certificates.listActions:
+    args: {"page": 1, "per_page": 1}
+  certificates.getAction:
+    args: {"id": 1}
+  certificates.get:
+    args: {"id": 1}
+  certificates.update:
+    args: {"id": 1, "body": {}}
+  certificates.delete:
+    args: {"id": 1}
+  certificates.listActionsForCertificate:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  certificates.retry:
+    args: {"id": 1}
+  firewalls.list:
+    args: {"page": 1, "per_page": 1}
+  firewalls.create:
+    args: {"body": {"name": "example"}}
+  firewalls.listActions:
+    args: {"page": 1, "per_page": 1}
+  firewalls.getAction:
+    args: {"id": 1}
+  firewalls.get:
+    args: {"id": 1}
+  firewalls.update:
+    args: {"id": 1, "body": {}}
+  firewalls.delete:
+    args: {"id": 1}
+  firewalls.listActionsForFirewall:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  firewalls.applyToResources:
+    args: {"id": 1, "body": {"apply_to": [{"type": "server","server":{"id":123}}]}}
+  firewalls.removeFromResources:
+    args: {"id": 1, "body": {"remove_from": [{"type": "server","server":{"id":123}}]}}
+  firewalls.setRules:
+    args: {"id": 1, "body": {"rules": [{"direction": "in", "protocol": "tcp", "port": "443", "source_ips": ["0.0.0.0/0", "::/0"]}]}}
+  floatingIps.list:
+    args: {"page": 1, "per_page": 1}
+  floatingIps.create:
+    args: {"body": {"type": "ipv4", "home_location": "fsn1"}}
+  floatingIps.listActions:
+    args: {"page": 1, "per_page": 1}
+  floatingIps.getAction:
+    args: {"id": 1}
+  floatingIps.get:
+    args: {"id": 1}
+  floatingIps.update:
+    args: {"id": 1, "body": {}}
+  floatingIps.delete:
+    args: {"id": 1}
+  floatingIps.listActionsForIp:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  floatingIps.assign:
+    args: {"id": 1, "body": {"server": 1}}
+  floatingIps.changeDnsPtr:
+    args: {"id": 1, "body": {"ip": "192.0.2.1", "dns_ptr": "server.example.org"}}
+  floatingIps.changeProtection:
+    args: {"id": 1, "body": {"delete": false}}
+  floatingIps.unassign:
+    args: {"id": 1}
+  images.list:
+    args: {"page": 1, "per_page": 1}
+  images.listActions:
+    args: {"page": 1, "per_page": 1}
+  images.getAction:
+    args: {"id": 1}
+  images.get:
+    args: {"id": 1}
+  images.update:
+    args: {"id": 1, "body": {}}
+  images.delete:
+    args: {"id": 1}
+  images.listActionsForImage:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  images.changeProtection:
+    args: {"id": 1, "body": {}}
+  isos.list:
+    args: {"page": 1, "per_page": 1}
+  isos.get:
+    args: {"id": 1}
+  loadBalancerTypes.list:
+    args: {"page": 1, "per_page": 1}
+  loadBalancerTypes.get:
+    args: {"id": 1}
+  loadBalancers.list:
+    args: {"page": 1, "per_page": 1}
+  loadBalancers.create:
+    args: {"body": {"name": "example", "load_balancer_type": "example"}}
+  loadBalancers.listActions:
+    args: {"page": 1, "per_page": 1}
+  loadBalancers.getAction:
+    args: {"id": 1}
+  loadBalancers.get:
+    args: {"id": 1}
+  loadBalancers.update:
+    args: {"id": 1, "body": {}}
+  loadBalancers.delete:
+    args: {"id": 1}
+  loadBalancers.listActionsForBalancer:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  loadBalancers.addService:
+    args: {"id": 1, "body": {"protocol": "tcp", "listen_port": 1, "destination_port": 1, "proxyprotocol": false, "health_check": {"protocol": "tcp", "port": 1, "interval": 3, "timeout": 1, "retries": 1}}}
+  loadBalancers.addTarget:
+    args: {"id": 1, "body": {"type": "server", "server": {"id": 80}}}
+  loadBalancers.attachToNetwork:
+    args: {"id": 1, "body": {"network": 1}}
+  loadBalancers.changeAlgorithm:
+    args: {"id": 1, "body": {"type": "round_robin"}}
+  loadBalancers.changeDnsPtr:
+    args: {"id": 1, "body": {"ip": "192.0.2.1", "dns_ptr": "server.example.org"}}
+  loadBalancers.changeProtection:
+    args: {"id": 1, "body": {}}
+  loadBalancers.changeType:
+    args: {"id": 1, "body": {"load_balancer_type": "example"}}
+  loadBalancers.deleteService:
+    args: {"id": 1, "body": {"listen_port": 1}}
+  loadBalancers.detachFromNetwork:
+    args: {"id": 1, "body": {"network": 1}}
+  loadBalancers.disablePublicInterface:
+    args: {"id": 1}
+  loadBalancers.enablePublicInterface:
+    args: {"id": 1}
+  loadBalancers.removeTarget:
+    args: {"id": 1, "body": {"type": "server", "server": {"id": 80}}}
+  loadBalancers.updateService:
+    args: {"id": 1, "body": {"listen_port": 1}}
+  loadBalancers.getMetrics:
+    args: {"id": 1, "type": ["open_connections"], "start":"2026-05-01T00:00:00Z","end":"2026-05-01T01:00:00Z"}
+  locations.list:
+    args: {"page": 1, "per_page": 1}
+  locations.get:
+    args: {"id": 1}
+  networks.list:
+    args: {"page": 1, "per_page": 1}
+  networks.create:
+    args: {"body": {"name": "internal", "ip_range": "10.0.0.0/16"}}
+  networks.listActions:
+    args: {"page": 1, "per_page": 1}
+  networks.getAction:
+    args: {"id": 1}
+  networks.get:
+    args: {"id": 1}
+  networks.update:
+    args: {"id": 1, "body": {}}
+  networks.delete:
+    args: {"id": 1}
+  networks.listActionsForNetwork:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  networks.addRoute:
+    args: {"id": 1, "body": {"destination": "10.1.0.0/16", "gateway": "10.0.0.2"}}
+  networks.addSubnet:
+    args: {"id": 1, "body": {"type": "cloud", "network_zone": "example"}}
+  networks.changeIpRange:
+    args: {"id": 1, "body": {"ip_range":"10.0.0.0/16"}}
+  networks.changeProtection:
+    args: {"id": 1, "body": {}}
+  networks.deleteRoute:
+    args: {"id": 1, "body": {"destination": "10.1.0.0/16", "gateway": "10.0.0.2"}}
+  networks.deleteSubnet:
+    args: {"id": 1, "body": {"ip_range":"10.0.0.0/16"}}
+  networks.listMembers:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  placementGroups.list:
+    args: {"page": 1, "per_page": 1}
+  placementGroups.create:
+    args: {"body": {"name": "example", "type": "spread"}}
+  placementGroups.get:
+    args: {"id": 1}
+  placementGroups.update:
+    args: {"id": 1, "body": {}}
+  placementGroups.delete:
+    args: {"id": 1}
+  pricing.get:
+    args: {}
+  primaryIps.list:
+    args: {"page": 1, "per_page": 1}
+  primaryIps.create:
+    args: {"body": {"name": "example", "type": "ipv4", "location": "fsn1"}}
+  primaryIps.listActions:
+    args: {"page": 1, "per_page": 1}
+  primaryIps.getAction:
+    args: {"id": 1}
+  primaryIps.listActionsForIp:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  primaryIps.get:
+    args: {"id": 1}
+  primaryIps.update:
+    args: {"id": 1, "body": {}}
+  primaryIps.delete:
+    args: {"id": 1}
+  primaryIps.assign:
+    args: {"id": 1, "body": {"assignee_type": "server", "assignee_id": 1}}
+  primaryIps.changeDnsPtr:
+    args: {"id": 1, "body": {"ip": "192.0.2.1", "dns_ptr": "server.example.org"}}
+  primaryIps.changeProtection:
+    args: {"id": 1, "body": {"delete": false}}
+  primaryIps.unassign:
+    args: {"id": 1}
+  serverTypes.list:
+    args: {"page": 1, "per_page": 1}
+  serverTypes.get:
+    args: {"id": 1}
+  servers.list:
+    args: {"page": 1, "per_page": 1}
+  servers.create:
+    args: {"body": {"name": "web-1", "server_type": "cx23", "image": "ubuntu-24.04", "location": "fsn1"}}
+  servers.listActions:
+    args: {"page": 1, "per_page": 1}
+  servers.getAction:
+    args: {"id": 1}
+  servers.get:
+    args: {"id": 1}
+  servers.update:
+    args: {"id": 1, "body": {}}
+  servers.delete:
+    args: {"id": 1}
+  servers.listActionsForServer:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  servers.addToPlacementGroup:
+    args: {"id": 1, "body": {"placement_group": 1}}
+  servers.attachIso:
+    args: {"id": 1, "body": {"iso": "example"}}
+  servers.attachToNetwork:
+    args: {"id": 1, "body": {"network": 1}}
+  servers.changeAliasIps:
+    args: {"id": 1, "body": {"network": 1, "alias_ips": ["10.0.0.42"]}}
+  servers.changeDnsPtr:
+    args: {"id": 1, "body": {"ip": "192.0.2.1", "dns_ptr": "server.example.org"}}
+  servers.changeProtection:
+    args: {"id": 1, "body": {}}
+  servers.changeType:
+    args: {"id": 1, "body": {"upgrade_disk": false, "server_type": "example"}}
+  servers.createImage:
+    args: {"id": 1, "body": {}}
+  servers.detachFromNetwork:
+    args: {"id": 1, "body": {"network": 1}}
+  servers.detachIso:
+    args: {"id": 1}
+  servers.disableBackup:
+    args: {"id": 1}
+  servers.disableRescue:
+    args: {"id": 1}
+  servers.enableBackup:
+    args: {"id": 1}
+  servers.powerOff:
+    args: {"id": 1}
+  servers.powerOn:
+    args: {"id": 1}
+  servers.reboot:
+    args: {"id": 1}
+  servers.rebuild:
+    args: {"id": 1, "body": {"image": "example"}}
+  servers.removeFromPlacementGroup:
+    args: {"id": 1}
+  servers.reset:
+    args: {"id": 1}
+  servers.shutDown:
+    args: {"id": 1}
+  servers.getMetrics:
+    args: {"id": 1, "type": ["cpu"], "start":"2026-05-01T00:00:00Z","end":"2026-05-01T01:00:00Z"}
+  sshKeys.list:
+    args: {"page": 1, "per_page": 1}
+  sshKeys.create:
+    args: {"body": {"name": "example", "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGxX3oOmKLC53i9QcZPlJSxJSEirsghx3KQJXu7CJITa user@example.org"}}
+  sshKeys.get:
+    args: {"id": 1}
+  sshKeys.update:
+    args: {"id": 1, "body": {"name": "deployment", "labels": {"environment": "production"}}}
+  sshKeys.delete:
+    args: {"id": 1}
+  volumes.list:
+    args: {"page": 1, "per_page": 1}
+  volumes.create:
+    args: {"body": {"size": 10, "name": "example", "location": "fsn1"}}
+  volumes.listActions:
+    args: {"page": 1, "per_page": 1}
+  volumes.getAction:
+    args: {"id": 1}
+  volumes.get:
+    args: {"id": 1}
+  volumes.update:
+    args: {"id": 1, "body": {}}
+  volumes.delete:
+    args: {"id": 1}
+  volumes.listActionsForVolume:
+    args: {"id": 1, "page": 1, "per_page": 1}
+  volumes.attach:
+    args: {"id": 1, "body": {"assignee": {"id": 42, "type": "server"}}}
+  volumes.changeProtection:
+    args: {"id": 1, "body": {}}
+  volumes.detach:
+    args: {"id": 1}
+  volumes.resize:
+    args: {"id": 1, "body": {"size": 20}}
+  zones.list:
+    args: {"page": 1, "per_page": 1}
+  zones.create:
+    args: {"body": {"name": "example", "mode": "primary"}}
+  zones.get:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef"}
+  zones.update:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  zones.delete:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef"}
+  zones.getZoneFile:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef"}
+  zones.listActions:
+    args: {"page": 1, "per_page": 1}
+  zones.getAction:
+    args: {"id": 1}
+  zones.listActionsForZone:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  zones.changePrimaryNameservers:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "body": {"primary_nameservers": [{"address": "192.0.2.53"}]}}
+  zones.changeProtection:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "body": {}}
+  zones.changeTtl:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "body": {"ttl": 60}}
+  zones.importZoneFile:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "body": {"zonefile": "example"}}
+  zones.listRrsets:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "page": 1, "per_page": 1}
+  zones.createRrset:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "body": {"name": "example", "type": "A", "records": [{"value": "192.0.2.2"}]}}
+  zones.getRrset:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A"}
+  zones.updateRrset:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"labels": {"service": "website"}}}
+  zones.deleteRrset:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A"}
+  zones.changeRrsetProtection:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"change": false}}
+  zones.changeRrsetTtl:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"ttl": 60}}
+  zones.setRrsetRecords:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"records": [{"value": "192.0.2.2"}]}}
+  zones.addRrsetRecords:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"records": [{"value": "192.0.2.2"}]}}
+  zones.removeRrsetRecords:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"records": [{"value": "192.0.2.2"}]}}
+  zones.updateRrsetRecords:
+    args: {"id_or_name": "01234567-89ab-4cde-8123-456789abcdef", "rr_name": "example", "rr_type": "A", "body": {"records": [{"value": "192.0.2.2", "comment": "example"}]}}
+
+apiNotes:
+  volumes.resize: |
+    Choose a size larger than the volume's current size. This operation cannot shrink a volume.

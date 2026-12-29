@@ -1,0 +1,132 @@
+---
+title: "Voyage plugin"
+sidebarTitle: "Overview"
+description: "Embed text and rerank documents with Voyage, billed per call."
+---
+
+Use **Voyage** through Corsair: one client, typed API calls.
+
+Create a key at https://dash.voyageai.com and pass it as `key`. It is sent as `Authorization: Bearer`.
+
+With `authType: 'managed_pricing'`, calls run on Corsair's Voyage key and are billed in Corsair credits. Do not pass `key` with managed pricing.
+
+`embed.create` posts to `https://api.voyageai.com/v1/embeddings`. `rerank.create` posts to `https://api.voyageai.com/v1/rerank` and returns the ranked documents' indexes and scores: every document, or the best `top_k` when it is set. Both report the tokens Voyage counted as `tokens`.
+
+With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include embedding inputs, rerank queries and documents. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result. What Voyage itself keeps, including whether it may use inputs for training, follows the data settings of the account that owns the key.
+
+**What you get:**
+
+- 2 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/voyage better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/voyage better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/voyage better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/voyage better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { voyage } from '@corsair-dev/voyage';
+
+export const corsair = createCorsair({
+	plugins: [
+		voyage(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Voyage API key before the first call: `pnpm corsair setup --plugin=voyage --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+voyage()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'voyage',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Embed a sentence**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.voyage.api.embed.create({ model: 'voyage-4', input: 'hello', input_type: 'document' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/voyage/api) reference._
+
+
+See the full list on the [API](/plugins/voyage/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/voyage/api">
+    Every `voyage.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

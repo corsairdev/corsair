@@ -1,0 +1,119 @@
+---
+title: "TrackingMore plugin"
+sidebarTitle: "Overview"
+description: "Detect couriers, register shipments, track deliveries and look up air waybills in TrackingMore."
+---
+
+Use **TrackingMore** through Corsair: one client, typed API calls.
+
+Use a v4 API key. Start with couriers.list, then create a tracking with a courier code. Use pages_amount for the page number and items_amount for page size. Each new courier and tracking number pair costs one credit. Air waybill creation costs 50 credits. Check batch errors individually before retrying. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+
+**What you get:**
+
+- 11 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/trackingmore better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/trackingmore better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/trackingmore better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/trackingmore better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { trackingmore } from '@corsair-dev/trackingmore';
+
+export const corsair = createCorsair({
+	plugins: [
+		trackingmore(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `trackingmore({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'trackingmore',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List supported couriers and required tracking fields**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trackingmore.api.couriers.list({});
+```
+
+
+**Start tracking a package**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trackingmore.api.trackings.create({
+	body: { tracking_number: '9400111899562537624656', courier_code: 'usps' },
+});
+```
+
+
+See the full list on the [API](/plugins/trackingmore/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/trackingmore/api">
+    Every `trackingmore.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

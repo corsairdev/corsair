@@ -1,0 +1,136 @@
+---
+title: "Trestle plugin"
+sidebarTitle: "Overview"
+description: "Validate contact details, look up phones and addresses, and check usage with Trestle."
+---
+
+Use **Trestle** through Corsair: one client, typed API calls.
+
+Store a separate key for each connected account. The key option applies only to the default tenant when the SDK confirms that no account was selected. Older SDKs require stored credentials.
+
+Use an API key from the Trestle Developer Portal. Some products need vendor approval. Usage runs on the platform API host and is free. Decision Signals supports its documented sandbox input. Report phone feedback only for calls with a known outcome.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/trestleiq better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/trestleiq better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/trestleiq better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/trestleiq better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { trestleiq } from '@corsair-dev/trestleiq';
+
+export const corsair = createCorsair({
+	plugins: [
+		trestleiq(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Trestle API key before the first call: `pnpm corsair setup --plugin=trestleiq --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+trestleiq()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'trestleiq',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check your API key status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trestleiq.api.usage.getKeyDetails({});
+```
+
+
+**Report a call outcome**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.trestleiq.api.phones.submitFeedback({
+	response_id: 'T_b5d031b8-e8a3-4eef-8fa8-d87d3b7e386f',
+	phone: '+12025550120',
+	phone_status: 'Connected',
+	phone_right_party_contact: true,
+});
+```
+
+
+See the full list on the [API](/plugins/trestleiq/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/trestleiq/api">
+    Every `trestleiq.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

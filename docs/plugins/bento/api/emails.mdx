@@ -1,0 +1,207 @@
+---
+title: "Bento API: Emails"
+sidebarTitle: "Emails"
+description: "Bento API reference for Emails: 3 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## render
+
+`emails.render`
+
+Show how an email will look, without sending it. valid and errors say whether it can be sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.emails.render({ template_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string \| number` | No | — |
+| `broadcast_id` | `string \| number` | No | — |
+| `subject` | `string` | No | — |
+| `html` | `string` | No | — |
+| `preview_text` | `string` | No | — |
+| `email` | `string` | No | — |
+| `type` | `plain \| raw` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    rendered?: {
+      subject?: string | number | null,
+      preview_text?: string | number | null,
+      html?: string | number | null,
+      text?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    } | null,
+    warnings?: JsonValue[] | null,
+    valid?: boolean | number | string | null,
+    errors?: {
+      field?: string | number | null,
+      line?: number | string | null,
+      message?: string | number | null
+    }[] | null,
+    rendered_as?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send up to 60 emails, each to one person. The reply counts what was accepted. Bento may still drop an email to someone who unsubscribed or bounced: see delivery.listEvents.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.emails.send({
+	emails: [{
+		to: 'ann@example.org',
+		from: 'shop@example.com',
+		subject: 'Your receipt',
+		html_body: '<p>Hello {{ order_id }}</p>',
+		transactional: true,
+		personalizations: { order_id: 'A-1042' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  to: string,
+  from: string,
+  subject: string,
+  html_body?: string,
+  text_body?: string,
+  layout_id?: string,
+  cc?: string,
+  reply_to?: string,
+  transactional?: boolean,
+  personalizations?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `number \| string` | Yes | — |
+| `failed` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## sendTest
+
+`emails.sendTest`
+
+Send a test of an email to 1 to 5 addresses of the team or of a sending domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bento.api.emails.sendTest({
+	to: ['ann@example.com'],
+	template_id: 123,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string \| number` | No | — |
+| `broadcast_id` | `string \| number` | No | — |
+| `subject` | `string` | No | — |
+| `html` | `string` | No | — |
+| `preview_text` | `string` | No | — |
+| `email` | `string` | No | — |
+| `type` | `plain \| raw` | No | — |
+| `to` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    rendered?: {
+      subject?: string | number | null,
+      preview_text?: string | number | null,
+      html?: string | number | null,
+      text?: string | number | null,
+      from?: string | number | null,
+      to?: string | number | null
+    } | null,
+    warnings?: JsonValue[] | null,
+    status?: string | number | null,
+    deliveries?: {
+      to?: string | number | null,
+      status?: string | number | null,
+      job_id?: string | number | null,
+      queued_at?: string | number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

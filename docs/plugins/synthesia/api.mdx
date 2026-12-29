@@ -1,0 +1,359 @@
+---
+title: "Synthesia API reference"
+sidebarTitle: "API"
+description: "API reference for the Synthesia plugin in Corsair: every `synthesia.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Templates
+
+### get
+
+`templates.get`
+
+Read template variables before rendering.
+
+**Risk:** `read`
+
+```ts
+await corsair.synthesia.api.templates.get({ id: '729d75e6-16ef-4d2d-9877-1ca32148c576' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number` | No | — |
+| `lastUpdatedAt` | `number` | No | — |
+| `duration` | `string \| null` | No | — |
+| `visibility` | `private \| public` | No | — |
+| `test` | `boolean` | No | — |
+| `variables` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  name?: string,
+  type?: string,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`templates.list`
+
+List workspace or stock templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.synthesia.api.templates.list({ limit: 2, source: 'workspace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `source` | `workspace \| synthesia` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+| `nextOffset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  createdAt?: number,
+  lastUpdatedAt?: number,
+  duration?: string | null,
+  visibility?: private | public,
+  test?: boolean,
+  variables?: {
+    name?: string,
+    type?: string,
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### create
+
+`videos.create`
+
+Submit scripted scenes for rendering. Production renders spend credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.synthesia.api.videos.create({
+	input: [{ avatar: 'anna_costume1_cameraA', background: 'green_screen', scriptText: 'Welcome aboard.' }],
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `callbackId` | `string` | No | — |
+| `folderId` | `string` | No | — |
+| `visibility` | `private \| public` | No | — |
+| `aspectRatio` | `16:9 \| 9:16 \| 1:1 \| 4:5 \| 5:4` | No | — |
+| `input` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  avatar: string,
+  background: string,
+  scriptText: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number` | No | — |
+| `lastUpdatedAt` | `number` | No | — |
+| `duration` | `string \| null` | No | — |
+| `visibility` | `private \| public` | No | — |
+| `test` | `boolean` | No | — |
+| `status` | `string` | Yes | — |
+| `callbackId` | `string \| null` | No | — |
+
+
+
+---
+
+### createFromTemplate
+
+`videos.createFromTemplate`
+
+Submit a template render that can spend credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.synthesia.api.videos.createFromTemplate({
+	templateId: '729d75e6-16ef-4d2d-9877-1ca32148c576',
+	templateData: { title: 'Welcome' },
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `callbackId` | `string` | No | — |
+| `folderId` | `string` | No | — |
+| `visibility` | `private \| public` | No | — |
+| `templateId` | `string` | Yes | — |
+| `templateData` | `Record<string, string>` | Yes | — |
+| `brandKitId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number` | No | — |
+| `lastUpdatedAt` | `number` | No | — |
+| `duration` | `string \| null` | No | — |
+| `visibility` | `private \| public` | No | — |
+| `test` | `boolean` | No | — |
+| `status` | `string` | Yes | — |
+| `callbackId` | `string \| null` | No | — |
+
+
+
+---
+
+### downloadLink
+
+`videos.downloadLink`
+
+Reveal a temporary download link for a completed video.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.synthesia.api.videos.downloadLink({ id: '729d75e6-16ef-4d2d-9877-1ca32148c576' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `complete` | Yes | — |
+| `download` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`videos.get`
+
+Poll one render and optionally include rejected videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.synthesia.api.videos.get({ id: '729d75e6-16ef-4d2d-9877-1ca32148c576', includeRejected: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `includeRejected` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `number` | No | — |
+| `lastUpdatedAt` | `number` | No | — |
+| `duration` | `string \| null` | No | — |
+| `visibility` | `private \| public` | No | — |
+| `test` | `boolean` | No | — |
+| `status` | `string` | Yes | — |
+| `callbackId` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`videos.list`
+
+List videos by offset and source.
+
+**Risk:** `read`
+
+```ts
+await corsair.synthesia.api.videos.list({ limit: 5, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `source` | `workspace \| shared_with_me \| my_videos` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `videos` | `object[]` | Yes | — |
+| `nextOffset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="videos full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  createdAt?: number,
+  lastUpdatedAt?: number,
+  duration?: string | null,
+  visibility?: private | public,
+  test?: boolean,
+  status: string,
+  callbackId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

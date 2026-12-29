@@ -5,11 +5,13 @@
   "npmPackageName": "@corsair-dev/turso",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
   "counts": {
     "api": 3,
     "webhooks": 0,
     "db": 1
   },
+  "category": "databases",
   "auth": [
     {
       "authType": "api_key",
@@ -17,6 +19,11 @@
       "accountFields": ["api_key", "webhook_signature", "database_token"]
     }
   ],
+  "connect": {
+    "check": {
+      "op": "tokens.validate"
+    }
+  },
   "api": [
     {
       "path": "turso.api.changes.listen",
@@ -46,21 +53,21 @@
           },
           {
             "key": "maxEvents",
-            "optional": false,
+            "optional": true,
             "type": "number",
-            "description": "Stop after this many events have been received"
+            "description": "Stop after this many events have been received. Defaults to 10."
           },
           {
             "key": "timeoutMs",
-            "optional": false,
+            "optional": true,
             "type": "number",
-            "description": "Stop listening after this many milliseconds"
+            "description": "Stop listening after this many milliseconds. Defaults to 15000."
           }
         ]
       },
       "output": {
         "kind": "inline",
-        "type": "{ mode: stream, table: string, action: insert | update | delete, events: { table: string, action: insert | update | delete, receivedAt: string, data?: {} }[], stoppedBy: max_events | timeout | stream_closed } | { mode: health_check, table: string, action: insert | update | delete, listenAvailable: false, reason: string, databaseReachable: boolean }"
+        "type": "{ mode: stream, table: string, action: insert | update | delete, events: { table: string, action: insert | update | delete, receivedAt: string, data?: Record<string, any> }[], stoppedBy: max_events | timeout | stream_closed } | { mode: health_check, table: string, action: insert | update | delete, listenAvailable: false, reason: string, databaseReachable: boolean }"
       }
     },
     {
@@ -130,6 +137,11 @@
         },
         {
           "field": "table",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "action",
           "type": "string",
           "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
         },

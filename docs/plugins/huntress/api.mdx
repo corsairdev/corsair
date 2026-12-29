@@ -1,0 +1,1539 @@
+---
+title: "Huntress API reference"
+sidebarTitle: "API"
+description: "API reference for the Huntress plugin in Corsair: every `huntress.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the current account status
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id: number,
+  name: string,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Actions
+
+### get
+
+`actions.get`
+
+Get Platform Action
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.actions.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform_action` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="platform_action full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  severity?: string | null,
+  subject?: string | null,
+  type_code?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`actions.list`
+
+List Platform Actions
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.actions.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| severity \| due_at \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `status` | `open \| overdue \| resolved` | No | — |
+| `severity` | `low \| high \| critical` | No | — |
+| `subtype` | `string` | No | — |
+| `organization_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform_actions` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="platform_actions full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  severity?: string | null,
+  subject?: string | null,
+  type_code?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Agents
+
+### get
+
+`agents.get`
+
+Get Agent
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.agents.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id: number,
+  hostname?: string | null,
+  organization_id?: number | null,
+  platform?: string | null,
+  os?: string | null,
+  version?: string | null,
+  edr_version?: string | null,
+  firewall_status?: string | null,
+  defender_status?: string | null,
+  last_callback_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### isolate
+
+`agents.isolate`
+
+Schedule isolation of a single agent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.huntress.api.agents.isolate({ id: 1, reason: 'Incident response', strict_isolation: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `reason` | `string` | Yes | — |
+| `strict_isolation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agent full type">
+
+```text
+{
+  id: number,
+  hostname?: string | null,
+  organization_id?: number | null,
+  platform?: string | null,
+  os?: string | null,
+  version?: string | null,
+  edr_version?: string | null,
+  firewall_status?: string | null,
+  defender_status?: string | null,
+  last_callback_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`agents.list`
+
+List Agents
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.agents.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `organization_id` | `number` | No | — |
+| `platform` | `windows \| darwin \| linux` | No | — |
+| `hostname` | `string` | No | — |
+| `os` | `string` | No | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  id: number,
+  hostname?: string | null,
+  organization_id?: number | null,
+  platform?: string | null,
+  os?: string | null,
+  version?: string | null,
+  edr_version?: string | null,
+  firewall_status?: string | null,
+  defender_status?: string | null,
+  last_callback_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### release
+
+`agents.release`
+
+Schedule release from isolation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.huntress.api.agents.release({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `os` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `edr_version` | `string \| null` | No | — |
+| `firewall_status` | `string \| null` | No | — |
+| `defender_status` | `string \| null` | No | — |
+| `last_callback_at` | `string \| null` | No | — |
+
+
+
+---
+
+## Controls
+
+### get
+
+`controls.get`
+
+Get Security Control
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.controls.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `security_control` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="security_control full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  name?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  last_checked_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`controls.list`
+
+List Security Controls
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.controls.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `organization_id` | `number` | No | — |
+| `status` | `not_compliant \| compliant \| risk_accepted` | No | — |
+| `severity` | `low \| medium \| high` | No | — |
+| `category` | `entra \| conditional_access \| exchange \| teams \| sharepoint \| intune \| applications` | No | — |
+| `related_capability` | `unwanted_access \| account_takeover \| evasive_behaviors \| rogue_devices \| shadow_workflows \| rogue_apps` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `security_controls` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="security_controls full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  name?: string | null,
+  severity?: string | null,
+  category?: string | null,
+  last_checked_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Escalations
+
+### get
+
+`escalations.get`
+
+Get Escalation
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.escalations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="escalation full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  severity?: string | null,
+  subject?: string | null,
+  subtype?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`escalations.list`
+
+List Escalations
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.escalations.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| severity \| due_at \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `status` | `open \| overdue \| resolved` | No | — |
+| `severity` | `low \| high \| critical` | No | — |
+| `subtype` | `string` | No | — |
+| `organization_id` | `number` | No | — |
+| `psa_ticket_eid` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalations` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalations full type">
+
+```text
+{
+  id: number,
+  status?: string | null,
+  severity?: string | null,
+  subject?: string | null,
+  subtype?: string | null,
+  created_at?: string | null,
+  resolved_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Identities
+
+### get
+
+`identities.get`
+
+Get Identity
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.identities.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  id: number,
+  enabled?: boolean | null,
+  mfa_enabled?: boolean | null,
+  risk_level?: string | null,
+  risk_state?: string | null,
+  risk_last_updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`identities.list`
+
+List Identities
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.identities.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `organization_id` | `number` | No | — |
+| `tenant_type` | `microsoft_365 \| google_workspace` | No | — |
+| `billable` | `boolean` | No | — |
+| `enabled` | `boolean` | No | — |
+| `external` | `boolean` | No | — |
+| `risk_level` | `none \| low \| medium \| high` | No | — |
+| `mfa_enabled` | `boolean` | No | — |
+| `escalation_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identities` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identities full type">
+
+```text
+{
+  id: number,
+  enabled?: boolean | null,
+  mfa_enabled?: boolean | null,
+  risk_level?: string | null,
+  risk_state?: string | null,
+  risk_last_updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Incidents
+
+### get
+
+`incidents.get`
+
+Get Incident Report
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.incidents.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="incident_report full type">
+
+```text
+{
+  id: number,
+  agent_id?: number | null,
+  organization_id?: number | null,
+  subject?: string | null,
+  severity?: string | null,
+  status?: string | null,
+  platform?: string | null,
+  closed_at?: string | null,
+  sent_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`incidents.list`
+
+List Incident Reports
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.incidents.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `indicator_type` | `footholds \| monitored_files \| ransomware_canaries \| antivirus_detections \| process_detections \| managed_identity \| mde_detections \| siem_detections \| favicon_detections \| behavioral_detections \| email_security_detections \| app_control \| ai_misuse` | No | — |
+| `status` | `sent \| closed \| dismissed \| auto_remediating \| deleting \| partner_dismissed` | No | — |
+| `severity` | `low \| high \| critical` | No | — |
+| `platform` | `windows \| darwin \| microsoft_365 \| google \| linux \| email_security \| other` | No | — |
+| `organization_id` | `number` | No | — |
+| `agent_id` | `number` | No | — |
+| `psa_ticket_eid` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_reports` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_reports full type">
+
+```text
+{
+  id: number,
+  agent_id?: number | null,
+  organization_id?: number | null,
+  subject?: string | null,
+  severity?: string | null,
+  status?: string | null,
+  platform?: string | null,
+  closed_at?: string | null,
+  sent_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Log Sources
+
+### get
+
+`logSources.get`
+
+Get Log Source
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.logSources.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log_source` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="log_source full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  last_processed_at?: string | null,
+  type_code?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`logSources.list`
+
+List SIEM Log Sources
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.logSources.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `only_for_account` | `boolean` | No | — |
+| `organization_id` | `number` | No | — |
+| `type_code` | `string` | No | — |
+| `platform_action_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log_sources` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log_sources full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  last_processed_at?: string | null,
+  type_code?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Get Organization
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.organizations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  agents_count?: number | null,
+  account_id?: number | null,
+  incident_reports_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List Organizations
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.organizations.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at \| name \| key` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  agents_count?: number | null,
+  account_id?: number | null,
+  incident_reports_count?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### posture
+
+`organizations.posture`
+
+Read organization compliance and secure scores
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.organizations.posture({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posture_assessment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="posture_assessment full type">
+
+```text
+{
+  generated_at: string,
+  secure_score?: number | null,
+  compliance_percentage?: number | null,
+  potential_compliance_percentage?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pdf Reports
+
+### get
+
+`pdfReports.get`
+
+Get PDF Report
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.pdfReports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pdf_report full type">
+
+```text
+{
+  id: number,
+  organization_id?: number | null,
+  period?: string | null,
+  type?: string | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pdfReports.list`
+
+List PDF Reports
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.pdfReports.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `period_min` | `string` | No | — |
+| `period_max` | `string` | No | — |
+| `organization_id` | `number` | No | — |
+| `type` | `monthly_summary \| quarterly_summary` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pdf_reports` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pdf_reports full type">
+
+```text
+{
+  id: number,
+  organization_id?: number | null,
+  period?: string | null,
+  type?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Remediations
+
+### get
+
+`remediations.get`
+
+Get Remediation
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.remediations.get({ incident_report_id: 1, remediation_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_report_id` | `number` | Yes | — |
+| `remediation_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remediation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="remediation full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  action?: string | null,
+  status?: string | null,
+  approved_at?: string | null,
+  completed_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`remediations.list`
+
+List Remediations
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.remediations.list({ incident_report_id: 1, limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `incident_report_id` | `number` | Yes | — |
+| `sort_field` | `id \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remediations` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="remediations full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  action?: string | null,
+  status?: string | null,
+  approved_at?: string | null,
+  completed_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### get
+
+`reports.get`
+
+Get Summary Report
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.reports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  id: number,
+  organization_id?: number | null,
+  agents_count?: number | null,
+  blocked_malware_count?: number | null,
+  incidents_reported?: number | null,
+  incidents_resolved?: number | null,
+  created_at?: string | null,
+  period?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`reports.list`
+
+List Summary Reports
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.reports.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `period_min` | `string` | No | — |
+| `period_max` | `string` | No | — |
+| `organization_id` | `number` | No | — |
+| `type` | `monthly_summary \| quarterly_summary` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  id: number,
+  organization_id?: number | null,
+  agents_count?: number | null,
+  blocked_malware_count?: number | null,
+  incidents_reported?: number | null,
+  incidents_resolved?: number | null,
+  created_at?: string | null,
+  period?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signals
+
+### get
+
+`signals.get`
+
+Get Signal
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.signals.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signal full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  investigated_at?: string | null,
+  created_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`signals.list`
+
+List Signals
+
+**Risk:** `read`
+
+```ts
+await corsair.huntress.api.signals.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page_token` | `string` | No | — |
+| `sort_field` | `id \| created_at \| updated_at \| status` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `investigated_at_min` | `string` | No | — |
+| `investigated_at_max` | `string` | No | — |
+| `entity_type` | `user_entity \| source \| mailbox \| service_principal \| agent \| identity` | No | — |
+| `entity_id` | `string` | No | — |
+| `organization_id` | `number` | No | — |
+| `types` | `string` | No | — |
+| `statuses` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signals` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  status?: string | null,
+  type?: string | null,
+  investigated_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

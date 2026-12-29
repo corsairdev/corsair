@@ -1,0 +1,1174 @@
+{
+  "source": "https://fundmomentum.vc/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.getAgent",
+      "method": "GET",
+      "path": "/_api/agent/me",
+      "tag": "Other",
+      "summary": "getAgent",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "oneOf": [
+          {
+            "$ref": "AgentSelf"
+          },
+          {
+            "$ref": "AgentUserSelf"
+          }
+        ]
+      }
+    },
+    {
+      "id": "account.getUsage",
+      "method": "GET",
+      "path": "/_api/v1/usage",
+      "tag": "Other",
+      "summary": "getUsage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Usage"
+      }
+    },
+    {
+      "id": "funds.get",
+      "method": "GET",
+      "path": "/_api/v1/funds/detail",
+      "tag": "Other",
+      "summary": "get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name.",
+            "x-corsair-in": "query"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "$ref": "ToolResult"
+      }
+    },
+    {
+      "id": "funds.getSignals",
+      "method": "GET",
+      "path": "/_api/v1/funds/signals",
+      "tag": "Other",
+      "summary": "getSignals",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name.",
+            "x-corsair-in": "query"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "$ref": "ToolResult"
+      }
+    },
+    {
+      "id": "funds.listChanges",
+      "method": "GET",
+      "path": "/_api/v1/changes",
+      "tag": "Other",
+      "summary": "listChanges",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "ISO 8601 timestamp or unix epoch in ms. Omit for the last 7 days.",
+            "x-corsair-in": "query"
+          },
+          "change_type": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["created", "signal_updated", "close_updated"]
+            },
+            "description": "Optional filter: one or more of created, signal_updated, close_updated, comma-separated or repeated. For what closed, use close_updated. A fund is listed when that kind of change happened after since, even if something else changed later. etag and next_since belong to the filter. Omit for all changes.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50,
+            "description": "1 to 200.",
+            "x-corsair-in": "query"
+          },
+          "if_none_match": {
+            "type": "string",
+            "description": "ETag from the previous response (quoted or bare). Preferred over the header, because some proxies drop If-None-Match.",
+            "x-corsair-in": "query"
+          },
+          "if_none_match_header": {
+            "type": "string",
+            "description": "ETag from the previous response.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "If-None-Match",
+            "x-corsair-name": "If-None-Match"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "etag": {
+            "type": "string"
+          },
+          "next_since": {
+            "type": ["number", "string"]
+          },
+          "unchanged": {
+            "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "_meta": {
+            "$ref": "Meta"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "funds.listPartners",
+      "method": "GET",
+      "path": "/_api/v1/funds/gps",
+      "tag": "Other",
+      "summary": "listPartners",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Fund slug exactly as returned by GET /_api/v1/funds. Do not construct it from a name.",
+            "x-corsair-in": "query"
+          },
+          "gp_name": {
+            "type": "string",
+            "description": "Optional GP name to filter by.",
+            "x-corsair-in": "query"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        },
+        "required": ["slug"]
+      },
+      "output": {
+        "$ref": "ToolResult"
+      }
+    },
+    {
+      "id": "funds.matchStartup",
+      "method": "POST",
+      "path": "/_api/v1/match",
+      "tag": "Other",
+      "summary": "Match a startup to funds (match_startup). Pro, or EUR 0.25 per call. Takes 3 to 10 seconds",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Startup description."
+          },
+          "country": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "description": "Accepted values: GET /_api/v1/enums."
+          },
+          "region": {
+            "type": "string",
+            "enum": ["DACH", "EU", "Nordics", "UK", "US"],
+            "description": "Soft boost, never excludes a fund."
+          }
+        },
+        "required": ["description"]
+      },
+      "output": {
+        "$ref": "ToolResult"
+      }
+    },
+    {
+      "id": "funds.search",
+      "method": "GET",
+      "path": "/_api/v1/funds",
+      "tag": "Other",
+      "summary": "Search funds (REST equivalent of the MCP tool search_funds). Keyless allowed; 1 credit per fund returned on an agent key, default limit 10. Every response carries a billing object (credits_charged, balance_after, next_page_cost, next_offset, payment_mode, credits_unreturned); a short page carries truncated_reason (max_credits, balance or limit)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "growth",
+              "late_stage",
+              "pre_seed",
+              "seed",
+              "series_a",
+              "series_b",
+              "series_c"
+            ],
+            "description": "Funding stage. Accepted values: GET /_api/v1/enums.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country spelled out in full (not an ISO code for funds).",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "enum": ["DACH", "EU", "Nordics", "UK", "US"],
+            "description": "Hard filter on the country of the manager's headquarters (not domicile or investment focus). DACH = Germany, Austria, Switzerland; EU = the 27 member states; Nordics = Sweden, Norway, Denmark, Finland, Iceland. A region name sent as country is treated as region.",
+            "x-corsair-in": "query"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Industry focus. Accepted values: GET /_api/v1/enums.",
+            "x-corsair-in": "query"
+          },
+          "closed_since": {
+            "type": "string",
+            "description": "Only funds whose latest covered close is on or after this date (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Results to return. Default 10; the maximum depends on the plan and an over-cap value is rejected, not clamped.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Paging offset. Pro and paying agents only.",
+            "x-corsair-in": "query"
+          },
+          "max_credits": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional. Caps the page at this many rows (1 credit per fund). Only lowers limit, never raises it. Above 25 is clamped to 25; zero, negative and non-integer values are rejected before any charge. Not applied to Starter/Pro subscribers.",
+            "x-corsair-in": "query"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ToolResult"
+      }
+    },
+    {
+      "id": "limitedPartners.getCoverage",
+      "method": "GET",
+      "path": "/_api/v1/lps/coverage",
+      "tag": "Other",
+      "summary": "getCoverage",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Country spelled out in full (not an ISO code for funds).",
+            "x-corsair-in": "query"
+          },
+          "lp_type": {
+            "type": "string",
+            "description": "LP type. Accepted values: GET /_api/v1/enums.",
+            "x-corsair-in": "query"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        }
+      },
+      "output": {
+        "$ref": "LpCoverage"
+      }
+    },
+    {
+      "id": "limitedPartners.search",
+      "method": "GET",
+      "path": "/_api/v1/lps",
+      "tag": "Other",
+      "summary": "search",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Country spelled out in full (not an ISO code for funds).",
+            "x-corsair-in": "query"
+          },
+          "lp_type": {
+            "type": "string",
+            "description": "LP type. Accepted values: GET /_api/v1/enums.",
+            "x-corsair-in": "query"
+          },
+          "backs_emerging_managers": {
+            "type": "boolean",
+            "description": "true: only LPs that have backed an emerging manager.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "default": 10,
+            "description": "1 to 25. Above 25 is rejected, not clamped.",
+            "x-corsair-in": "query"
+          },
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ToolResult"
+      }
+    },
+    {
+      "id": "options.list",
+      "method": "GET",
+      "path": "/_api/v1/enums",
+      "tag": "Other",
+      "summary": "list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "client_label": {
+            "type": "string",
+            "description": "Optional label recorded in provider usage statistics.",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Client",
+            "x-corsair-name": "X-Client"
+          }
+        }
+      },
+      "output": {
+        "$ref": "Enums"
+      }
+    },
+    {
+      "id": "subscriptions.create",
+      "method": "POST",
+      "path": "/_api/webhooks/subscribe",
+      "tag": "Other",
+      "summary": "create",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "industry": {
+                "type": "string"
+              }
+            }
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": ["subscription_id", "subscription"],
+            "properties": {
+              "subscription_id": {
+                "type": "string"
+              },
+              "subscription": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "allowance": {
+                "type": "object",
+                "properties": {
+                  "max_subscriptions": {
+                    "type": ["integer", "null"]
+                  },
+                  "events_limit": {
+                    "type": ["integer", "null"]
+                  },
+                  "events_this_month": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "secret_note": {
+                "type": "string"
+              },
+              "next": {
+                "type": "string"
+              },
+              "docs": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["subscription_id", "subscription"],
+            "properties": {
+              "subscription_id": {
+                "type": "string"
+              },
+              "subscription": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "The stored subscription: url, filters, description, created_at."
+              },
+              "allowance": {
+                "type": "object",
+                "properties": {
+                  "max_subscriptions": {
+                    "type": ["integer", "null"]
+                  },
+                  "events_limit": {
+                    "type": ["integer", "null"]
+                  },
+                  "events_this_month": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "secret_note": {
+                "type": "string"
+              },
+              "next": {
+                "type": "string"
+              },
+              "docs": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "subscriptions.delete",
+      "method": "POST",
+      "path": "/_api/webhooks/delete",
+      "tag": "Other",
+      "summary": "delete",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "required": ["deleted", "deleted_count"],
+        "properties": {
+          "deleted": {
+            "type": "string",
+            "description": "The subscription_id, or the url when deleted by url."
+          },
+          "deleted_count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "subscriptions.list",
+      "method": "GET",
+      "path": "/_api/webhooks/list",
+      "tag": "Other",
+      "summary": "list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "required": ["plan", "subscriptions", "recent_deliveries"],
+        "additionalProperties": true,
+        "properties": {
+          "plan": {
+            "type": "string"
+          },
+          "next_step": {
+            "description": "Present when a Free or Starter key has used its monthly allowance.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "subscription_id, url, filters, description, created_at, events_this_month, and the health fields below.",
+              "properties": {
+                "subscription_id": {
+                  "type": "string"
+                },
+                "active": {
+                  "type": "boolean",
+                  "description": "false once the subscription was switched off."
+                },
+                "disabled_reason": {
+                  "type": ["string", "null"],
+                  "description": "Why it was switched off, for example: disabled after 40 failed attempts in a row; last error: HTTP 400: <receiver answer>."
+                },
+                "consecutive_failures": {
+                  "type": "integer"
+                },
+                "last_error": {
+                  "type": ["string", "null"],
+                  "description": "Last failure while the subscription is failing or off, as HTTP <status>: <first 300 characters of the receiver's answer>. Never contains headers or the secret."
+                }
+              }
+            }
+          },
+          "recent_deliveries": {
+            "type": "array",
+            "description": "The last 20 deliveries.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "subscription_id": {
+                  "type": "string"
+                },
+                "event_id": {
+                  "type": "string"
+                },
+                "event_type": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "attempts": {
+                  "type": "integer"
+                },
+                "last_status_code": {
+                  "type": ["integer", "null"]
+                },
+                "last_error": {
+                  "type": ["string", "null"]
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "delivered_at": {
+                  "type": ["string", "null"]
+                },
+                "next_attempt_at": {
+                  "type": ["string", "null"]
+                }
+              }
+            }
+          },
+          "docs": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "subscriptions.sendTest",
+      "method": "POST",
+      "path": "/_api/webhooks/test",
+      "tag": "Other",
+      "summary": "sendTest",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string"
+          }
+        },
+        "required": ["subscription_id"]
+      },
+      "output": {
+        "$ref": "WebhookTestResult"
+      }
+    }
+  ],
+  "definitions": {
+    "AgentSelf": {
+      "type": "object",
+      "description": "GET /_api/agent/me for an agent key.",
+      "required": ["principal", "agent_id", "credits_remaining", "billing"],
+      "properties": {
+        "principal": {
+          "type": "string",
+          "enum": ["agent"]
+        },
+        "agent_id": {
+          "type": "string"
+        },
+        "agent_name": {
+          "type": "string"
+        },
+        "tier": {
+          "type": "string"
+        },
+        "credits_remaining": {
+          "type": "integer"
+        },
+        "credits_value_eur": {
+          "type": "string"
+        },
+        "cost_per_call": {
+          "type": "string"
+        },
+        "credits_never_expire": {
+          "type": "boolean"
+        },
+        "billing": {
+          "type": "string",
+          "enum": ["credits"]
+        },
+        "spend_today_eur": {
+          "type": "string"
+        },
+        "daily_spend_limit_eur": {
+          "type": "string"
+        },
+        "daily_spend_remaining_eur": {
+          "type": "string"
+        },
+        "calls_today": {
+          "type": "integer"
+        },
+        "calls_per_day_limit": {
+          "type": "integer"
+        },
+        "calls_per_minute_limit": {
+          "type": "integer"
+        },
+        "calls_remaining_today": {
+          "type": "integer"
+        },
+        "resets_at": {
+          "type": "string"
+        },
+        "trusted": {
+          "type": "boolean",
+          "description": "True once the key has completed a payment: rate limits double."
+        },
+        "trust_note": {
+          "type": "string"
+        },
+        "linked_account": {
+          "type": "boolean",
+          "description": "True only after the mailbox owner confirmed the link."
+        },
+        "link_pending": {
+          "type": "boolean"
+        },
+        "link_pending_email": {
+          "type": "string",
+          "description": "Masked address. Present only while a link is pending."
+        },
+        "link_email_endpoint": {
+          "type": "string"
+        },
+        "tools_on_credits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tools_paid_per_call": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "topup_endpoint": {
+          "type": "string"
+        },
+        "buy_credits": {
+          "type": "string"
+        },
+        "mcp_endpoint": {
+          "type": "string"
+        },
+        "docs": {
+          "type": "string"
+        }
+      }
+    },
+    "AgentUserSelf": {
+      "type": "object",
+      "description": "GET /_api/agent/me for a human subscriber key: monthly quota instead of credits.",
+      "required": [
+        "principal",
+        "tier",
+        "calls_used",
+        "calls_limit",
+        "calls_remaining",
+        "billing"
+      ],
+      "properties": {
+        "principal": {
+          "type": "string",
+          "enum": ["user"]
+        },
+        "tier": {
+          "type": "string"
+        },
+        "calls_used": {
+          "type": "integer"
+        },
+        "calls_limit": {
+          "type": "integer"
+        },
+        "calls_remaining": {
+          "type": "integer"
+        },
+        "billing": {
+          "type": "string",
+          "enum": ["monthly_quota"]
+        },
+        "docs": {
+          "type": "string"
+        }
+      }
+    },
+    "EnumGroup": {
+      "type": "object",
+      "required": ["values", "options"],
+      "properties": {
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["value", "label"],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Enums": {
+      "type": "object",
+      "required": ["stage", "industry", "lp_type", "limits", "note"],
+      "properties": {
+        "stage": {
+          "$ref": "EnumGroup"
+        },
+        "industry": {
+          "$ref": "EnumGroup"
+        },
+        "lp_type": {
+          "$ref": "EnumGroup"
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "search_funds_default_limit": {
+              "type": "integer"
+            },
+            "search_lps_max_limit": {
+              "type": "integer"
+            }
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "LpCoverage": {
+      "type": "object",
+      "description": "check_lp_coverage result: counts only, never names.",
+      "required": [
+        "matched",
+        "of_total_disclosed",
+        "backs_emerging_managers",
+        "known_warm_path",
+        "filters_applied",
+        "undisclosed_hq_count",
+        "coverage_note",
+        "next_step",
+        "_meta"
+      ],
+      "properties": {
+        "matched": {
+          "$ref": "SuppressedCount"
+        },
+        "of_total_disclosed": {
+          "type": "integer",
+          "description": "All disclosed LPs in the dataset, regardless of filters."
+        },
+        "backs_emerging_managers": {
+          "$ref": "SuppressedCount"
+        },
+        "known_warm_path": {
+          "$ref": "SuppressedCount"
+        },
+        "filters_applied": {
+          "type": "object",
+          "properties": {
+            "country": {
+              "type": ["string", "null"],
+              "description": "Canonical country name after normalisation."
+            },
+            "lp_type": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "undisclosed_hq_count": {
+          "$ref": "SuppressedCount"
+        },
+        "coverage_note": {
+          "type": "string"
+        },
+        "next_step": {
+          "type": "string"
+        },
+        "_meta": {
+          "$ref": "Meta"
+        }
+      }
+    },
+    "Meta": {
+      "type": "object",
+      "description": "Usage and billing for this call (calls_remaining, credits, resets_at, payment_receipt when paid).",
+      "additionalProperties": true
+    },
+    "SuppressedCount": {
+      "description": "A count. Counts below 5 are returned as the string \"<5\" and zero as \"none\", so a narrow filter cannot identify a single LP.",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 5
+        },
+        {
+          "type": "string",
+          "enum": ["<5", "none"]
+        }
+      ]
+    },
+    "ToolResult": {
+      "type": "object",
+      "description": "The tool result object, as the MCP tool returns it, plus _meta.",
+      "properties": {
+        "_meta": {
+          "$ref": "Meta"
+        },
+        "billing": {
+          "type": "object",
+          "description": "Metered results report how many credits the page consumed.",
+          "properties": {
+            "credits_charged": {
+              "type": "integer"
+            },
+            "balance_after": {
+              "type": ["integer", "null"]
+            },
+            "next_page_cost": {
+              "type": ["integer", "null"]
+            },
+            "next_offset": {
+              "type": ["integer", "null"]
+            },
+            "payment_mode": {
+              "type": "string",
+              "enum": ["credits", "mpp", "subscription", "keyless"]
+            },
+            "credits_unreturned": {
+              "type": "integer"
+            },
+            "truncated_reason": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Usage": {
+      "type": "object",
+      "description": "get_usage result. The same fields come back for every caller type; fields that do not apply to a caller are null. Never counts against any quota or credits.",
+      "required": [
+        "tier",
+        "window",
+        "calls_used",
+        "calls_limit",
+        "calls_remaining",
+        "credits_remaining",
+        "resets_at",
+        "pulls_used",
+        "pulls_limit",
+        "pulls_remaining",
+        "pulls_window",
+        "pulls_resets_at",
+        "pace_limit_per_minute",
+        "counts_against_quota",
+        "_meta"
+      ],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "enum": ["keyless", "free", "starter", "pro", "enterprise", "agent"]
+        },
+        "window": {
+          "type": "string",
+          "enum": ["daily", "monthly", "credits"],
+          "description": "The period calls_used and calls_limit are counted over. credits means pay-per-call with no call window."
+        },
+        "calls_used": {
+          "type": ["integer", "null"]
+        },
+        "calls_limit": {
+          "type": ["integer", "null"],
+          "description": "null means unlimited or not applicable."
+        },
+        "calls_remaining": {
+          "type": ["integer", "null"]
+        },
+        "credits_remaining": {
+          "type": ["integer", "null"],
+          "description": "Agent keys only."
+        },
+        "resets_at": {
+          "type": ["string", "null"]
+        },
+        "pulls_used": {
+          "type": ["integer", "null"],
+          "description": "Profile pulls: one get_fund call or one search_lps row. null = no pull cap (Pro, Enterprise, agent keys)."
+        },
+        "pulls_limit": {
+          "type": ["integer", "null"]
+        },
+        "pulls_remaining": {
+          "type": ["integer", "null"]
+        },
+        "pulls_window": {
+          "type": ["string", "null"],
+          "enum": ["monthly", "daily_shared_with_calls", null],
+          "description": "Keyless pulls come out of the same daily pool as calls."
+        },
+        "pulls_resets_at": {
+          "type": ["string", "null"]
+        },
+        "pulls_note": {
+          "type": "string",
+          "description": "Agent keys only."
+        },
+        "pace_limit_per_minute": {
+          "type": "integer"
+        },
+        "search_funds_rows_limit_per_day": {
+          "type": ["integer", "null"],
+          "description": "Agent keys only."
+        },
+        "keyless_tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Keyless callers only: the tools that work without a key."
+        },
+        "lp_rows_today": {
+          "type": "integer",
+          "description": "Pro keys only: LP rows served today against the fair-use limit."
+        },
+        "lp_rows_daily_limit": {
+          "type": "integer"
+        },
+        "lp_rows_resets_at": {
+          "type": "string"
+        },
+        "upgrade_url": {
+          "type": "string",
+          "description": "Keyless and Free callers only."
+        },
+        "counts_against_quota": {
+          "type": "boolean",
+          "const": false
+        },
+        "_meta": {
+          "$ref": "Meta"
+        }
+      }
+    },
+    "WebhookTestResult": {
+      "type": "object",
+      "required": ["delivered", "event_id"],
+      "properties": {
+        "delivered": {
+          "type": "boolean"
+        },
+        "status_code": {
+          "type": ["integer", "null"],
+          "description": "What the receiver answered."
+        },
+        "error": {
+          "type": ["string", "null"],
+          "description": "For a failing receiver: HTTP <status>: <excerpt of its answer>."
+        },
+        "receiver_response": {
+          "type": ["string", "null"],
+          "description": "First 300 characters of the receiver's answer body (control characters removed) when it did not answer 2xx; null for a healthy receiver. Never contains request headers or the secret."
+        },
+        "duration_ms": {
+          "type": "integer"
+        },
+        "event_id": {
+          "type": "string"
+        },
+        "reactivated": {
+          "type": "boolean",
+          "description": "True when a subscription that had been switched off after repeated failures was switched back on."
+        }
+      }
+    }
+  }
+}

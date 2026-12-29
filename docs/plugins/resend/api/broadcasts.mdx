@@ -1,0 +1,427 @@
+---
+title: "Resend API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "Resend API reference for Broadcasts: 10 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`broadcasts.cancel`
+
+Cancels a broadcast that is queued or scheduled. Canceling a queued broadcast stops it mid-send; emails already sent are not affected, but no further emails will go out.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.broadcasts.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the broadcast. |
+| `object` | `string \| null` | No | The object type of the response. |
+
+
+
+---
+
+## create
+
+`broadcasts.create`
+
+Create a broadcast for a segment: sender, subject, html or text, optional topic. With send true it goes out to the whole segment right away (or at scheduled_at); without it, it stays a draft until broadcasts.send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.broadcasts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the broadcast. |
+| `segment_id` | `string` | Yes | Unique identifier of the segment this broadcast will be sent to. |
+| `from` | `string` | Yes | The email address of the sender. |
+| `subject` | `string` | Yes | The subject line of the email. |
+| `reply_to` | `string[]` | No | The email addresses to which replies should be sent. |
+| `preview_text` | `string` | No | The preview text of the email. |
+| `html` | `string` | No | The HTML version of the message. |
+| `text` | `string` | No | The plain text version of the message. |
+| `topic_id` | `string` | No | The topic ID that the broadcast will be scoped to. |
+| `send` | `boolean` | No | Whether to send the broadcast immediately or keep it as a draft. |
+| `scheduled_at` | `string` | No | Schedule time to send the broadcast. Can only be used if `send` is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the broadcast. |
+| `object` | `string \| null` | No | The object type of the response. |
+
+
+
+---
+
+## delete
+
+`broadcasts.delete`
+
+Remove an existing broadcast that is in the draft status
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.broadcasts.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the broadcast. |
+| `object` | `string \| null` | No | Type of the response object. |
+| `deleted` | `boolean \| null` | No | The deleted attribute indicates that the corresponding broadcast has been deleted. |
+
+
+
+---
+
+## duplicate
+
+`broadcasts.duplicate`
+
+Creates a new draft broadcast with the same segment, topic, sender, subject, reply-to, preview text, and content as the source. The copy is named after the source with " (copy)" appended, truncated to 70 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.broadcasts.duplicate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the duplicated broadcast. |
+| `object` | `string \| null` | No | The object type of the response. |
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Retrieve a single broadcast
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.broadcasts.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | Unique identifier for the broadcast. |
+| `name` | `string \| null` | No | Name of the broadcast. |
+| `segment_id` | `string \| null \| null` | No | Unique identifier of the segment this broadcast will be sent to. |
+| `from` | `string \| null \| null` | No | The email address of the sender. |
+| `subject` | `string \| null \| null` | No | The subject line of the email. |
+| `reply_to` | `(string \| null)[] \| null \| null` | No | The email addresses to which replies should be sent. |
+| `preview_text` | `string \| null \| null` | No | The preview text of the email. |
+| `status` | `string \| null` | No | The status of the broadcast. |
+| `created_at` | `string \| null` | No | Timestamp indicating when the broadcast was created. |
+| `scheduled_at` | `string \| null \| null` | No | Timestamp indicating when the broadcast is scheduled to be sent. |
+| `sent_at` | `string \| null \| null` | No | Timestamp indicating when the broadcast was sent. |
+| `text` | `string \| null \| null` | No | The plain text version of the broadcast content. |
+| `html` | `string \| null \| null` | No | The HTML version of the broadcast content. |
+| `topic_id` | `string \| null \| null` | No | The topic ID that the broadcast is scoped to. |
+
+
+
+---
+
+## list
+
+`broadcasts.list`
+
+Retrieve a list of broadcasts
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.broadcasts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing broadcast information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    segment_id?: string | null | null,
+    status?: string | null,
+    created_at?: string | null,
+    scheduled_at?: string | null | null,
+    sent_at?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClickedLinks
+
+`broadcasts.listClickedLinks`
+
+Retrieve a broadcast's clicked links
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.broadcasts.listClickedLinks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing the broadcast's clicked links. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    url?: string | null,
+    clicks?: number | null,
+    unique_clicks?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`broadcasts.listRecipients`
+
+Retrieve the recipients of a broadcast for a given event type, such as who opened, clicked, or bounced.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.broadcasts.listRecipients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+| `type` | `sent \| delivered \| opened \| clicked \| bounced \| complained \| unsubscribed \| suppressed` | Yes | The recipient event type to filter by. |
+| `email` | `string` | No | Filter recipients whose email address contains this value. |
+| `bounce_type` | `permanent \| transient \| undetermined` | No | Filter bounced recipients by bounce type. Only valid when `type` is `bounced`. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing broadcast recipients. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    contact_id?: string | null | null,
+    email?: string | null,
+    count?: number | null,
+    bounce_type?: permanent | transient | undetermined | string | null,
+    clicked_links?: (
+      {
+        url?: string | null,
+        clicks?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`broadcasts.send`
+
+Send a broadcast to every contact in its segment now, or at scheduled_at. Sent emails cannot be recalled; broadcasts.cancel stops what has not gone out yet.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.broadcasts.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+| `scheduled_at` | `string` | No | Schedule email to be sent later. The date should be in ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type. |
+| `id` | `string \| null` | No | The ID of the broadcast. |
+
+
+
+---
+
+## update
+
+`broadcasts.update`
+
+Update an existing broadcast
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.broadcasts.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The Broadcast ID. |
+| `name` | `string` | No | Name of the broadcast. |
+| `segment_id` | `string` | No | Unique identifier of the segment this broadcast will be sent to. |
+| `from` | `string` | No | The email address of the sender. |
+| `subject` | `string` | No | The subject line of the email. |
+| `reply_to` | `string[]` | No | The email addresses to which replies should be sent. |
+| `preview_text` | `string` | No | The preview text of the email. |
+| `html` | `string` | No | The HTML version of the message. |
+| `text` | `string` | No | The plain text version of the message. |
+| `topic_id` | `string` | No | The topic ID that the broadcast will be scoped to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the broadcast. |
+| `object` | `string \| null` | No | The object type of the response. |
+
+
+
+---
+

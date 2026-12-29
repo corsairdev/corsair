@@ -1,0 +1,262 @@
+---
+title: "Tomorrow.io API reference"
+sidebarTitle: "API"
+description: "API reference for the Tomorrow.io plugin in Corsair: every `tomorrowio.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Timelines
+
+### retrieve
+
+`timelines.retrieve`
+
+Select weather fields, intervals and a time window for one location.
+
+**Risk:** `read`
+
+```ts
+await corsair.tomorrowio.api.timelines.retrieve({
+	location: '42.3478, -71.0466',
+	fields: ['temperature'],
+	timesteps: ['1h'],
+	startTime: 'now',
+	endTime: 'nowPlus6h',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+| `units` | `metric \| imperial` | No | — |
+| `fields` | `string[]` | Yes | — |
+| `timesteps` | `(1m \| 5m \| 15m \| 30m \| 1h \| 1d \| current)[]` | No | — |
+| `startTime` | `string \| string` | No | — |
+| `endTime` | `string \| string` | No | — |
+| `timezone` | `string` | No | — |
+| `dailyStartHour` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timelines: {
+    timestep: string,
+    startTime: string,
+    endTime: string,
+    intervals: {
+      startTime: string,
+      values: Record<string, number | string | boolean | null>
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Weather
+
+### get
+
+`weather.get`
+
+Read current weather at one location.
+
+**Risk:** `read`
+
+```ts
+await corsair.tomorrowio.api.weather.get({ location: 'Austin', units: 'metric' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+| `units` | `metric \| imperial` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time: string,
+  values: Record<string, number | string | boolean | null>
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  lat: number,
+  lon: number,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getForecast
+
+`weather.getForecast`
+
+Get hourly or daily forecasts. Omit timesteps to request available resolutions.
+
+**Risk:** `read`
+
+```ts
+await corsair.tomorrowio.api.weather.getForecast({ location: '42.3478,-71.0466', timesteps: '1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+| `units` | `metric \| imperial` | No | — |
+| `timesteps` | `1h \| 1d` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `timelines` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  lat: number,
+  lon: number,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="timelines full type">
+
+```text
+{
+  minutely?: {
+    time: string,
+    values: Record<string, number | string | boolean | null>
+  }[],
+  hourly?: {
+    time: string,
+    values: Record<string, number | string | boolean | null>
+  }[],
+  daily?: {
+    time: string,
+    values: Record<string, number | string | boolean | null>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRecentHistory
+
+`weather.getRecentHistory`
+
+Read recent hourly or daily historical conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.tomorrowio.api.weather.getRecentHistory({ location: 'Austin', timesteps: '1h', units: 'imperial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `string` | Yes | — |
+| `units` | `metric \| imperial` | No | — |
+| `timesteps` | `1h \| 1d` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+| `timelines` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  lat: number,
+  lon: number,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="timelines full type">
+
+```text
+{
+  minutely?: {
+    time: string,
+    values: Record<string, number | string | boolean | null>
+  }[],
+  hourly?: {
+    time: string,
+    values: Record<string, number | string | boolean | null>
+  }[],
+  daily?: {
+    time: string,
+    values: Record<string, number | string | boolean | null>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

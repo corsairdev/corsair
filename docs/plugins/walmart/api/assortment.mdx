@@ -1,0 +1,479 @@
+---
+title: "Walmart Marketplace API: Assortment"
+sidebarTitle: "Assortment"
+description: "Walmart Marketplace API reference for Assortment: 5 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countByCategory
+
+`assortment.countByCategory`
+
+You can get the list of brands or categories associated with the items recommendations that are recommended for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.assortment.countByCategory({
+	idempotencyKey: 'sample',
+	categorizationType: 'BRAND',
+	meta: { limit: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | The idempotency key prevents duplicate processing of a mutating request on client retry. |
+| `categorizationType` | `BRAND \| CATEGORY` | Yes | \| Attribute \| Description \| Data Type \| \| --- \| ----------- \| ------- \| \| BRAND \| To get list of brands which are associated with the assortment recommendations \| string \| \| CATEGORY \| To get list of categories which are associated with the assortment recommendations \| string \| |
+| `meta` | `object` | No | Meta information for the request. |
+| `filterCriteria` | `object` | No | Different type of filters can be passed in this object. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number,
+  nextCursor?: string
+}
+```
+</Accordion>
+
+<Accordion title="filterCriteria full type">
+
+```text
+{
+  searchText?: string,
+  multiValueFilter?: {
+    parameter: CATEGORY | BRAND,
+    values?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    categorizationType?: string | null,
+    meta?: {
+      totalRecords?: number | string | null,
+      recordsFetched?: number | string | null,
+      limit?: number | string | null,
+      nextCursor?: string | null | null
+    } | null,
+    records?: {
+      name?: string | null,
+      numberOfItemRecommendations?: number | string | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTrends
+
+`assortment.getTrends`
+
+You can fetch the monthly and weekly trends for both demand and price, for the assortment recommendations that are recommended for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.assortment.getTrends({ recommendationUniqueId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recommendationUniqueId` | `string` | Yes | Unique ID that is returned in the response of the get recommendations API or in the on-request bulk CSV file |
+| `trendTypes` | `string` | No | Comma separated list of trends \| Attribute \| Description \| Data Type \| \| --- \| ----------- \| ------- \| \| PRICE_TRENDS \| Indicates the price trends for the recommended item in the marketplace currency for rolling 52-weeks/12-months. The data may not be available for all weeks/months. \| string \| \| DEMAND_TRENDS \| Indicates the demand trends for the recommended item for 52-weeks/12-months. \| string \| |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    recommendationUniqueId?: string | null,
+    trends?: {
+      trendType?: string | null,
+      trendData?: {
+        meta?: {
+          currency?: string | null
+        } | null,
+        monthlyTrends?: {
+          month?: string | null,
+          year?: string | null,
+          value?: number | string | null
+        }[] | null,
+        weeklyTrends?: {
+          week?: string | null,
+          year?: string | null,
+          value?: number | string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecommendations
+
+`assortment.listRecommendations`
+
+You can fetch the list of recommendations that are recommended for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.assortment.listRecommendations({
+	idempotencyKey: 'sample',
+	recommendationType: 'ITEM',
+	meta: { limit: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | The idempotency key prevents duplicate processing of a mutating request on client retry. |
+| `recommendationType` | `ITEM` | Yes | \| Attribute \| Description \| Data Type \| \| --- \| ----------- \| ------- \| \| ITEM \| To get list of recommended items \| string \| |
+| `meta` | `object` | No | Meta information for the request. |
+| `filterCriteria` | `object` | No | Different type of filters can be passed in this object. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number,
+  nextCursor?: string
+}
+```
+</Accordion>
+
+<Accordion title="filterCriteria full type">
+
+```text
+{
+  searchText?: string,
+  multiValueFilter?: {
+    parameter: BRAND | CATEGORY | PRODUCT_TYPE,
+    values?: string[]
+  }[],
+  enumFilter?: {
+    parameter?: ITEM_AVAILABILITY_STATUS | DEMAND_SALES_TRENDS,
+    values?: EXISTING_IN_WALMART | NEW_TO_WALMART | MOST_SEARCHED_FOR | BEST_SELLERS | DEAL_ITEMS | JAN | FEB | MAR | APR | MAY | JUN | JUL | AUG | SEP | OCT | NOV | DEC
+  }[],
+  rangeFilter?: {
+    parameter?: PRICE,
+    from?: string,
+    to?: string
+  }[],
+  isTopGoGetItem?: boolean,
+  isNewRecommendation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    recommendationType?: string | null,
+    meta?: {
+      totalRecords?: number | string | null,
+      recordsFetched?: number | string | null,
+      limit?: number | string | null,
+      nextCursor?: string | null | null
+    } | null,
+    records?: {
+      itemRecommendationUniqueId?: string | null,
+      itemDetails?: {
+        title?: string | null,
+        brand?: string | null,
+        category?: string | null,
+        productType?: string | null,
+        gtin?: string | null,
+        upc?: string | null,
+        isbn?: string | null,
+        ean?: string | null,
+        itemAvailabilityStatus?: string | null,
+        potentialSales?: string | null,
+        potentialSalesRank?: string | null,
+        salesInsights?: string | null,
+        isTopGoGetItem?: boolean | null,
+        shoppingTrends?: string[] | null | null,
+        demandSalesTrends?: string | null,
+        searchKeywords?: string[] | null,
+        offerCount?: number | string | null,
+        freeShipping?: string | null,
+        rating?: number | string | null,
+        ratingCount?: number | string | null,
+        primaryVariantItemId?: string | null,
+        hasVariants?: boolean | null,
+        walmart?: {
+          itemId?: string | null,
+          url?: string | null,
+          wfsIndicator?: boolean | null,
+          itemPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null,
+          shippingPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        competitors?: {
+          itemId?: string | null,
+          url?: string | null,
+          itemPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null,
+          shippingPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null
+        }[] | null,
+        restriction?: {
+          isRestricted?: boolean | null,
+          restrictionStatus?: string | null,
+          coolOffExpiryDate?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVariants
+
+`assortment.listVariants`
+
+You can fetch variant items corresponding to a recommended primary variant item.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.assortment.listVariants({ primaryVariantItemId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primaryVariantItemId` | `string` | Yes | Primary variant item ID that is returned in the response of get recommendations API or in the on-request bulk CSV file |
+| `nextCursor` | `string` | No | Used for pagination when more than 200 records are retrieved. The nextCursor value of the response includes a marker which needs to be passed in next call which retrieves the next page of results. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    meta?: {
+      totalRecords?: number | string | null,
+      recordsFetched?: number | string | null,
+      limit?: number | string | null,
+      nextCursor?: string | null | null
+    } | null,
+    primaryVariantItemId?: string | null,
+    records?: {
+      itemRecommendationUniqueId?: string | null,
+      itemDetails?: {
+        title?: string | null,
+        brand?: string | null,
+        category?: string | null,
+        productType?: string | null,
+        gtin?: string | null,
+        upc?: string | null,
+        isbn?: string | null,
+        ean?: string | null,
+        itemAvailabilityStatus?: string | null,
+        potentialSales?: string | null,
+        potentialSalesRank?: string | null,
+        salesInsights?: string | null,
+        isTopGoGetItem?: boolean | null,
+        shoppingTrends?: string[] | null | null,
+        demandSalesTrends?: string | null,
+        searchKeywords?: string[] | null,
+        offerCount?: number | string | null,
+        freeShipping?: string | null,
+        rating?: number | string | null,
+        ratingCount?: number | string | null,
+        isPrimaryVariant?: boolean | null,
+        variantInfo?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        walmart?: {
+          itemId?: string | null,
+          url?: string | null,
+          wfsIndicator?: boolean | null,
+          itemPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null,
+          shippingPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null
+        } | null,
+        competitors?: {
+          itemId?: string | null,
+          url?: string | null,
+          itemPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null,
+          shippingPrice?: {
+            amount?: number | string | null,
+            currency?: string | null
+          } | null
+        }[] | null,
+        restriction?: {
+          isRestricted?: boolean | null,
+          restrictionStatus?: string | null,
+          coolOffExpiryDate?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rejectRecommendations
+
+`assortment.rejectRecommendations`
+
+You can reject a list of recommendations that are recommended for you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.assortment.rejectRecommendations({
+	idempotencyKey: 'sample',
+	recommendationType: 'ITEM',
+	filterCriteria: {
+		multiValueFilter: [{
+			parameter: 'BRAND',
+			values: ['Disney'],
+		}],
+		enumFilter: [{ parameter: 'ITEM_AVAILABILITY_STATUS', values: 'EXISTING_IN_WALMART' }],
+		rangeFilter: [{ parameter: 'PRICE', to: 'sample' }],
+	},
+	rejectionCodes: 'ITEM_DISCONTINUED',
+	customRejectionMessage: 'Removal of this item from other marketplace is in progress',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | The idempotency key prevents duplicate processing of a mutating request on client retry. |
+| `recommendationType` | `ITEM` | Yes | \| Attribute \| Description \| Data Type \| \| --- \| ----------- \| ------- \| \| ITEM \| To reject list of recommended items \| string \| |
+| `filterCriteria` | `object` | No | Different type of filters can be passed in this object. |
+| `itemRecommendationUniqueIds` | `string[]` | No | List of item recommendation unique ids to reject. The size of the list should not exceed 100. You cannot add filter criteria along with the itemRecommendationUniqueIds list |
+| `rejectionCodes` | `ITEM_DISCONTINUED \| NOT_SELLING_THESE_ITEMS \| ITEM_SEASONAL_OR_NOT_RELEVANT \| COMPETITOR_ITEM \| NOT_SELLING_THESE_CATEGORIES \| NOT_AUTHORIZED \| LIMITED_TO_OTHER_MARKETPLACE \| NOT_SELLING_THESE_BRANDS \| ALREADY_SELLING_ON_WALMART \| ITEM_NOT_PROFITABLE \| INVENTORY_NOT_AVAILABLE \| HIGH_LOGISTICS_OR_FULFILLMENT_COST \| WRONG_PRODUCT_INFO \| OTHER_REASON` | Yes | List of rejection codes \| Attribute \| Description \| Data Type \| \| --- \| ----------- \| ------- \| \| ITEM_DISCONTINUED \| As a seller, I have discontinued this SKU or stopped carrying this product line \| string \| \| NOT_SELLING_THESE_ITEMS \| As a seller, I don’t intend to sell these items on Walmart \| string \| \| ITEM_SEASONAL_OR_NOT_RELEVANT \| Item is out-of-season or not needed at this time \| string \| \| COMPETITOR_ITEM \| As a seller, I already carry  |
+| `customRejectionMessage` | `string` | No | Custom rejection message if the rejection code is OTHER_REASON. This is required only when the rejectionCodes has OTHER_REASON in the list. Maximum length of the message is 500 |
+
+<AccordionGroup>
+<Accordion title="filterCriteria full type">
+
+```text
+{
+  searchText?: string,
+  multiValueFilter?: {
+    parameter: BRAND | CATEGORY | PRODUCT_TYPE,
+    values?: string[]
+  }[],
+  enumFilter?: {
+    parameter?: ITEM_AVAILABILITY_STATUS | DEMAND_SALES_TRENDS,
+    values?: EXISTING_IN_WALMART | NEW_TO_WALMART | MOST_SEARCHED_FOR | BEST_SELLERS | DEAL_ITEMS | JAN | FEB | MAR | APR | MAY | JUN | JUL | AUG | SEP | OCT | NOV | DEC
+  }[],
+  rangeFilter?: {
+    parameter?: PRICE,
+    from?: string,
+    to?: string
+  }[],
+  isTopGoGetItem?: boolean,
+  isNewRecommendation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    message?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

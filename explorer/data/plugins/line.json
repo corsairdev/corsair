@@ -1,0 +1,3381 @@
+{
+  "id": "line",
+  "displayName": "LINE",
+  "description": "Send LINE messages, read bot usage and profiles, manage rich menus and process signed webhook batches.",
+  "npmPackageName": "@corsair-dev/line",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 88,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Channel access token from LINE Developers, Messaging API"
+      }
+    },
+    "check": {
+      "op": "bot.getInfo",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "line.api.audiences.addByFile",
+      "shortPath": "audiences.addByFile",
+      "description": "Upload one user ID per line to a LINE audience.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ audienceGroupId: number, file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, uploadDescription?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "line.api.audiences.addUsers",
+      "shortPath": "audiences.addUsers",
+      "description": "Add user IDs or Identifiers for Advertisers (IFAs) to an audience for uploading user IDs (by JSON).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ audienceGroupId?: number | string, uploadDescription?: string, audiences?: { id?: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "line.api.audiences.create",
+      "shortPath": "audiences.create",
+      "description": "Create audience for uploading user IDs (by JSON).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, isIfaAudience?: boolean, uploadDescription?: string, audiences?: { id?: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createRoute",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expireTimestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isIfaAudience",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.createByFile",
+      "shortPath": "audiences.createByFile",
+      "description": "Upload one user ID per line to a LINE audience.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ isIfaAudience?: boolean, description: string, file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, uploadDescription?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.createFromClicks",
+      "shortPath": "audiences.createFromClicks",
+      "description": "Create audience for click-based retargeting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, requestId?: string | number, clickUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "clickUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createRoute",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "permission",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expireTimestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isIfaAudience",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.createFromImpressions",
+      "shortPath": "audiences.createFromImpressions",
+      "description": "Create audience for impression-based retargeting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string, requestId?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.delete",
+      "shortPath": "audiences.delete",
+      "description": "Delete audience.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "line.api.audiences.get",
+      "shortPath": "audiences.get",
+      "description": "Gets audience data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroup",
+            "optional": true,
+            "type": "{ audienceGroupId?: string | number | null, type?: string | null, description?: string | null, status?: string | null, failedType?: string | null, audienceCount?: string | number | null, created?: string | number | null, requestId?: string | number | null, clickUrl?: string | null, isIfaAudience?: boolean | null, permission?: string | null, createRoute?: string | null } | null"
+          },
+          {
+            "key": "jobs",
+            "optional": true,
+            "type": "{ type?: string | null }[] | null"
+          },
+          {
+            "key": "adaccount",
+            "optional": true,
+            "type": "{ name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.getShared",
+      "shortPath": "audiences.getShared",
+      "description": "Gets audience data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroup",
+            "optional": true,
+            "type": "{ audienceGroupId?: string | number | null, type?: string | null, description?: string | null, status?: string | null, failedType?: string | null, audienceCount?: string | number | null, created?: string | number | null, requestId?: string | number | null, clickUrl?: string | null, isIfaAudience?: boolean | null, permission?: string | null, createRoute?: string | null } | null"
+          },
+          {
+            "key": "jobs",
+            "optional": true,
+            "type": "{ type?: string | null }[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ serviceType?: string | null, id?: string | number | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.list",
+      "shortPath": "audiences.list",
+      "description": "Gets data for more than one audience.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "IN_PROGRESS | READY | FAILED | EXPIRED | INACTIVE | ACTIVATING"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includesExternalPublicGroups",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "createRoute",
+            "optional": true,
+            "type": "OA_MANAGER | MESSAGING_API | POINT_AD | AD_MANAGER"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroups",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "readWriteAudienceGroupTotalCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.listShared",
+      "shortPath": "audiences.listShared",
+      "description": "Gets data for more than one audience, including those shared by the Business Manager.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "IN_PROGRESS | READY | FAILED | EXPIRED | INACTIVE | ACTIVATING"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "createRoute",
+            "optional": true,
+            "type": "OA_MANAGER | MESSAGING_API | POINT_AD | AD_MANAGER"
+          },
+          {
+            "key": "includesOwnedAudienceGroups",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroups",
+            "optional": true,
+            "type": "{ type?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "readWriteAudienceGroupTotalCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.audiences.updateDescription",
+      "shortPath": "audiences.updateDescription",
+      "description": "Renames an existing audience.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceGroupId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "line.api.bot.closeCoupon",
+      "shortPath": "bot.closeCoupon",
+      "description": "Close coupon.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "couponId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.createCoupon",
+      "shortPath": "bot.createCoupon",
+      "description": "Create a new coupon. Define coupon details such as type, title, and validity period.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ acquisitionCondition: { type: string }, barcodeImageUrl?: string, couponCode?: string, description?: string, endTimestamp?: number, acquireEndTimestamp?: number, expirationDay?: number, imageUrl?: string, maxUseCountPerTicket: number, startTimestamp: number, title: string, usageCondition?: string, reward?: { type: string }, visibility: UNLISTED | PUBLIC, timezone: ETC_GMT_MINUS_12 | ETC_GMT_MINUS_11 | PACIFIC_HONOLULU | AMERICA_ANCHORAGE | AMERICA_LOS_ANGELES | AMERICA_PHOENIX | AMERICA_CHICAGO | AMERICA_NEW_YORK | AMERICA_CARACAS | AMERICA_SANTIAGO | AMERICA_ST_JOHNS | AMERICA_SAO_PAULO | ETC_GMT_MINUS_2 | ATLANTIC_CAPE_VERDE | EUROPE_LONDON | EUROPE_PARIS | EUROPE_ISTANBUL | EUROPE_MOSCOW | ASIA_TEHRAN | ASIA_TBILISI | ASIA_KABUL | ASIA_TASHKENT | ASIA_COLOMBO | ASIA_KATHMANDU | ASIA_ALMATY | ASIA_RANGOON | ASIA_BANGKOK | ASIA_TAIPEI | ASIA_TOKYO | AUSTRALIA_DARWIN | AUSTRALIA_SYDNEY | ASIA_VLADIVOSTOK | ETC_GMT_PLUS_12 | PACIFIC_TONGATAPU }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "couponId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getCouponDetail",
+      "shortPath": "bot.getCouponDetail",
+      "description": "Get coupon detail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "couponId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "acquisitionCondition",
+            "optional": true,
+            "type": "{ type?: string | null } | null"
+          },
+          {
+            "key": "barcodeImageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "couponCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTimestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "acquireEndTimestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expirationDay",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "imageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxAcquireCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maxUseCountPerTicket",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maxTicketPerUser",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startTimestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usageCondition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reward",
+            "optional": true,
+            "type": "{ type?: string | null } | null"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "couponId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdTimestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getFollowers",
+      "shortPath": "bot.getFollowers",
+      "description": "Get a list of users who added your LINE Official Account as a friend.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getGroupMemberCount",
+      "shortPath": "bot.getGroupMemberCount",
+      "description": "Get number of users in a group chat.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getGroupMemberProfile",
+      "shortPath": "bot.getGroupMemberProfile",
+      "description": "Get group chat member profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pictureUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getGroupMembersIds",
+      "shortPath": "bot.getGroupMembersIds",
+      "description": "Get group chat member user IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "memberIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getGroupSummary",
+      "shortPath": "bot.getGroupSummary",
+      "description": "Get group chat summary.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "groupName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pictureUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getInfo",
+      "shortPath": "bot.getInfo",
+      "description": "Get bot info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "basicId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "premiumId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pictureUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "markAsReadMode",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getJoinedMembershipUsers",
+      "shortPath": "bot.getJoinedMembershipUsers",
+      "description": "Get a list of user IDs who joined the membership.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "membershipId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getMembershipList",
+      "shortPath": "bot.getMembershipList",
+      "description": "Get a list of memberships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "memberships",
+            "optional": true,
+            "type": "{ title?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getMembershipSubscription",
+      "shortPath": "bot.getMembershipSubscription",
+      "description": "Get a user's membership subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getProfile",
+      "shortPath": "bot.getProfile",
+      "description": "Get profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pictureUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statusMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getRoomMemberCount",
+      "shortPath": "bot.getRoomMemberCount",
+      "description": "Get number of users in a multi-person chat.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getRoomMemberProfile",
+      "shortPath": "bot.getRoomMemberProfile",
+      "description": "Get multi-person chat member profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pictureUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getRoomMembersIds",
+      "shortPath": "bot.getRoomMembersIds",
+      "description": "Get multi-person chat member user IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "memberIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.getWebhookEndpoint",
+      "shortPath": "bot.getWebhookEndpoint",
+      "description": "Get webhook endpoint information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.leaveGroup",
+      "shortPath": "bot.leaveGroup",
+      "description": "Leave group chat.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.leaveRoom",
+      "shortPath": "bot.leaveRoom",
+      "description": "Leave multi-person chat.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roomId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.listCoupon",
+      "shortPath": "bot.listCoupon",
+      "description": "Get a paginated list of coupons.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(DRAFT | RUNNING | CLOSED)[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ title?: string | null }[]"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.markMessagesAsReadByToken",
+      "shortPath": "bot.markMessagesAsReadByToken",
+      "description": "Mark messages from users as read by token.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ markAsReadToken: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.setWebhookEndpoint",
+      "shortPath": "bot.setWebhookEndpoint",
+      "description": "Set webhook endpoint URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ endpoint: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.bot.showLoadingAnimation",
+      "shortPath": "bot.showLoadingAnimation",
+      "description": "Display a loading animation in one-on-one chats between users and LINE Official Accounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ chatId: string | number, loadingSeconds?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "line.api.bot.testWebhookEndpoint",
+      "shortPath": "bot.testWebhookEndpoint",
+      "description": "Test webhook endpoint.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ endpoint?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.files.content",
+      "shortPath": "files.content",
+      "description": "Download content as a file and return the media type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.files.preview",
+      "shortPath": "files.preview",
+      "description": "Download preview as a file and return the media type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.files.richMenuImage",
+      "shortPath": "files.richMenuImage",
+      "description": "Download rich menu image as a file and return the media type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.files.transcoding",
+      "shortPath": "files.transcoding",
+      "description": "Check media preparation status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.files.uploadRichMenu",
+      "shortPath": "files.uploadRichMenu",
+      "description": "Upload PNG or JPEG artwork for a rich menu.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getFriendsDemographics",
+      "shortPath": "insights.getFriendsDemographics",
+      "description": "Get the age, gender and area breakdown of people who added this account as a friend.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "genders",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "ages",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "areas",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "appTypes",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "subscriptionPeriods",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getMessageEvent",
+      "shortPath": "insights.getMessageEvent",
+      "description": "Get user interaction statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "overview",
+            "optional": true,
+            "type": "{ requestId?: string | number | null, timestamp?: string | number | null, delivered?: string | number | null, uniqueImpression?: string | number | null, uniqueClick?: string | number | null, uniqueMediaPlayed?: string | number | null, uniqueMediaPlayed100Percent?: string | number | null } | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getNumberOfFollowers",
+      "shortPath": "insights.getNumberOfFollowers",
+      "description": "Get number of followers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "targetedReaches",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blocks",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getNumberOfMessageDeliveries",
+      "shortPath": "insights.getNumberOfMessageDeliveries",
+      "description": "Get number of message deliveries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcast",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "targeting",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "autoResponse",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "welcomeResponse",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "chat",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiBroadcast",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiPush",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiMulticast",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiNarrowcast",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "apiReply",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getRichMenuInsightDaily",
+      "shortPath": "insights.getRichMenuInsightDaily",
+      "description": "Get rich menu insight daily.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metricsFrom",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metricsTo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "impression",
+            "optional": true,
+            "type": "{ metrics?: Record<string, JsonValue>[] | null } | null"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getRichMenuInsightSummary",
+      "shortPath": "insights.getRichMenuInsightSummary",
+      "description": "Get rich menu insight summary.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metricsFrom",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metricsTo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "impression",
+            "optional": true,
+            "type": "{ metrics?: {} | null } | null"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.insights.getStatisticsPerUnit",
+      "shortPath": "insights.getStatisticsPerUnit",
+      "description": "Get opens, clicks and other engagement statistics for a custom aggregation unit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customAggregationUnit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "overview",
+            "optional": true,
+            "type": "{ uniqueImpression?: string | number | null, uniqueClick?: string | number | null, uniqueMediaPlayed?: string | number | null, uniqueMediaPlayed100Percent?: string | number | null } | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.applyBatch",
+      "shortPath": "menus.applyBatch",
+      "description": "You can use this endpoint to batch control the rich menu linked to the users using the endpoint such as Link rich menu to user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ operations: { type: string }[], resumeRequestKey?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.cancelDefaultRichMenu",
+      "shortPath": "menus.cancelDefaultRichMenu",
+      "description": "Cancel default rich menu.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.createRichMenu",
+      "shortPath": "menus.createRichMenu",
+      "description": "Create rich menu.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ size?: { width?: number, height?: number }, selected?: boolean, name?: string, chatBarText?: string, areas?: { bounds?: Record<string, JsonValue>, action?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.createRichMenuAlias",
+      "shortPath": "menus.createRichMenuAlias",
+      "description": "Create rich menu alias.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ richMenuAliasId: string | number, richMenuId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.deleteRichMenu",
+      "shortPath": "menus.deleteRichMenu",
+      "description": "Deletes a rich menu.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.deleteRichMenuAlias",
+      "shortPath": "menus.deleteRichMenuAlias",
+      "description": "Delete rich menu alias.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuAliasId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getDefaultRichMenuId",
+      "shortPath": "menus.getDefaultRichMenuId",
+      "description": "Gets the ID of the default rich menu set with the Messaging API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getRichMenu",
+      "shortPath": "menus.getRichMenu",
+      "description": "Gets a rich menu via a rich menu ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "{ width?: string | number | null, height?: string | number | null } | null"
+          },
+          {
+            "key": "selected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "chatBarText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "areas",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getRichMenuAlias",
+      "shortPath": "menus.getRichMenuAlias",
+      "description": "Get rich menu alias information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuAliasId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "richMenuAliasId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getRichMenuAliasList",
+      "shortPath": "menus.getRichMenuAliasList",
+      "description": "Get list of rich menu alias.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getRichMenuBatchProgress",
+      "shortPath": "menus.getRichMenuBatchProgress",
+      "description": "Get the status of Replace or unlink a linked rich menus in batches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phase",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "acceptedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getRichMenuIdOfUser",
+      "shortPath": "menus.getRichMenuIdOfUser",
+      "description": "Get rich menu ID of user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "richMenuId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.getRichMenuList",
+      "shortPath": "menus.getRichMenuList",
+      "description": "Get rich menu list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "richmenus",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.linkRichMenuIdToUser",
+      "shortPath": "menus.linkRichMenuIdToUser",
+      "description": "Link rich menu to user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.linkRichMenuIdToUsers",
+      "shortPath": "menus.linkRichMenuIdToUsers",
+      "description": "Link rich menu to multiple users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ richMenuId: string | number, userIds: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.setDefaultRichMenu",
+      "shortPath": "menus.setDefaultRichMenu",
+      "description": "Set default rich menu.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.unlinkRichMenuIdFromUser",
+      "shortPath": "menus.unlinkRichMenuIdFromUser",
+      "description": "Unlink rich menu from user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.unlinkRichMenuIdFromUsers",
+      "shortPath": "menus.unlinkRichMenuIdFromUsers",
+      "description": "Unlink rich menus from multiple users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userIds: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.updateRichMenuAlias",
+      "shortPath": "menus.updateRichMenuAlias",
+      "description": "Update rich menu alias.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "richMenuAliasId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ richMenuId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.validateRichMenuBatchRequest",
+      "shortPath": "menus.validateRichMenuBatchRequest",
+      "description": "Validate a request body of the Replace or unlink the linked rich menus in batches endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ operations: { type: string }[], resumeRequestKey?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.menus.validateRichMenuObject",
+      "shortPath": "menus.validateRichMenuObject",
+      "description": "Validate rich menu object.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ size?: { width?: number, height?: number }, selected?: boolean, name?: string, chatBarText?: string, areas?: { bounds?: Record<string, JsonValue>, action?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.broadcast",
+      "shortPath": "messages.broadcast",
+      "description": "Sends a message to multiple users at any time. Reuse retryKey after a timeout to avoid duplicate delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retryKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[], notificationDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { alreadyAccepted: true, requestId: string }"
+      }
+    },
+    {
+      "path": "line.api.messages.getAggregationUnitNameList",
+      "shortPath": "messages.getAggregationUnitNameList",
+      "description": "Get name list of units used this month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customAggregationUnits",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getAggregationUnitUsage",
+      "shortPath": "messages.getAggregationUnitUsage",
+      "description": "Get number of units used this month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "numOfCustomAggregationUnits",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getMessageQuota",
+      "shortPath": "messages.getMessageQuota",
+      "description": "Gets the target limit for sending messages in the current month. The total number of the free messages and the additional messages is returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getMessageQuotaConsumption",
+      "shortPath": "messages.getMessageQuotaConsumption",
+      "description": "Gets the number of messages sent in the current month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "totalUsage",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getNarrowcastProgress",
+      "shortPath": "messages.getNarrowcastProgress",
+      "description": "Gets the status of a narrowcast message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phase",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "successCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "failureCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "targetCount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "failedDescription",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "acceptedTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getNumberOfSentBroadcastMessages",
+      "shortPath": "messages.getNumberOfSentBroadcastMessages",
+      "description": "Get number of sent broadcast messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getNumberOfSentMulticastMessages",
+      "shortPath": "messages.getNumberOfSentMulticastMessages",
+      "description": "Get number of sent multicast messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getNumberOfSentPushMessages",
+      "shortPath": "messages.getNumberOfSentPushMessages",
+      "description": "Get number of sent push messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.getNumberOfSentReplyMessages",
+      "shortPath": "messages.getNumberOfSentReplyMessages",
+      "description": "Get number of sent reply messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.multicast",
+      "shortPath": "messages.multicast",
+      "description": "An API that efficiently sends the same message to multiple user IDs. You can't send messages to group chats or multi-person chats. Reuse retryKey after a timeout to avoid duplicate delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retryKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[], to: string[], notificationDisabled?: boolean, customAggregationUnits?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { alreadyAccepted: true, requestId: string }"
+      }
+    },
+    {
+      "path": "line.api.messages.narrowcast",
+      "shortPath": "messages.narrowcast",
+      "description": "Send narrowcast message. Reuse retryKey after a timeout to avoid duplicate delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retryKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[], recipient?: { type?: string }, filter?: { demographic?: { type?: string } }, limit?: { max?: number, upToRemainingQuota?: boolean, forbidPartialDelivery?: boolean }, notificationDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | { alreadyAccepted: true, requestId: string }"
+      }
+    },
+    {
+      "path": "line.api.messages.push",
+      "shortPath": "messages.push",
+      "description": "Sends a message to a user, group chat, or multi-person chat at any time. Reuse retryKey after a timeout to avoid duplicate delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retryKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ to: string, messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[], notificationDisabled?: boolean, customAggregationUnits?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ requestId?: string, sentMessages?: { id?: string | number | null }[] | null } | { alreadyAccepted: true, requestId: string }"
+      }
+    },
+    {
+      "path": "line.api.messages.reply",
+      "shortPath": "messages.reply",
+      "description": "Send reply message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ replyToken: string, messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[], notificationDisabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sentMessages",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.validateBroadcast",
+      "shortPath": "messages.validateBroadcast",
+      "description": "Validate message objects of a broadcast message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.validateMulticast",
+      "shortPath": "messages.validateMulticast",
+      "description": "Validate message objects of a multicast message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.validateNarrowcast",
+      "shortPath": "messages.validateNarrowcast",
+      "description": "Validate message objects of a narrowcast message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.validatePush",
+      "shortPath": "messages.validatePush",
+      "description": "Validate message objects of a push message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "line.api.messages.validateReply",
+      "shortPath": "messages.validateReply",
+      "description": "Validate message objects of a reply message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ messages: { type: string, quickReply?: Record<string, JsonValue>, sender?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "line.webhooks.events.batch",
+      "shortPath": "events.batch",
+      "description": "LINE batch notification.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destination",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ type: string, source?: {}, message?: {}, replyToken?: string, markAsReadToken?: string }[]"
+          }
+        ]
+      },
+      "responseType": "{ event_type: batch, count: number, items: { type: string, mode?: string, isRedelivery?: boolean, postback?: { data: string, params?: {} }, unsend?: { messageId: string }, sourceId: string, eventId: string, messageId: string, senderId: string, replyToken?: string, markAsReadToken?: string, message?: { type?: string, id: string, text?: string } }[] }",
+      "usageExample": "line({\n    webhookHooks: {\n        events: {\n            batch: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

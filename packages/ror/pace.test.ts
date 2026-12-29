@@ -1,0 +1,63 @@
+import { defer, scheduled } from './pace';
+
+it('serializes concurrent requests and honors backoff after a failure', async () => {
+	jest.useFakeTimers();
+	try {
+		const start = Date.now();
+		const work = jest.fn(async () => Date.now() - start);
+		const first = scheduled(async () => {
+			await new Promise<void>((resolve) => setTimeout(resolve, 10));
+			defer(5000);
+			throw new Error('rate limit');
+		});
+		const failure = expect(first).rejects.toThrow('rate limit');
+		const second = scheduled(work);
+		const third = scheduled(work);
+		await jest.advanceTimersByTimeAsync(5009);
+		expect(work).not.toHaveBeenCalled();
+		await jest.advanceTimersByTimeAsync(1);
+		await failure;
+		await expect(second).resolves.toBe(5010);
+		expect(work).toHaveBeenCalledTimes(1);
+		await jest.advanceTimersByTimeAsync(350);
+		await expect(third).resolves.toBe(5010 + 350);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it('retains long provider cooldowns without keeping an expired call alive', async () => {
+	jest.useFakeTimers({ now: Date.now() + 60_000 });
+	try {
+		const work = jest.fn(async () => 1);
+		defer(120_000);
+		await expect(scheduled(work)).rejects.toThrow(/queue deadline/);
+		await jest.advanceTimersByTimeAsync(120_000);
+		expect(work).not.toHaveBeenCalled();
+		await expect(scheduled(work)).resolves.toBe(1);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
+it.each([false, true])(
+	'expires behind an active request and never starts the expired work with clock rollback %s',
+	async (rollback) => {
+		jest.useFakeTimers({ now: Date.now() + (rollback ? 480_000 : 240_000) });
+		try {
+			const work = jest.fn(async () => 1);
+			const first = scheduled(
+				() => new Promise<void>((resolve) => setTimeout(resolve, 31_000)),
+			);
+			const expired = expect(scheduled(work)).rejects.toThrow(/queue deadline/);
+			await jest.advanceTimersByTimeAsync(30_000);
+			if (rollback) jest.setSystemTime(Date.now() - 60_000);
+			await expired;
+			await jest.advanceTimersByTimeAsync(5000);
+			await first;
+			expect(work).not.toHaveBeenCalled();
+		} finally {
+			jest.useRealTimers();
+		}
+	},
+);

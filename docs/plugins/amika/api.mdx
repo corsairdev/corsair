@@ -1,0 +1,235 @@
+---
+title: "Amika API reference"
+sidebarTitle: "API"
+description: "API reference for the Amika plugin in Corsair: every `amika.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Amika has 98 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Agent Credentials
+
+Reference: [Agent Credentials](/plugins/amika/api/agent-credentials)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentCredentials.claude.check`](/plugins/amika/api/agent-credentials#claude-check) | `read` | Checks that a stored Claude Code credential can still authenticate. |
+| [`agentCredentials.claude.create`](/plugins/amika/api/agent-credentials#claude-create) | `write` | Stores a Claude Code credential (type oauth or api_key) that rigs can be given. |
+| [`agentCredentials.claude.delete`](/plugins/amika/api/agent-credentials#claude-delete) | `destructive` · irreversible | Deletes a stored Claude Code credential. |
+| [`agentCredentials.claude.list`](/plugins/amika/api/agent-credentials#claude-list) | `read` | Lists stored Claude Code credentials (OAuth tokens or API keys) by name and scope, never values. |
+| [`agentCredentials.codex.create`](/plugins/amika/api/agent-credentials#codex-create) | `write` | Stores a Codex credential (type oauth or api_key) that rigs can be given. |
+| [`agentCredentials.codex.delete`](/plugins/amika/api/agent-credentials#codex-delete) | `destructive` · irreversible | Deletes a stored Codex credential. |
+| [`agentCredentials.codex.list`](/plugins/amika/api/agent-credentials#codex-list) | `read` | Lists stored Codex credentials by name and scope, never values. |
+| [`agentCredentials.pi.delete`](/plugins/amika/api/agent-credentials#pi-delete) | `destructive` · irreversible | Deletes the Pi agent credential. |
+| [`agentCredentials.pi.get`](/plugins/amika/api/agent-credentials#pi-get) | `read` | Reads whether a Pi agent credential is configured. |
+| [`agentCredentials.pi.set`](/plugins/amika/api/agent-credentials#pi-set) | `write` | Saves the Pi agent credential. |
+
+## Agent Sessions
+
+Reference: [Agent Sessions](/plugins/amika/api/agent-sessions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentSessions.get`](/plugins/amika/api/agent-sessions#get) | `read` | Reads one agent session: its rig, agent, status and the messages exchanged so far. |
+| [`agentSessions.list`](/plugins/amika/api/agent-sessions#list) | `read` | Lists the organization's agent-session chats, newest first, with each one's rig, agent, model and a preview. |
+| [`agentSessions.send`](/plugins/amika/api/agent-sessions#send) | `destructive` · irreversible | Sends one message to a coding agent (Claude Code or Codex) in a rig and waits for its reply. |
+
+## Api Keys
+
+Reference: [Api Keys](/plugins/amika/api/api-keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apiKeys.create`](/plugins/amika/api/api-keys#create) | `write` | Creates an Amika API key (user or organization scope). |
+| [`apiKeys.delete`](/plugins/amika/api/api-keys#delete) | `destructive` · irreversible | Deletes an Amika API key; anything using it stops working. |
+| [`apiKeys.list`](/plugins/amika/api/api-keys#list) | `read` | Lists the caller's Amika API keys (names, scopes, last use; values obfuscated). |
+
+## Cloud Accounts
+
+Reference: [Cloud Accounts](/plugins/amika/api/cloud-accounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`cloudAccounts.create`](/plugins/amika/api/cloud-accounts#create) | `write` | Connects a cloud provider account with its API key, so rigs can run there. |
+| [`cloudAccounts.delete`](/plugins/amika/api/cloud-accounts#delete) | `destructive` · irreversible | Disconnects a cloud account and deletes its stored API key. |
+| [`cloudAccounts.get`](/plugins/amika/api/cloud-accounts#get) | `read` | Reads one connected cloud account by id or name. |
+| [`cloudAccounts.list`](/plugins/amika/api/cloud-accounts#list) | `read` | Lists the organization's connected cloud provider accounts that rigs can run in. |
+| [`cloudAccounts.listSizes`](/plugins/amika/api/cloud-accounts#listsizes) | `read` | Lists the rig sizes a cloud account offers. |
+| [`cloudAccounts.update`](/plugins/amika/api/cloud-accounts#update) | `write` | Updates a connected cloud account: its name or API key. |
+
+## Command Runs
+
+Reference: [Command Runs](/plugins/amika/api/command-runs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`commandRuns.cancel`](/plugins/amika/api/command-runs#cancel) | `write` | Requests cancellation of a queued or running command run. |
+| [`commandRuns.create`](/plugins/amika/api/command-runs#create) | `destructive` · irreversible | Queues one shell command on a rig (run with bash -e -o pipefail) and answers at once. |
+| [`commandRuns.get`](/plugins/amika/api/command-runs#get) | `read` | Reads one command run: status (queued, in_progress, completed), conclusion (success, failure, timed_out...), exit code, timing and its rig. |
+| [`commandRuns.list`](/plugins/amika/api/command-runs#list) | `read` | Lists command runs (queued shell commands on rigs), filtered by rig, status or session. |
+| [`commandRuns.listEvents`](/plugins/amika/api/command-runs#listevents) | `read` | Reads the output events of a command run after a sequence number: pass the next_sequence of the previous answer as after to read on from… |
+
+## Git User Settings
+
+Reference: [Git User Settings](/plugins/amika/api/git-user-settings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`gitUserSettings.get`](/plugins/amika/api/git-user-settings#get) | `read` | Reads the caller's git author name and email, which rigs use for commits. |
+| [`gitUserSettings.set`](/plugins/amika/api/git-user-settings#set) | `write` | Sets the caller's git author name and email for commits made in rigs. |
+
+## Hosts
+
+Reference: [Hosts](/plugins/amika/api/hosts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`hosts.checkHealth`](/plugins/amika/api/hosts#checkhealth) | `read` | Checks whether a host's daemon is answering. |
+| [`hosts.create`](/plugins/amika/api/hosts#create) | `write` | Registers a host for bring-your-own-compute. |
+| [`hosts.delete`](/plugins/amika/api/hosts#delete) | `destructive` · irreversible | Deletes a host and its stored secret; rigs can no longer be created on it. |
+| [`hosts.enrol`](/plugins/amika/api/hosts#enrol) | `write` | Enrols a tunnel host with its gateway. |
+| [`hosts.get`](/plugins/amika/api/hosts#get) | `read` | Reads one of your own hosts: its hostname, runtimes, sizes and status. |
+| [`hosts.list`](/plugins/amika/api/hosts#list) | `read` | Lists the organization's own hosts (machines running amika-hostd) and their runtimes and sizes. |
+| [`hosts.replace`](/plugins/amika/api/hosts#replace) | `write` | Replaces a host's registration: hostname, URL and settings. |
+
+## Integrations
+
+Reference: [Integrations](/plugins/amika/api/integrations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`integrations.disconnect`](/plugins/amika/api/integrations#disconnect) | `destructive` · irreversible | Disconnects an integration provider for the caller and deletes its stored token. |
+| [`integrations.list`](/plugins/amika/api/integrations#list) | `read` | Lists the caller's connected integrations (GitHub, Sentry, Linear, Pylon). |
+
+## Job Runs
+
+Reference: [Job Runs](/plugins/amika/api/job-runs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobRuns.cancel`](/plugins/amika/api/job-runs#cancel) | `write` | Cancels a pending or running job run. |
+| [`jobRuns.get`](/plugins/amika/api/job-runs#get) | `read` | Reads one job run: status, timing and the command run of each step. |
+| [`jobRuns.list`](/plugins/amika/api/job-runs#list) | `read` | Lists job runs, filtered by job, status or trigger kind. |
+| [`jobRuns.start`](/plugins/amika/api/job-runs#start) | `destructive` · irreversible | Starts a run of a job now, outside its schedule. |
+
+## Jobs
+
+Reference: [Jobs](/plugins/amika/api/jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobs.create`](/plugins/amika/api/jobs#create) | `destructive` | Creates a job: a cron trigger and 1 to 20 shell steps. |
+| [`jobs.delete`](/plugins/amika/api/jobs#delete) | `destructive` · irreversible | Deletes a job and all of its job runs. |
+| [`jobs.get`](/plugins/amika/api/jobs#get) | `read` | Reads one job by id or name. |
+| [`jobs.list`](/plugins/amika/api/jobs#list) | `read` | Lists jobs (scheduled commands on rigs) with their trigger, steps and next run. |
+| [`jobs.update`](/plugins/amika/api/jobs#update) | `destructive` | Updates a job: its trigger, steps or description; enabled false pauses it and true resumes it. |
+
+## Linear
+
+Reference: [Linear](/plugins/amika/api/linear)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`linear.settings.get`](/plugins/amika/api/linear#settings-get) | `read` | Reads the organization's Linear defaults: repository, agent and system prompt. |
+| [`linear.settings.set`](/plugins/amika/api/linear#settings-set) | `write` | Sets the organization's Linear defaults: the repository and agent Linear issues use. |
+
+## Repositories
+
+Reference: [Repositories](/plugins/amika/api/repositories)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`repositories.clearImage`](/plugins/amika/api/repositories#clearimage) | `destructive` | Clears a repository's image configuration, so new rigs use the preset image. |
+| [`repositories.get`](/plugins/amika/api/repositories#get) | `read` | Reads one repository and its rig settings. |
+| [`repositories.integrations.list`](/plugins/amika/api/repositories#integrations-list) | `read` | Lists the MCP integrations new rigs of a repository get. |
+| [`repositories.integrations.set`](/plugins/amika/api/repositories#integrations-set) | `write` | Replaces the list of MCP integrations new rigs of a repository get. |
+| [`repositories.list`](/plugins/amika/api/repositories#list) | `read` | Lists the organization's repositories and their rig settings (setup script, image, env). |
+| [`repositories.upsert`](/plugins/amika/api/repositories#upsert) | `write` | Creates or updates a repository by repo_url: its setup script, image and environment for new rigs. |
+
+## Rigs
+
+Reference: [Rigs](/plugins/amika/api/rigs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rigs.create`](/plugins/amika/api/rigs#create) | `destructive` | Creates a rig: a devbox VM with a repo cloned, dependencies set up and agent credentials injected. |
+| [`rigs.createSshSession`](/plugins/amika/api/rigs#createsshsession) | `write` | Opens a direct WebSocket SSH session to a rig and returns its connection details. |
+| [`rigs.createTerminalTicket`](/plugins/amika/api/rigs#createterminalticket) | `write` | Mints a single-use ticket for the web terminal of a rig. |
+| [`rigs.delete`](/plugins/amika/api/rigs#delete) | `destructive` · irreversible | Deletes a rig and its disk. |
+| [`rigs.get`](/plugins/amika/api/rigs#get) | `read` | Reads one rig: status, setup status, provider, size, branch, services and timestamps. |
+| [`rigs.getSlackConversation`](/plugins/amika/api/rigs#getslackconversation) | `read` | Reads the Slack thread a Slack-made rig belongs to. |
+| [`rigs.getSlackMetadata`](/plugins/amika/api/rigs#getslackmetadata) | `read` | Lists Slack metadata (team, channel, thread) for the organization's Slack-made rigs, keyed by rig. |
+| [`rigs.list`](/plugins/amika/api/rigs#list) | `read` | Lists the organization's rigs (isolated devbox VMs for coding agents) with their status, provider and size. |
+| [`rigs.listIntegrations`](/plugins/amika/api/rigs#listintegrations) | `read` | Lists the MCP integrations (Sentry, Linear, Pylon) attached to a rig at creation. |
+| [`rigs.listLifecycleEvents`](/plugins/amika/api/rigs#listlifecycleevents) | `read` | Reads the control-plane event feed of a rig: created, setup steps, started, stopped, errors. |
+| [`rigs.services.create`](/plugins/amika/api/rigs#services-create) | `write` | Exposes a port of a rig as a named service with its own http or https URL (a dev server preview). |
+| [`rigs.services.createToken`](/plugins/amika/api/rigs#services-createtoken) | `write` | Mints an access token for a service of a rig that runs on your own host, for calling it from a script. |
+| [`rigs.services.delete`](/plugins/amika/api/rigs#services-delete) | `destructive` | Removes a live service from a rig; its URL stops answering. |
+| [`rigs.services.list`](/plugins/amika/api/rigs#services-list) | `read` | Lists the live services of a rig: name, port and the URL that reaches it. |
+| [`rigs.services.replace`](/plugins/amika/api/rigs#services-replace) | `write` | Replaces a live service on a rig: its name, port and URL scheme. |
+| [`rigs.sessions.create`](/plugins/amika/api/rigs#sessions-create) | `write` | Creates a new, empty agent session on a rig for the named agent (no message is sent). |
+| [`rigs.sessions.get`](/plugins/amika/api/rigs#sessions-get) | `read` | Reads one agent session on a rig by its session id. |
+| [`rigs.sessions.getLatest`](/plugins/amika/api/rigs#sessions-getlatest) | `read` | Reads the most recent agent session on a rig. |
+| [`rigs.sessions.list`](/plugins/amika/api/rigs#sessions-list) | `read` | Lists the agent sessions on one rig. |
+| [`rigs.sessions.update`](/plugins/amika/api/rigs#sessions-update) | `write` | Updates an agent session on a rig: its status or metadata. |
+| [`rigs.start`](/plugins/amika/api/rigs#start) | `destructive` | Starts a stopped rig. |
+| [`rigs.stop`](/plugins/amika/api/rigs#stop) | `write` | Stops a running rig so it stops billing for compute. |
+
+## Secrets
+
+Reference: [Secrets](/plugins/amika/api/secrets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`secrets.create`](/plugins/amika/api/secrets#create) | `write` | Stores a generic secret in the Amika vault (user or organization scope) for injecting into rigs as an env var. |
+| [`secrets.delete`](/plugins/amika/api/secrets#delete) | `destructive` · irreversible | Deletes a generic secret from the vault. |
+| [`secrets.list`](/plugins/amika/api/secrets#list) | `read` | Lists the generic secrets the caller can see (names and scopes, never values). |
+| [`secrets.sshPublicKeys.delete`](/plugins/amika/api/secrets#sshpublickeys-delete) | `destructive` · irreversible | Deletes one of the caller's SSH public keys. |
+| [`secrets.sshPublicKeys.list`](/plugins/amika/api/secrets#sshpublickeys-list) | `read` | Lists the caller's SSH public keys. |
+| [`secrets.sshPublicKeys.upsert`](/plugins/amika/api/secrets#sshpublickeys-upsert) | `write` | Adds or replaces one of the caller's SSH public keys, used for rig SSH and editor access. |
+| [`secrets.update`](/plugins/amika/api/secrets#update) | `write` | Updates a generic secret: its value, name or scope. |
+
+## Service Definitions
+
+Reference: [Service Definitions](/plugins/amika/api/service-definitions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`serviceDefinitions.create`](/plugins/amika/api/service-definitions#create) | `write` | Adds a service definition to a repository: a named set of ports every rig of that repository exposes. |
+| [`serviceDefinitions.delete`](/plugins/amika/api/service-definitions#delete) | `destructive` | Deletes a service definition from a repository. |
+| [`serviceDefinitions.update`](/plugins/amika/api/service-definitions#update) | `write` | Updates a repository's service definition: its name and ports. |
+
+## Services
+
+Reference: [Services](/plugins/amika/api/services)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`services.list`](/plugins/amika/api/services#list) | `read` | Lists the live services across the organization's rigs. |
+
+## Slack
+
+Reference: [Slack](/plugins/amika/api/slack)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`slack.channelSettings.delete`](/plugins/amika/api/slack#channelsettings-delete) | `destructive` | Deletes one Slack channel's defaults; it falls back to the workspace defaults. |
+| [`slack.channelSettings.list`](/plugins/amika/api/slack#channelsettings-list) | `read` | Lists per-channel Slack defaults and the channels the Amika bot has seen recently. |
+| [`slack.channelSettings.set`](/plugins/amika/api/slack#channelsettings-set) | `write` | Sets the repository, agent and system prompt one Slack channel uses. |
+| [`slack.settings.get`](/plugins/amika/api/slack#settings-get) | `read` | Reads the organization's Slack defaults: repository, agent and system prompt. |
+| [`slack.settings.set`](/plugins/amika/api/slack#settings-set) | `write` | Sets the organization's Slack defaults: the repository and agent a new Slack thread uses, and an optional system prompt. |
+
+## Snapshots
+
+Reference: [Snapshots](/plugins/amika/api/snapshots)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`snapshots.create`](/plugins/amika/api/snapshots#create) | `destructive` · irreversible | Starts capturing a snapshot of a running rig (sandbox_ref names it). |
+| [`snapshots.delete`](/plugins/amika/api/snapshots#delete) | `destructive` · irreversible | Deletes a snapshot by name (default) or id. |
+| [`snapshots.get`](/plugins/amika/api/snapshots#get) | `read` | Reads one snapshot by name (default) or id: status, source rig and size. |
+| [`snapshots.list`](/plugins/amika/api/snapshots#list) | `read` | Lists snapshots captured from rigs (reusable base images new rigs can boot from). |
+| [`snapshots.previewScrub`](/plugins/amika/api/snapshots#previewscrub) | `read` | Previews which injected secrets a scrub_and_delete snapshot of a rig would remove. |

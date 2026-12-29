@@ -1,0 +1,406 @@
+---
+title: "Plug&Pay API: Rules"
+sidebarTitle: "Rules"
+description: "Plug&Pay API reference for Rules: 5 `plugandpay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plug&Pay API reference](/plugins/plugandpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rules.create`
+
+Create a rule that is live right away, such as calling a webhook, giving access in Huddle or tagging in ActiveCampaign when something happens.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.rules.create({
+	name: 'Order webhook',
+	driver: 'webhooks_v2',
+	action_type: 'call_webhook_v2',
+	action_data: { hook_url: 'https://example.org/hook', api_key: 'a-long-key' },
+	trigger_type: 'order_created',
+	condition_data: {
+		product_id: [1234],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the rule |
+| `driver` | `active_campaign \| huddle \| webhook \| webhooks_v2` | Yes | The system the rule talks to. Rules that Zapier manages itself are left out of the API: you cannot create them here and they are not returned. |
+| `action_type` | `add_huddle_levels \| remove_huddle_levels \| call_webhook \| call_webhook_v2 \| active_campaign_add_automation \| active_campaign_add_tags_to_contact \| active_campaign_subscribe_to_list \| active_campaign_unsubscribe_from_list \| active_campaign_remove_tags_from_contact \| active_campaign_set_field \| active_campaign_remove_automation` | Yes | The type of action to perform |
+| `action_data` | `object` | Yes | The data required for the action (expand to see all possible properties) |
+| `trigger_type` | `affiliate_accepted \| affiliate_denied \| affiliate_quit \| form_submitted \| installment_ended \| installment_started \| order_created \| order_invoice_created \| order_payment_completed \| order_payment_failed \| order_payment_initiated \| subscription_cancelled \| subscription_changed \| subscription_created \| subscription_ended` | Yes | The type of trigger to use |
+| `condition_data` | `object` | Yes | The data required for the condition. For webhooks, this determines execution based on event type, subscription type, product ID, checkout ID, upsell ID, first-time status, and form ID. |
+
+<AccordionGroup>
+<Accordion title="action_data full type">
+
+```text
+{
+  level_ids?: (string | number)[],
+  send_products?: boolean,
+  automation_id?: string | number,
+  field_id?: string | number,
+  field_value?: string,
+  hook_url?: string,
+  tags?: string[],
+  list_id?: string | number,
+  api_key?: string
+}
+```
+</Accordion>
+
+<Accordion title="condition_data full type">
+
+```text
+{
+  product_id?: (string | number)[],
+  upsell_id?: string | number,
+  checkout_id?: string | number,
+  form_id?: string | number,
+  needs_consent?: boolean,
+  product_tags?: string[],
+  is_first?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  driver?: string | null,
+  action_type?: string | null,
+  action_data?: {
+    level_ids?: (string | number)[] | null,
+    send_products?: boolean | null,
+    automation_id?: string | number | null,
+    field_id?: string | number | null,
+    field_value?: string | null,
+    hook_url?: string | null,
+    tags?: string[] | null,
+    list_id?: string | number | null
+  } | null,
+  trigger_type?: string | null,
+  condition_data?: {
+    product_id?: (string | number)[] | null,
+    upsell_id?: string | number | null,
+    checkout_id?: string | number | null,
+    form_id?: string | number | null,
+    needs_consent?: boolean | null,
+    product_tags?: string[] | null,
+    is_first?: boolean | null
+  } | null,
+  id?: string | number | null,
+  readonly?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Delete a rule, so it stops running. Rules named Corsair ... deliver events to Corsair.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.rules.delete({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`rules.get`
+
+Get one rule. Its webhook key is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.rules.get({ id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  driver?: string | null,
+  action_type?: string | null,
+  action_data?: {
+    level_ids?: (string | number)[] | null,
+    send_products?: boolean | null,
+    automation_id?: string | number | null,
+    field_id?: string | number | null,
+    field_value?: string | null,
+    hook_url?: string | null,
+    tags?: string[] | null,
+    list_id?: string | number | null
+  } | null,
+  trigger_type?: string | null,
+  condition_data?: {
+    product_id?: (string | number)[] | null,
+    upsell_id?: string | number | null,
+    checkout_id?: string | number | null,
+    form_id?: string | number | null,
+    needs_consent?: boolean | null,
+    product_tags?: string[] | null,
+    is_first?: boolean | null
+  } | null,
+  id?: string | number | null,
+  readonly?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rules.list`
+
+List rules by product, checkout, form or driver. Webhook keys are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.plugandpay.api.rules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records per page, 25 by default |
+| `product_id` | `string \| number` | No | The rules that apply to a specific product |
+| `form_id` | `string \| number` | No | The rules that apply to a specific form |
+| `checkout_id` | `string \| number` | No | The rules that apply to a specific checkout |
+| `upsell_id` | `string \| number` | No | The rules that apply to a specific upsell |
+| `level_ids` | `string \| number` | No | Only rules that grant or revoke a specific membership level. Despite the plural name this filter takes one id. |
+| `driver` | `string` | No | Only rules of a specific driver, for example `webhooks_v2` or `active_campaign`. |
+| `group` | `string` | No | One or more, separated by commas: affiliate, checkout, form, installment, product, subscription, universal, upsell |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  driver?: string | null,
+  action_type?: string | null,
+  action_data?: {
+    level_ids?: (string | number)[] | null,
+    send_products?: boolean | null,
+    automation_id?: string | number | null,
+    field_id?: string | number | null,
+    field_value?: string | null,
+    hook_url?: string | null,
+    tags?: string[] | null,
+    list_id?: string | number | null
+  } | null,
+  trigger_type?: string | null,
+  condition_data?: {
+    product_id?: (string | number)[] | null,
+    upsell_id?: string | number | null,
+    checkout_id?: string | number | null,
+    form_id?: string | number | null,
+    needs_consent?: boolean | null,
+    product_tags?: string[] | null,
+    is_first?: boolean | null
+  } | null,
+  id?: string | number | null,
+  readonly?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rules.update`
+
+Change a rule. If you send action_data for a webhook, send its api_key again too, because reads leave it out. Rules named Corsair ... deliver events to Corsair.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plugandpay.api.rules.update({ id: 45, name: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | The name of the rule |
+| `driver` | `active_campaign \| huddle \| webhook \| webhooks_v2` | No | The system the rule talks to. Rules that Zapier manages itself are left out of the API: you cannot create them here and they are not returned. |
+| `action_type` | `add_huddle_levels \| remove_huddle_levels \| call_webhook \| call_webhook_v2 \| active_campaign_add_automation \| active_campaign_add_tags_to_contact \| active_campaign_subscribe_to_list \| active_campaign_unsubscribe_from_list \| active_campaign_remove_tags_from_contact \| active_campaign_set_field \| active_campaign_remove_automation` | No | The type of action to perform |
+| `action_data` | `object` | No | The data required for the action (expand to see all possible properties) |
+| `trigger_type` | `affiliate_accepted \| affiliate_denied \| affiliate_quit \| form_submitted \| installment_ended \| installment_started \| order_created \| order_invoice_created \| order_payment_completed \| order_payment_failed \| order_payment_initiated \| subscription_cancelled \| subscription_changed \| subscription_created \| subscription_ended` | No | The type of trigger to use |
+| `condition_data` | `object` | No | The data required for the condition. For webhooks, this determines execution based on event type, subscription type, product ID, checkout ID, upsell ID, first-time status, and form ID. |
+| `readonly` | `boolean` | No | Determine whether this rule can be changed by users in the admin |
+| `deleted_at` | `string \| null` | No | The date the rule was deleted (null if not deleted) |
+
+<AccordionGroup>
+<Accordion title="action_data full type">
+
+```text
+{
+  level_ids?: (string | number)[],
+  send_products?: boolean,
+  automation_id?: string | number,
+  field_id?: string | number,
+  field_value?: string,
+  hook_url?: string,
+  tags?: string[],
+  list_id?: string | number,
+  api_key?: string
+}
+```
+</Accordion>
+
+<Accordion title="condition_data full type">
+
+```text
+{
+  product_id?: (string | number)[],
+  upsell_id?: string | number,
+  checkout_id?: string | number,
+  form_id?: string | number,
+  needs_consent?: boolean,
+  product_tags?: string[],
+  is_first?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  driver?: string | null,
+  action_type?: string | null,
+  action_data?: {
+    level_ids?: (string | number)[] | null,
+    send_products?: boolean | null,
+    automation_id?: string | number | null,
+    field_id?: string | number | null,
+    field_value?: string | null,
+    hook_url?: string | null,
+    tags?: string[] | null,
+    list_id?: string | number | null
+  } | null,
+  trigger_type?: string | null,
+  condition_data?: {
+    product_id?: (string | number)[] | null,
+    upsell_id?: string | number | null,
+    checkout_id?: string | number | null,
+    form_id?: string | number | null,
+    needs_consent?: boolean | null,
+    product_tags?: string[] | null,
+    is_first?: boolean | null
+  } | null,
+  id?: string | number | null,
+  readonly?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

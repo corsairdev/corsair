@@ -1,0 +1,88 @@
+---
+title: "Aikido Security API: Virtual Machines"
+sidebarTitle: "Virtual Machines"
+description: "Aikido Security API reference for Virtual Machines: 2 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportVirtualMachineSBOM
+
+`virtualMachines.exportVirtualMachineSBOM`
+
+Returns a SBOM of a virtual machine Requires virtual_machines:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.virtualMachines.exportVirtualMachineSBOM({ virtual_machine_id: 1, format: 'sbom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `virtual_machine_id` | `number \| string` | Yes | — |
+| `format` | `csv \| sbom \| sbom_spdx` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | JsonValue[] | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVirtualMachines
+
+`virtualMachines.listVirtualMachines`
+
+Returns a list of all the virtual machines in your account Requires virtual_machines:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.virtualMachines.listVirtualMachines({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_id` | `number \| string` | No | — |
+| `search` | `string` | No | — |
+| `filter_os` | `string` | No | — |
+| `filter_os_version` | `string` | No | — |
+| `filter_reachability` | `string` | No | — |
+| `include_os_info` | `number` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+

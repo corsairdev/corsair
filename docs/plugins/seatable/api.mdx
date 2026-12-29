@@ -1,0 +1,269 @@
+---
+title: "SeaTable API reference"
+sidebarTitle: "API"
+description: "API reference for the SeaTable plugin in Corsair: every `seatable.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Base
+
+### get
+
+`base.get`
+
+Identify the connected base without returning the temporary token.
+
+**Risk:** `read`
+
+```ts
+await corsair.seatable.api.base.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dtable_uuid` | `string` | Yes | — |
+| `dtable_name` | `string` | Yes | — |
+| `app_name` | `string \| null` | No | — |
+| `workspace_id` | `number \| null` | No | — |
+
+
+
+---
+
+### getMetadata
+
+`base.getMetadata`
+
+Discover tables, columns and views in the connected base.
+
+**Risk:** `read`
+
+```ts
+await corsair.seatable.api.base.getMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tables: {
+    _id: string,
+    name: string,
+    columns?: {
+      key: string,
+      name: string,
+      type: string,
+      editable?: boolean | null
+    }[] | null,
+    views?: {
+      _id: string,
+      name: string,
+      type?: string | null,
+      is_locked?: boolean | null
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Columns
+
+### list
+
+`columns.list`
+
+List columns with an optional view filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.seatable.api.columns.list({ table_name: 'Orders', view_name: 'Open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_name` | `string` | Yes | — |
+| `view_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  key: string,
+  name: string,
+  type: string,
+  editable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rows
+
+### get
+
+`rows.get`
+
+Read a row by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.seatable.api.rows.get({ table_name: 'Orders', row_id: 'Bko1e60YT-egit2SljWSZA', convert_keys: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_name` | `string` | Yes | — |
+| `row_id` | `string` | Yes | — |
+| `convert_keys` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | — |
+| `_mtime` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`rows.list`
+
+Read rows by offset, optionally using column names as keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.seatable.api.rows.list({
+	table_name: 'Open orders',
+	start: 10,
+	limit: 10,
+	convert_keys: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_name` | `string` | Yes | — |
+| `view_name` | `string` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `convert_keys` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  _id: string,
+  _mtime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Views
+
+### list
+
+`views.list`
+
+List views in a table.
+
+**Risk:** `read`
+
+```ts
+await corsair.seatable.api.views.list({ table_name: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+{
+  _id: string,
+  name: string,
+  type?: string | null,
+  is_locked?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

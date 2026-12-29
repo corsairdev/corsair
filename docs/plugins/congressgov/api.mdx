@@ -1,0 +1,1008 @@
+---
+title: "Congress.gov API reference"
+sidebarTitle: "API"
+description: "API reference for the Congress.gov plugin in Corsair: every `congressgov.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Bills
+
+### actions
+
+`bills.actions`
+
+Follow legislative actions in the bill history.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.actions({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+	fromDateTime: '2021-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  actionDate: string,
+  actionTime?: string | null,
+  text?: string | null,
+  actionCode?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### amendments
+
+`bills.amendments`
+
+List amendments and their latest actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.amendments({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+	fromDateTime: '2021-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `amendments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amendments full type">
+
+```text
+{
+  number: number | string,
+  congress: number,
+  type: string,
+  description?: string | null,
+  purpose?: string | null,
+  latestAction?: {
+    actionDate: string,
+    actionTime?: string | null,
+    text?: string | null,
+    actionCode?: string | null,
+    type?: string | null
+  } | null,
+  updateDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### byCongress
+
+`bills.byCongress`
+
+Browse legislation from one Congress.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.byCongress({ congress: 117, limit: 5, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+| `congress` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `bills` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  congress: number,
+  type: string,
+  number: number | string,
+  title?: string | null,
+  introducedDate?: string | null,
+  updateDate?: string | null,
+  updateDateIncludingText?: string | null,
+  originChamber?: string | null,
+  originChamberCode?: string | null,
+  latestAction?: {
+    actionDate: string,
+    actionTime?: string | null,
+    text?: string | null,
+    actionCode?: string | null,
+    type?: string | null
+  } | null,
+  policyArea?: {
+    name: string,
+    updateDate?: string | null
+  } | null,
+  sponsors?: {
+    bioguideId?: string | null,
+    fullName: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    state?: string | null,
+    district?: number | string | null,
+    party?: string | null,
+    isOriginalCosponsor?: boolean | string | null,
+    sponsorshipDate?: string | null,
+    sponsorshipWithdrawnDate?: string | null
+  }[] | null,
+  laws?: {
+    number: string,
+    type: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### byType
+
+`bills.byType`
+
+List a single type of bill or resolution in a Congress.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.byType({
+	congress: 117,
+	billType: 'hr',
+	limit: 5,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `bills` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  congress: number,
+  type: string,
+  number: number | string,
+  title?: string | null,
+  introducedDate?: string | null,
+  updateDate?: string | null,
+  updateDateIncludingText?: string | null,
+  originChamber?: string | null,
+  originChamberCode?: string | null,
+  latestAction?: {
+    actionDate: string,
+    actionTime?: string | null,
+    text?: string | null,
+    actionCode?: string | null,
+    type?: string | null
+  } | null,
+  policyArea?: {
+    name: string,
+    updateDate?: string | null
+  } | null,
+  sponsors?: {
+    bioguideId?: string | null,
+    fullName: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    state?: string | null,
+    district?: number | string | null,
+    party?: string | null,
+    isOriginalCosponsor?: boolean | string | null,
+    sponsorshipDate?: string | null,
+    sponsorshipWithdrawnDate?: string | null
+  }[] | null,
+  laws?: {
+    number: string,
+    type: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### committees
+
+`bills.committees`
+
+Read committee referrals and activity dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.committees({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `committees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="committees full type">
+
+```text
+{
+  name: string,
+  chamber?: string | null,
+  systemCode?: string | null,
+  type?: string | null,
+  activities?: {
+    date?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### cosponsors
+
+`bills.cosponsors`
+
+Read cosponsors and sponsorship or withdrawal dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.cosponsors({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+	fromDateTime: '2021-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `cosponsors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cosponsors full type">
+
+```text
+{
+  bioguideId?: string | null,
+  fullName: string,
+  firstName?: string | null,
+  lastName?: string | null,
+  state?: string | null,
+  district?: number | string | null,
+  party?: string | null,
+  isOriginalCosponsor?: boolean | string | null,
+  sponsorshipDate?: string | null,
+  sponsorshipWithdrawnDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`bills.get`
+
+Read a bill, its latest action and sponsors.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.get({ congress: 117, billType: 'hr', billNumber: 3076 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bill` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bill full type">
+
+```text
+{
+  congress: number,
+  type: string,
+  number: number | string,
+  title?: string | null,
+  introducedDate?: string | null,
+  updateDate?: string | null,
+  updateDateIncludingText?: string | null,
+  originChamber?: string | null,
+  originChamberCode?: string | null,
+  latestAction?: {
+    actionDate: string,
+    actionTime?: string | null,
+    text?: string | null,
+    actionCode?: string | null,
+    type?: string | null
+  } | null,
+  policyArea?: {
+    name: string,
+    updateDate?: string | null
+  } | null,
+  sponsors?: {
+    bioguideId?: string | null,
+    fullName: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    state?: string | null,
+    district?: number | string | null,
+    party?: string | null,
+    isOriginalCosponsor?: boolean | string | null,
+    sponsorshipDate?: string | null,
+    sponsorshipWithdrawnDate?: string | null
+  }[] | null,
+  laws?: {
+    number: string,
+    type: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`bills.list`
+
+List bills and resolutions across Congresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.list({ limit: 5, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `bills` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bills full type">
+
+```text
+{
+  congress: number,
+  type: string,
+  number: number | string,
+  title?: string | null,
+  introducedDate?: string | null,
+  updateDate?: string | null,
+  updateDateIncludingText?: string | null,
+  originChamber?: string | null,
+  originChamberCode?: string | null,
+  latestAction?: {
+    actionDate: string,
+    actionTime?: string | null,
+    text?: string | null,
+    actionCode?: string | null,
+    type?: string | null
+  } | null,
+  policyArea?: {
+    name: string,
+    updateDate?: string | null
+  } | null,
+  sponsors?: {
+    bioguideId?: string | null,
+    fullName: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    state?: string | null,
+    district?: number | string | null,
+    party?: string | null,
+    isOriginalCosponsor?: boolean | string | null,
+    sponsorshipDate?: string | null,
+    sponsorshipWithdrawnDate?: string | null
+  }[] | null,
+  laws?: {
+    number: string,
+    type: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### related
+
+`bills.related`
+
+Identify related legislation and the basis for each match.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.related({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `relatedBills` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="relatedBills full type">
+
+```text
+{
+  number: number | string,
+  congress: number,
+  type?: string | null,
+  title?: string | null,
+  latestAction?: {
+    actionDate: string,
+    actionTime?: string | null,
+    text?: string | null,
+    actionCode?: string | null,
+    type?: string | null
+  } | null,
+  relationshipDetails?: {
+    identifiedBy?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subjects
+
+`bills.subjects`
+
+Read the policy area and legislative subjects assigned by CRS.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.subjects({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+	fromDateTime: '2021-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `subjects` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subjects full type">
+
+```text
+{
+  legislativeSubjects?: {
+    name: string,
+    updateDate?: string | null
+  }[] | null,
+  policyArea?: {
+    name: string,
+    updateDate?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summaries
+
+`bills.summaries`
+
+Read CRS summaries and their corresponding legislative stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.summaries({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `summaries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summaries full type">
+
+```text
+{
+  actionDate?: string | null,
+  actionDesc?: string | null,
+  text: string,
+  updateDate?: string | null,
+  versionCode?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### textVersions
+
+`bills.textVersions`
+
+Find published bill text versions and document links.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.textVersions({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `textVersions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="textVersions full type">
+
+```text
+{
+  type: string,
+  date?: string | null,
+  formats?: {
+    type: string,
+    url: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### titles
+
+`bills.titles`
+
+Compare short, official and popular titles.
+
+**Risk:** `read`
+
+```ts
+await corsair.congressgov.api.bills.titles({
+	congress: 117,
+	billType: 'hr',
+	billNumber: 3076,
+	limit: 20,
+	offset: 0,
+	fromDateTime: '2021-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `congress` | `number` | Yes | — |
+| `billType` | `hr \| s \| hjres \| sjres \| hconres \| sconres \| hres \| sres \| HR \| S \| HJRES \| SJRES \| HCONRES \| SCONRES \| HRES \| SRES` | Yes | — |
+| `billNumber` | `number \| string` | Yes | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `fromDateTime` | `string` | No | — |
+| `toDateTime` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `titles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  countIncludingWithdrawnCosponsors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="titles full type">
+
+```text
+{
+  title: string,
+  titleType?: string | null,
+  chamberCode?: string | null,
+  chamberName?: string | null,
+  billTextVersionName?: string | null,
+  billTextVersionCode?: string | null,
+  updateDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,143 @@
+---
+title: "Transloadit plugin"
+sidebarTitle: "Overview"
+description: "Create media Assemblies, manage Templates and Storage assets, and read billing and usage (39 operations)."
+---
+
+Use **Transloadit** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an Auth Key in Transloadit Workspace Credentials and pass the Auth Key and Secret to the plugin. It exchanges them server-side for an API bearer token, caches the token, and lets the Auth Key's scopes govern access. Assembly status and cancellation use the vendor's capability identifier.
+
+For Assembly webhooks, pass the parsed form fields to Corsair with the `transloadit` JSON string unchanged. The plugin verifies the form's `signature` with the applicable Auth Secret. Use a tenant-scoped callback URL, or link the Transloadit account ID as `account_id` for a shared callback. Store the signing secret as `webhook_signature` on the receiving tenant. For callbacks routed to the default tenant, use `webhookSecrets` to accept signatures from multiple Auth Keys. Named tenants use their stored `webhook_signature` first and fall back to their stored `auth_secret`.
+
+**What you get:**
+
+- 39 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/transloadit better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/transloadit better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/transloadit better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/transloadit better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { transloadit } from '@corsair-dev/transloadit';
+
+export const corsair = createCorsair({
+	plugins: [
+		transloadit(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Transloadit API key before the first call: `pnpm corsair setup --plugin=transloadit --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+transloadit()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'transloadit',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Assembly Templates**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.transloadit.api.templates.list({});
+```
+
+
+**Create an Assembly with a Template**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.transloadit.api.assemblies.create({
+	params: { template_id: '23c96d084c744219a2ce156772ec3211' },
+});
+```
+
+
+See the full list on the [API](/plugins/transloadit/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/transloadit/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/transloadit/api">
+    Every `transloadit.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/transloadit/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

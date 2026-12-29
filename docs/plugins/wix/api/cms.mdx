@@ -1,0 +1,321 @@
+---
+title: "Wix API: Cms"
+sidebarTitle: "Cms"
+description: "Wix API reference for Cms: 4 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSpecialPermissions
+
+`cms.addSpecialPermissions`
+
+Tool to add special permissions to a Wix data collection for a specific user or role. Use when you need to grant CRUD permissions (insert, update, remove, read) to a user or role for a specific collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.cms.addSpecialPermissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `dataCollectionId` | `string` | Yes | GUID of the collection for which to grant special permissions |
+| `specialPermissions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="specialPermissions full type">
+
+```text
+{
+  userId?: string,
+  policyId?: string,
+  itemRead?: string,
+  itemInsert?: JsonValue,
+  itemUpdate?: JsonValue,
+  itemRemove?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specialPermissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="specialPermissions full type">
+
+```text
+{
+  userId?: string | number | null,
+  policyId?: string | number | null,
+  id?: string | number | null,
+  itemRead?: string | number | null,
+  itemInsert?: JsonValue | null,
+  itemUpdate?: JsonValue | null,
+  itemRemove?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelTask
+
+`cms.cancelTask`
+
+Tool to cancel a background task in Wix CMS. Use when you need to stop a running background task that is no longer needed.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.cms.cancelTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  deleteByQueryOptions?: {
+    dataCollectionId?: string | number | null,
+    environment?: string | number | null,
+    filter?: JsonValue | null,
+    appOptions?: JsonValue | null,
+    publishPluginOptions?: JsonValue | null
+  } | null,
+  copyFieldDataOptions?: {
+    dataCollectionId?: string | number | null,
+    environment?: JsonValue | null,
+    sourceFieldKey?: string | number | null,
+    targetFieldKey?: string | number | null
+  } | null,
+  editFieldDataOptions?: {
+    dataCollectionId?: string | number | null,
+    environment?: JsonValue | null,
+    filter?: JsonValue | null,
+    fieldKey?: string | number | null,
+    operations?: JsonValue | null
+  } | null,
+  updatePublishStatusOptions?: {
+    scheduleDraftStatusOptions?: JsonValue | null,
+    schedulePublishedStatusOptions?: JsonValue | null,
+    dataCollectionId?: string | number | null,
+    environment?: JsonValue | null,
+    filter?: JsonValue | null,
+    operation?: string | number | null
+  } | null,
+  id?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  itemsFailed?: number | string | null,
+  failures?: {
+    code?: string | number | null,
+    description?: string | number | null,
+    data?: JsonValue | null
+  }[] | null,
+  estimatedItemCount?: number | string | null,
+  itemsSucceeded?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDataCollectionField
+
+`cms.deleteDataCollectionField`
+
+Tool to delete a field from a Wix data collection. Use when you need to remove a field from a collection's structure, which also removes all associated values. The operation is idempotent and succeeds even if the collection or field doesn't exist.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.cms.deleteDataCollectionField({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `dataCollectionId` | `string` | Yes | GUID of the data collection to update |
+| `fieldKey` | `string` | Yes | GUID of the field to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataCollection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataCollection full type">
+
+```text
+{
+  id?: string | number | null,
+  collectionType?: string | number | null,
+  ownerAppId?: string | number | null,
+  maxPageSize?: number | string | null,
+  displayName?: string | number | null,
+  defaultDisplayOrder?: {
+    fieldKey?: string | number | null,
+    direction?: string | number | null
+  } | null,
+  displayNamespace?: string | number | null,
+  displayField?: string | number | null,
+  capabilities?: {
+    dataOperations?: (string | number)[] | null,
+    collectionOperations?: (string | number)[] | null,
+    indexLimits?: JsonValue | null
+  } | null,
+  fields?: {
+    numberRange?: JsonValue | null,
+    stringLengthRange?: JsonValue | null,
+    arraySizeRange?: JsonValue | null,
+    key?: string | number | null,
+    displayName?: string | number | null,
+    type?: string | number | null,
+    typeMetadata?: JsonValue | null,
+    systemField?: boolean | null,
+    capabilities?: JsonValue | null,
+    encrypted?: boolean | null,
+    description?: string | number | null,
+    readOnly?: boolean | null,
+    immutable?: boolean | null,
+    required?: boolean | null,
+    plugins?: JsonValue[] | null,
+    condition?: JsonValue | null,
+    formula?: string | number | null
+  }[] | null,
+  permissions?: {
+    insert?: string | number | null,
+    update?: JsonValue | null,
+    remove?: JsonValue | null,
+    read?: JsonValue | null
+  } | null,
+  revision?: string | number | null,
+  plugins?: {
+    publishOptions?: JsonValue | null,
+    singleItemOptions?: JsonValue | null,
+    urlizedOptions?: JsonValue | null,
+    multilingualOptions?: JsonValue | null,
+    editablePageLinkOptions?: JsonValue | null,
+    cmsOptions?: JsonValue | null,
+    catalogOptions?: JsonValue | null,
+    draftItemsOptions?: JsonValue | null,
+    type?: string | number | null
+  }[] | null,
+  pagingModes?: (string | number)[] | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  allowedDataPermissions?: {
+    itemRead?: boolean | null,
+    itemInsert?: boolean | null,
+    itemUpdate?: boolean | null,
+    itemRemove?: boolean | null
+  } | null,
+  deprecation?: {
+    deprecated?: boolean | null,
+    deprecationMessage?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteUserDefinedFields
+
+`cms.deleteUserDefinedFields`
+
+Tool to delete user defined fields from a data extension schema in Wix. Use when you need to remove custom fields from a schema by providing the schema ID and field keys.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.cms.deleteUserDefinedFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `dataExtensionSchemaId` | `string` | Yes | Schema GUID |
+| `fieldsToDelete` | `string[]` | Yes | List of fields paths to delete. For example, ["size", "personalization.specialInstructions"] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataExtensionSchema` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataExtensionSchema full type">
+
+```text
+{
+  id?: string | number | null,
+  fqdn?: string | number | null,
+  namespace?: string | number | null,
+  jsonSchema?: JsonValue | null,
+  updatedDate?: string | number | null,
+  createdDate?: string | number | null,
+  revision?: string | number | null,
+  maxLimitBytes?: number | string | null,
+  currentSizeBytes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

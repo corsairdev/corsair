@@ -1,0 +1,3749 @@
+---
+title: "Together AI API: Projects"
+sidebarTitle: "Projects"
+description: "Together AI API reference for Projects: 57 `togetherai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Together AI API reference](/plugins/togetherai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAdapter
+
+`projects.addAdapter`
+
+Attaches a LoRA adapter to a deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.addAdapter({
+	projectId: 'example',
+	endpointId: 'example',
+	deploymentId: 'example',
+	body: { adapterModelId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adapterModelId: string,
+  adapterRevisionId?: string,
+  force?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adapterModelId` | `string` | Yes | — |
+| `desiredRevisionId` | `string` | Yes | — |
+| `perCluster` | `object[]` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `adapterModel` | `string \| null` | No | — |
+| `desiredRevision` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `servingState` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="perCluster full type">
+
+```text
+{
+  adapterModelId: string,
+  clusterId: string,
+  state: string,
+  readyPodCount: number | string,
+  failedPodCount: number | string,
+  totalPodCount: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelRollout
+
+`projects.cancelRollout`
+
+Cancels a running, pausing, paused, system-paused, or stabilizing rollout by freezing the current traffic split into standing weights.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.cancelRollout({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	body: { reason: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string,
+  etag?: string,
+  disposition?: CANCEL_DISPOSITION_FREEZE | CANCEL_DISPOSITION_REVERT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAbExperiment
+
+`projects.createAbExperiment`
+
+Creates a managed control/variant split across two to 20 deployments under the same endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.createAbExperiment({
+	projectId: 'example',
+	endpointId: 'example',
+	body: {
+		name: 'example',
+		members: [{ deploymentId: 'example', role: 'AB_EXPERIMENT_MEMBER_ROLE_CONTROL', percent: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  members: {
+    deploymentId: string,
+    role: AB_EXPERIMENT_MEMBER_ROLE_CONTROL | AB_EXPERIMENT_MEMBER_ROLE_VARIANT,
+    percent: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[]` | Yes | — |
+| `createdBy` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  deploymentId: string,
+  role: string,
+  percent: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDeployment
+
+`projects.createDeployment`
+
+Creates a model deployment under an endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.createDeployment({
+	projectId: 'example',
+	endpointId: 'example',
+	body: {
+		name: 'example',
+		autoscaling: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `validateOnly` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  modelId?: string,
+  modelRevisionId?: string,
+  configId?: string,
+  model?: string,
+  autoscaling: {
+    minReplicas?: number,
+    maxReplicas?: number,
+    scaleDownWindow?: string,
+    scaleUpWindow?: string,
+    scaleToZeroWindow?: string,
+    scalingMetrics?: {
+      name: active_sessions | cache_hit_rate | decoding_speed | e2e_latency | gpu_utilization | inflight_requests | throughput_per_replica | token_utilization | ttft,
+      type: METRIC_TARGET_TYPE_VALUE | METRIC_TARGET_TYPE_UTILIZATION | METRIC_TARGET_TYPE_AVERAGE_VALUE,
+      target: number,
+      percentile?: string
+    }[],
+    scaleUp?: {
+      policies?: {
+        type: any,
+        value: any,
+        periodSeconds: any
+      }[],
+      selectPolicy?: SCALING_POLICY_SELECT_MAX | SCALING_POLICY_SELECT_MIN | SCALING_POLICY_SELECT_DISABLED
+    },
+    scaleDown?: {
+      policies?: {
+        type: any,
+        value: any,
+        periodSeconds: any
+      }[],
+      selectPolicy?: SCALING_POLICY_SELECT_MAX | SCALING_POLICY_SELECT_MIN | SCALING_POLICY_SELECT_DISABLED
+    }
+  },
+  config?: string,
+  inactiveTimeout?: number,
+  maxConcurrentRequestsPerReplica?: string,
+  placement?: {
+    inline: {
+      regions?: any[],
+      constraint?: ENFORCEMENT_REQUIRED | ENFORCEMENT_PREFERRED,
+      compliancePolicy?: any
+    }
+  } | {
+    profile: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `modelRevisionId` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `autoscaling` | `Record<string, any> & Record<string, any>` | Yes | — |
+| `configId` | `string` | Yes | — |
+| `config` | `string` | Yes | — |
+| `speculatorId` | `string \| null` | No | — |
+| `speculatorRevisionId` | `string \| null` | No | — |
+| `speculator` | `string \| null` | No | — |
+| `estimatedEffectiveTrafficShare` | `number \| string \| null` | No | — |
+| `maxConcurrentRequestsPerReplica` | `string \| null` | No | — |
+| `inactiveTimeout` | `number \| string \| null` | No | — |
+| `etag` | `string` | Yes | — |
+| `hardware` | `string` | Yes | — |
+| `trafficMode` | `string` | Yes | — |
+| `runtimeInfo` | `Record<string, any> \| null` | No | — |
+| `desiredReplicas` | `number \| string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `placement` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  inline: Record<string, any>
+} | {
+  profile: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEndpoint
+
+`projects.createEndpoint`
+
+Creates a stable, inference-addressable endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.createEndpoint({
+	projectId: 'example',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  visibility?: VISIBILITY_PRIVATE | VISIBILITY_INTERNAL,
+  ipAllowlist?: {
+    cidrs: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `trafficSplit` | `object[]` | Yes | — |
+| `visibility` | `string` | Yes | — |
+| `endpointType` | `string` | Yes | — |
+| `deployments` | `object[]` | Yes | — |
+| `activeRolloutId` | `string \| null` | No | — |
+| `ipAllowlist` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trafficSplit full type">
+
+```text
+{
+  deploymentId: string,
+  weight: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="deployments full type">
+
+```text
+{
+  id: string,
+  modelId: string,
+  trafficMode: string,
+  state: string,
+  name: string,
+  createdAt: string,
+  autoscaling: Record<string, any>& Record<string, any>,
+  model: string,
+  estimatedEffectiveTrafficShare: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="ipAllowlist full type">
+
+```text
+{
+  cidrs: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createModel
+
+`projects.createModel`
+
+Registers a custom model resource in the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.togetherai.api.projects.createModel({
+	projectId: 'example',
+	body: { name: 'example', type: 'example', baseModelId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: string,
+  description?: string,
+  baseModelId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `weights` | `object` | Yes | — |
+| `baseModelId` | `string \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `visibility` | `string` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="weights full type">
+
+```text
+{
+  type?: string | null,
+  speculatorMechanism?: string | null,
+  draftSpeculatorType?: string | null,
+  architecture?: string | null,
+  contextLength?: string | null,
+  parameters?: {
+    total: string,
+    byDtype: {
+      dtype: string,
+      count: string
+    }[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRemoteModelUpload
+
+`projects.createRemoteModelUpload`
+
+Starts an asynchronous job that imports model files from Hugging Face or a presigned URL into a registered model and creates a model revision when the import completes.
+
+**Risk:** `write`
+
+```ts
+await corsair.togetherai.api.projects.createRemoteModelUpload({
+	projectId: 'example',
+	body: { modelId: 'example', remoteUrl: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  modelId: string,
+  remoteUrl: string,
+  token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `remoteUrl` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `statusMessage` | `string \| null` | No | — |
+| `restartCount` | `number \| string \| null` | No | — |
+| `maxRestarts` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## createRollout
+
+`projects.createRollout`
+
+Creates a rollout in the pending state without shifting traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.togetherai.api.projects.createRollout({
+	projectId: 'example',
+	endpointId: 'example',
+	body: {
+		sourceDeploymentId: 'source',
+		targetDeploymentId: 'target',
+		blueGreen: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceDeploymentId: string,
+  targetDeploymentId: string,
+  canary?: {
+    steps?: {
+      traffic: number,
+      replicas?: number
+    }[],
+    stepInterval?: string
+  },
+  blueGreen?: Record<string, any>,
+  rolling?: Record<string, any>,
+  metrics?: {
+    name: inflight_requests | router_error_rate | router_latency,
+    stat?: METRIC_STAT_TYPE_AVG | METRIC_STAT_TYPE_PERCENTILE,
+    percentile?: number,
+    thresholdCheck?: {
+      value?: number,
+      operator: THRESHOLD_OPERATOR_GT | THRESHOLD_OPERATOR_GTE | THRESHOLD_OPERATOR_LT | THRESHOLD_OPERATOR_LTE
+    },
+    regressionCheck?: {
+      maxRegressionPercent?: number,
+      direction: REGRESSION_DIRECTION_HIGHER_IS_WORSE | REGRESSION_DIRECTION_LOWER_IS_WORSE
+    },
+    window?: string
+  }[],
+  finalSourceReplicas?: number,
+  finalTargetReplicas?: number,
+  maxSurge?: number,
+  maxUnavailable?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShadowExperiment
+
+`projects.createShadowExperiment`
+
+Creates an experiment that mirrors a sampled portion of endpoint traffic to one or more target deployments without returning their responses to clients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.createShadowExperiment({
+	projectId: 'example',
+	endpointId: 'example',
+	body: {
+		name: 'example',
+		source: {
+			endpoint: {
+				sampling: {},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  source: {
+    endpoint: {
+      sampling: any | any | any | any
+    }
+  },
+  targets?: {
+    name: string,
+    targetDeploymentId: string,
+    description?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `source` | `object` | Yes | — |
+| `targets` | `object[]` | Yes | — |
+| `createdBy` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  endpoint: {
+    sampling: any | any | any | any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  id: string,
+  experimentId: string,
+  name: string,
+  targetDeploymentId: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTarget
+
+`projects.createTarget`
+
+Adds a deployment under the same endpoint as a target for mirrored requests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.createTarget({
+	projectId: 'example',
+	endpointId: 'example',
+	experimentId: 'example',
+	body: { name: 'example', targetDeploymentId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `experimentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  targetDeploymentId: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `experimentId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+
+
+---
+
+## deleteAbExperiment
+
+`projects.deleteAbExperiment`
+
+Deletes an A/B experiment and removes its managed traffic split.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteAbExperiment({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteDeployment
+
+`projects.deleteDeployment`
+
+Permanently deletes a deployment from its endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteDeployment({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteEndpoint
+
+`projects.deleteEndpoint`
+
+Permanently deletes an endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteEndpoint({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteModel
+
+`projects.deleteModel`
+
+Permanently deletes a custom model resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteModel({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteRollout
+
+`projects.deleteRollout`
+
+Deletes a rollout record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteRollout({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteShadowExperiment
+
+`projects.deleteShadowExperiment`
+
+Deletes a shadow experiment and its target records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteShadowExperiment({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## deleteTarget
+
+`projects.deleteTarget`
+
+Removes a target from a shadow experiment without deleting the underlying deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.deleteTarget({
+	projectId: 'example',
+	endpointId: 'example',
+	experimentId: 'example',
+	id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `experimentId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## getAbExperiment
+
+`projects.getAbExperiment`
+
+Retrieves an A/B experiment and its participating deployments, roles, and traffic percentages.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getAbExperiment({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[]` | Yes | — |
+| `createdBy` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  deploymentId: string,
+  role: string,
+  percent: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdapter
+
+`projects.getAdapter`
+
+Gets an adapter attachment by its dad_ id and returns its per-cluster load state.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getAdapter({
+	projectId: 'example',
+	endpointId: 'example',
+	deploymentId: 'example',
+	id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adapterModelId` | `string` | Yes | — |
+| `desiredRevisionId` | `string` | Yes | — |
+| `perCluster` | `object[]` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `adapterModel` | `string \| null` | No | — |
+| `desiredRevision` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `servingState` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="perCluster full type">
+
+```text
+{
+  adapterModelId: string,
+  clusterId: string,
+  state: string,
+  readyPodCount: number | string,
+  failedPodCount: number | string,
+  totalPodCount: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeployment
+
+`projects.getDeployment`
+
+Retrieves a deployment's desired configuration, placement, runtime information, and current provisioning status.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getDeployment({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `modelRevisionId` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `autoscaling` | `Record<string, any> & Record<string, any>` | Yes | — |
+| `configId` | `string` | Yes | — |
+| `config` | `string` | Yes | — |
+| `speculatorId` | `string \| null` | No | — |
+| `speculatorRevisionId` | `string \| null` | No | — |
+| `speculator` | `string \| null` | No | — |
+| `estimatedEffectiveTrafficShare` | `number \| string \| null` | No | — |
+| `maxConcurrentRequestsPerReplica` | `string \| null` | No | — |
+| `inactiveTimeout` | `number \| string \| null` | No | — |
+| `etag` | `string` | Yes | — |
+| `hardware` | `string` | Yes | — |
+| `trafficMode` | `string` | Yes | — |
+| `runtimeInfo` | `Record<string, any> \| null` | No | — |
+| `desiredReplicas` | `number \| string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `placement` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  inline: Record<string, any>
+} | {
+  profile: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEndpoint
+
+`projects.getEndpoint`
+
+Retrieves an endpoint and lightweight summaries of the deployments attached to it.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getEndpoint({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `trafficSplit` | `object[]` | Yes | — |
+| `visibility` | `string` | Yes | — |
+| `endpointType` | `string` | Yes | — |
+| `deployments` | `object[]` | Yes | — |
+| `activeRolloutId` | `string \| null` | No | — |
+| `ipAllowlist` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trafficSplit full type">
+
+```text
+{
+  deploymentId: string,
+  weight: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="deployments full type">
+
+```text
+{
+  id: string,
+  modelId: string,
+  trafficMode: string,
+  state: string,
+  name: string,
+  createdAt: string,
+  autoscaling: Record<string, any>& Record<string, any>,
+  model: string,
+  estimatedEffectiveTrafficShare: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="ipAllowlist full type">
+
+```text
+{
+  cidrs: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEndpointAnalytics
+
+`projects.getEndpointAnalytics`
+
+Returns aggregated request, token, latency, throughput, error, and resource-utilization metrics for an endpoint over a time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getEndpointAnalytics({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `deploymentId` | `string` | No | — |
+| `startTime` | `string` | No | — |
+| `endTime` | `string` | No | — |
+| `includeTimeSeries` | `boolean` | No | — |
+| `granularity` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | — |
+| `timeRange` | `object \| null` | No | — |
+| `metrics` | `Record<string, any> \| null` | No | — |
+| `timeSeries` | `Record<string, any>[] \| null` | No | — |
+| `deploymentAnalytics` | `Record<string, any>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timeRange full type">
+
+```text
+{
+  startTime?: string | null,
+  endTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModel
+
+`projects.getModel`
+
+Retrieves a custom model's metadata, visibility, weight information, and base-model relationship.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getModel({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `weights` | `object` | Yes | — |
+| `baseModelId` | `string \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `visibility` | `string` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="weights full type">
+
+```text
+{
+  type?: string | null,
+  speculatorMechanism?: string | null,
+  draftSpeculatorType?: string | null,
+  architecture?: string | null,
+  contextLength?: string | null,
+  parameters?: {
+    total: string,
+    byDtype: {
+      dtype: string,
+      count: string
+    }[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlacementProfile
+
+`projects.getPlacementProfile`
+
+Retrieves a reusable placement profile and its ordered region preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getPlacementProfile({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `preferredRegions` | `string[]` | Yes | — |
+
+
+
+---
+
+## getRemoteModelUpload
+
+`projects.getRemoteModelUpload`
+
+Retrieves the status, progress details, retry counts, and timestamps for a remote model import job.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getRemoteModelUpload({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `remoteUrl` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `statusMessage` | `string \| null` | No | — |
+| `restartCount` | `number \| string \| null` | No | — |
+| `maxRestarts` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## getRevisionByModelType
+
+`projects.getRevisionByModelType`
+
+Retrieves metadata for one immutable revision of a custom model's files.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getRevisionByModelType({ projectId: 'example', id: 'example', revisionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `revisionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisionId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `validationStatus` | `string \| null` | No | — |
+| `lastValidatedAt` | `string \| null` | No | — |
+| `validationErrors` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## getRollout
+
+`projects.getRollout`
+
+Retrieves a rollout's strategy, lifecycle state, current traffic percentage, step history, and metric-gate results.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getRollout({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShadowExperiment
+
+`projects.getShadowExperiment`
+
+Retrieves a shadow experiment, including its sampling strategy and target deployments.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getShadowExperiment({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `source` | `object` | Yes | — |
+| `targets` | `object[]` | Yes | — |
+| `createdBy` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  endpoint: {
+    sampling: any | any | any | any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  id: string,
+  experimentId: string,
+  name: string,
+  targetDeploymentId: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTarget
+
+`projects.getTarget`
+
+Retrieves one target configured to receive mirrored requests from a shadow experiment.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.getTarget({
+	projectId: 'example',
+	endpointId: 'example',
+	experimentId: 'example',
+	id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `experimentId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `experimentId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Retrieve a list of accessible projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAbExperiments
+
+`projects.listAbExperiments`
+
+Lists the managed live-traffic experiments configured for an endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listAbExperiments({ projectId: 'example', endpointId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  endpointId: string,
+  name: string,
+  members: {
+    deploymentId: string,
+    role: string,
+    percent: number | string
+  }[],
+  createdBy: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdapters
+
+`projects.listAdapters`
+
+Lists LoRA adapters attached to a deployment with per-cluster load state.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listAdapters({
+	projectId: 'example',
+	endpointId: 'example',
+	deploymentId: 'example',
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adapterModelId: string,
+  desiredRevisionId: string,
+  perCluster: {
+    adapterModelId: string,
+    clusterId: string,
+    state: string,
+    readyPodCount: number | string,
+    failedPodCount: number | string,
+    totalPodCount: number | string
+  }[],
+  etag: string,
+  id: string,
+  servingState: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeployments
+
+`projects.listDeployments`
+
+Lists the deployments attached to an endpoint, including their model, configuration, scaling settings, placement, and current status.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listDeployments({ projectId: 'example', endpointId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  endpointId: string,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  modelId: string,
+  modelRevisionId: string,
+  model: string,
+  autoscaling: Record<string, any>& Record<string, any>,
+  configId: string,
+  config: string,
+  etag: string,
+  hardware: string,
+  trafficMode: string,
+  status: {
+    state: string,
+    message: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEndpointEvents
+
+`projects.listEndpointEvents`
+
+Lists an endpoint's audit and lifecycle events newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listEndpointEvents({ projectId: 'example', id: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `types` | `string[]` | No | — |
+| `minLevel` | `LEVEL_DEBUG \| LEVEL_INFO \| LEVEL_WARN \| LEVEL_ERROR` | No | — |
+| `since` | `string` | No | — |
+| `until` | `string` | No | — |
+| `deploymentIds` | `string[]` | No | — |
+| `sourceKinds` | `(SOURCE_KIND_ENDPOINT \| SOURCE_KIND_DEPLOYMENT)[]` | No | — |
+| `subjectId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  level: string,
+  type: string,
+  source: string,
+  sourceKind: string,
+  endpointId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEndpoints
+
+`projects.listEndpoints`
+
+Lists the dedicated inference endpoints owned by the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listEndpoints({ projectId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  name: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string,
+  trafficSplit: {
+    deploymentId: string,
+    weight: number | string
+  }[],
+  visibility: string,
+  endpointType: string,
+  deployments: {
+    id: string,
+    modelId: string,
+    trafficMode: string,
+    state: string,
+    name: string,
+    createdAt: string,
+    autoscaling: any & any,
+    model: string,
+    estimatedEffectiveTrafficShare: number | string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModelFiles
+
+`projects.listModelFiles`
+
+Lists files in the latest or specified revision of a model, including paths, sizes, and content hashes.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listModelFiles({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `revisionId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any>[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+| `revisionId` | `string \| null` | No | — |
+| `revisionCreatedAt` | `string \| null` | No | — |
+| `totalSizeBytes` | `string \| null` | No | — |
+
+
+
+---
+
+## listModelRevisions
+
+`projects.listModelRevisions`
+
+Lists the immutable file revisions available for a custom model, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listModelRevisions({ projectId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  revisionId: string,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModels
+
+`projects.listModels`
+
+Lists custom model resources owned by the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listModels({ projectId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `visibility` | `VISIBILITY_PRIVATE \| VISIBILITY_INTERNAL` | No | — |
+| `organizationId` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  organizationId: string,
+  name: string,
+  weights: Record<string, any>,
+  visibility: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlacementProfiles
+
+`projects.listPlacementProfiles`
+
+Lists reusable, project-visible placement policies that control the regions where deployments may be scheduled.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listPlacementProfiles({ projectId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  organizationId: string,
+  name: string,
+  preferredRegions: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRemoteModelUploadEvents
+
+`projects.listRemoteModelUploadEvents`
+
+Lists progress and diagnostic events for a remote model import job.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listRemoteModelUploadEvents({ projectId: 'example', id: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  createdAt: string,
+  level: string,
+  type: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRemoteModelUploads
+
+`projects.listRemoteModelUploads`
+
+Lists asynchronous jobs that import model files from Hugging Face or a presigned remote URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listRemoteModelUploads({ projectId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  modelId: string,
+  remoteUrl: string,
+  status: string,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRollouts
+
+`projects.listRollouts`
+
+Lists rollout histories for an endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listRollouts({ projectId: 'example', endpointId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `filter` | `ROLLOUT_FILTER_ACTIVE \| ROLLOUT_FILTER_TERMINAL` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  endpointId: string,
+  sourceDeploymentId: string,
+  targetDeploymentId: string,
+  strategy: string,
+  state: string,
+  createdAt: string,
+  status: {
+    totalSteps: number | string,
+    steps: Record<string, any>[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShadowExperiments
+
+`projects.listShadowExperiments`
+
+Lists experiments that mirror sampled endpoint traffic to target deployments without affecting client responses.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listShadowExperiments({ projectId: 'example', endpointId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `includeTargets` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  projectId: string,
+  endpointId: string,
+  name: string,
+  source: {
+    endpoint: {
+      sampling?: any
+    }
+  },
+  targets: {
+    id: string,
+    experimentId: string,
+    name: string,
+    targetDeploymentId: string,
+    createdAt: string,
+    updatedAt: string,
+    etag: string
+  }[],
+  createdBy: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string,
+  state: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTargets
+
+`projects.listTargets`
+
+Lists the deployments that receive mirrored requests from a shadow experiment.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.listTargets({
+	projectId: 'example',
+	endpointId: 'example',
+	experimentId: 'example',
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `experimentId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | No | — |
+| `object` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  experimentId: string,
+  name: string,
+  targetDeploymentId: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseRollout
+
+`projects.pauseRollout`
+
+Requests a running or stabilizing rollout to pause and records an optional reason.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.pauseRollout({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  etag?: string,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewRolloutDefaults
+
+`projects.previewRolloutDefaults`
+
+Returns the values a create request would pick for any field left unset, plus the capacity context needed to display them, without creating a rollout.
+
+**Risk:** `read`
+
+```ts
+await corsair.togetherai.api.projects.previewRolloutDefaults({
+	projectId: 'example',
+	endpointId: 'example',
+	body: {
+		sourceDeploymentId: 'source',
+		targetDeploymentId: 'target',
+		blueGreen: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceDeploymentId: string,
+  targetDeploymentId: string,
+  canary?: {
+    steps?: {
+      traffic: number,
+      replicas?: number
+    }[],
+    stepInterval?: string
+  },
+  blueGreen?: Record<string, any>,
+  rolling?: Record<string, any>,
+  metrics?: {
+    name: inflight_requests | router_error_rate | router_latency,
+    stat?: METRIC_STAT_TYPE_AVG | METRIC_STAT_TYPE_PERCENTILE,
+    percentile?: number,
+    thresholdCheck?: {
+      value?: number,
+      operator: THRESHOLD_OPERATOR_GT | THRESHOLD_OPERATOR_GTE | THRESHOLD_OPERATOR_LT | THRESHOLD_OPERATOR_LTE
+    },
+    regressionCheck?: {
+      maxRegressionPercent?: number,
+      direction: REGRESSION_DIRECTION_HIGHER_IS_WORSE | REGRESSION_DIRECTION_LOWER_IS_WORSE
+    },
+    window?: string
+  }[],
+  finalSourceReplicas?: number,
+  finalTargetReplicas?: number,
+  maxSurge?: number,
+  maxUnavailable?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spec` | `object` | Yes | — |
+| `estimatedEffectiveSteps` | `object[] \| null` | No | — |
+| `frozenPair` | `boolean \| null` | No | — |
+| `estimatedSeedPercent` | `number \| string \| null` | No | — |
+| `sourceReplicas` | `number \| string` | Yes | — |
+| `targetReplicas` | `number \| string` | Yes | — |
+| `targetMinReplicas` | `number \| string` | Yes | — |
+| `targetMaxReplicas` | `number \| string` | Yes | — |
+| `warnings` | `object[]` | Yes | — |
+| `landingMinReplicas` | `number \| string \| null` | No | — |
+| `landingMaxReplicas` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spec full type">
+
+```text
+{
+  sourceDeploymentId: string,
+  targetDeploymentId: string,
+  canary?: {
+    steps?: {
+      traffic: number,
+      replicas?: number
+    }[],
+    stepInterval?: string
+  },
+  blueGreen?: Record<string, any>,
+  rolling?: Record<string, any>,
+  metrics?: {
+    name: inflight_requests | router_error_rate | router_latency,
+    stat?: METRIC_STAT_TYPE_AVG | METRIC_STAT_TYPE_PERCENTILE,
+    percentile?: number,
+    thresholdCheck?: {
+      value?: number,
+      operator: THRESHOLD_OPERATOR_GT | THRESHOLD_OPERATOR_GTE | THRESHOLD_OPERATOR_LT | THRESHOLD_OPERATOR_LTE
+    },
+    regressionCheck?: {
+      maxRegressionPercent?: number,
+      direction: REGRESSION_DIRECTION_HIGHER_IS_WORSE | REGRESSION_DIRECTION_LOWER_IS_WORSE
+    },
+    window?: string
+  }[],
+  finalSourceReplicas?: number,
+  finalTargetReplicas?: number,
+  maxSurge?: number,
+  maxUnavailable?: number
+}
+```
+</Accordion>
+
+<Accordion title="estimatedEffectiveSteps full type">
+
+```text
+{
+  traffic: number | string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code: string,
+  message: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promoteRollout
+
+`projects.promoteRollout`
+
+Completes a running or paused rollout immediately by sending all live traffic to the target deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.promoteRollout({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAdapter
+
+`projects.removeAdapter`
+
+Detaches an adapter attachment by its dad_ id using its row-level etag for optimistic concurrency.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.removeAdapter({
+	projectId: 'example',
+	endpointId: 'example',
+	deploymentId: 'example',
+	id: 'example',
+	etag: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## resumeRollout
+
+`projects.resumeRollout`
+
+Resumes a pausing, paused, or system-paused rollout from its current step and traffic split.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.resumeRollout({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startRollout
+
+`projects.startRollout`
+
+Starts a pending rollout and begins its configured traffic-shifting workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.startRollout({ projectId: 'example', endpointId: 'example', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `sourceDeploymentId` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `strategy` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `currentStep` | `number \| string \| null` | No | — |
+| `currentTrafficPercent` | `number \| string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `etag` | `string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `pauseInfo` | `object \| null` | No | — |
+| `maxSurge` | `number \| string \| null` | No | — |
+| `maxUnavailable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  totalSteps: number | string,
+  steps: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="pauseInfo full type">
+
+```text
+{
+  pausedAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAbExperiment
+
+`projects.updateAbExperiment`
+
+Updates an experiment's description or member traffic percentages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateAbExperiment({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `updateMask` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  members?: {
+    deploymentId: string,
+    role: AB_EXPERIMENT_MEMBER_ROLE_CONTROL | AB_EXPERIMENT_MEMBER_ROLE_VARIANT,
+    percent: number
+  }[],
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[]` | Yes | — |
+| `createdBy` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  deploymentId: string,
+  role: string,
+  percent: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdapter
+
+`projects.updateAdapter`
+
+Updates the pinned revision of an adapter attachment by its dad_ id using its row-level etag for optimistic concurrency.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateAdapter({
+	projectId: 'example',
+	endpointId: 'example',
+	deploymentId: 'example',
+	id: 'example',
+	body: { adapterRevisionId: 'example', etag: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  adapterRevisionId: string,
+  etag: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adapterModelId` | `string` | Yes | — |
+| `desiredRevisionId` | `string` | Yes | — |
+| `perCluster` | `object[]` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `adapterModel` | `string \| null` | No | — |
+| `desiredRevision` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `servingState` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="perCluster full type">
+
+```text
+{
+  adapterModelId: string,
+  clusterId: string,
+  state: string,
+  readyPodCount: number | string,
+  failedPodCount: number | string,
+  totalPodCount: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDeployment
+
+`projects.updateDeployment`
+
+Change a deployment’s name or autoscaling settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateDeployment({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `updateMask` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  autoscaling?: {
+    minReplicas?: number,
+    maxReplicas?: number,
+    scaleDownWindow?: string,
+    scaleUpWindow?: string,
+    scaleToZeroWindow?: string,
+    scalingMetrics?: {
+      name: active_sessions | cache_hit_rate | decoding_speed | e2e_latency | gpu_utilization | inflight_requests | throughput_per_replica | token_utilization | ttft,
+      type: METRIC_TARGET_TYPE_VALUE | METRIC_TARGET_TYPE_UTILIZATION | METRIC_TARGET_TYPE_AVERAGE_VALUE,
+      target: number,
+      percentile?: string
+    }[],
+    scaleUp?: {
+      policies?: {
+        type: any,
+        value: any,
+        periodSeconds: any
+      }[],
+      selectPolicy?: SCALING_POLICY_SELECT_MAX | SCALING_POLICY_SELECT_MIN | SCALING_POLICY_SELECT_DISABLED
+    },
+    scaleDown?: {
+      policies?: {
+        type: any,
+        value: any,
+        periodSeconds: any
+      }[],
+      selectPolicy?: SCALING_POLICY_SELECT_MAX | SCALING_POLICY_SELECT_MIN | SCALING_POLICY_SELECT_DISABLED
+    }
+  },
+  inactiveTimeout?: number,
+  maxConcurrentRequestsPerReplica?: string,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `modelId` | `string` | Yes | — |
+| `modelRevisionId` | `string` | Yes | — |
+| `model` | `string` | Yes | — |
+| `autoscaling` | `Record<string, any> & Record<string, any>` | Yes | — |
+| `configId` | `string` | Yes | — |
+| `config` | `string` | Yes | — |
+| `speculatorId` | `string \| null` | No | — |
+| `speculatorRevisionId` | `string \| null` | No | — |
+| `speculator` | `string \| null` | No | — |
+| `estimatedEffectiveTrafficShare` | `number \| string \| null` | No | — |
+| `maxConcurrentRequestsPerReplica` | `string \| null` | No | — |
+| `inactiveTimeout` | `number \| string \| null` | No | — |
+| `etag` | `string` | Yes | — |
+| `hardware` | `string` | Yes | — |
+| `trafficMode` | `string` | Yes | — |
+| `runtimeInfo` | `Record<string, any> \| null` | No | — |
+| `desiredReplicas` | `number \| string \| null` | No | — |
+| `status` | `object` | Yes | — |
+| `placement` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state: string,
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  inline: Record<string, any>
+} | {
+  profile: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEndpoint
+
+`projects.updateEndpoint`
+
+Updates mutable endpoint fields such as its endpoint string, visibility, or deployment traffic split.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateEndpoint({
+	projectId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `updateMask` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  etag?: string,
+  trafficSplit?: {
+    deploymentId: string,
+    weight: number
+  }[],
+  visibility?: VISIBILITY_PRIVATE | VISIBILITY_INTERNAL,
+  ipAllowlist?: {
+    cidrs: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `trafficSplit` | `object[]` | Yes | — |
+| `visibility` | `string` | Yes | — |
+| `endpointType` | `string` | Yes | — |
+| `deployments` | `object[]` | Yes | — |
+| `activeRolloutId` | `string \| null` | No | — |
+| `ipAllowlist` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trafficSplit full type">
+
+```text
+{
+  deploymentId: string,
+  weight: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="deployments full type">
+
+```text
+{
+  id: string,
+  modelId: string,
+  trafficMode: string,
+  state: string,
+  name: string,
+  createdAt: string,
+  autoscaling: Record<string, any>& Record<string, any>,
+  model: string,
+  estimatedEffectiveTrafficShare: number | string
+}[]
+```
+</Accordion>
+
+<Accordion title="ipAllowlist full type">
+
+```text
+{
+  cidrs: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateModel
+
+`projects.updateModel`
+
+Update the model name, description or visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateModel({
+	projectId: 'example',
+	id: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `updateMask` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  visibility?: VISIBILITY_PRIVATE | VISIBILITY_INTERNAL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `weights` | `object` | Yes | — |
+| `baseModelId` | `string \| null` | No | — |
+| `baseModel` | `string \| null` | No | — |
+| `visibility` | `string` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="weights full type">
+
+```text
+{
+  type?: string | null,
+  speculatorMechanism?: string | null,
+  draftSpeculatorType?: string | null,
+  architecture?: string | null,
+  contextLength?: string | null,
+  parameters?: {
+    total: string,
+    byDtype: {
+      dtype: string,
+      count: string
+    }[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateShadowExperiment
+
+`projects.updateShadowExperiment`
+
+Updates a shadow experiment's description or source sampling strategy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateShadowExperiment({
+	projectId: 'example',
+	endpointId: 'example',
+	id: 'example',
+	updateMask: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `updateMask` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  source?: {
+    endpoint: {
+      sampling: any | any | any | any
+    }
+  },
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `endpointId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `source` | `object` | Yes | — |
+| `targets` | `object[]` | Yes | — |
+| `createdBy` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  endpoint: {
+    sampling: any | any | any | any
+  }
+}
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  id: string,
+  experimentId: string,
+  name: string,
+  targetDeploymentId: string,
+  createdAt: string,
+  updatedAt: string,
+  etag: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTarget
+
+`projects.updateTarget`
+
+Updates a shadow target's name, deployment, or description.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.togetherai.api.projects.updateTarget({
+	projectId: 'example',
+	endpointId: 'example',
+	experimentId: 'example',
+	id: 'example',
+	updateMask: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `endpointId` | `string \| number` | Yes | — |
+| `experimentId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `updateMask` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  targetDeploymentId?: string,
+  description?: string,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `experimentId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `targetDeploymentId` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `etag` | `string` | Yes | — |
+
+
+
+---
+

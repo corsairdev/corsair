@@ -1,0 +1,1087 @@
+---
+title: "Porkbun webhooks"
+sidebarTitle: "Webhooks"
+description: "Porkbun incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Porkbun plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/porkbun/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `account`
+  - `verificationCodeSent` (`account.verificationCodeSent`)
+  - `verificationCompleted` (`account.verificationCompleted`)
+- `cloudflare`
+  - `connectCompleted` (`cloudflare.connectCompleted`)
+  - `connectFailed` (`cloudflare.connectFailed`)
+- `dns`
+  - `recordCreated` (`dns.recordCreated`)
+  - `recordDeleted` (`dns.recordDeleted`)
+  - `recordUpdated` (`dns.recordUpdated`)
+- `domain`
+  - `expiring` (`domain.expiring`)
+  - `registered` (`domain.registered`)
+  - `renewed` (`domain.renewed`)
+  - `transferCompleted` (`domain.transferCompleted`)
+  - `transferFailed` (`domain.transferFailed`)
+- `webhook`
+  - `test` (`webhook.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Account
+
+### Verification Code Sent
+
+`account.verificationCodeSent`
+
+Porkbun account.verification.code_sent notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        account: {
+            verificationCodeSent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Verification Completed
+
+`account.verificationCompleted`
+
+Porkbun account.verification.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        account: {
+            verificationCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Cloudflare
+
+### Connect Completed
+
+`cloudflare.connectCompleted`
+
+Porkbun cloudflare.connect.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        cloudflare: {
+            connectCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Connect Failed
+
+`cloudflare.connectFailed`
+
+Porkbun cloudflare.connect.failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        cloudflare: {
+            connectFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Dns
+
+### Record Created
+
+`dns.recordCreated`
+
+Porkbun dns.record.created notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        dns: {
+            recordCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Record Deleted
+
+`dns.recordDeleted`
+
+Porkbun dns.record.deleted notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        dns: {
+            recordDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Record Updated
+
+`dns.recordUpdated`
+
+Porkbun dns.record.updated notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        dns: {
+            recordUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Domain
+
+### Expiring
+
+`domain.expiring`
+
+Porkbun domain.expiring notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        domain: {
+            expiring: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Registered
+
+`domain.registered`
+
+Porkbun domain.registered notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        domain: {
+            registered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Renewed
+
+`domain.renewed`
+
+Porkbun domain.renewed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        domain: {
+            renewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transfer Completed
+
+`domain.transferCompleted`
+
+Porkbun domain.transfer.completed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        domain: {
+            transferCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Transfer Failed
+
+`domain.transferFailed`
+
+Porkbun domain.transfer.failed notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        domain: {
+            transferFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook
+
+### Test
+
+`webhook.test`
+
+Porkbun webhook.test notification with sensitive fields omitted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webhook.test \| domain.registered \| domain.renewed \| domain.transfer.completed \| domain.transfer.failed \| domain.expiring \| dns.record.created \| dns.record.updated \| dns.record.deleted \| account.verification.code_sent \| account.verification.completed \| cloudflare.connect.completed \| cloudflare.connect.failed` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain: string | number,
+  zoneId: string | number | null,
+  recordId: string | number,
+  domainId: string | number,
+  orderId: string | number,
+  accountId: string | number,
+  transferId: string | number,
+  endpointId: string | number,
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webhook.test | domain.registered | domain.renewed | domain.transfer.completed | domain.transfer.failed | domain.expiring | dns.record.created | dns.record.updated | dns.record.deleted | account.verification.code_sent | account.verification.completed | cloudflare.connect.completed | cloudflare.connect.failed,
+  id: string | number,
+  data?: {
+    domain: string | number,
+    zoneId: string | number | null,
+    recordId: string | number,
+    domainId: string | number,
+    orderId: string | number,
+    accountId: string | number,
+    transferId: string | number,
+    endpointId: string | number,
+    id: string | number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+porkbun({
+    webhookHooks: {
+        webhook: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

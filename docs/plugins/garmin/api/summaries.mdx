@@ -1,0 +1,109 @@
+---
+title: "Garmin API: Summaries"
+sidebarTitle: "Summaries"
+description: "Garmin API reference for Summaries: 2 `garmin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`summaries.list`
+
+Reads Garmin data for an account that signed in with Garmin, newest first. Garmin sends each summary to Corsair after the user's watch or phone app syncs, so the data covers only the time since the user connected Garmin to Corsair; older history can't be fetched, and a new day's data appears only after the next sync. Pick `type` by the question: `sleeps` for sleep duration, stages and sleep score; `dailies` for steps, calories, resting heart rate, intensity minutes, stress averages and Body Battery; `epochs` for 15-minute activity slices through the day; `stressDetails` for stress and Body Battery through the day; `hrv` for overnight heart rate variability; `pulseox` for blood oxygen (SpO2); `allDayRespiration` for breathing rate; `bodyComps` for weight, BMI and body fat; `userMetrics` for VO2 max and fitness age; `healthSnapshot` for Health Snapshot sessions; `bloodPressures`, `skinTemp`, `nutrition`, `hydration` and `breathingVariations` for those readings; `activities` for workouts such as runs, rides, swims and strength sessions (distance, duration, heart rate, pace); `activityDetails` for each workout's per-sample data (heart rate, GPS, pace over time); `manuallyUpdatedActivities` for workouts the user entered or edited by hand; `moveIQActivities` for activities the device detected on its own; `mct` for menstrual cycle tracking (cycle day, phase, predicted cycle and period length). `startDate` and `endDate` take YYYY-MM-DD or an ISO time. Up to `limit` records a page (50 by default, 200 at most; a page of large records can hold fewer); while `nextCursor` isn't null, pass it back as `cursor`, with the same `type` and dates, for the next page. Each record is Garmin's summary with its `summaryType`. An empty answer carries a `note` on when data arrives. Credit Garmin as the source when you use this data. Personal API key accounts use the other Garmin operations instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.summaries.list({
+	type: 'sleeps',
+	startDate: '2026-12-01',
+	endDate: '2026-12-07',
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `dailies \| epochs \| sleeps \| bodyComps \| stressDetails \| userMetrics \| pulseox \| allDayRespiration \| healthSnapshot \| hrv \| bloodPressures \| skinTemp \| nutrition \| hydration \| breathingVariations \| activities \| activityDetails \| manuallyUpdatedActivities \| moveIQActivities \| mct` | Yes | The summary type to read; see the operation description for which type answers which question. |
+| `startDate` | `string` | No | First day (YYYY-MM-DD) or moment (ISO time) to include. |
+| `endDate` | `string` | No | Last day (YYYY-MM-DD) or moment (ISO time) to include. |
+| `limit` | `number` | No | Records per page, 1 to 200 (50 when omitted). |
+| `cursor` | `string` | No | The previous page's `nextCursor`, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `records` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+| `source` | `Garmin` | Yes | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  summaryType?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`summaries.status`
+
+Shows what Garmin has sent Corsair for an account that signed in with Garmin: the Garmin user id, the data the user agreed to share (`permissions`), when Garmin last sent data (`lastPushAt`) and, per summary type, how many records there are and the oldest and newest. Use it to explain missing data: Garmin's data starts when the user connects and arrives after each device sync, and a `note` says so when nothing has arrived or some data isn't shared. Credit Garmin as the source. Personal API key accounts use the other Garmin operations instead.
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.summaries.status({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `permissions` | `string[] \| null` | Yes | — |
+| `lastPushAt` | `string \| null` | Yes | — |
+| `types` | `object[]` | Yes | — |
+| `source` | `Garmin` | Yes | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  type: string,
+  count: number,
+  newest?: string | null,
+  oldest?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

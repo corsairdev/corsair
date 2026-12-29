@@ -1,0 +1,1793 @@
+---
+title: "Airwallex API: Beneficiary Tax Profiles"
+sidebarTitle: "Beneficiary Tax Profiles"
+description: "Airwallex API reference for Beneficiary Tax Profiles: 7 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBeneficiaryTaxProfile
+
+`beneficiaryTaxProfiles.createBeneficiaryTaxProfile`
+
+Create a Beneficiary Tax Profile
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.createBeneficiaryTaxProfile({
+	body: {
+		type: 'W_9',
+		external_id: 'sample',
+		signature_name: 'sample',
+		profile_details: {
+			name: 'sample',
+			tax_identifier: { type: 'SSN', number: 'sample' },
+			address: {
+				country_code: 'sample',
+				country_name: 'sample',
+				address_line1: 'sample',
+				postcode: 'sample',
+				state: 'sample',
+				suburb: 'sample',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: W_9 | W_8_BEN | W_8_BEN_E | W_8_ECI | W_8_EXP | W_8_IMY | 8233,
+  external_id: string,
+  signature_name: string,
+  supporting_documents?: {
+    tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+    file_id: string,
+    description?: string
+  }[],
+  profile_details: {
+    name: string,
+    tax_identifier: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    },
+    address: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    country?: string,
+    date_of_birth?: string,
+    disregarded_entity_name?: string,
+    entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST,
+    foreign_tax_identifier?: string,
+    reference_number?: string,
+    mailing_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    w8_exp_certification?: {
+      foreign_government?: boolean,
+      integral_part_of_government?: boolean,
+      integral_part_government_name?: string,
+      controlled_entity?: boolean,
+      controlling_government_name?: string,
+      no_commercial_activity?: boolean,
+      no_us_commercial_activity?: boolean,
+      international_organization?: boolean,
+      foreign_central_bank_of_issue?: boolean,
+      has_irs_determination_letter?: boolean,
+      irs_determination_letter_date?: string,
+      has_us_counsel_opinion?: boolean,
+      not_private_foundation?: boolean,
+      private_foundation?: boolean,
+      us_territory_government?: boolean
+    },
+    w8_imy_certification?: {
+      qi?: {
+        qi_status?: boolean,
+        assumes_primary_withholding?: boolean,
+        assumes_primary_withholding_ptp_sales?: boolean,
+        assumes_primary_withholding_as_ptp_nominee?: boolean,
+        assumes_primary_withholding_as_qsl?: boolean,
+        assumes_primary_withholding_us_interest?: boolean,
+        assumes_1099_reporting_for_us_persons?: boolean,
+        does_not_assume_1099_reporting?: boolean,
+        meets_requirements_for_us_payee_pool?: boolean,
+        has_documentation_for_us_payee_pool?: boolean,
+        qdd_status?: boolean
+      },
+      nonqualified_intermediary?: {
+        not_acting_as_qi?: boolean,
+        has_provide_withholding_statement?: boolean,
+        meets_requirements_for_us_payee_pool?: boolean,
+        assumes_primary_withholding_as_qsl?: boolean,
+        withholding_statement_consistency_verified?: boolean
+      },
+      territory_financial_institution?: {
+        territory_financial_institution?: boolean,
+        agrees_treat_as_us_person?: boolean,
+        has_provide_withholding_statement?: boolean,
+        agrees_treat_as_us_person_for_ptp_sales?: boolean,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean,
+        not_nominee_for_ptp_distributions?: boolean
+      },
+      us_branch?: {
+        us_branch?: boolean,
+        agrees_treat_as_us_person?: boolean,
+        has_provide_withholding_statement?: boolean,
+        agrees_act_as_us_person_for_ptp_sales?: boolean,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean,
+        not_nominee_for_ptp_distributions?: boolean
+      },
+      withholding_foreign_entity?: {
+        compliance_with_agreement?: boolean
+      },
+      nonwithholding_foreign_entity?: {
+        non_eci_payment?: boolean,
+        partner_in_lower_tier_partnership?: boolean,
+        has_receive_amount_from_partnership_transfer?: boolean,
+        has_provide_modified_amount_statement?: boolean,
+        acts_on_behalf_of_grantors?: boolean,
+        reliable_for_alternative_withholding?: boolean
+      }
+    },
+    business_name?: string,
+    tax_classification?: {
+      type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+      llc_type?: C | S | P,
+      has_foreign_beneficiaries?: boolean
+    },
+    electronic_delivery_consent?: boolean,
+    business_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    taxable_income_items?: string,
+    passport_number?: string,
+    visa_type?: string,
+    entry_to_us_date?: string,
+    current_non_immigrant_status?: string,
+    current_non_immigrant_status_expiry_date?: string,
+    foreign_scholar?: boolean,
+    us_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    independent_personal_services?: string,
+    total_paid_compensation?: string,
+    exempt_from_withholding?: boolean,
+    tax_treaty?: string,
+    tax_article?: string,
+    total_compensation?: string,
+    has_non_compensatory_income?: boolean,
+    non_compensatory_total_income?: string,
+    non_compensatory_tax_treaty?: string,
+    non_compensatory_tax_article?: string,
+    non_compensatory_exempt_amount?: string,
+    exemption_justification?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `status` | `SUBMITTED \| REJECTED \| ACTION_REQUIRED \| SUPERSEDED \| READY` | Yes | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | Yes | — |
+| `external_id` | `string` | Yes | — |
+| `signature_name` | `string \| null` | No | — |
+| `supporting_documents` | `object[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `profile_details` | `object \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supporting_documents full type">
+
+```text
+{
+  tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+  file_id: string,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  payer_info_required?: {
+    type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile_details full type">
+
+```text
+{
+  name: string,
+  tax_identifier: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  },
+  country?: string | null,
+  disregarded_entity_name?: string | null,
+  entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+  foreign_tax_identifier?: string | null,
+  reference_number?: string | null,
+  mailing_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  w8_exp_certification?: {
+    foreign_government?: boolean | null,
+    integral_part_of_government?: boolean | null,
+    integral_part_government_name?: string | null,
+    controlled_entity?: boolean | null,
+    controlling_government_name?: string | null,
+    no_commercial_activity?: boolean | null,
+    no_us_commercial_activity?: boolean | null,
+    international_organization?: boolean | null,
+    foreign_central_bank_of_issue?: boolean | null,
+    has_irs_determination_letter?: boolean | null,
+    irs_determination_letter_date?: string | null,
+    has_us_counsel_opinion?: boolean | null,
+    not_private_foundation?: boolean | null,
+    private_foundation?: boolean | null,
+    us_territory_government?: boolean | null
+  } | null,
+  w8_imy_certification?: {
+    qi?: {
+      qi_status?: boolean | null,
+      assumes_primary_withholding?: boolean | null,
+      assumes_primary_withholding_ptp_sales?: boolean | null,
+      assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+      assumes_primary_withholding_as_qsl?: boolean | null,
+      assumes_primary_withholding_us_interest?: boolean | null,
+      assumes_1099_reporting_for_us_persons?: boolean | null,
+      does_not_assume_1099_reporting?: boolean | null,
+      meets_requirements_for_us_payee_pool?: boolean | null,
+      has_documentation_for_us_payee_pool?: boolean | null,
+      qdd_status?: boolean | null
+    } | null,
+    nonqualified_intermediary?: {
+      not_acting_as_qi?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      meets_requirements_for_us_payee_pool?: boolean | null,
+      assumes_primary_withholding_as_qsl?: boolean | null,
+      withholding_statement_consistency_verified?: boolean | null
+    } | null,
+    territory_financial_institution?: {
+      territory_financial_institution?: boolean | null,
+      agrees_treat_as_us_person?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+      agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+      not_nominee_for_ptp_distributions?: boolean | null
+    } | null,
+    us_branch?: {
+      us_branch?: boolean | null,
+      agrees_treat_as_us_person?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+      agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+      not_nominee_for_ptp_distributions?: boolean | null
+    } | null,
+    withholding_foreign_entity?: {
+      compliance_with_agreement?: boolean | null
+    } | null,
+    nonwithholding_foreign_entity?: {
+      non_eci_payment?: boolean | null,
+      partner_in_lower_tier_partnership?: boolean | null,
+      has_receive_amount_from_partnership_transfer?: boolean | null,
+      has_provide_modified_amount_statement?: boolean | null,
+      acts_on_behalf_of_grantors?: boolean | null,
+      reliable_for_alternative_withholding?: boolean | null
+    } | null
+  } | null,
+  business_name?: string | null,
+  tax_classification?: {
+    type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+    llc_type?: C | S | P | null,
+    has_foreign_beneficiaries?: boolean | null
+  } | null,
+  electronic_delivery_consent?: boolean | null,
+  business_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  taxable_income_items?: string | null,
+  passport_number?: string | null,
+  visa_type?: string | null,
+  entry_to_us_date?: string | null,
+  current_non_immigrant_status?: string | null,
+  current_non_immigrant_status_expiry_date?: string | null,
+  foreign_scholar?: boolean | null,
+  us_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  independent_personal_services?: string | null,
+  total_paid_compensation?: string | null,
+  exempt_from_withholding?: boolean | null,
+  tax_treaty?: string | null,
+  tax_article?: string | null,
+  total_compensation?: string | null,
+  has_non_compensatory_income?: boolean | null,
+  non_compensatory_total_income?: string | null,
+  non_compensatory_tax_treaty?: string | null,
+  non_compensatory_tax_article?: string | null,
+  non_compensatory_exempt_amount?: string | null,
+  exemption_justification?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBeneficiaryTaxProfileAmendment
+
+`beneficiaryTaxProfiles.createBeneficiaryTaxProfileAmendment`
+
+Create a Beneficiary Tax Profile Amendment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.createBeneficiaryTaxProfileAmendment({
+	id: 'sample',
+	body: {
+		type: 'W_9',
+		signature_name: 'sample',
+		profile_details: {
+			name: 'sample',
+			tax_identifier: { type: 'SSN', number: 'sample' },
+			address: {
+				country_code: 'sample',
+				country_name: 'sample',
+				address_line1: 'sample',
+				postcode: 'sample',
+				state: 'sample',
+				suburb: 'sample',
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: W_9 | W_8_BEN | W_8_BEN_E | W_8_ECI | W_8_EXP | W_8_IMY | 8233,
+  signature_name: string,
+  supporting_documents?: {
+    tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+    file_id: string,
+    description?: string
+  }[],
+  profile_details: {
+    name: string,
+    tax_identifier: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    },
+    address: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    country?: string,
+    date_of_birth?: string,
+    disregarded_entity_name?: string,
+    entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST,
+    foreign_tax_identifier?: string,
+    reference_number?: string,
+    mailing_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    w8_exp_certification?: {
+      foreign_government?: boolean,
+      integral_part_of_government?: boolean,
+      integral_part_government_name?: string,
+      controlled_entity?: boolean,
+      controlling_government_name?: string,
+      no_commercial_activity?: boolean,
+      no_us_commercial_activity?: boolean,
+      international_organization?: boolean,
+      foreign_central_bank_of_issue?: boolean,
+      has_irs_determination_letter?: boolean,
+      irs_determination_letter_date?: string,
+      has_us_counsel_opinion?: boolean,
+      not_private_foundation?: boolean,
+      private_foundation?: boolean,
+      us_territory_government?: boolean
+    },
+    w8_imy_certification?: {
+      qi?: {
+        qi_status?: boolean,
+        assumes_primary_withholding?: boolean,
+        assumes_primary_withholding_ptp_sales?: boolean,
+        assumes_primary_withholding_as_ptp_nominee?: boolean,
+        assumes_primary_withholding_as_qsl?: boolean,
+        assumes_primary_withholding_us_interest?: boolean,
+        assumes_1099_reporting_for_us_persons?: boolean,
+        does_not_assume_1099_reporting?: boolean,
+        meets_requirements_for_us_payee_pool?: boolean,
+        has_documentation_for_us_payee_pool?: boolean,
+        qdd_status?: boolean
+      },
+      nonqualified_intermediary?: {
+        not_acting_as_qi?: boolean,
+        has_provide_withholding_statement?: boolean,
+        meets_requirements_for_us_payee_pool?: boolean,
+        assumes_primary_withholding_as_qsl?: boolean,
+        withholding_statement_consistency_verified?: boolean
+      },
+      territory_financial_institution?: {
+        territory_financial_institution?: boolean,
+        agrees_treat_as_us_person?: boolean,
+        has_provide_withholding_statement?: boolean,
+        agrees_treat_as_us_person_for_ptp_sales?: boolean,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean,
+        not_nominee_for_ptp_distributions?: boolean
+      },
+      us_branch?: {
+        us_branch?: boolean,
+        agrees_treat_as_us_person?: boolean,
+        has_provide_withholding_statement?: boolean,
+        agrees_act_as_us_person_for_ptp_sales?: boolean,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean,
+        not_nominee_for_ptp_distributions?: boolean
+      },
+      withholding_foreign_entity?: {
+        compliance_with_agreement?: boolean
+      },
+      nonwithholding_foreign_entity?: {
+        non_eci_payment?: boolean,
+        partner_in_lower_tier_partnership?: boolean,
+        has_receive_amount_from_partnership_transfer?: boolean,
+        has_provide_modified_amount_statement?: boolean,
+        acts_on_behalf_of_grantors?: boolean,
+        reliable_for_alternative_withholding?: boolean
+      }
+    },
+    business_name?: string,
+    tax_classification?: {
+      type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+      llc_type?: C | S | P,
+      has_foreign_beneficiaries?: boolean
+    },
+    electronic_delivery_consent?: boolean,
+    business_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    taxable_income_items?: string,
+    passport_number?: string,
+    visa_type?: string,
+    entry_to_us_date?: string,
+    current_non_immigrant_status?: string,
+    current_non_immigrant_status_expiry_date?: string,
+    foreign_scholar?: boolean,
+    us_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string,
+      postcode: string,
+      state: string,
+      state_code?: string,
+      suburb: string
+    },
+    independent_personal_services?: string,
+    total_paid_compensation?: string,
+    exempt_from_withholding?: boolean,
+    tax_treaty?: string,
+    tax_article?: string,
+    total_compensation?: string,
+    has_non_compensatory_income?: boolean,
+    non_compensatory_total_income?: string,
+    non_compensatory_tax_treaty?: string,
+    non_compensatory_tax_article?: string,
+    non_compensatory_exempt_amount?: string,
+    exemption_justification?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | Yes | — |
+| `status` | `PENDING \| APPROVED \| REJECTED \| null` | No | — |
+| `beneficiary_tax_profile` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary_tax_profile full type">
+
+```text
+{
+  id: string,
+  version: number,
+  status: SUBMITTED | REJECTED | ACTION_REQUIRED | SUPERSEDED | READY,
+  type: W_9 | W_8_BEN | W_8_BEN_E | W_8_ECI | W_8_EXP | W_8_IMY | 8233,
+  external_id: string,
+  signature_name?: string | null,
+  supporting_documents?: {
+    tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+    file_id: string,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    payer_info_required?: {
+      type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  profile_details?: {
+    name: string,
+    tax_identifier: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    },
+    country?: string | null,
+    disregarded_entity_name?: string | null,
+    entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+    foreign_tax_identifier?: string | null,
+    reference_number?: string | null,
+    mailing_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    w8_exp_certification?: {
+      foreign_government?: boolean | null,
+      integral_part_of_government?: boolean | null,
+      integral_part_government_name?: string | null,
+      controlled_entity?: boolean | null,
+      controlling_government_name?: string | null,
+      no_commercial_activity?: boolean | null,
+      no_us_commercial_activity?: boolean | null,
+      international_organization?: boolean | null,
+      foreign_central_bank_of_issue?: boolean | null,
+      has_irs_determination_letter?: boolean | null,
+      irs_determination_letter_date?: string | null,
+      has_us_counsel_opinion?: boolean | null,
+      not_private_foundation?: boolean | null,
+      private_foundation?: boolean | null,
+      us_territory_government?: boolean | null
+    } | null,
+    w8_imy_certification?: {
+      qi?: {
+        qi_status?: boolean | null,
+        assumes_primary_withholding?: boolean | null,
+        assumes_primary_withholding_ptp_sales?: boolean | null,
+        assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        assumes_primary_withholding_us_interest?: boolean | null,
+        assumes_1099_reporting_for_us_persons?: boolean | null,
+        does_not_assume_1099_reporting?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        has_documentation_for_us_payee_pool?: boolean | null,
+        qdd_status?: boolean | null
+      } | null,
+      nonqualified_intermediary?: {
+        not_acting_as_qi?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        withholding_statement_consistency_verified?: boolean | null
+      } | null,
+      territory_financial_institution?: {
+        territory_financial_institution?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      us_branch?: {
+        us_branch?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      withholding_foreign_entity?: {
+        compliance_with_agreement?: boolean | null
+      } | null,
+      nonwithholding_foreign_entity?: {
+        non_eci_payment?: boolean | null,
+        partner_in_lower_tier_partnership?: boolean | null,
+        has_receive_amount_from_partnership_transfer?: boolean | null,
+        has_provide_modified_amount_statement?: boolean | null,
+        acts_on_behalf_of_grantors?: boolean | null,
+        reliable_for_alternative_withholding?: boolean | null
+      } | null
+    } | null,
+    business_name?: string | null,
+    tax_classification?: {
+      type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+      llc_type?: C | S | P | null,
+      has_foreign_beneficiaries?: boolean | null
+    } | null,
+    electronic_delivery_consent?: boolean | null,
+    business_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    taxable_income_items?: string | null,
+    passport_number?: string | null,
+    visa_type?: string | null,
+    entry_to_us_date?: string | null,
+    current_non_immigrant_status?: string | null,
+    current_non_immigrant_status_expiry_date?: string | null,
+    foreign_scholar?: boolean | null,
+    us_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    independent_personal_services?: string | null,
+    total_paid_compensation?: string | null,
+    exempt_from_withholding?: boolean | null,
+    tax_treaty?: string | null,
+    tax_article?: string | null,
+    total_compensation?: string | null,
+    has_non_compensatory_income?: boolean | null,
+    non_compensatory_total_income?: string | null,
+    non_compensatory_tax_treaty?: string | null,
+    non_compensatory_tax_article?: string | null,
+    non_compensatory_exempt_amount?: string | null,
+    exemption_justification?: string | null
+  } | null,
+  failure_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBeneficiaryTaxProfiles
+
+`beneficiaryTaxProfiles.listBeneficiaryTaxProfiles`
+
+List all Beneficiary Tax Profiles
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.listBeneficiaryTaxProfiles({ page: 'sample', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | No | — |
+| `status` | `SUBMITTED \| REJECTED \| ACTION_REQUIRED \| SUPERSEDED \| READY` | No | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_before` | `string \| null` | No | — |
+| `page_after` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  version: number,
+  status: SUBMITTED | REJECTED | ACTION_REQUIRED | SUPERSEDED | READY,
+  type: W_9 | W_8_BEN | W_8_BEN_E | W_8_ECI | W_8_EXP | W_8_IMY | 8233,
+  external_id: string,
+  signature_name?: string | null,
+  supporting_documents?: {
+    tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+    file_id: string,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    payer_info_required?: {
+      type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  profile_details?: {
+    name: string,
+    tax_identifier: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    },
+    country?: string | null,
+    disregarded_entity_name?: string | null,
+    entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+    foreign_tax_identifier?: string | null,
+    reference_number?: string | null,
+    mailing_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    w8_exp_certification?: {
+      foreign_government?: boolean | null,
+      integral_part_of_government?: boolean | null,
+      integral_part_government_name?: string | null,
+      controlled_entity?: boolean | null,
+      controlling_government_name?: string | null,
+      no_commercial_activity?: boolean | null,
+      no_us_commercial_activity?: boolean | null,
+      international_organization?: boolean | null,
+      foreign_central_bank_of_issue?: boolean | null,
+      has_irs_determination_letter?: boolean | null,
+      irs_determination_letter_date?: string | null,
+      has_us_counsel_opinion?: boolean | null,
+      not_private_foundation?: boolean | null,
+      private_foundation?: boolean | null,
+      us_territory_government?: boolean | null
+    } | null,
+    w8_imy_certification?: {
+      qi?: {
+        qi_status?: boolean | null,
+        assumes_primary_withholding?: boolean | null,
+        assumes_primary_withholding_ptp_sales?: boolean | null,
+        assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        assumes_primary_withholding_us_interest?: boolean | null,
+        assumes_1099_reporting_for_us_persons?: boolean | null,
+        does_not_assume_1099_reporting?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        has_documentation_for_us_payee_pool?: boolean | null,
+        qdd_status?: boolean | null
+      } | null,
+      nonqualified_intermediary?: {
+        not_acting_as_qi?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        withholding_statement_consistency_verified?: boolean | null
+      } | null,
+      territory_financial_institution?: {
+        territory_financial_institution?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      us_branch?: {
+        us_branch?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      withholding_foreign_entity?: {
+        compliance_with_agreement?: boolean | null
+      } | null,
+      nonwithholding_foreign_entity?: {
+        non_eci_payment?: boolean | null,
+        partner_in_lower_tier_partnership?: boolean | null,
+        has_receive_amount_from_partnership_transfer?: boolean | null,
+        has_provide_modified_amount_statement?: boolean | null,
+        acts_on_behalf_of_grantors?: boolean | null,
+        reliable_for_alternative_withholding?: boolean | null
+      } | null
+    } | null,
+    business_name?: string | null,
+    tax_classification?: {
+      type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+      llc_type?: C | S | P | null,
+      has_foreign_beneficiaries?: boolean | null
+    } | null,
+    electronic_delivery_consent?: boolean | null,
+    business_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    taxable_income_items?: string | null,
+    passport_number?: string | null,
+    visa_type?: string | null,
+    entry_to_us_date?: string | null,
+    current_non_immigrant_status?: string | null,
+    current_non_immigrant_status_expiry_date?: string | null,
+    foreign_scholar?: boolean | null,
+    us_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    independent_personal_services?: string | null,
+    total_paid_compensation?: string | null,
+    exempt_from_withholding?: boolean | null,
+    tax_treaty?: string | null,
+    tax_article?: string | null,
+    total_compensation?: string | null,
+    has_non_compensatory_income?: boolean | null,
+    non_compensatory_total_income?: string | null,
+    non_compensatory_tax_treaty?: string | null,
+    non_compensatory_tax_article?: string | null,
+    non_compensatory_exempt_amount?: string | null,
+    exemption_justification?: string | null
+  } | null,
+  failure_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBeneficiaryTaxProfileVersions
+
+`beneficiaryTaxProfiles.listBeneficiaryTaxProfileVersions`
+
+List All Versions of a Beneficiary Tax Profile
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.listBeneficiaryTaxProfileVersions({ id: 'sample', page: 'sample', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_before` | `string \| null` | No | — |
+| `page_after` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  version: number,
+  status: SUBMITTED | REJECTED | ACTION_REQUIRED | SUPERSEDED | READY,
+  type: W_9 | W_8_BEN | W_8_BEN_E | W_8_ECI | W_8_EXP | W_8_IMY | 8233,
+  external_id: string,
+  signature_name?: string | null,
+  supporting_documents?: {
+    tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+    file_id: string,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    payer_info_required?: {
+      type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  profile_details?: {
+    name: string,
+    tax_identifier: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    },
+    country?: string | null,
+    disregarded_entity_name?: string | null,
+    entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+    foreign_tax_identifier?: string | null,
+    reference_number?: string | null,
+    mailing_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    w8_exp_certification?: {
+      foreign_government?: boolean | null,
+      integral_part_of_government?: boolean | null,
+      integral_part_government_name?: string | null,
+      controlled_entity?: boolean | null,
+      controlling_government_name?: string | null,
+      no_commercial_activity?: boolean | null,
+      no_us_commercial_activity?: boolean | null,
+      international_organization?: boolean | null,
+      foreign_central_bank_of_issue?: boolean | null,
+      has_irs_determination_letter?: boolean | null,
+      irs_determination_letter_date?: string | null,
+      has_us_counsel_opinion?: boolean | null,
+      not_private_foundation?: boolean | null,
+      private_foundation?: boolean | null,
+      us_territory_government?: boolean | null
+    } | null,
+    w8_imy_certification?: {
+      qi?: {
+        qi_status?: boolean | null,
+        assumes_primary_withholding?: boolean | null,
+        assumes_primary_withholding_ptp_sales?: boolean | null,
+        assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        assumes_primary_withholding_us_interest?: boolean | null,
+        assumes_1099_reporting_for_us_persons?: boolean | null,
+        does_not_assume_1099_reporting?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        has_documentation_for_us_payee_pool?: boolean | null,
+        qdd_status?: boolean | null
+      } | null,
+      nonqualified_intermediary?: {
+        not_acting_as_qi?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        withholding_statement_consistency_verified?: boolean | null
+      } | null,
+      territory_financial_institution?: {
+        territory_financial_institution?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      us_branch?: {
+        us_branch?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      withholding_foreign_entity?: {
+        compliance_with_agreement?: boolean | null
+      } | null,
+      nonwithholding_foreign_entity?: {
+        non_eci_payment?: boolean | null,
+        partner_in_lower_tier_partnership?: boolean | null,
+        has_receive_amount_from_partnership_transfer?: boolean | null,
+        has_provide_modified_amount_statement?: boolean | null,
+        acts_on_behalf_of_grantors?: boolean | null,
+        reliable_for_alternative_withholding?: boolean | null
+      } | null
+    } | null,
+    business_name?: string | null,
+    tax_classification?: {
+      type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+      llc_type?: C | S | P | null,
+      has_foreign_beneficiaries?: boolean | null
+    } | null,
+    electronic_delivery_consent?: boolean | null,
+    business_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    taxable_income_items?: string | null,
+    passport_number?: string | null,
+    visa_type?: string | null,
+    entry_to_us_date?: string | null,
+    current_non_immigrant_status?: string | null,
+    current_non_immigrant_status_expiry_date?: string | null,
+    foreign_scholar?: boolean | null,
+    us_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    independent_personal_services?: string | null,
+    total_paid_compensation?: string | null,
+    exempt_from_withholding?: boolean | null,
+    tax_treaty?: string | null,
+    tax_article?: string | null,
+    total_compensation?: string | null,
+    has_non_compensatory_income?: boolean | null,
+    non_compensatory_total_income?: string | null,
+    non_compensatory_tax_treaty?: string | null,
+    non_compensatory_tax_article?: string | null,
+    non_compensatory_exempt_amount?: string | null,
+    exemption_justification?: string | null
+  } | null,
+  failure_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveBeneficiaryTaxProfile
+
+`beneficiaryTaxProfiles.retrieveBeneficiaryTaxProfile`
+
+Retrieve a Beneficiary Tax Profile
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.retrieveBeneficiaryTaxProfile({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `status` | `SUBMITTED \| REJECTED \| ACTION_REQUIRED \| SUPERSEDED \| READY` | Yes | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | Yes | — |
+| `external_id` | `string` | Yes | — |
+| `signature_name` | `string \| null` | No | — |
+| `supporting_documents` | `object[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `profile_details` | `object \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supporting_documents full type">
+
+```text
+{
+  tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+  file_id: string,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  payer_info_required?: {
+    type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile_details full type">
+
+```text
+{
+  name: string,
+  tax_identifier: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  },
+  country?: string | null,
+  disregarded_entity_name?: string | null,
+  entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+  foreign_tax_identifier?: string | null,
+  reference_number?: string | null,
+  mailing_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  w8_exp_certification?: {
+    foreign_government?: boolean | null,
+    integral_part_of_government?: boolean | null,
+    integral_part_government_name?: string | null,
+    controlled_entity?: boolean | null,
+    controlling_government_name?: string | null,
+    no_commercial_activity?: boolean | null,
+    no_us_commercial_activity?: boolean | null,
+    international_organization?: boolean | null,
+    foreign_central_bank_of_issue?: boolean | null,
+    has_irs_determination_letter?: boolean | null,
+    irs_determination_letter_date?: string | null,
+    has_us_counsel_opinion?: boolean | null,
+    not_private_foundation?: boolean | null,
+    private_foundation?: boolean | null,
+    us_territory_government?: boolean | null
+  } | null,
+  w8_imy_certification?: {
+    qi?: {
+      qi_status?: boolean | null,
+      assumes_primary_withholding?: boolean | null,
+      assumes_primary_withholding_ptp_sales?: boolean | null,
+      assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+      assumes_primary_withholding_as_qsl?: boolean | null,
+      assumes_primary_withholding_us_interest?: boolean | null,
+      assumes_1099_reporting_for_us_persons?: boolean | null,
+      does_not_assume_1099_reporting?: boolean | null,
+      meets_requirements_for_us_payee_pool?: boolean | null,
+      has_documentation_for_us_payee_pool?: boolean | null,
+      qdd_status?: boolean | null
+    } | null,
+    nonqualified_intermediary?: {
+      not_acting_as_qi?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      meets_requirements_for_us_payee_pool?: boolean | null,
+      assumes_primary_withholding_as_qsl?: boolean | null,
+      withholding_statement_consistency_verified?: boolean | null
+    } | null,
+    territory_financial_institution?: {
+      territory_financial_institution?: boolean | null,
+      agrees_treat_as_us_person?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+      agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+      not_nominee_for_ptp_distributions?: boolean | null
+    } | null,
+    us_branch?: {
+      us_branch?: boolean | null,
+      agrees_treat_as_us_person?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+      agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+      not_nominee_for_ptp_distributions?: boolean | null
+    } | null,
+    withholding_foreign_entity?: {
+      compliance_with_agreement?: boolean | null
+    } | null,
+    nonwithholding_foreign_entity?: {
+      non_eci_payment?: boolean | null,
+      partner_in_lower_tier_partnership?: boolean | null,
+      has_receive_amount_from_partnership_transfer?: boolean | null,
+      has_provide_modified_amount_statement?: boolean | null,
+      acts_on_behalf_of_grantors?: boolean | null,
+      reliable_for_alternative_withholding?: boolean | null
+    } | null
+  } | null,
+  business_name?: string | null,
+  tax_classification?: {
+    type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+    llc_type?: C | S | P | null,
+    has_foreign_beneficiaries?: boolean | null
+  } | null,
+  electronic_delivery_consent?: boolean | null,
+  business_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  taxable_income_items?: string | null,
+  passport_number?: string | null,
+  visa_type?: string | null,
+  entry_to_us_date?: string | null,
+  current_non_immigrant_status?: string | null,
+  current_non_immigrant_status_expiry_date?: string | null,
+  foreign_scholar?: boolean | null,
+  us_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  independent_personal_services?: string | null,
+  total_paid_compensation?: string | null,
+  exempt_from_withholding?: boolean | null,
+  tax_treaty?: string | null,
+  tax_article?: string | null,
+  total_compensation?: string | null,
+  has_non_compensatory_income?: boolean | null,
+  non_compensatory_total_income?: string | null,
+  non_compensatory_tax_treaty?: string | null,
+  non_compensatory_tax_article?: string | null,
+  non_compensatory_exempt_amount?: string | null,
+  exemption_justification?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveBeneficiaryTaxProfileAmendment
+
+`beneficiaryTaxProfiles.retrieveBeneficiaryTaxProfileAmendment`
+
+Retrieve a Beneficiary Tax Profile Amendment
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.retrieveBeneficiaryTaxProfileAmendment({ id: 'sample', amendment_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `amendment_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | Yes | — |
+| `status` | `PENDING \| APPROVED \| REJECTED \| null` | No | — |
+| `beneficiary_tax_profile` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="beneficiary_tax_profile full type">
+
+```text
+{
+  id: string,
+  version: number,
+  status: SUBMITTED | REJECTED | ACTION_REQUIRED | SUPERSEDED | READY,
+  type: W_9 | W_8_BEN | W_8_BEN_E | W_8_ECI | W_8_EXP | W_8_IMY | 8233,
+  external_id: string,
+  signature_name?: string | null,
+  supporting_documents?: {
+    tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+    file_id: string,
+    description?: string | null
+  }[] | null,
+  requirements?: {
+    payer_info_required?: {
+      type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+      description?: string | null
+    }[] | null
+  } | null,
+  profile_details?: {
+    name: string,
+    tax_identifier: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    },
+    country?: string | null,
+    disregarded_entity_name?: string | null,
+    entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+    foreign_tax_identifier?: string | null,
+    reference_number?: string | null,
+    mailing_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    w8_exp_certification?: {
+      foreign_government?: boolean | null,
+      integral_part_of_government?: boolean | null,
+      integral_part_government_name?: string | null,
+      controlled_entity?: boolean | null,
+      controlling_government_name?: string | null,
+      no_commercial_activity?: boolean | null,
+      no_us_commercial_activity?: boolean | null,
+      international_organization?: boolean | null,
+      foreign_central_bank_of_issue?: boolean | null,
+      has_irs_determination_letter?: boolean | null,
+      irs_determination_letter_date?: string | null,
+      has_us_counsel_opinion?: boolean | null,
+      not_private_foundation?: boolean | null,
+      private_foundation?: boolean | null,
+      us_territory_government?: boolean | null
+    } | null,
+    w8_imy_certification?: {
+      qi?: {
+        qi_status?: boolean | null,
+        assumes_primary_withholding?: boolean | null,
+        assumes_primary_withholding_ptp_sales?: boolean | null,
+        assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        assumes_primary_withholding_us_interest?: boolean | null,
+        assumes_1099_reporting_for_us_persons?: boolean | null,
+        does_not_assume_1099_reporting?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        has_documentation_for_us_payee_pool?: boolean | null,
+        qdd_status?: boolean | null
+      } | null,
+      nonqualified_intermediary?: {
+        not_acting_as_qi?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        meets_requirements_for_us_payee_pool?: boolean | null,
+        assumes_primary_withholding_as_qsl?: boolean | null,
+        withholding_statement_consistency_verified?: boolean | null
+      } | null,
+      territory_financial_institution?: {
+        territory_financial_institution?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      us_branch?: {
+        us_branch?: boolean | null,
+        agrees_treat_as_us_person?: boolean | null,
+        has_provide_withholding_statement?: boolean | null,
+        agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+        agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+        not_nominee_for_ptp_distributions?: boolean | null
+      } | null,
+      withholding_foreign_entity?: {
+        compliance_with_agreement?: boolean | null
+      } | null,
+      nonwithholding_foreign_entity?: {
+        non_eci_payment?: boolean | null,
+        partner_in_lower_tier_partnership?: boolean | null,
+        has_receive_amount_from_partnership_transfer?: boolean | null,
+        has_provide_modified_amount_statement?: boolean | null,
+        acts_on_behalf_of_grantors?: boolean | null,
+        reliable_for_alternative_withholding?: boolean | null
+      } | null
+    } | null,
+    business_name?: string | null,
+    tax_classification?: {
+      type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+      llc_type?: C | S | P | null,
+      has_foreign_beneficiaries?: boolean | null
+    } | null,
+    electronic_delivery_consent?: boolean | null,
+    business_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    taxable_income_items?: string | null,
+    passport_number?: string | null,
+    visa_type?: string | null,
+    entry_to_us_date?: string | null,
+    current_non_immigrant_status?: string | null,
+    current_non_immigrant_status_expiry_date?: string | null,
+    foreign_scholar?: boolean | null,
+    us_address?: {
+      country_code: string,
+      country_name: string,
+      address_line1: string,
+      address_line2?: string | null,
+      postcode: string,
+      state: string,
+      state_code?: string | null,
+      suburb: string
+    } | null,
+    independent_personal_services?: string | null,
+    total_paid_compensation?: string | null,
+    exempt_from_withholding?: boolean | null,
+    tax_treaty?: string | null,
+    tax_article?: string | null,
+    total_compensation?: string | null,
+    has_non_compensatory_income?: boolean | null,
+    non_compensatory_total_income?: string | null,
+    non_compensatory_tax_treaty?: string | null,
+    non_compensatory_tax_article?: string | null,
+    non_compensatory_exempt_amount?: string | null,
+    exemption_justification?: string | null
+  } | null,
+  failure_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveBeneficiaryTaxProfileVersion
+
+`beneficiaryTaxProfiles.retrieveBeneficiaryTaxProfileVersion`
+
+Retrieve a Beneficiary Tax Profile Version
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxProfiles.retrieveBeneficiaryTaxProfileVersion({ id: 'sample', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+| `status` | `SUBMITTED \| REJECTED \| ACTION_REQUIRED \| SUPERSEDED \| READY` | Yes | — |
+| `type` | `W_9 \| W_8_BEN \| W_8_BEN_E \| W_8_ECI \| W_8_EXP \| W_8_IMY \| 8233` | Yes | — |
+| `external_id` | `string` | Yes | — |
+| `signature_name` | `string \| null` | No | — |
+| `supporting_documents` | `object[] \| null` | No | — |
+| `requirements` | `object \| null` | No | — |
+| `profile_details` | `object \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supporting_documents full type">
+
+```text
+{
+  tag: RESIDENCY_PROOF | NON_US_TAX_PROOF | INCOME_ITEM_STATEMENT | WITHHOLDING_CERTIFICATION | WITHHOLDING_STATEMENT | TAX_EXEMPTION_INCOME_STATEMENT | US_COUNSEL_CONCLUSION | AFFIDAVIT | FOREIGN_SCHOLAR_ATTACHMENT,
+  file_id: string,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="requirements full type">
+
+```text
+{
+  payer_info_required?: {
+    type?: TAX_IDENTIFIER | STATE | CITY | COUNTRY_CODE | BUSINESS_NAME | PHONE_NUMBER | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profile_details full type">
+
+```text
+{
+  name: string,
+  tax_identifier: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  },
+  country?: string | null,
+  disregarded_entity_name?: string | null,
+  entity_type?: PARTNERSHIP | CORPORATION | SIMPLE_TRUST | TAX_EXEMPT_ORGANIZATION | COMPLEX_TRUST | FOREIGN_GOVERNMENT_CONTROLLED_ENTITY | CENTRAL_BANK_OF_ISSUE | PRIVATE_FOUNDATION | ESTATE | FOREIGN_GOVERNMENT_INTEGRAL_PART | GRANTOR_TRUST | DISREGARDED_ENTITY | INTERNATIONAL_ORGANIZATION | FOREIGN_GOVERNMENT | FOREIGN_CENTRAL_BANK_OF_ISSUE | FOREIGN_TAX_EXEMPT_ORGANIZATION | FOREIGN_PRIVATE_FOUNDATION | GOVERNMENT_OF_A_US_TERRITORY | QI | NONQUALIFIED_INTERMEDIARY | TERRITORY_FINANCIAL_INSTITUTION | US_BRANCH | WITHHOLDING_FOREIGN_PARTNERSHIP | WITHHOLDING_FOREIGN_TRUST | NONWITHHOLDING_FOREIGN_PARTNERSHIP | NONWITHHOLDING_FOREIGN_SIMPLE_TRUST | NONWITHHOLDING_FOREIGN_GRANTOR_TRUST | null,
+  foreign_tax_identifier?: string | null,
+  reference_number?: string | null,
+  mailing_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  w8_exp_certification?: {
+    foreign_government?: boolean | null,
+    integral_part_of_government?: boolean | null,
+    integral_part_government_name?: string | null,
+    controlled_entity?: boolean | null,
+    controlling_government_name?: string | null,
+    no_commercial_activity?: boolean | null,
+    no_us_commercial_activity?: boolean | null,
+    international_organization?: boolean | null,
+    foreign_central_bank_of_issue?: boolean | null,
+    has_irs_determination_letter?: boolean | null,
+    irs_determination_letter_date?: string | null,
+    has_us_counsel_opinion?: boolean | null,
+    not_private_foundation?: boolean | null,
+    private_foundation?: boolean | null,
+    us_territory_government?: boolean | null
+  } | null,
+  w8_imy_certification?: {
+    qi?: {
+      qi_status?: boolean | null,
+      assumes_primary_withholding?: boolean | null,
+      assumes_primary_withholding_ptp_sales?: boolean | null,
+      assumes_primary_withholding_as_ptp_nominee?: boolean | null,
+      assumes_primary_withholding_as_qsl?: boolean | null,
+      assumes_primary_withholding_us_interest?: boolean | null,
+      assumes_1099_reporting_for_us_persons?: boolean | null,
+      does_not_assume_1099_reporting?: boolean | null,
+      meets_requirements_for_us_payee_pool?: boolean | null,
+      has_documentation_for_us_payee_pool?: boolean | null,
+      qdd_status?: boolean | null
+    } | null,
+    nonqualified_intermediary?: {
+      not_acting_as_qi?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      meets_requirements_for_us_payee_pool?: boolean | null,
+      assumes_primary_withholding_as_qsl?: boolean | null,
+      withholding_statement_consistency_verified?: boolean | null
+    } | null,
+    territory_financial_institution?: {
+      territory_financial_institution?: boolean | null,
+      agrees_treat_as_us_person?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      agrees_treat_as_us_person_for_ptp_sales?: boolean | null,
+      agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+      not_nominee_for_ptp_distributions?: boolean | null
+    } | null,
+    us_branch?: {
+      us_branch?: boolean | null,
+      agrees_treat_as_us_person?: boolean | null,
+      has_provide_withholding_statement?: boolean | null,
+      agrees_act_as_us_person_for_ptp_sales?: boolean | null,
+      agrees_act_as_nominee_for_ptp_distributions?: boolean | null,
+      not_nominee_for_ptp_distributions?: boolean | null
+    } | null,
+    withholding_foreign_entity?: {
+      compliance_with_agreement?: boolean | null
+    } | null,
+    nonwithholding_foreign_entity?: {
+      non_eci_payment?: boolean | null,
+      partner_in_lower_tier_partnership?: boolean | null,
+      has_receive_amount_from_partnership_transfer?: boolean | null,
+      has_provide_modified_amount_statement?: boolean | null,
+      acts_on_behalf_of_grantors?: boolean | null,
+      reliable_for_alternative_withholding?: boolean | null
+    } | null
+  } | null,
+  business_name?: string | null,
+  tax_classification?: {
+    type: INDIVIDUAL_OR_SOLE_PROPRIETOR | C_CORPORATION | S_CORPORATION | PARTNERSHIP | TRUST_OR_ESTATE | LLC | OTHER,
+    llc_type?: C | S | P | null,
+    has_foreign_beneficiaries?: boolean | null
+  } | null,
+  electronic_delivery_consent?: boolean | null,
+  business_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  taxable_income_items?: string | null,
+  passport_number?: string | null,
+  visa_type?: string | null,
+  entry_to_us_date?: string | null,
+  current_non_immigrant_status?: string | null,
+  current_non_immigrant_status_expiry_date?: string | null,
+  foreign_scholar?: boolean | null,
+  us_address?: {
+    country_code: string,
+    country_name: string,
+    address_line1: string,
+    address_line2?: string | null,
+    postcode: string,
+    state: string,
+    state_code?: string | null,
+    suburb: string
+  } | null,
+  independent_personal_services?: string | null,
+  total_paid_compensation?: string | null,
+  exempt_from_withholding?: boolean | null,
+  tax_treaty?: string | null,
+  tax_article?: string | null,
+  total_compensation?: string | null,
+  has_non_compensatory_income?: boolean | null,
+  non_compensatory_total_income?: string | null,
+  non_compensatory_tax_treaty?: string | null,
+  non_compensatory_tax_article?: string | null,
+  non_compensatory_exempt_amount?: string | null,
+  exemption_justification?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

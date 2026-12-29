@@ -1,0 +1,152 @@
+---
+title: "Appwrite plugin"
+sidebarTitle: "Overview"
+description: "Manage Appwrite Cloud databases, tables, rows, storage, functions, users, teams and webhooks."
+---
+
+Use **Appwrite** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a [server API key](https://appwrite.io/docs/advanced/platform/api-keys) scoped to the services you need. Store api_key, project_id and region together on the account. For example, use region fra for fra.cloud.appwrite.io. For the default account, pass key, projectId and region together. This plugin targets Appwrite Cloud and the [2.8 REST API](https://github.com/appwrite/specs/tree/main/specs/2.8.x).
+Supply serialized Appwrite query strings in queries for pagination and filtering. Bulk updates and deletions require a row filter. Limits, sorting and pagination alone do not select rows. Row results preserve application columns. Grouped, distinct and aggregate results can omit unselected row IDs. For BigInt column min, max and default settings outside the safe integer range, pass signed decimal strings. The client sends these as exact JSON integers. Integers outside JavaScript's safe range return as exact decimal strings on runtimes with JSON reviver source support (Node.js 22 or later). Older runtimes reject these responses to avoid rounding. User and execution results omit credentials, request and response bodies, and logs. Review bulk operations and execution permissions before allowing changes.
+Configure [signed webhooks](https://appwrite.io/docs/apis/webhooks) in the Appwrite console and store the signing key with set_webhook_signature. For programmatic setup, webhooks.create requires that signing key to be stored first and reuses it when registering the endpoint. Subscribe only to supported resources. Preserve raw bytes and the delivery ID, timestamp and Signature-256 headers. The signature covers the body and delivery metadata. Event name headers are unsigned, so the plugin groups deliveries by signed resource shape and returns resource identifiers. Deduplicate on delivery ID and retrieve current state before acting.
+Store credentials on each account. Direct options apply only to an unselected account on the default tenant. Set `permissions: { mode: "readonly" }` to disable changes.
+
+**What you get:**
+
+- 114 typed API operations
+- 9 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/appwrite better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/appwrite better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/appwrite better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/appwrite better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { appwrite } from '@corsair-dev/appwrite';
+
+export const corsair = createCorsair({
+	plugins: [
+		appwrite({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Appwrite API key before the first call: `pnpm corsair setup --plugin=appwrite --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+Appwrite also requires the project ID and Cloud region. When using the CLI, include project_id and region alongside api_key. With direct options, supply projectId and region alongside key.
+
+```ts
+appwrite({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'appwrite',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List databases**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.appwrite.api.databases.list({
+	queries: ['{"method":"limit","values":[10]}'],
+});
+```
+
+
+**`databases.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.appwrite.api.databases.create({
+	body: { databaseId: 'main', name: 'Sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/appwrite/api) page.
+
+## Webhooks
+
+This plugin registers **9** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/appwrite/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/appwrite/api">
+    Every `appwrite.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/appwrite/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

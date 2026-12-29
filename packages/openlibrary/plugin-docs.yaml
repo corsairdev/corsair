@@ -1,0 +1,91 @@
+displayName: Open Library
+domain: openlibrary.org
+category: education
+description: "Find books, authors and editions, explore trending works, reading logs and catalog changes, and manage personal lists on Open Library."
+recommendedAuth: api_key
+readmeAuthLine: "Public reads are anonymous. Account checks and personal list changes require both the Internet Archive S3 access key and secret for your linked account."
+connect:
+  fields:
+    api_key: {label: Internet Archive S3 access key, required: true}
+    api_secret: {label: Internet Archive S3 secret key, required: true}
+  check:
+    op: account.check
+overviewNote: |
+  Use `openlibrary()` for human-initiated book discovery. Public reads need no key. Follow [Open Library’s usage guidelines](https://openlibrary.org/developers/api), register your application as requested there, and cache results where possible. Use their monthly data dumps for bulk needs. Avoid automated harvesting, high-volume backends and repeated single-book requests.
+
+  For [personal lists](https://openlibrary.org/dev/docs/api/lists), use the Internet Archive S3 access and secret keys for your linked account. These credentials can grant broader Internet Archive access. Keep them in trusted server-side storage. Configure `openlibrary({ key: process.env.OPENLIBRARY_ACCESS, apiSecret: process.env.OPENLIBRARY_SECRET })` only for the default tenant without an explicit account. For named tenants or selected accounts, store both `api_key` and `api_secret` on the connection. The [programmatic login](https://openlibrary.org/dev/docs/restful_api) exchanges the pair for a temporary session per operation. Only the session goes to the list endpoint. The plugin never saves it or accepts browser cookies. `account.check` returns your linked username.
+
+  Creating a list, changing its entries and deleting it affect your public profile. Supply the exact username from `account.check`. Changes are classified as destructive. Configure `permissions: { mode: "readonly" }` to block changes. The default transport sends a mutation once. If a call times out, check your current lists before repeating it. Use `lists.byUser` and `lists.get` to find the correct list. Omit the username to read a community list. Seeds are catalog paths such as `/works/OL45804W` or `/subjects/science_fiction`.
+
+  Start with works.search or authors.search. Pass bare OL identifiers from result keys, removing any /works/, /books/ or /authors/ prefix. A work groups editions. Editions carry ISBNs and publisher details. Use limit and a zero-based offset to page through lists.
+
+  Use `works.search` to resolve ISBN, OCLC or LCCN identifiers. Use one-based pages with `works.trending` and `readingLog.get`. A reading log search needs 3 to 100 characters. Omit the query to read the entire shelf one page at a time. For `changes.recent`, supply an optional year, month or date such as `2010-08-31`. It excludes raw edit details and IP addresses. The [reading log](https://openlibrary.org/dev/docs/api/mybooks) shows only public shelves.
+
+  Calls are serialized locally with at least one second between requests. Each request can wait up to 30 seconds in the queue before it fails without being sent. Coordinate request limits if you use several processes. The plugin follows only a single ISBN redirect to an Open Library edition JSON record.
+
+  Store the access key and secret together on the same account. Pause changes while replacing either field.
+
+examples:
+  read:
+    path: works.get
+    title: "Read the shared title, description, author references and subjects for a work."
+    args: {"workId":"OL45804W"}
+apiExamples:
+  works.get:
+    args: {"workId":"OL45804W"}
+  works.search:
+    args: {"title":"Fantastic Mr Fox","fields":["author_name","first_publish_year"],"limit":1}
+  works.editions:
+    args: {"workId":"OL45804W","limit":1,"offset":0}
+  works.ratings:
+    args: {"workId":"OL18020194W"}
+  works.bookshelves:
+    args: {"workId":"OL18020194W"}
+  editions.get:
+    args: {"editionId":"OL7353617M"}
+  editions.byIsbn:
+    args: {"isbn":"978-0-14-032872-1"}
+  authors.search:
+    args: {"query":"j k rowling","limit":1}
+  authors.get:
+    args: {"authorId":"OL23919A"}
+  authors.works:
+    args: {"authorId":"OL23919A","limit":1}
+  subjects.get:
+    args: {"subject":"love","limit":1}
+  works.trending:
+    args: {"period":"daily","limit":1}
+  subjects.search:
+    args: {"query":"love","limit":1}
+  editions.search:
+    args: {"query":"fox","limit":1}
+  lists.search:
+    args: {"query":"book","limit":1}
+  lists.byUser:
+    args: {"username":"george08","limit":1}
+  lists.containing:
+    args: {"seed":"/works/OL45804W","limit":1}
+  lists.get:
+    args: {"username":"george08","listId":"OL97L"}
+  lists.seeds:
+    args: {"username":"george08","listId":"OL97L"}
+  lists.editions:
+    args: {"username":"george08","listId":"OL97L","limit":1}
+  lists.subjects:
+    args: {"username":"george08","listId":"OL97L","limit":1}
+  readingLog.get:
+    args: {"username":"mekBot","shelf":"want-to-read","limit":1}
+  changes.recent:
+    args: {"limit":1}
+  account.check:
+    args: {}
+  lists.create:
+    args: {"username":"sample_reader","name":"Time Travel","seeds":["/works/OL45804W"]}
+  lists.updateSeeds:
+    args: {"username":"sample_reader","listId":"OL97L","add":["/books/OL7353617M"],"remove":["/works/OL45804W"]}
+  lists.delete:
+    args: {"username":"sample_reader","listId":"OL97L"}
+apiNotes:
+  works.search: "See [Search API](https://openlibrary.org/dev/docs/api/search) for field queries. Limit the response to the fields you need."
+  subjects.get: "The [Subjects API](https://openlibrary.org/dev/docs/api/subjects) is experimental. Spaces in subject names become underscores."
+  works.ratings: "A work without any ratings may have a null average."

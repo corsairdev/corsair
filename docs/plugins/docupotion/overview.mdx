@@ -1,0 +1,126 @@
+---
+title: "DocuPotion plugin"
+sidebarTitle: "Overview"
+description: "Check DocuPotion usage, find templates and generate PDF or PNG documents."
+---
+
+Use **DocuPotion** through Corsair: one client, typed API calls.
+
+The default cautious mode requires approval for document generation. Set permissions.mode to "open" only if you want to allow these operations without approval.
+Generate a key under API Integration in the dashboard. Check the current billing period with account.get and choose a template with templates.list. Generation consumes quota. Prefer base64 for direct use (responses up to 25 MiB). For a private link choose url and set expiration in minutes. Protect the returned URL until it expires. Connect a bucket first if you select S3.
+See the [API reference](https://docupotion.com/api-docs) and [terms](https://docupotion.com/terms-and-conditions).
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 3 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/docupotion better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/docupotion better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/docupotion better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/docupotion better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { docupotion } from '@corsair-dev/docupotion';
+
+export const corsair = createCorsair({
+	plugins: [
+		docupotion(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `docupotion({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'docupotion',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check document usage and the current plan limit**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.docupotion.api.account.get({});
+```
+
+
+**Generate a PDF from a template**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.docupotion.api.documents.create({
+	templateId: 'h2h5rsap2rb3opc',
+	data: { number: 'INV-001' },
+	format: 'pdf',
+	output: 'url',
+	expiration: 60,
+});
+```
+
+
+See the full list on the [API](/plugins/docupotion/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/docupotion/api">
+    Every `docupotion.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

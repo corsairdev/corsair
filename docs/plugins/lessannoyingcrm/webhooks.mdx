@@ -1,0 +1,811 @@
+---
+title: "Less Annoying CRM webhooks"
+sidebarTitle: "Webhooks"
+description: "Less Annoying CRM incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Less Annoying CRM plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/lessannoyingcrm/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contact`
+  - `created` (`contact.created`)
+  - `deleted` (`contact.deleted`)
+  - `updated` (`contact.updated`)
+- `event`
+  - `created` (`event.created`)
+  - `deleted` (`event.deleted`)
+  - `updated` (`event.updated`)
+- `form`
+  - `submitted` (`form.submitted`)
+- `group`
+  - `contactAdded` (`group.contactAdded`)
+  - `contactRemoved` (`group.contactRemoved`)
+- `pipelineItem`
+  - `created` (`pipelineItem.created`)
+  - `deleted` (`pipelineItem.deleted`)
+  - `statusChanged` (`pipelineItem.statusChanged`)
+- `setup`
+  - `handshake` (`setup.handshake`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Contact
+
+### Created
+
+`contact.created`
+
+A contact or company was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Contact.Create` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        contact: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`contact.deleted`
+
+A contact or company was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Contact.Delete` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        contact: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`contact.updated`
+
+A contact or company was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Contact.Update` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        contact: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Event
+
+### Created
+
+`event.created`
+
+A calendar event was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Event.Create` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        event: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`event.deleted`
+
+A calendar event was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Event.Delete` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        event: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`event.updated`
+
+A calendar event was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `Event.Update` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        event: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form
+
+### Submitted
+
+`form.submitted`
+
+Someone submitted a public form.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `PublicForm.Submit` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        form: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group
+
+### Contact Added
+
+`group.contactAdded`
+
+Contacts were added to a group.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `GroupMembership.Create` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        group: {
+            contactAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Contact Removed
+
+`group.contactRemoved`
+
+Contacts were removed from a group.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `GroupMembership.Delete` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        group: {
+            contactRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Pipeline Item
+
+### Created
+
+`pipelineItem.created`
+
+Pipeline items were created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `PipelineItemStatus.Create` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        pipelineItem: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`pipelineItem.deleted`
+
+Pipeline items were deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `PipelineItemStatus.Delete` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        pipelineItem: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`pipelineItem.statusChanged`
+
+Pipeline items moved to another status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `PipelineItemStatus.Update` | Yes | — |
+| `userId` | `number \| string \| null` | Yes | — |
+| `contactIds` | `(number \| string)[]` | No | — |
+| `eventId` | `number \| string \| null` | Yes | — |
+| `groupId` | `number \| string \| null` | Yes | — |
+| `pipelineItemIds` | `(number \| string)[]` | No | — |
+| `formId` | `number \| string \| null` | Yes | — |
+| `submissionId` | `number \| string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: Contact.Create | Contact.Update | Contact.Delete | Event.Create | Event.Update | Event.Delete | GroupMembership.Create | GroupMembership.Delete | PipelineItemStatus.Create | PipelineItemStatus.Update | PipelineItemStatus.Delete | PublicForm.Submit,
+  userId: number | string | null,
+  contactIds?: (number | string)[],
+  eventId: number | string | null,
+  groupId: number | string | null,
+  pipelineItemIds?: (number | string)[],
+  formId: number | string | null,
+  submissionId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        pipelineItem: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Setup
+
+### Handshake
+
+`setup.handshake`
+
+**Payload:** `unknown`
+
+
+**`webhookHooks` example**
+
+```ts
+lessannoyingcrm({
+    webhookHooks: {
+        setup: {
+            handshake: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

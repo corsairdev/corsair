@@ -1,0 +1,582 @@
+{
+  "id": "usgsearthquakes",
+  "displayName": "USGS Earthquakes",
+  "description": "Search the USGS earthquake catalog, count matching events, get event products and read real-time GeoJSON feeds.",
+  "npmPackageName": "@corsair-dev/usgsearthquakes",
+  "authTypes": [],
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "publicdata",
+  "auth": [],
+  "api": [
+    {
+      "path": "usgsearthquakes.api.catalogs.list",
+      "shortPath": "catalogs.list",
+      "description": "List available catalog codes for filtering USGS searches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "catalogs",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "usgsearthquakes.api.contributors.list",
+      "shortPath": "contributors.list",
+      "description": "List contributing networks and organizations by code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contributors",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "usgsearthquakes.api.events.count",
+      "shortPath": "events.count",
+      "description": "Count matching events before requesting the catalog and check the service limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starttime",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "endtime",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "updatedafter",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "minlatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxlatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minlongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxlongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxradius",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxradiuskm",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minmagnitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxmagnitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mindepth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxdepth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "eventtype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "catalog",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contributor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "producttype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productcode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "alertlevel",
+            "optional": true,
+            "type": "green | yellow | orange | red"
+          },
+          {
+            "key": "minalertlevel",
+            "optional": true,
+            "type": "green | yellow | orange | red"
+          },
+          {
+            "key": "maxalertlevel",
+            "optional": true,
+            "type": "green | yellow | orange | red"
+          },
+          {
+            "key": "mincdi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxcdi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minmmi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxmmi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minfelt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mingap",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxgap",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minsig",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxsig",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includedeleted",
+            "optional": true,
+            "type": "boolean | only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxAllowed",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "usgsearthquakes.api.events.get",
+      "shortPath": "events.get",
+      "description": "Read a single event with contributing products and links to associated files by event ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includesuperseded",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includedeleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Feature"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ mag: number | null, place: string | null, time: number, updated: number, tz?: number | null, url?: string | null, detail?: string | null, felt?: number | null, cdi?: number | null, mmi?: number | null, alert?: string | null, status: string, tsunami?: number | null, sig?: number | null, net?: string | null, code?: string | null, ids?: string | null, sources?: string | null, types?: string | null, nst?: number | null, dmin?: number | null, rms?: number | null, gap?: number | null, magType?: string | null, type: string, title?: string | null, products: Record<string, { id: string, type: string, code: string, source: string, updateTime: number, status: string, preferredWeight?: number, properties?: Record<string, any>, contents?: Record<string, { contentType?: string | null, lastModified?: number | null, length?: number | null, url?: string | null, sha256?: string | null }> | [] }[]> }"
+          },
+          {
+            "key": "geometry",
+            "optional": false,
+            "type": "{ type: Point, coordinates: [number, number, number | null] } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "usgsearthquakes.api.events.search",
+      "shortPath": "events.search",
+      "description": "Search the earthquake catalog by time, area, magnitude, depth, intensity, contributor or product with one-based pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starttime",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "endtime",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "updatedafter",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "minlatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxlatitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minlongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxlongitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxradius",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxradiuskm",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minmagnitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxmagnitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mindepth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxdepth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "eventtype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "catalog",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contributor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "producttype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productcode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "alertlevel",
+            "optional": true,
+            "type": "green | yellow | orange | red"
+          },
+          {
+            "key": "minalertlevel",
+            "optional": true,
+            "type": "green | yellow | orange | red"
+          },
+          {
+            "key": "maxalertlevel",
+            "optional": true,
+            "type": "green | yellow | orange | red"
+          },
+          {
+            "key": "mincdi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxcdi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minmmi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxmmi",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minfelt",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mingap",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxgap",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "minsig",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "maxsig",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includedeleted",
+            "optional": true,
+            "type": "boolean | only"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderby",
+            "optional": true,
+            "type": "time | time-asc | magnitude | magnitude-asc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FeatureCollection"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ generated: number, url: string, title: string, status: 200, api?: string, limit?: number, offset?: number, count?: number }"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ type: Feature, id: string, properties: { mag: number | null, place: string | null, time: number, updated: number, tz?: number | null, url?: string | null, detail?: string | null, felt?: number | null, cdi?: number | null, mmi?: number | null, alert?: string | null, status: string, tsunami?: number | null, sig?: number | null, net?: string | null, code?: string | null, ids?: string | null, sources?: string | null, types?: string | null, nst?: number | null, dmin?: number | null, rms?: number | null, gap?: number | null, magType?: string | null, type: string, title?: string | null }, geometry: { type: Point, coordinates: [number, number, number | null] } | null }[]"
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "usgsearthquakes.api.feeds.summary",
+      "shortPath": "feeds.summary",
+      "description": "Get the USGS real-time summary feed for the past hour, day, week or 30 days by magnitude or significance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": false,
+            "type": "hour | day | week | month"
+          },
+          {
+            "key": "threshold",
+            "optional": false,
+            "type": "all | 1.0 | 2.5 | 4.5 | significant"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FeatureCollection"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ generated: number, url: string, title: string, status: 200, api?: string, limit?: number, offset?: number, count?: number }"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ type: Feature, id: string, properties: { mag: number | null, place: string | null, time: number, updated: number, tz?: number | null, url?: string | null, detail?: string | null, felt?: number | null, cdi?: number | null, mmi?: number | null, alert?: string | null, status: string, tsunami?: number | null, sig?: number | null, net?: string | null, code?: string | null, ids?: string | null, sources?: string | null, types?: string | null, nst?: number | null, dmin?: number | null, rms?: number | null, gap?: number | null, magType?: string | null, type: string, title?: string | null }, geometry: { type: Point, coordinates: [number, number, number | null] } | null }[]"
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "number[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "usgsearthquakes.api.service.version",
+      "shortPath": "service.version",
+      "description": "Read the full version number of the USGS FDSN event service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

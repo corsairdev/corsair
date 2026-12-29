@@ -1,0 +1,887 @@
+---
+title: "Ontraport API: Transactions"
+sidebarTitle: "Transactions"
+description: "Ontraport API reference for Transactions: 16 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## charge
+
+`transactions.charge`
+
+Charge a contact's saved card, or a card token, for products now. A coupon code goes in offer.coupon. result_code 1 in the reply means it worked. A declined charge opens an order that is charged again, unless create_open_order_on_decline is false. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.charge({
+	contact_id: 1,
+	gateway_id: 1,
+	invoice_template: 1,
+	cc_id: 3,
+	offer: {
+		products: [{
+			id: 5,
+			quantity: 1,
+			price: [{ price: 10, payment_count: 1, unit: 'month' }],
+			type: 'one_time',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| number` | Yes | — |
+| `gateway_id` | `string \| number` | Yes | ID of the payment gateway |
+| `invoice_template` | `string \| number` | Yes | Invoice template, 1 is the default one |
+| `cc_id` | `string \| number` | No | Saved card, otherwise the default one |
+| `offer` | `object` | Yes | Products and prices. The reference lists more keys, which are passed on |
+| `trans_date` | `number` | No | Time of the transaction, in milliseconds since 1970 |
+| `external_order_id` | `string \| number` | No | — |
+| `create_open_order_on_decline` | `boolean` | No | false stops a declined charge from opening an order that is charged again. Default: true |
+| `billing_address` | `object` | No | Needed when the contact has none on file |
+| `payer` | `object` | No | A card token from Ontraport's tokenization form. Card numbers are not accepted |
+| `customer_note` | `string` | No | Shown to the customer |
+| `internal_note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  products: {
+    id: string | number,
+    quantity: number,
+    total?: number,
+    type?: string,
+    price?: {
+      price: number,
+      payment_count?: number,
+      unit?: day | week | month | quarter | year,
+      id?: string | number
+    }[],
+    shipping?: boolean,
+    tax?: boolean,
+    owner?: string | number,
+    trial_period_unit?: string,
+    trial_period_count?: number,
+    trial_price?: number,
+    setup_fee?: number
+  }[],
+  taxes?: Record<string, any>[],
+  shipping?: Record<string, any>[],
+  coupon?: {
+    code: string
+  },
+  delay?: number,
+  subTotal?: number,
+  grandTotal?: number,
+  hasTaxes?: boolean,
+  hasShipping?: boolean,
+  send_recurring_invoice?: boolean,
+  currency_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  address: string,
+  address2?: string,
+  city: string,
+  state: string,
+  zip: string,
+  country: string
+}
+```
+</Accordion>
+
+<Accordion title="payer full type">
+
+```text
+{
+  pci_card_token?: string,
+  pci_cvc_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result_code?: number | string | null,
+  transaction_id?: string | number | null,
+  external_txn?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  invoice_id?: string | number | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createInvoice
+
+`transactions.createInvoice`
+
+Create an invoice for a contact. send_invoice true emails it with a payment page. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.createInvoice({
+	contact_id: 1,
+	gateway_id: 1,
+	send_invoice: true,
+	due_on: 15,
+	offer: {
+		products: [{
+			id: 5,
+			quantity: 1,
+			price: [{ price: 10, payment_count: 1, unit: 'month' }],
+			type: 'one_time',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| number` | Yes | — |
+| `gateway_id` | `string \| number` | Yes | Gateway of the payment page |
+| `offer` | `object` | Yes | Products and prices. The reference lists more keys, which are passed on |
+| `send_invoice` | `boolean` | Yes | — |
+| `due_on` | `number` | No | Days until it is due |
+| `trans_date` | `number` | No | Time of the transaction, in milliseconds since 1970 |
+| `to_field` | `string` | No | Email field of the contact |
+| `from_fields` | `Record<string, any>` | No | — |
+| `customer_note` | `string` | No | Shown to the customer |
+| `internal_note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  products: {
+    id: string | number,
+    quantity: number,
+    total?: number,
+    type?: string,
+    price?: {
+      price: number,
+      payment_count?: number,
+      unit?: day | week | month | quarter | year,
+      id?: string | number
+    }[],
+    shipping?: boolean,
+    tax?: boolean,
+    owner?: string | number,
+    trial_period_unit?: string,
+    trial_period_count?: number,
+    trial_price?: number,
+    setup_fee?: number
+  }[],
+  taxes?: Record<string, any>[],
+  shipping?: Record<string, any>[],
+  coupon?: {
+    code: string
+  },
+  delay?: number,
+  subTotal?: number,
+  grandTotal?: number,
+  hasTaxes?: boolean,
+  hasShipping?: boolean,
+  send_recurring_invoice?: boolean,
+  currency_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice_id?: string | number | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`transactions.get`
+
+Get a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.transactions.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `hidden` | `string \| number \| boolean \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `contact_id` | `string \| number \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `form_id` | `string \| number \| null` | No | — |
+| `lp_id` | `any \| null` | No | — |
+| `cc_id` | `string \| number \| null` | No | — |
+| `gateway_id` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `template_id` | `string \| number \| null` | No | — |
+| `subtotal` | `string \| number \| boolean \| null` | No | — |
+| `tax` | `string \| number \| boolean \| null` | No | — |
+| `shipping` | `string \| number \| boolean \| null` | No | — |
+| `total` | `string \| number \| boolean \| null` | No | — |
+| `zip` | `string \| number \| boolean \| null` | No | — |
+| `city` | `any \| null` | No | — |
+| `state` | `any \| null` | No | — |
+| `county` | `any \| null` | No | — |
+| `tax_city` | `string \| number \| boolean \| null` | No | — |
+| `tax_state` | `string \| number \| boolean \| null` | No | — |
+| `tax_county` | `string \| number \| boolean \| null` | No | — |
+| `external_order_id` | `string \| number \| null` | No | — |
+| `oprid` | `string \| number \| boolean \| null` | No | — |
+| `offer_data` | `string \| number \| boolean \| null` | No | — |
+| `last_recharge_date` | `string \| number \| boolean \| null` | No | — |
+| `recharge_attempts` | `string \| number \| boolean \| null` | No | — |
+| `recharge` | `any \| null` | No | — |
+| `contact_name` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.transactions.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  contact_id?: string | number | null,
+  total?: string | number | boolean | null,
+  date?: number | string | null,
+  status?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvoicePayments
+
+`transactions.listInvoicePayments`
+
+List every payment, refund and declined attempt of an invoice. status 0 is money received, and refunds are negative.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.transactions.listInvoicePayments({ invoice_id: 27 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payment_id?: string | number | null,
+  invoice_id?: string | number | null,
+  applied_amount?: string | number | boolean | null,
+  total?: string | number | boolean | null,
+  total_paid?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  payment_method?: string | number | boolean | null,
+  date?: string | number | boolean | null,
+  contact_id?: string | number | null,
+  cc_id?: string | number | null,
+  gateway_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## log
+
+`transactions.log`
+
+Record a payment that was taken elsewhere, without charging anyone. An invoice can go to the contact unless invoice_template is -1. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.log({
+	contact_id: 1,
+	invoice_template: -1,
+	log_method: 4,
+	log_details: 'Paid via Stripe (ref #ch_1234)',
+	offer: {
+		products: [{
+			id: 5,
+			quantity: 1,
+			price: [{ price: 10, payment_count: 1, unit: 'month' }],
+			type: 'one_time',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| number` | Yes | — |
+| `offer` | `object` | Yes | Products and prices. The reference lists more keys, which are passed on |
+| `invoice_template` | `string \| number` | No | -1 sends no invoice |
+| `log_method` | `number` | No | 1 bank transfer, 2 card offline, 3 check, 4 other |
+| `log_details` | `string` | No | Such as the processor and a reference |
+| `trans_date` | `number` | No | Time of the transaction, in milliseconds since 1970 |
+| `external_order_id` | `string \| number` | No | — |
+| `customer_note` | `string` | No | Shown to the customer |
+| `internal_note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  products: {
+    id: string | number,
+    quantity: number,
+    total?: number,
+    type?: string,
+    price?: {
+      price: number,
+      payment_count?: number,
+      unit?: day | week | month | quarter | year,
+      id?: string | number
+    }[],
+    shipping?: boolean,
+    tax?: boolean,
+    owner?: string | number,
+    trial_period_unit?: string,
+    trial_period_count?: number,
+    trial_price?: number,
+    setup_fee?: number
+  }[],
+  taxes?: Record<string, any>[],
+  shipping?: Record<string, any>[],
+  coupon?: {
+    code: string
+  },
+  delay?: number,
+  subTotal?: number,
+  grandTotal?: number,
+  hasTaxes?: boolean,
+  hasShipping?: boolean,
+  send_recurring_invoice?: boolean,
+  currency_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice_id?: string | number | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markDeclined
+
+`transactions.markDeclined`
+
+Mark a transaction as declined. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.markDeclined({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markPaid
+
+`transactions.markPaid`
+
+Mark a transaction as paid, without charging anyone. type: 0 card, 1 bank transfer, 2 card offline, 3 check, 4 other. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.markPaid({ id: 4, type: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `type` | `number` | No | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## payInvoice
+
+`transactions.payInvoice`
+
+Pay an open invoice with a contact's saved card, the default one unless cc_id is sent, or with a card token. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.payInvoice({ invoice_id: 1, cc_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string \| number` | Yes | — |
+| `cc_id` | `string \| number` | No | — |
+| `payer` | `object` | No | A card token from Ontraport's tokenization form. Card numbers are not accepted |
+
+<AccordionGroup>
+<Accordion title="payer full type">
+
+```text
+{
+  pci_card_token?: string,
+  pci_cvc_token?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  invoice_id?: string | number | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refund
+
+`transactions.refund`
+
+Refund transactions to the customer. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.refund({
+	ids: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Transaction IDs from transactions.list |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rerun
+
+`transactions.rerun`
+
+Charge transactions again, for example after a declined card. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.rerun({
+	ids: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Transaction IDs from transactions.list |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rerunCommissions
+
+`transactions.rerunCommissions`
+
+Work out partner commissions again for transactions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.rerunCommissions({
+	ids: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Transaction IDs from transactions.list |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resendInvoice
+
+`transactions.resendInvoice`
+
+Send the invoices of transactions to the customer again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.resendInvoice({
+	ids: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Transaction IDs from transactions.list |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendToCollections
+
+`transactions.sendToCollections`
+
+Mark a transaction as in collections. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.sendToCollections({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## void
+
+`transactions.void`
+
+Void transactions that have not settled yet. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.void({
+	ids: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Transaction IDs from transactions.list |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## writeOff
+
+`transactions.writeOff`
+
+Write off transactions you no longer expect to be paid. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.transactions.writeOff({
+	ids: [2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Transaction IDs from transactions.list |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

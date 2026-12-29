@@ -1,0 +1,406 @@
+{
+  "id": "aftership",
+  "displayName": "AfterShip",
+  "description": "Identify couriers and create, monitor, update and complete AfterShip shipments.",
+  "npmPackageName": "@corsair-dev/aftership",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_signing_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "couriers.list"
+    }
+  },
+  "api": [
+    {
+      "path": "aftership.api.connections.get",
+      "shortPath": "connections.get",
+      "description": "Get carrier connection metadata without credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, courier_slug: string, created_at?: string, updated_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.connections.list",
+      "shortPath": "connections.list",
+      "description": "List connected carrier accounts without their credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "courier_slug",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ pagination: { total?: number, has_next_page: boolean, next_cursor?: string | null }, courier_connections: { id: string, courier_slug: string, created_at?: string, updated_at?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.couriers.detect",
+      "shortPath": "couriers.detect",
+      "description": "Identify candidate couriers for a tracking number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, slug?: string[], tracking_ship_date?: string, destination_postal_code?: string, destination_country_region?: string, origin_country_region?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ couriers: { slug: string, name: string, other_name?: string | null, required_fields?: string[] | null }[], total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.couriers.list",
+      "shortPath": "couriers.list",
+      "description": "List couriers and their required tracking fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ couriers: { slug: string, name: string, other_name?: string | null, required_fields?: string[] | null }[], total?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.complete",
+      "shortPath": "trackings.complete",
+      "description": "Mark a shipment complete and stop automatic updates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reason: DELIVERED | LOST | RETURNED_TO_SENDER, event_datetime?: string | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.create",
+      "shortPath": "trackings.create",
+      "description": "Start tracking a shipment. This can use quota and trigger notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tracking_number: string, slug?: string, title?: string, order_id?: string, order_number?: string, note?: string, shipment_tags?: string[], tracking_ship_date?: string | string, destination_postal_code?: string, destination_country_region?: string, origin_country_region?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.delete",
+      "shortPath": "trackings.delete",
+      "description": "Delete tracking for this shipment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.get",
+      "shortPath": "trackings.get",
+      "description": "Get shipment status and checkpoints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.list",
+      "shortPath": "trackings.list",
+      "description": "Search shipments by carrier, number, order, status or time range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "keyword",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at_max",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at_min",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at_max",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ pagination: { total?: number, has_next_page: boolean, next_cursor?: string | null }, trackings: { id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.retrack",
+      "shortPath": "trackings.retrack",
+      "description": "Restart expired tracking. This may consume quota and is limited to three attempts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "aftership.api.trackings.update",
+      "shortPath": "trackings.update",
+      "description": "Edit shipment metadata. An empty note clears it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, order_id?: string, note?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, tracking_number: string, slug?: string | null, active?: boolean, tag?: string | null, subtag?: string | null, title?: string | null, order_id?: string | null, updated_at?: string, transit_time?: number | null, checkpoints?: { checkpoint_time: string, tag?: string | null, subtag?: string | null, slug?: string | null }[] | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "aftership.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ event_id: string, event: tracking_update | edd_revise | tracking_pending_time, ts: number, msg: { id: string, tracking_number: string, slug?: string | null, tag?: string | null, subtag?: string | null } }",
+      "usageExample": "aftership({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

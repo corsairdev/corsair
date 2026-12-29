@@ -1,0 +1,2271 @@
+---
+title: "Cvent API: Attendees"
+sidebarTitle: "Attendees"
+description: "Cvent API reference for Attendees: 13 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`attendees.add`
+
+Add contacts to an event. The status Accepted registers them, No Response only puts them on the invitation list. sendEmail decides about the confirmation email. An invitation is not sent by this: use emails.send. A registration takes a place and can owe a fee. One call registers one person, or invites up to 100. The reply has one answer for each: a status of 400 or more means that this one failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.attendees.add({
+	body: [{
+		event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+		contact: { id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' },
+		status: 'No Response',
+		sendEmail: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event: {
+    id: string | number
+  },
+  contact: {
+    id: string | number
+  },
+  invitationList?: {
+    id?: string | number
+  },
+  referenceId?: string | number,
+  note?: string,
+  administrator?: {
+    id?: string | number
+  },
+  admissionItem?: {
+    id: string | number
+  },
+  visibility?: Private | Public,
+  answers?: {
+    question: {
+      id?: string | number
+    },
+    value: string[]
+  }[],
+  sendEmail: boolean,
+  status: No Response | Accepted | Pending Approval,
+  registrationPath?: {
+    id?: string | number
+  },
+  registrationType?: {
+    id?: string | number
+  },
+  guest?: boolean,
+  primaryId?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null
+  } | {
+    code?: number | string | null,
+    message?: string | number | null,
+    target?: string | number | null,
+    details?: {
+      code?: number | string | null,
+      message?: string | number | null,
+      target?: string | number | null
+    }[] | null
+  } | null,
+  status?: number | string | null,
+  message?: string | number | null,
+  request?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addActivity
+
+`attendees.addActivity`
+
+Record an activity of an attendee from another system. Its name and fields have to exist: see attendees.listActivityTypes.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.attendees.addActivity({
+	attendee: { id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' },
+	event: { id: 'd84855b0-eeda-41c4-8e7a-53e80364cb95' },
+	name: 'Registered for Event',
+	type: 'event.external',
+	data: {
+		id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3',
+		externalActivityDate: '2019-08-24T14:15:22Z',
+		additionalFields: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendee` | `object` | Yes | The reference to the related entity. Contains only the ID of the related entity. |
+| `event` | `object` | Yes | Details for an event activity. |
+| `name` | `string` | Yes | Name for the external attendee activity. |
+| `type` | `event.external \| session.external \| appointment.external \| exhibitor.external` | Yes | This is used to denote the type of the external attendee activity. |
+| `data` | `object` | Yes | This is used to denote the type of the external attendee activity. |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  externalActivityDate: string,
+  additionalFields?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `attendee` | `object \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `time` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  code?: string | number | null,
+  timezone?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  externalActivityDate?: string | number | null,
+  additionalFields?: Record<string, string | number> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`attendees.get`
+
+Get one attendee.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.get({ attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendeeId` | `string \| number` | Yes | — |
+| `expand` | `(answers.question \| registrationType)[]` | No | What to add to each result. It can need another scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `event` | `object \| null` | No | — |
+| `confirmationNumber` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `checkedIn` | `boolean \| number \| string \| null` | No | — |
+| `checkin` | `string \| number \| null` | No | — |
+| `checkIn` | `string \| number \| null` | No | — |
+| `checkOut` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `registrationPath` | `object \| null` | No | — |
+| `invitationList` | `object \| null` | No | — |
+| `webLinks` | `object \| null` | No | — |
+| `registrationType` | `object \| null` | No | — |
+| `referenceId` | `string \| number \| null` | No | — |
+| `externalReferences` | `object[] \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `guest` | `boolean \| number \| string \| null` | No | — |
+| `deletedGuest` | `boolean \| number \| string \| null` | No | — |
+| `primaryId` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `administrator` | `object \| null` | No | — |
+| `unsubscribed` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `registeredAt` | `string \| number \| null` | No | — |
+| `registrationLastModified` | `string \| number \| null` | No | — |
+| `registrationCancelledAt` | `string \| number \| null` | No | — |
+| `invitedBy` | `string \| number \| null` | No | — |
+| `responseMethod` | `string \| number \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+| `admissionItem` | `object \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `bio` | `string \| number \| null` | No | — |
+| `showPopupNotification` | `boolean \| number \| string \| null` | No | — |
+| `websiteUrl` | `string \| number \| null` | No | — |
+| `allowPushNotifications` | `boolean \| number \| string \| null` | No | — |
+| `allowAppointmentPushNotifications` | `boolean \| number \| string \| null` | No | — |
+| `testRecord` | `boolean \| number \| string \| null` | No | — |
+| `attendeeLastModified` | `string \| number \| null` | No | — |
+| `appointmentGroups` | `object[] \| null` | No | — |
+| `credit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  middleName?: string | number | null,
+  nickname?: string | number | null,
+  email?: string | number | null,
+  ccEmail?: string | number | null,
+  gender?: string | number | null,
+  company?: string | number | null,
+  designation?: string | number | null,
+  title?: string | number | null,
+  type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  membership?: {
+    type?: string | number | null,
+    plan?: string | number | null,
+    joined?: string | number | null,
+    expiration?: string | number | null,
+    lastRenewal?: string | number | null,
+    amountDue?: number | string | null,
+    listInDirectory?: boolean | number | string | null
+  } | null,
+  primaryAddressType?: string | number | null,
+  homeAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null,
+    country?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  homePhone?: string | number | null,
+  homeFax?: string | number | null,
+  workAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null,
+    country?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  workPhone?: string | number | null,
+  workFax?: string | number | null,
+  optOut?: {
+    optedOut?: boolean | number | string | null
+  } | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: (string | number)[] | null,
+    order?: number | string | null,
+    type?: string | number | null
+  }[] | null,
+  sourceId?: string | number | null,
+  mobilePhone?: string | number | null,
+  compliance?: {
+    creationTime?: string | number | null,
+    complianceScope?: string | number | null,
+    action?: string | number | null,
+    createdBy?: string | number | null
+  }[] | null,
+  prefix?: string | number | null,
+  pager?: string | number | null,
+  deleted?: boolean | number | string | null,
+  headline?: string | number | null,
+  personalWebsite?: string | number | null,
+  biography?: string | number | null,
+  pronoun?: string | number | null,
+  pronouns?: string | number | null,
+  _links?: {
+    twitterUrl?: {
+      href?: string | number | null
+    } | null,
+    facebookUrl?: {
+      href?: string | number | null
+    } | null,
+    linkedInUrl?: {
+      href?: string | number | null
+    } | null,
+    profilePicture?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registrationPath full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invitationList full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webLinks full type">
+
+```text
+{
+  acceptRegistration?: string | number | null,
+  declineRegistration?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registrationType full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalReferences full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  member?: boolean | number | string | null,
+  leader?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="administrator full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  question?: {
+    id?: string | number | null
+  } | null,
+  value?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="admissionItem full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appointmentGroups full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEngagement
+
+`attendees.getEngagement`
+
+Get one engagement score.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.getEngagement({ insightId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insightId` | `string \| number` | Yes | Identifier of an engagement score (attendee insight). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `default` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attendees.list`
+
+List attendees with status, registration type and answers. Filter by event.id and status, such as Accepted.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `expand` | `(answers.question \| registrationType)[]` | No | What to add to each result. It can need another scope. |
+| `sort` | `string` | No | Order of the results, such as contact.company:DESC,contact.title:ASC. |
+| `includeDeletedGuests` | `boolean` | No | True indicates the request should include deleted guests in the response. By default, deleted guests are excluded. The deletedGuest filter has no effect unless this parameter is true. |
+| `filter` | `string` | No | Filter, such as contact.id eq '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' or checkedIn eq 'true'. Fields: event.id, id, confirmationNumber, checkedIn, checkIn, checkOut, registrationPath.id, invitationList.id, registrationType.id, referenceId, externalReference.type, externalReference.id, externalReference.referenceId, note, guest, group.leader, group.id, unsubscribed, registeredAt, registrationLastModified and more. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  confirmationNumber?: string | number | null,
+  contact?: {
+    created?: string | number | null,
+    createdBy?: string | number | null,
+    lastModified?: string | number | null,
+    lastModifiedBy?: string | number | null,
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    middleName?: string | number | null,
+    nickname?: string | number | null,
+    email?: string | number | null,
+    ccEmail?: string | number | null,
+    gender?: string | number | null,
+    company?: string | number | null,
+    designation?: string | number | null,
+    title?: string | number | null,
+    type?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    membership?: {
+      type?: string | number | null,
+      plan?: string | number | null,
+      joined?: string | number | null,
+      expiration?: string | number | null,
+      lastRenewal?: string | number | null,
+      amountDue?: number | string | null,
+      listInDirectory?: boolean | number | string | null
+    } | null,
+    primaryAddressType?: string | number | null,
+    homeAddress?: {
+      address1?: string | number | null,
+      address2?: string | number | null,
+      address3?: string | number | null,
+      city?: string | number | null,
+      countryCode?: string | number | null,
+      postalCode?: string | number | null,
+      region?: string | number | null,
+      regionCode?: string | number | null,
+      country?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    homePhone?: string | number | null,
+    homeFax?: string | number | null,
+    workAddress?: {
+      address1?: string | number | null,
+      address2?: string | number | null,
+      address3?: string | number | null,
+      city?: string | number | null,
+      countryCode?: string | number | null,
+      postalCode?: string | number | null,
+      region?: string | number | null,
+      regionCode?: string | number | null,
+      country?: string | number | null,
+      latitude?: number | string | null,
+      longitude?: number | string | null
+    } | null,
+    workPhone?: string | number | null,
+    workFax?: string | number | null,
+    optOut?: {
+      optedOut?: boolean | number | string | null
+    } | null,
+    customFields?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      value?: (string | number)[] | null,
+      order?: number | string | null,
+      type?: string | number | null
+    }[] | null,
+    sourceId?: string | number | null,
+    mobilePhone?: string | number | null,
+    compliance?: {
+      creationTime?: string | number | null,
+      complianceScope?: string | number | null,
+      action?: string | number | null,
+      createdBy?: string | number | null
+    }[] | null,
+    prefix?: string | number | null,
+    pager?: string | number | null,
+    deleted?: boolean | number | string | null,
+    headline?: string | number | null,
+    personalWebsite?: string | number | null,
+    biography?: string | number | null,
+    pronoun?: string | number | null,
+    pronouns?: string | number | null,
+    _links?: {
+      twitterUrl?: {
+        href?: string | number | null
+      } | null,
+      facebookUrl?: {
+        href?: string | number | null
+      } | null,
+      linkedInUrl?: {
+        href?: string | number | null
+      } | null,
+      profilePicture?: {
+        href?: string | number | null
+      } | null
+    } | null
+  } | null,
+  checkedIn?: boolean | number | string | null,
+  checkin?: string | number | null,
+  checkIn?: string | number | null,
+  checkOut?: string | number | null,
+  duration?: number | string | null,
+  registrationPath?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  invitationList?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  webLinks?: {
+    acceptRegistration?: string | number | null,
+    declineRegistration?: string | number | null
+  } | null,
+  registrationType?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  referenceId?: string | number | null,
+  externalReferences?: {
+    type?: string | number | null,
+    id?: string | number | null,
+    referenceId?: string | number | null
+  }[] | null,
+  note?: string | number | null,
+  guest?: boolean | number | string | null,
+  deletedGuest?: boolean | number | string | null,
+  primaryId?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    member?: boolean | number | string | null,
+    leader?: boolean | number | string | null
+  } | null,
+  administrator?: {
+    id?: string | number | null
+  } | null,
+  unsubscribed?: boolean | number | string | null,
+  status?: string | number | null,
+  registeredAt?: string | number | null,
+  registrationLastModified?: string | number | null,
+  registrationCancelledAt?: string | number | null,
+  invitedBy?: string | number | null,
+  responseMethod?: string | number | null,
+  questions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: (string | number)[] | null,
+    order?: number | string | null,
+    type?: string | number | null
+  }[] | null,
+  answers?: {
+    question?: {
+      id?: string | number | null
+    } | null,
+    value?: (string | number)[] | null
+  }[] | null,
+  admissionItem?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  visibility?: string | number | null,
+  bio?: string | number | null,
+  showPopupNotification?: boolean | number | string | null,
+  websiteUrl?: string | number | null,
+  allowPushNotifications?: boolean | number | string | null,
+  allowAppointmentPushNotifications?: boolean | number | string | null,
+  testRecord?: boolean | number | string | null,
+  attendeeLastModified?: string | number | null,
+  appointmentGroups?: {
+    id?: string | number | null
+  }[] | null,
+  credit?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`attendees.listActivities`
+
+List what attendees did: sessions, booths, appointments and activities from other systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.listActivities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as type eq 'event.registered' or type eq 'session.enrolled' and (attendee.id eq 'uuid1' or attendee.id eq 'uuid2'). Fields: id, created, event.id, attendee.id, type, exhibitor.id, session.id, appointment.id, speaker.id, data.id, name, externalActivityDate, time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    code?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  time?: string | number | null,
+  created?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  data?: {
+    appointment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      appointmentEvent?: {
+        title?: string | number | null,
+        code?: string | number | null
+      } | null,
+      start?: string | number | null,
+      end?: string | number | null
+    } | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | {
+    appointment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      appointmentEvent?: {
+        title?: string | number | null,
+        code?: string | number | null
+      } | null,
+      start?: string | number | null,
+      end?: string | number | null
+    } | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null,
+    checkedIn?: string | number | null
+  } | {
+    appointment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      appointmentEvent?: {
+        title?: string | number | null,
+        code?: string | number | null
+      } | null,
+      start?: string | number | null,
+      end?: string | number | null
+    } | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | {
+    appointment?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      appointmentEvent?: {
+        title?: string | number | null,
+        code?: string | number | null
+      } | null
+    } | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | {
+    type?: string | number | null,
+    reason?: string | number | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null,
+    bounced?: string | number | null,
+    smtpCode?: number | string | null,
+    dsnDiagnostic?: string | number | null,
+    optOut?: boolean | number | string | null
+  } | {
+    type?: string | number | null,
+    clicked?: string | number | null,
+    url?: string | number | null,
+    urlText?: string | number | null
+  } | {
+    type?: string | number | null,
+    opened?: string | number | null
+  } | {
+    type?: string | number | null,
+    sent?: string | number | null
+  } | {
+    type?: string | number | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null,
+    undelivered?: string | number | null
+  } | {
+    browser?: string | number | null,
+    operatingSystem?: string | number | null,
+    pageName?: string | number | null,
+    buttonText?: string | number | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    oldContact?: {
+      id?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null,
+    newContact?: {
+      id?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      featured?: boolean | number | string | null,
+      eventSponsor?: boolean | number | string | null
+    } | null,
+    platform?: string | number | null,
+    banner?: {
+      id?: string | number | null
+    } | null,
+    target?: {
+      type?: string | number | null,
+      details?: string | number | null
+    } | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    checkedIn?: string | number | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    checkOut?: string | number | null
+  } | {
+    name?: string | number | null,
+    url?: string | number | null,
+    type?: string | number | null,
+    multipleLinks?: boolean | number | string | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    survey?: {
+      id?: string | number | null,
+      responseMethod?: string | number | null,
+      responses?: {
+        question?: {
+          id?: string | number | null,
+          text?: string | number | null,
+          code?: string | number | null
+        } | null,
+        answers?: {
+          id?: string | number | null,
+          text?: string | number | null,
+          type?: string | number | null
+        }[] | null
+      }[] | null
+    } | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    source?: string | number | null,
+    medium?: string | number | null,
+    campaign?: string | number | null,
+    term?: string | number | null,
+    content?: string | number | null,
+    custom?: string | number | null,
+    additional?: Record<string, string | number> | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    status?: string | number | null
+  } | {
+    lastSavedRegistrationPageName?: string | number | null,
+    lastActivity?: string | number | null,
+    contact?: {
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null
+    } | null
+  } | {
+    browser?: string | number | null,
+    operatingSystem?: string | number | null,
+    title?: string | number | null,
+    pageName?: string | number | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      featured?: boolean | number | string | null,
+      eventSponsor?: boolean | number | string | null
+    } | null,
+    platform?: string | number | null,
+    document?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      format?: string | number | null,
+      downloaded?: boolean | number | string | null
+    } | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      featured?: boolean | number | string | null,
+      eventSponsor?: boolean | number | string | null
+    } | null,
+    platform?: string | number | null,
+    sponsorshipLevel?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    socialNetwork?: string | number | null,
+    url?: string | number | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      featured?: boolean | number | string | null,
+      eventSponsor?: boolean | number | string | null
+    } | null,
+    platform?: string | number | null,
+    sponsorshipLevel?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    navigationSource?: {
+      type?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      featured?: boolean | number | string | null,
+      eventSponsor?: boolean | number | string | null
+    } | null,
+    platform?: string | number | null,
+    sponsorshipLevel?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    solutionType?: string | number | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      featured?: boolean | number | string | null,
+      eventSponsor?: boolean | number | string | null
+    } | null,
+    platform?: string | number | null,
+    weblink?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      marketingCode?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: string | number | null,
+      deviceId?: string | number | null,
+      deviceName?: string | number | null,
+      boothStaff?: {
+        id?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      marketingCode?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: string | number | null,
+      deviceId?: string | number | null,
+      deviceName?: string | number | null,
+      boothStaff?: {
+        id?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null,
+    responses?: {
+      question?: {
+        id?: string | number | null,
+        text?: string | number | null,
+        code?: string | number | null
+      } | null,
+      answers?: {
+        id?: string | number | null,
+        text?: string | number | null,
+        type?: string | number | null
+      }[] | null
+    }[] | null
+  } | {
+    exhibitor?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      marketingCode?: string | number | null,
+      name?: string | number | null
+    } | null,
+    lead?: {
+      id?: string | number | null,
+      deviceId?: string | number | null,
+      deviceName?: string | number | null,
+      boothStaff?: {
+        id?: string | number | null,
+        firstName?: string | number | null,
+        lastName?: string | number | null,
+        email?: string | number | null
+      } | null
+    } | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    checkedIn?: string | number | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    checkOut?: string | number | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    survey?: {
+      id?: string | number | null,
+      responseMethod?: string | number | null,
+      responses?: {
+        question?: {
+          id?: string | number | null,
+          text?: string | number | null,
+          code?: string | number | null
+        } | null,
+        answers?: {
+          id?: string | number | null,
+          text?: string | number | null,
+          type?: string | number | null
+        }[] | null
+      }[] | null
+    } | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    poll?: {
+      name?: string | number | null,
+      responses?: {
+        question?: {
+          id?: string | number | null,
+          text?: string | number | null
+        } | null,
+        answers?: {
+          id?: string | number | null,
+          value?: string | number | null
+        }[] | null
+      }[] | null
+    } | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    question?: {
+      id?: string | number | null,
+      text?: string | number | null
+    } | null,
+    platform?: string | number | null,
+    votes?: number | string | null,
+    anonymous?: boolean | number | string | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    question?: {
+      id?: string | number | null,
+      text?: string | number | null
+    } | null,
+    platform?: string | number | null,
+    votes?: number | string | null
+  } | {
+    session?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      code?: string | number | null
+    } | null,
+    speaker?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    survey?: {
+      id?: string | number | null,
+      responseMethod?: string | number | null,
+      responses?: {
+        question?: {
+          id?: string | number | null,
+          text?: string | number | null,
+          code?: string | number | null
+        } | null,
+        answers?: {
+          id?: string | number | null,
+          text?: string | number | null,
+          type?: string | number | null
+        }[] | null
+      }[] | null
+    } | null
+  } | {
+    browser?: string | number | null,
+    operatingSystem?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    speaker?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | {
+    id?: string | number | null,
+    externalActivityDate?: string | number | null,
+    additionalFields?: Record<string, string | number> | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    platform?: string | number | null,
+    ad?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      product?: string | number | null,
+      location?: string | number | null,
+      attribution?: {
+        id?: string | number | null,
+        type?: string | number | null
+      } | null
+    } | null
+  } | {
+    event?: {
+      id?: string | number | null
+    } | null,
+    platform?: string | number | null,
+    ad?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      product?: string | number | null,
+      location?: string | number | null,
+      attribution?: {
+        id?: string | number | null,
+        type?: string | number | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivityTypes
+
+`attendees.listActivityTypes`
+
+List the kinds of activities from other systems, with their fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.listActivityTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as id eq 'd94aff58-175d-41a5-9612-64e71202f8c3' and type eq 'event.external' and name ne 'social.media' and created ge '2021-03-15T09:33:13.750Z' and lastModified le '2021-03-15T09:33:13.750Z'. Fields: id, name, type, created, lastModified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDurations
+
+`attendees.listDurations`
+
+List how long attendees were at events and sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.listDurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 1000. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as start:DESC,title:ASC. |
+| `filter` | `string` | No | Filter, such as firstSeen gt '2020-02-07T12:00:00.000Z' and session.id = '0e2f583e-62ae-40d8-9b5c-b8e67a6ba1ab'. Fields: id, event.id, session.id, attendee.id, type, deleted, firstSeen, lastSeen, duration, created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  session?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  firstSeen?: string | number | null,
+  lastSeen?: string | number | null,
+  deleted?: boolean | number | string | null,
+  type?: string | number | null,
+  durationType?: string | number | null,
+  duration?: number | string | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEngagement
+
+`attendees.listEngagement`
+
+List the engagement scores of attendees.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.listEngagement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as event.id eq '6f004fd8-7a06-4b25-94f2-46270d3fbc79'. Fields: event.id, id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  default?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptionalItems
+
+`attendees.listOptionalItems`
+
+List the optional items an attendee chose.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.attendees.listOptionalItems({ attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendeeId` | `string \| number` | Yes | Attendee ID. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | number | null,
+    event?: {
+      id?: string | number | null
+    } | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null
+  } | {
+    id?: string | number | null,
+    event?: {
+      id?: string | number | null
+    } | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null,
+    quantity?: number | string | null
+  } | {
+    id?: string | number | null,
+    event?: {
+      id?: string | number | null
+    } | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    type?: string | number | null,
+    amountPaid?: number | string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEmailSubscription
+
+`attendees.setEmailSubscription`
+
+Unsubscribe an attendee from the emails of an event, or subscribe them again. Subscribe somebody again only when they asked for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.attendees.setEmailSubscription({ attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40', unsubscribed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendeeId` | `string \| number` | Yes | Attendee ID. |
+| `unsubscribed` | `boolean` | Yes | true: no more emails of this event. false: emails again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendee` | `object` | Yes | — |
+| `unsubscribed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInternalAnswer
+
+`attendees.setInternalAnswer`
+
+Answer an internal question about an attendee. Attendees do not see it. The values replace the earlier answer.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.attendees.setInternalAnswer({
+	attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40',
+	question: { id: 'adcc4376-4560-4fb3-8594-2fdbb637c07c', code: 'DIETARY' },
+	value: ['1234'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendeeId` | `string \| number` | Yes | — |
+| `question` | `object` | Yes | The registration question identified by its ID or code. If both fields are present, they must identify the same question. |
+| `value` | `string[]` | Yes | The set of answers to a question. |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  id?: string | number,
+  code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question` | `object \| null` | No | — |
+| `value` | `(string \| number)[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attendees.update`
+
+Change the registration of an attendee: status, admission item, registration type, answers. The status Cancelled cancels it. Cvent sends no email about a cancellation, so tell the person yourself. The reference says nothing about a refund: orders.listForEvent shows what was paid. For other changes sendEmail decides about the confirmation email. Send every value you want to keep, because the reference does not say what happens to the others. attendees.get shows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.attendees.update({
+	attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40',
+	event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+	contact: { id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' },
+	sendEmail: false,
+	status: 'Accepted',
+	admissionItem: { id: '0b6b3f0e-6d1c-4e0c-8d55-2f6a4f1f9a10' },
+	note: 'Needs a wheelchair ramp',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendeeId` | `string \| number` | Yes | — |
+| `event` | `object` | Yes | Event of the attendee: its id. |
+| `contact` | `object` | Yes | Contact of the attendee: its id. |
+| `invitationList` | `object` | No | The invitation list associated with the attendee. |
+| `referenceId` | `string \| number` | No | Reference ID. A planner-defined string that tracks the link that the attendee used to reach the event registration. |
+| `note` | `string` | No | A planner created note for an attendee, used to track details about the attendee. |
+| `administrator` | `object` | No | The administrator contact who registered this attendee. |
+| `admissionItem` | `object` | No | Admission item: its id from events.listAdmissionItems. Needed with the status Accepted or Cancelled. |
+| `visibility` | `Private \| Public` | No | Denotes the visibility of the attendee profile to other attendees. Private: Their profile is not visible. Public: Their profile is visible. |
+| `answers` | `object[]` | No | The list of answers to the attendee's registration questions. |
+| `sendEmail` | `boolean` | Yes | true to send a confirmation email, false to keep quiet. With the status Cancelled it has to be false, because Cvent sends none then. |
+| `status` | `No Response \| Accepted \| Cancelled \| Visited \| Declined \| Pending Approval \| Denied Approval \| Waitlisted` | Yes | Status of the registration. Cancelled cancels it. Give the present one to leave it. |
+| `registrationType` | `object` | No | The attendee's registration type. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="invitationList full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="administrator full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="admissionItem full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  question: {
+    id?: string | number
+  },
+  value: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="registrationType full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `event` | `object \| null` | No | — |
+| `confirmationNumber` | `string \| number \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `checkedIn` | `boolean \| number \| string \| null` | No | — |
+| `checkin` | `string \| number \| null` | No | — |
+| `checkIn` | `string \| number \| null` | No | — |
+| `checkOut` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `registrationPath` | `object \| null` | No | — |
+| `invitationList` | `object \| null` | No | — |
+| `webLinks` | `object \| null` | No | — |
+| `registrationType` | `object \| null` | No | — |
+| `referenceId` | `string \| number \| null` | No | — |
+| `externalReferences` | `object[] \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `guest` | `boolean \| number \| string \| null` | No | — |
+| `deletedGuest` | `boolean \| number \| string \| null` | No | — |
+| `primaryId` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `administrator` | `object \| null` | No | — |
+| `unsubscribed` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `registeredAt` | `string \| number \| null` | No | — |
+| `registrationLastModified` | `string \| number \| null` | No | — |
+| `registrationCancelledAt` | `string \| number \| null` | No | — |
+| `invitedBy` | `string \| number \| null` | No | — |
+| `responseMethod` | `string \| number \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+| `admissionItem` | `object \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `bio` | `string \| number \| null` | No | — |
+| `showPopupNotification` | `boolean \| number \| string \| null` | No | — |
+| `websiteUrl` | `string \| number \| null` | No | — |
+| `allowPushNotifications` | `boolean \| number \| string \| null` | No | — |
+| `allowAppointmentPushNotifications` | `boolean \| number \| string \| null` | No | — |
+| `testRecord` | `boolean \| number \| string \| null` | No | — |
+| `attendeeLastModified` | `string \| number \| null` | No | — |
+| `appointmentGroups` | `object[] \| null` | No | — |
+| `credit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  middleName?: string | number | null,
+  nickname?: string | number | null,
+  email?: string | number | null,
+  ccEmail?: string | number | null,
+  gender?: string | number | null,
+  company?: string | number | null,
+  designation?: string | number | null,
+  title?: string | number | null,
+  type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  membership?: {
+    type?: string | number | null,
+    plan?: string | number | null,
+    joined?: string | number | null,
+    expiration?: string | number | null,
+    lastRenewal?: string | number | null,
+    amountDue?: number | string | null,
+    listInDirectory?: boolean | number | string | null
+  } | null,
+  primaryAddressType?: string | number | null,
+  homeAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null,
+    country?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  homePhone?: string | number | null,
+  homeFax?: string | number | null,
+  workAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null,
+    country?: string | number | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  workPhone?: string | number | null,
+  workFax?: string | number | null,
+  optOut?: {
+    optedOut?: boolean | number | string | null
+  } | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    value?: (string | number)[] | null,
+    order?: number | string | null,
+    type?: string | number | null
+  }[] | null,
+  sourceId?: string | number | null,
+  mobilePhone?: string | number | null,
+  compliance?: {
+    creationTime?: string | number | null,
+    complianceScope?: string | number | null,
+    action?: string | number | null,
+    createdBy?: string | number | null
+  }[] | null,
+  prefix?: string | number | null,
+  pager?: string | number | null,
+  deleted?: boolean | number | string | null,
+  headline?: string | number | null,
+  personalWebsite?: string | number | null,
+  biography?: string | number | null,
+  pronoun?: string | number | null,
+  pronouns?: string | number | null,
+  _links?: {
+    twitterUrl?: {
+      href?: string | number | null
+    } | null,
+    facebookUrl?: {
+      href?: string | number | null
+    } | null,
+    linkedInUrl?: {
+      href?: string | number | null
+    } | null,
+    profilePicture?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registrationPath full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invitationList full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webLinks full type">
+
+```text
+{
+  acceptRegistration?: string | number | null,
+  declineRegistration?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registrationType full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalReferences full type">
+
+```text
+{
+  type?: string | number | null,
+  id?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  member?: boolean | number | string | null,
+  leader?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="administrator full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  value?: (string | number)[] | null,
+  order?: number | string | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  question?: {
+    id?: string | number | null
+  } | null,
+  value?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="admissionItem full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appointmentGroups full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

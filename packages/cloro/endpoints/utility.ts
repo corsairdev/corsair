@@ -1,6 +1,7 @@
 import { logEventFromContext } from 'corsair/core';
 import type { CloroEndpoints } from '..';
 import { makeCloroRequest } from '../client';
+import { runMonitor } from './monitor';
 import { CloroEndpointInputSchemas, CloroEndpointOutputSchemas } from './types';
 
 export const countries: CloroEndpoints['utilityCountries'] = async (
@@ -41,6 +42,13 @@ export const states: CloroEndpoints['utilityStates'] = async (ctx, input) => {
 };
 
 export const credits: CloroEndpoints['utilityCredits'] = async (ctx, input) => {
+	// The balance belongs to the account behind the key: under managed pricing
+	// that is Corsair's cloro account, not the caller's.
+	if (ctx.options.authType === 'managed_pricing') {
+		throw new Error(
+			"cloro: utility.credits reads the cloro account behind the key, so it isn't available with authType 'managed_pricing'. Use your own key (authType 'api_key') to read your balance.",
+		);
+	}
 	CloroEndpointInputSchemas.utilityCredits.parse(input ?? {});
 	const result = CloroEndpointOutputSchemas.utilityCredits.parse(
 		await makeCloroRequest('v1/credits', ctx.key),
@@ -53,3 +61,19 @@ export const credits: CloroEndpoints['utilityCredits'] = async (ctx, input) => {
 	);
 	return result;
 };
+
+export const resolveGoogleLink: CloroEndpoints['utilityResolveGoogleLink'] =
+	async (ctx, input) => {
+		const parsed =
+			CloroEndpointInputSchemas.utilityResolveGoogleLink.parse(input);
+		const result = CloroEndpointOutputSchemas.utilityResolveGoogleLink.parse(
+			await runMonitor('v1/monitor/google/goto', ctx.key, parsed),
+		);
+		await logEventFromContext(
+			ctx,
+			'cloro.utility.resolveGoogleLink',
+			{},
+			'completed',
+		);
+		return result;
+	};

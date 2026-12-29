@@ -1,0 +1,131 @@
+---
+title: "GrowthBook plugin"
+sidebarTitle: "Overview"
+description: "Manage GrowthBook projects and feature flags and inspect experiments."
+---
+
+Use **GrowthBook** through Corsair: one client, typed API calls, and incoming webhooks.
+
+For read-only access to the [GrowthBook REST API](https://docs.growthbook.io/api/introduction), use a secret key with a read-only role scoped to the projects and environments you need. Grant project or feature write permissions only for operations that change those resources. Feature changes may affect production. If a write returns a held action, share confirmation.url with the approver and wait for a decision. Do not repeat the write.
+In [GrowthBook Event Webhooks](https://docs.growthbook.io/app/webhooks/event-webhooks), choose JSON events and POST to the Corsair HTTPS endpoint. Select created, updated and deleted events for features and experiments. Use project filters to narrow delivery. Store the full webhook signing key using the account’s set_webhook_signature method. Preserve X-GrowthBook-Signature and the raw body. Handle repeat deliveries idempotently. Legacy SDK webhooks use a different format.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Set offset to nextOffset while hasMore is true. Flag details include the enabled state by environment, without targeting rules or flag payloads. Only GrowthBook Cloud is supported.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 14 typed API operations
+- 6 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/growthbook better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/growthbook better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/growthbook better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/growthbook better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { growthbook } from '@corsair-dev/growthbook';
+
+export const corsair = createCorsair({
+	plugins: [
+		growthbook(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `growthbook({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'growthbook',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List projects accessible to this key**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.growthbook.api.projects.list({ limit: 10, offset: 0 });
+```
+
+
+**`projects.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.growthbook.api.projects.create({ name: 'Trial' });
+```
+
+
+See the full list on the [API](/plugins/growthbook/api) page.
+
+## Webhooks
+
+This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/growthbook/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/growthbook/api">
+    Every `growthbook.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/growthbook/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

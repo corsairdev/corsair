@@ -1,7 +1,5 @@
 import type { CircleCIRequestOptions } from '../client';
 import {
-	CircleCIGraphQLError,
-	makeCircleCIGraphQLRequest,
 	makeCircleCIRequest,
 	makeCircleCIV1Request,
 	makeCircleCIV3ListRequest,
@@ -27,8 +25,8 @@ export async function circleCICall<T>(
 }
 
 /**
- * Issues a request against the undocumented REST v3 API, already unwrapped
- * from its `{"data": ...}` JSON:API envelope.
+ * Issues a request against API v3, already unwrapped from its `{"data": ...}`
+ * envelope.
  */
 export async function circleCIV3Call<T>(
 	ctx: CircleCICallContext,
@@ -62,39 +60,17 @@ export async function circleCIV1Call<T>(
 	return await makeCircleCIV1Request<T>(endpoint, ctx.key, options);
 }
 
-/** Issues a query or mutation against `graphql-unstable`. */
-export async function circleCIGraphQLCall<T>(
-	ctx: CircleCICallContext,
-	query: string,
-	variables?: Record<string, unknown>,
-): Promise<T> {
-	return await makeCircleCIGraphQLRequest<T>(query, variables, ctx.key);
-}
-
 /**
- * Runs a GraphQL call and reports whether the server said the thing being
- * looked up does not exist, as opposed to a genuine failure.
- *
- * CircleCI's `orb`/`orbVersion`/`namespace`-shaped queries answer a
- * not-found subject with `data: { <field>: null }` and no `errors` entry -
- * confirmed live by querying a deliberately invalid orb name. A thrown
- * `CircleCIGraphQLError` is a different situation (a real failure - bad
- * arguments, permission denied) and is left to propagate rather than folded
- * into "does not exist".
+ * Whether a call failed because the thing it names does not exist. `client.ts`
+ * always throws a `CircleCIAPIError`, so anything without a numeric status is
+ * a different failure and is not folded into "does not exist".
  */
-export async function circleCIGraphQLExists(
-	ctx: CircleCICallContext,
-	query: string,
-	variables: Record<string, unknown> | undefined,
-	field: string,
-): Promise<{ exists: boolean; value: unknown }> {
-	const result = await circleCIGraphQLCall<Record<string, unknown>>(
-		ctx,
-		query,
-		variables,
+export function isNotFound(error: unknown): boolean {
+	return (
+		error !== null &&
+		typeof error === 'object' &&
+		(error as { status?: unknown }).status === 404
 	);
-	const value = result[field];
-	return { exists: value !== null && value !== undefined, value };
 }
 
 /**
@@ -121,5 +97,3 @@ export function compact<T extends Record<string, unknown | undefined>>(
 	}
 	return out;
 }
-
-export { CircleCIGraphQLError };

@@ -1,0 +1,845 @@
+displayName: Axonaut
+domain: axonaut.com
+description: 'Run a small business in Axonaut: customers, quotes, orders, invoices, expenses, stock, projects and support
+  tickets.'
+category: finance
+readmeAuthLine: In Axonaut, open the wrench menu, then API. On the API v2 tab, click "Afficher votre clé API". The key has
+  the rights of the user it belongs to.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: account.get
+overviewNote: 'In Axonaut, open the wrench menu, then API. On the API v2 tab, click "Afficher votre clé API". The key has
+  the rights of the user it belongs to.
+
+
+  Start with `account.get` to see whose key this is, and with `customFields.list`, `taxRates.list` and `themes.list` for the
+  names and IDs your account uses.
+
+
+  Lists return one page at a time. Pass `page` 1, 2, 3 and so on until a page comes back empty.
+
+
+  Date filters come in three forms, so read each field: most take day first, such as 31/12/2026, some take 2026-12-31, and
+  `timeEntries.list` takes 31/12/2026 08:00:00. New records differ too: tasks take 31/12/2026, logged time takes 31/12/2026
+  14:30:00, and quotes, orders and invoices take 2026-12-31T14:30:00+01:00. Each field says which one it wants.
+
+
+  An invoice is final once it exists: the API can''t change or delete one. Make a quote first when something may still change.
+
+
+  `orders.create` saves an order that bills nothing by itself. `orders.createRecurring` can send invoices on a schedule and
+  collect them by direct debit.
+
+
+  A key has 600 seconds of processing time a day. `account.get` shows how much is used in `api_time_consumed`.
+
+
+  Axonaut can also call webhooks. It documents no signature for them, so this plugin doesn''t receive them.
+
+
+  [API reference](https://axonaut.com/api/v2/doc)'
+examples:
+  read:
+    path: account.get
+    title: Check the connection
+    args: {}
+apiExamples:
+  account.get:
+    args: {}
+  companies.list:
+    args:
+      search: foo
+      type: customer
+      custom_fields:
+        Segment: VIP
+  companies.get:
+    args:
+      companyId: 55
+  companies.create:
+    args:
+      body:
+        name: foo
+        address_contact_name: Claire Rousseau
+        address_street: "5 rue de la gare"
+        address_zip_code: 31500
+        address_city: Toulouse
+        address_country: France
+        currency: EUR
+        language: fr
+        thirdparty_code: 411000
+        intracommunity_number: FR1X123456789
+        siret: 1234567891012
+        custom_fields:
+          myCustomField: 1
+        internal_id: A254-5851-486H-HEA5
+        business_manager: robert@mycompany.com
+  companies.update:
+    args:
+      companyId: 55
+      body:
+        comments: Prefers email
+        language: fr
+  companies.updateBilling:
+    args:
+      companyId: 55
+      body:
+        name: foo
+        address_contact_name: Claire Rousseau
+        address_street: "5 rue de la gare"
+        address_zip_code: 31500
+        address_city: Toulouse
+        address_country: France
+        currency: EUR
+        thirdparty_code: 411000
+        intracommunity_number: FR1X123456789
+        iban: FR1420041010050500013M02606
+        bic: AGRIFRPP
+        siret: 1234567891012
+  companies.replaceCategories:
+    args:
+      companyId: 55
+      body:
+        categories:
+        - VIP
+  companies.remove:
+    args:
+      companyId: 55
+  companies.getMandateLink:
+    args:
+      companyId: 55
+  companies.listMandates:
+    args:
+      companyId: 55
+  companyCategories.list:
+    args: {}
+  companyCategories.create:
+    args:
+      body:
+        name: B2B
+  addresses.list:
+    args:
+      companyId: 55
+  addresses.create:
+    args:
+      body:
+        name: foo
+        company_id: 68
+        contact_name: bar
+        company_name: Axonaut
+        address_street: "5 rue de Paris"
+        address_zip_code: 31500
+        address_city: Toulouse
+        address_country: France
+        is_for_invoice: false
+        is_for_delivery: false
+        is_for_quotation: true
+  addresses.update:
+    args:
+      addressId: 55
+      body:
+        name: foo
+        contact_name: bar
+        company_name: Axonaut
+        address_street: "5 rue de Paris"
+        address_zip_code: 31500
+        address_city: Toulouse
+        address_country: France
+        is_for_invoice: false
+        is_for_delivery: false
+        is_for_quotation: true
+  addresses.remove:
+    args:
+      addressId: 55
+  contacts.list:
+    args:
+      email: jane@example.org
+  contacts.listByCompany:
+    args:
+      companyId: 55
+  contacts.get:
+    args:
+      employeeId: 55
+  contacts.create:
+    args:
+      body:
+        company_id: 33
+        firstname: Claire
+        lastname: Rousseau
+        email: claire@axonaut.com
+        phone_number: "0102030405"
+        cellphone_number: "0605040302"
+        custom_fields:
+          myCustomField: 1
+  contacts.update:
+    args:
+      employeeId: 55
+      body:
+        firstname: Claire
+        lastname: Rousseau
+        phone_number: "0102030405"
+        cellphone_number: "0605040302"
+        custom_fields:
+          myCustomField: 1
+  contacts.setEmail:
+    args:
+      employeeId: 55
+      body:
+        email: claire@example.org
+  contacts.setBillingContact:
+    args:
+      employeeId: 55
+      body:
+        is_billing_contact: true
+  contacts.remove:
+    args:
+      employeeId: 55
+  suppliers.list:
+    args: {}
+  suppliers.get:
+    args:
+      supplierId: 55
+  suppliers.create:
+    args:
+      body:
+        name: foo
+        address_contact_name: Claire Rousseau
+        address_street: "5 rue de la gare"
+        address_zip_code: 31500
+        address_city: Toulouse
+        address_country: France
+        intracommunity_number: "1X123456789"
+        siret: 1234567891012
+        custom_fields:
+          myCustomField: 1
+  documents.list:
+    args:
+      companyId: 55
+  documents.get:
+    args:
+      documentId: 55
+  documents.download:
+    args:
+      documentId: 55
+  documents.create:
+    args:
+      body:
+        company_id: 33
+        name: Contrat.pdf
+        external_url: https://mywebsite.com/documents/contract.pdf
+  documents.update:
+    args:
+      documentId: 55
+      body:
+        name: Contrat.pdf
+        external_url: https://mywebsite.com/documents/contract.pdf
+  bankTransactions.list:
+    args:
+      operation_date_after: "01/12/2026"
+  bankAccounts.list:
+    args: {}
+  quotes.list:
+    args:
+      status: pending
+      date_after: "2026-12-01"
+  quotes.listByCompany:
+    args:
+      companyId: 55
+  quotes.get:
+    args:
+      quotationId: 55
+  quotes.create:
+    args:
+      body:
+        company_id: 33
+        company_address_id: 63
+        business_manager: johndoe@email.com
+        project_id: 43
+        opportunity_id: 123
+        theme_id: 53
+        date: "2022-05-28T18:05:35+02:00"
+        expiry_date: "2022-05-28T18:05:35+02:00"
+        global_discount_amount: 10
+        global_discount_unit_is_percent: true
+        global_discount_comments: Remise fidélité 10%
+        deposit_percent: 30
+  quotes.update:
+    args:
+      quotationId: 55
+      body:
+        company_address_id: 63
+        business_manager: johndoe@email.com
+        project_id: 43
+        opportunity_id: 123
+        theme_id: 53
+        global_discount_amount: 10
+        global_discount_unit_is_percent: true
+        global_discount_comments: Remise fidélité 10%
+        deposit_percent: 30
+  quotes.accept:
+    args:
+      quotationId: 55
+  quotes.refuse:
+    args:
+      quotationId: 55
+  orders.list:
+    args:
+      updated_after: "01/12/2026"
+  orders.listByCompany:
+    args:
+      companyId: 55
+  orders.get:
+    args:
+      contractId: 55
+  orders.create:
+    args:
+      body:
+        company_id: 33
+        name: my contract
+        start_date: "2022-05-28T18:05:35+02:00"
+        end_date: "2022-05-28T18:05:35+02:00"
+        expected_delivery_date: "2022-05-28T18:05:35+02:00"
+        project_id: 78
+        user_id: 55
+        theme_id: 12
+        invoice_address_id: 345
+        delivery_address_id: 346
+        custom_fields:
+          myCustomField: 1
+  orders.createRecurring:
+    args:
+      body:
+        company_id: 33
+        name: my contract
+        start_date: "2022-05-28T18:05:35+02:00"
+        end_date: "2022-05-28T18:05:35+02:00"
+        expected_delivery_date: "2022-05-28T18:05:35+02:00"
+        first_invoice_planned_date: "2022-05-28T18:05:35+02:00"
+        project_id: 78
+        user_id: 55
+        invoice_frequency_in_months: 2
+        preauthorized_debit: false
+        theme_id: 12
+        invoice_address_id: 345
+        delivery_address_id: 346
+        custom_fields:
+          myCustomField: 1
+  orders.update:
+    args:
+      contractId: 55
+      body:
+        name: my contract
+        expected_delivery_date: "2022-05-28T18:05:35+02:00"
+        project_id: 78
+        custom_fields:
+          myCustomField: 1
+  orders.updateBilling:
+    args:
+      contractId: 55
+      body:
+        start_date: "2022-05-28T18:05:35+02:00"
+        user_id: 55
+        preauthorized_debit: true
+        theme_id: 12
+        invoice_address_id: 345
+        delivery_address_id: 346
+  orders.remove:
+    args:
+      contractId: 55
+  orderForecasts.list:
+    args:
+      contractId: 55
+  orderForecasts.get:
+    args:
+      contractId: 55
+      forecastId: 55
+  orderForecasts.create:
+    args:
+      contractId: 55
+      body:
+        title: Spring course
+        first_invoice_planned_date: "2022-05-28T18:05:35+02:00"
+        invoice_frequency_in_months: 1
+  orderForecasts.update:
+    args:
+      contractId: 55
+      forecastId: 55
+      body:
+        title: Spring course
+        first_invoice_planned_date: "2022-05-28T18:05:35+02:00"
+        invoice_frequency_in_months: 1
+  orderForecasts.remove:
+    args:
+      contractId: 55
+      forecastId: 55
+  invoices.list:
+    args:
+      date_after: "01/12/2026"
+      is_paid: false
+  invoices.listByCompany:
+    args:
+      companyId: 55
+  invoices.get:
+    args:
+      invoiceId: 55
+  invoices.download:
+    args:
+      invoiceId: 55
+  invoices.create:
+    args:
+      body:
+        company_id: 3
+        date: "2026-12-31T10:00:00+01:00"
+        due_date: "2027-01-31T10:00:00+01:00"
+        products:
+        - id: 12
+          quantity: 2
+          price: 150
+          tax_rate: 20
+  themes.list:
+    args: {}
+  invoicePayments.list:
+    args:
+      invoice_id: 55
+  invoicePayments.create:
+    args:
+      body:
+        invoice_id: 55
+        nature: 5
+        amount: 78.87
+        reference: DKZD54D5A
+        date: "2022-05-28T18:05:35+02:00"
+  deliveryNotes.list:
+    args: {}
+  deliveryNotes.get:
+    args:
+      deliveryFormId: 55
+  deliveryNotes.download:
+    args:
+      deliveryFormId: 55
+  deliveryNotes.create:
+    args:
+      body:
+        invoice_id: 289
+        quotation_id: 84
+        contract_id: 48
+        title: my delivery
+  expenses.list:
+    args:
+      is_paid: false
+  expenses.get:
+    args:
+      expenseId: 55
+  expenses.create:
+    args:
+      body:
+        supplier_id: 55
+        workforce_id: 55
+        supplier_thirdparty_code: "7015C"
+        title: expense name
+        project_id: 1
+        date: "2022-05-28T18:05:35+02:00"
+        pre_tax_amount: 50
+  expenses.update:
+    args:
+      expenseId: 55
+      body:
+        title: expense name
+        project_id: 1
+        workforce_id: 55
+  expensePayments.list:
+    args: {}
+  expensePayments.create:
+    args:
+      body:
+        expense_id: 55
+        nature: 5
+        amount: 20
+        date_ts: 85126548465
+        reference: KTR451
+  supplierOrders.list:
+    args:
+      start_date_after: "2026-12-01"
+  supplierOrders.get:
+    args:
+      supplierContractId: 55
+  supplierOrders.create:
+    args:
+      body:
+        title: foo
+        supplier_id: 1
+        start_date: "2022-05-28T18:05:35+02:00"
+        end_date: "2022-05-28T18:05:35+02:00"
+        frequency_in_months: 1
+        project_id: 78
+  orderForms.list:
+    args:
+      supplier_id: 55
+  orderForms.get:
+    args:
+      orderFormId: 55
+  orderForms.create:
+    args:
+      body:
+        supplier_contract_id: 55
+        date: "2022-05-28T18:05:35+02:00"
+        title: Bon de commande
+        delivery_address_id: 3
+        document_parameters_id: 12
+  orderForms.download:
+    args:
+      orderFormId: 55
+  orderForms.markSent:
+    args:
+      orderFormId: 55
+  supplierDeliveries.list:
+    args: {}
+  supplierDeliveries.get:
+    args:
+      supplierDeliveryId: 55
+  supplierDeliveries.receive:
+    args:
+      supplierDeliveryId: 55
+      body:
+        receipt_date: "2022-05-28T18:05:35+02:00"
+  supplierDeliveries.removeReceipt:
+    args:
+      supplierDeliveryId: 55
+      supplierDeliveryReceiptId: 55
+  journalEntries.list:
+    args: {}
+  journalEntries.get:
+    args:
+      diverseOperationId: 55
+  accountingCodes.list:
+    args: {}
+  accountingCodes.create:
+    args:
+      body:
+        name: Ventes de marchandises
+        code: 707000
+  taxRates.list:
+    args: {}
+  products.list:
+    args:
+      name: bike
+  products.get:
+    args:
+      productId: 55
+  products.create:
+    args:
+      body:
+        name: foo
+        price: 59.6
+        tax_rate: 5.5
+        accounting_code: "706100"
+        internal_id: REF#594
+        product_code: "589-6"
+        supplier_product_code: BZE-89
+        job_costing: 2.6
+        tax_deee: 1.15
+        eco_participation: 0.99
+        location: first floor
+        unit: kg
+        product_type: 601
+        category: foo
+        stock: 5.3
+        stock_threshold: 10.6
+        custom_fields:
+          myCustomField: 1
+  products.update:
+    args:
+      productId: 55
+      body:
+        name: foo
+        product_code: "589-6"
+        internal_id: A254-5851-486H-HEA5
+        supplier_product_code: BZE-89
+        location: first floor
+        unit: kg
+        product_type: 601
+        category: foo
+        custom_fields:
+          myCustomField: 1
+        stock_threshold: 10.6
+  products.updatePricing:
+    args:
+      productId: 55
+      body:
+        price: 59.6
+        tax_rate: 5.5
+        accounting_code: "706100"
+        job_costing: 2.6
+        eco_participation: 0.99
+        tax_deee: 1.5
+  products.getStock:
+    args:
+      productId: 55
+  products.setStock:
+    args:
+      productId: 55
+      body:
+        stock: 2.3
+        update_reason: inventory
+  projects.list:
+    args:
+      estimated_end_before: "2026-12-31"
+  projects.get:
+    args:
+      projectId: 55
+  projects.create:
+    args:
+      body:
+        name: foo
+        number: P001
+        company_id: 45
+        parent_project_id: 12
+        estimated_start_ts: 4895123
+        estimated_end_ts: 98524855
+        expected_workload_hours: 100.5
+        expected_cost: 28.5
+        expected_revenue: 65.5
+        project_nature_id: 12
+        custom_fields:
+          myCustomField: 1
+  projects.update:
+    args:
+      projectId: 55
+      body:
+        name: foo
+        number: P001
+        company_id: 45
+        estimated_start_ts: 4895123
+        estimated_end_ts: 98524855
+        expected_workload_hours: 100.5
+        expected_cost: 28.5
+        expected_revenue: 65.5
+        project_status_id: 12
+        project_nature_id: 12
+        custom_fields:
+          myCustomField: 1
+  projects.remove:
+    args:
+      projectId: 55
+  projects.listTypes:
+    args: {}
+  tasks.list:
+    args:
+      project_id: 55
+  tasks.get:
+    args:
+      taskId: 55
+  tasks.create:
+    args:
+      body:
+        title: do something
+        priority: haute
+        estimated_workload: 55.5
+        task_nature_id: 95
+        company_id: 89
+        project_id: 45
+        start_date: "25/04/2023"
+        end_date: "25/04/2023"
+        estimated_end_date: "25/04/2023"
+  tasks.update:
+    args:
+      taskId: 55
+      body:
+        title: do something updated
+        description: updated description
+        priority: haute
+        estimated_workload: 55.5
+        task_nature_id: 95
+        task_status_id: 95
+        company_id: 89
+        project_id: 45
+        start_date: "25/04/2023"
+        end_date: "25/04/2023"
+        estimated_end_date: "25/04/2023"
+  tasks.remove:
+    args:
+      taskId: 55
+  tasks.listTypes:
+    args: {}
+  tasks.listStatuses:
+    args: {}
+  timeEntries.list:
+    args:
+      workforce: 55
+      started_after: "01/12/2026 08:00:00"
+  timeEntries.listByTask:
+    args:
+      taskId: 55
+  timeEntries.listByTicket:
+    args:
+      ticketId: 55
+  timeEntries.create:
+    args:
+      body:
+        workforce_id: 85
+        project_id: 78
+        task_id: 15
+        ticket_id: 69
+        startDate: "28/05/2022 12:05:35"
+        endDate: "28/05/2022 12:05:35"
+        hours: 45.4
+        comment: Requested an invoice
+  timeEntries.update:
+    args:
+      timetrackingId: 55
+      body:
+        workforce_id: 85
+        project_id: 78
+        task_id: 15
+        ticket_id: 69
+        startDate: "28/05/2022 12:05:35"
+        endDate: "28/05/2022 14:05:35"
+        hours: 2
+        comment: Requested an invoice
+  timeEntries.remove:
+    args:
+      timetrackingId: 55
+  opportunities.list:
+    args:
+      status: ongoing
+  opportunities.listByCompany:
+    args:
+      companyId: 55
+  opportunities.get:
+    args:
+      opportunityId: 55
+  opportunities.create:
+    args:
+      body:
+        company_id: 98
+        amount: 48.6
+        probability: 95.6
+        name: foo
+        pipe_name: Mailing process
+        pipe_step_name: send quotation
+        due_date_ts: 5489512156
+        pipe_step_date_ts: 5489512156
+        business_manager_email: bob@mycompany.com
+        custom_fields:
+          myCustomField: 1
+  opportunities.update:
+    args:
+      opportunityId: 55
+      body:
+        amount: 48.6
+        probability: 95.6
+        name: foo
+        pipe_step_name: send quotation
+        due_date_ts: 5489512156
+        business_manager_email: bob@mycompany.com
+        custom_fields:
+          myCustomField: 1
+  opportunities.markWon:
+    args:
+      opportunityId: 55
+      body:
+        date: "2022-05-28T18:05:35+02:00"
+  opportunities.markLost:
+    args:
+      opportunityId: 55
+      body:
+        date: "2022-05-28T18:05:35+02:00"
+  opportunities.remove:
+    args:
+      opportunityId: 55
+  pipelines.list:
+    args: {}
+  pipelines.create:
+    args:
+      body:
+        name: Sales cycle
+        pipe_steps:
+        - name: Target
+          order_number: 1
+        - name: Offer sent
+          order_number: 2
+  events.list:
+    args:
+      nature: 3
+  events.listByCompany:
+    args:
+      companyId: 55
+  events.create:
+    args:
+      body:
+        company_id: 33
+        employee_email: claire.rousseau@axonaut.com
+        date: "2022-05-28T18:05:35+02:00"
+        nature: 1
+        title: Meet with Tom
+        duration: 58
+        opportunity_id: 10
+  events.send:
+    args:
+      eventId: 55
+  tickets.list:
+    args:
+      is_closed: false
+  tickets.get:
+    args:
+      ticketId: 55
+  tickets.create:
+    args:
+      body:
+        title: do something
+        priority: haute
+        company_id: 89
+        project_id: 45
+        workforce_id: 36
+        custom_fields:
+          myCustomField: 1
+  tickets.update:
+    args:
+      ticketId: 55
+      body:
+        title: do something
+        priority: haute
+        company_id: 89
+        project_id: 45
+        workforce_id: 36
+  tickets.replaceTags:
+    args:
+      ticketId: 55
+      body:
+        tags:
+        - urgent
+  tickets.addComment:
+    args:
+      ticketId: 55
+      body:
+        text: Client rappelé, intervention prévue jeudi
+  customFields.list:
+    args: {}
+  users.list:
+    args: {}
+  credits.getHistory:
+    args:
+      start: "01/12/2026"
+      end: "31/12/2026"
+  languages.list:
+    args: {}
+  staff.list:
+    args: {}
+  staff.get:
+    args:
+      workforceId: 55
+  staff.setHourlyCost:
+    args:
+      workforceId: 55
+      body:
+        average_hourly_cost: 35.5
+  absences.list:
+    args:
+      date_from: "01/12/2026"
+      status: approved
+  payslips.list:
+    args: {}

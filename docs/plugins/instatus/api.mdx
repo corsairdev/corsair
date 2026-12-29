@@ -1,0 +1,754 @@
+---
+title: "Instatus API reference"
+sidebarTitle: "API"
+description: "API reference for the Instatus plugin in Corsair: every `instatus.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Components
+
+### delete
+
+`components.delete`
+
+Delete a record from components
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instatus.api.components.delete({ pageId: 'p1', componentId: 'c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `componentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`components.get`
+
+Get a component
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.components.get({ pageId: 'p1', componentId: 'c1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `componentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `showUptime` | `boolean` | No | — |
+| `order` | `number` | No | — |
+
+
+
+---
+
+### list
+
+`components.list`
+
+List page components
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.components.list({ pageId: 'p1', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: string,
+  description?: string | null,
+  showUptime?: boolean,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Incidents
+
+### create
+
+`incidents.create`
+
+Create an incident with explicit publishing and notification choices
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instatus.api.incidents.create({
+	pageId: 'p1',
+	message: 'Investigating delays',
+	status: 'INVESTIGATING',
+	started: '2026-09-12T03:38:47.998Z',
+	notify: false,
+	components: ['c1'],
+	name: 'Delay',
+	shouldPublish: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `shouldPublish` | `boolean` | Yes | — |
+| `message` | `string` | Yes | — |
+| `status` | `INVESTIGATING \| IDENTIFIED \| MONITORING \| RESOLVED` | Yes | — |
+| `started` | `string` | Yes | — |
+| `notify` | `boolean` | Yes | — |
+| `components` | `string[]` | Yes | — |
+| `statuses` | `object[]` | No | — |
+| `translations` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="statuses full type">
+
+```text
+{
+  id: string,
+  status: OPERATIONAL | UNDERMAINTENANCE | DEGRADEDPERFORMANCE | PARTIALOUTAGE | MAJOROUTAGE,
+  customImpactPercentage?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+  message?: Record<string, string>,
+  name?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `started` | `string` | Yes | — |
+| `resolved` | `string \| null` | No | — |
+| `updates` | `object[]` | No | — |
+| `components` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id: string,
+  message: string,
+  status: string,
+  started?: string,
+  notify?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: string,
+  description?: string | null,
+  showUptime?: boolean,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`incidents.delete`
+
+Delete a record from incidents
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instatus.api.incidents.delete({ pageId: 'p1', incidentId: 'i1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`incidents.get`
+
+Get an incident
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.incidents.get({ pageId: 'p1', incidentId: 'i1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `started` | `string` | Yes | — |
+| `resolved` | `string \| null` | No | — |
+| `updates` | `object[]` | No | — |
+| `components` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id: string,
+  message: string,
+  status: string,
+  started?: string,
+  notify?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="components full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: string,
+  description?: string | null,
+  showUptime?: boolean,
+  order?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`incidents.list`
+
+List page incidents
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.incidents.list({ pageId: 'p1', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: string,
+  started: string,
+  resolved?: string | null,
+  updates?: {
+    id: string,
+    message: string,
+    status: string,
+    started?: string,
+    notify?: boolean
+  }[],
+  components?: {
+    id: string,
+    name: string,
+    status: string,
+    description?: string | null,
+    showUptime?: boolean,
+    order?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Maintenances
+
+### delete
+
+`maintenances.delete`
+
+Delete a record from maintenances
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instatus.api.maintenances.delete({ pageId: 'p1', maintenanceId: 'm1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `maintenanceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`maintenances.get`
+
+Get a maintenance
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.maintenances.get({ pageId: 'p1', maintenanceId: 'm1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `maintenanceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `start` | `string` | Yes | — |
+| `duration` | `number \| null` | Yes | — |
+| `updates` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  id: string,
+  message: string,
+  status: string,
+  started?: string,
+  notify?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`maintenances.list`
+
+List page maintenances
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.maintenances.list({ pageId: 'p1', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: string,
+  start: string,
+  duration: number | null,
+  updates?: {
+    id: string,
+    message: string,
+    status: string,
+    started?: string,
+    notify?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pages
+
+### list
+
+`pages.list`
+
+List status pages
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.pages.list({ page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: string,
+  subdomain: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### uptime
+
+`pages.uptime`
+
+Read uptime by component
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.pages.uptime({ pageId: 'p1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `uptime` | `number \| null` | Yes | — |
+| `components` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  id: string,
+  name: string,
+  uptime: number | null,
+  children?: {
+    id: string,
+    name: string,
+    uptime: number | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Updates
+
+### create
+
+`updates.create`
+
+Post an incident update or resolution
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instatus.api.updates.create({
+	pageId: 'p1',
+	incidentId: 'i1',
+	message: 'Investigating delays',
+	status: 'INVESTIGATING',
+	started: '2026-09-12T03:38:47.998Z',
+	notify: false,
+	components: ['c1'],
+	statuses: [{ id: 'c1', status: 'DEGRADEDPERFORMANCE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `status` | `INVESTIGATING \| IDENTIFIED \| MONITORING \| RESOLVED` | Yes | — |
+| `started` | `string` | Yes | — |
+| `notify` | `boolean` | Yes | — |
+| `components` | `string[]` | Yes | — |
+| `statuses` | `object[]` | Yes | — |
+| `translations` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="statuses full type">
+
+```text
+{
+  id: string,
+  status: OPERATIONAL | UNDERMAINTENANCE | DEGRADEDPERFORMANCE | PARTIALOUTAGE | MAJOROUTAGE,
+  customImpactPercentage?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+  message?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `started` | `string` | No | — |
+| `notify` | `boolean` | No | — |
+
+
+
+---
+
+### delete
+
+`updates.delete`
+
+Delete a record from updates
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instatus.api.updates.delete({ pageId: 'p1', updateId: 'u1', incidentId: 'i1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+| `updateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`updates.get`
+
+Get one incident update
+
+**Risk:** `read`
+
+```ts
+await corsair.instatus.api.updates.get({ pageId: 'p1', incidentId: 'i1', updateId: 'u1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `incidentId` | `string` | Yes | — |
+| `updateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `started` | `string` | No | — |
+| `notify` | `boolean` | No | — |
+
+
+
+---

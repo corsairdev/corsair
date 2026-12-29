@@ -359,8 +359,12 @@ export type AttributesAcquireInput = z.infer<
 	typeof AttributesAcquireInputSchema
 >;
 
+// Exist echoes what each attribute was acquired by: `template` for one created
+// from a template (no `name`), `name` for an existing attribute.
 const AttributesAcquireResponseSchema = writeResponse(
-	z.object({ name: z.string() }).loose(),
+	z
+		.object({ name: z.string().optional(), template: z.string().optional() })
+		.loose(),
 );
 export type AttributesAcquireResponse = z.infer<
 	typeof AttributesAcquireResponseSchema

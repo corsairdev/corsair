@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for TinyPNG: every `tinypng.api.*` operation with input and output types."
+title: "TinyPNG API reference"
+sidebarTitle: "API"
+description: "API reference for the TinyPNG plugin in Corsair: every `tinypng.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `tinypng.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -63,12 +62,12 @@ await corsair.tinypng.api.images.compressAndStoreInAzure({
 | `resize` | `object` | No | — |
 | `convert` | `object` | No | Several types return the smallest result |
 | `transform` | `object` | No | — |
-| `preserve` | `copyright \| creation \| location[]` | No | — |
+| `preserve` | `(copyright \| creation \| location)[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="source full type">
 
-```ts
+```text
 {
   url: string
 } | {
@@ -79,7 +78,7 @@ await corsair.tinypng.api.images.compressAndStoreInAzure({
 
 <Accordion title="resize full type">
 
-```ts
+```text
 {
   method: scale | fit | cover | thumb,
   width?: number,
@@ -90,16 +89,16 @@ await corsair.tinypng.api.images.compressAndStoreInAzure({
 
 <Accordion title="convert full type">
 
-```ts
+```text
 {
-  type: image/avif | image/webp | image/jpeg | image/png | image/jxl | */* | image/avif | image/webp | image/jpeg | image/png | image/jxl | */*[]
+  type: image/avif | image/webp | image/jpeg | image/png | image/jxl | */* | (image/avif | image/webp | image/jpeg | image/png | image/jxl | */*)[]
 }
 ```
 </Accordion>
 
 <Accordion title="transform full type">
 
-```ts
+```text
 {
   background: string
 }
@@ -130,7 +129,7 @@ await corsair.tinypng.api.images.compressAndStoreInAzure({
 
 `images.output`
 
-Download a compressed image by its Tinify image ID as base64
+Download a compressed image by its Tinify image ID. On Corsair up to about 700 KB comes back inline as base64 and a larger image comes back as fileId, a Files id; without a host that keeps files the image comes back inline as base64 up to 100 MB, or contentOmitted beyond it.
 
 **Risk:** `read`
 
@@ -150,13 +149,17 @@ await corsair.tinypng.api.images.output({ imageId: '2xnsp7jn34e5' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `imageId` | `string` | Yes | — |
 | `contentType` | `string` | Yes | — |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+| `imageId` | `string` | Yes | — |
 | `size` | `number` | Yes | — |
 | `width` | `number` | No | — |
 | `height` | `number` | No | — |
 | `compressionCount` | `number` | No | — |
-| `base64` | `string` | Yes | — |
+| `base64` | `string` | No | The image, base64-encoded. Missing when contentOmitted is set, or when a host kept a file too large to return inline (fileId). |
 
 
 
@@ -185,7 +188,7 @@ await corsair.tinypng.api.images.shrink({
 <AccordionGroup>
 <Accordion title="source full type">
 
-```ts
+```text
 {
   url: string
 } | {
@@ -210,7 +213,7 @@ await corsair.tinypng.api.images.shrink({
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 {
   size: number,
   type: string
@@ -220,7 +223,7 @@ await corsair.tinypng.api.images.shrink({
 
 <Accordion title="output full type">
 
-```ts
+```text
 {
   size: number,
   type: string,
@@ -240,7 +243,7 @@ await corsair.tinypng.api.images.shrink({
 
 `images.transform`
 
-Resize, convert, fill the background of, or preserve metadata on a compressed image, optionally storing it on S3 or GCS
+Resize, convert, fill the background of, or preserve metadata on a compressed image, optionally storing it on S3 or GCS. A returned image comes back like images.output: inline up to about 700 KB on Corsair, as fileId beyond it.
 
 **Risk:** `write`
 
@@ -260,13 +263,13 @@ await corsair.tinypng.api.images.transform({
 | `resize` | `object` | No | — |
 | `convert` | `object` | No | Several types return the smallest result |
 | `transform` | `object` | No | — |
-| `preserve` | `copyright \| creation \| location[]` | No | — |
+| `preserve` | `(copyright \| creation \| location)[]` | No | — |
 | `store` | `object` | No | Upload the result to S3 or GCS instead of returning the bytes |
 
 <AccordionGroup>
 <Accordion title="resize full type">
 
-```ts
+```text
 {
   method: scale | fit | cover | thumb,
   width?: number,
@@ -277,16 +280,16 @@ await corsair.tinypng.api.images.transform({
 
 <Accordion title="convert full type">
 
-```ts
+```text
 {
-  type: image/avif | image/webp | image/jpeg | image/png | image/jxl | */* | image/avif | image/webp | image/jpeg | image/png | image/jxl | */*[]
+  type: image/avif | image/webp | image/jpeg | image/png | image/jxl | */* | (image/avif | image/webp | image/jpeg | image/png | image/jxl | */*)[]
 }
 ```
 </Accordion>
 
 <Accordion title="transform full type">
 
-```ts
+```text
 {
   background: string
 }
@@ -295,7 +298,7 @@ await corsair.tinypng.api.images.transform({
 
 <Accordion title="store full type">
 
-```ts
+```text
 {
   service: s3,
   aws_access_key_id: string,
@@ -325,15 +328,19 @@ await corsair.tinypng.api.images.transform({
 <AccordionGroup>
 <Accordion title="Output full type">
 
-```ts
+```text
 {
-  imageId: string,
   contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  imageId: string,
   size: number,
   width?: number,
   height?: number,
   compressionCount?: number,
-  base64: string,
+  base64?: string,
   stored: false
 } | {
   stored: true,

@@ -1,0 +1,762 @@
+{
+  "id": "iterable",
+  "displayName": "Iterable",
+  "description": "Manage Iterable audience lists and inspect campaign and journey metadata.",
+  "npmPackageName": "@corsair-dev/iterable",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 8,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "lists.list"
+    }
+  },
+  "api": [
+    {
+      "path": "iterable.api.campaigns.children",
+      "shortPath": "campaigns.children",
+      "description": "List sends belonging to a recurring campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaignState",
+            "optional": true,
+            "type": "(Draft | Ready | Scheduled | Running | Finished | Starting | Aborted | Recurring | Archived)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaigns",
+            "optional": false,
+            "type": "{ id: number, campaignState: string, name: string, messageMedium: string, type: string, createdAt: number, updatedAt: number, endedAt?: number | null, startAt?: number | null, labelIds?: number[] | null, labels?: string[] | null, listIds?: number[] | null, suppressionListIds?: number[] | null, templateId?: number | null, workflowId?: number | null, recurringCampaignId?: number | null, sendSize?: number | null }[]"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previousPageUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Inspect one campaign and its template and list IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "campaignState",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "messageMedium",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "endedAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "startAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "labelIds",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "suppressionListIds",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "workflowId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "recurringCampaignId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sendSize",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List one page of campaign metadata, optionally filtered by state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "campaignState",
+            "optional": true,
+            "type": "(Draft | Ready | Scheduled | Running | Finished | Starting | Aborted | Recurring | Archived)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaigns",
+            "optional": false,
+            "type": "{ id: number, campaignState: string, name: string, messageMedium: string, type: string, createdAt: number, updatedAt: number, endedAt?: number | null, startAt?: number | null, labelIds?: number[] | null, labels?: string[] | null, listIds?: number[] | null, suppressionListIds?: number[] | null, templateId?: number | null, workflowId?: number | null, recurringCampaignId?: number | null, sendSize?: number | null }[]"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previousPageUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List message channels and their delivery media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channels",
+            "optional": false,
+            "type": "{ id: number, name: string, channelType: string, messageMedium: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.journeys.list",
+      "shortPath": "journeys.list",
+      "description": "List active and draft journeys or select archived journeys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "Archived"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journeys",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, enabled?: boolean | null, isArchived?: boolean | null, journeyType?: string | null, createdAt?: number | null, updatedAt?: number | null, lifetimeLimit?: number | null, simultaneousLimit?: number | null, triggerEventNames?: string[] | null }[]"
+          },
+          {
+            "key": "totalJourneysCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previousPageUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a static audience list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a list by ID. Iterable rejects lists that are still in use.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "Success"
+          },
+          {
+            "key": "msg",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List audience and suppression lists without member data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ id: number, name: string, createdAt: number, listType: string, isGlobalSuppressionEnabled?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.lists.subscribe",
+      "shortPath": "lists.subscribe",
+      "description": "Subscribe users to a list. This may create profiles and trigger journeys.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "({ email: string } | { userId: string })[]"
+          },
+          {
+            "key": "updateExistingUsersOnly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "failCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.lists.unsubscribe",
+      "shortPath": "lists.unsubscribe",
+      "description": "Remove subscribers from a list without a channel-wide unsubscribe.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "({ email: string } | { userId: string })[]"
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "failCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.messageTypes.list",
+      "shortPath": "messageTypes.list",
+      "description": "Inspect subscription policies and send limits by channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messageTypes",
+            "optional": false,
+            "type": "{ id: number, name: string, channelId: number, subscriptionPolicy: string, createdAt: number, updatedAt: number, frequencyCap?: { days: number, messages: number } | null, rateLimitPerMinute?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.templates.byClientId",
+      "shortPath": "templates.byClientId",
+      "description": "Find template IDs and locales by client template ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientTemplateId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ templateId: number, campaignId?: number | null, locales?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iterable.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List template metadata by type and message medium.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "templateType",
+            "optional": true,
+            "type": "Base | Blast | Triggered | Workflow"
+          },
+          {
+            "key": "messageMedium",
+            "optional": true,
+            "type": "Email | Push | InApp | SMS"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ templateId: number, messageTypeId: number, name: string, createdAt: string, updatedAt: string, campaignId?: number | null, clientTemplateId?: string | null }[]"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previousPageUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "iterable.webhooks.email.bounced",
+      "shortPath": "email.bounced",
+      "description": "A campaign email bounced.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailBounce"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailBounce, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        email: {\n            bounced: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.email.clicked",
+      "shortPath": "email.clicked",
+      "description": "A campaign link was clicked.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailClick"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailClick, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        email: {\n            clicked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.email.complaint",
+      "shortPath": "email.complaint",
+      "description": "A recipient reported a campaign message.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailComplaint"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailComplaint, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        email: {\n            complaint: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.email.opened",
+      "shortPath": "email.opened",
+      "description": "A campaign email was opened.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailOpen"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailOpen, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        email: {\n            opened: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.email.sent",
+      "shortPath": "email.sent",
+      "description": "Iterable sent a blast or triggered email.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailSend"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailSend, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        email: {\n            sent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.email.skipped",
+      "shortPath": "email.skipped",
+      "description": "Iterable skipped an attempted send.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailSendSkip"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailSendSkip, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        email: {\n            skipped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.subscription.subscribed",
+      "shortPath": "subscription.subscribed",
+      "description": "A subscription was added on a channel or list.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailSubscribe"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailSubscribe, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        subscription: {\n            subscribed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "iterable.webhooks.subscription.unsubscribed",
+      "shortPath": "subscription.unsubscribed",
+      "description": "A subscription was removed from a channel or list.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "emailUnSubscribe | emailUnsubscribe"
+          },
+          {
+            "key": "dataFields",
+            "optional": false,
+            "type": "{ createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ eventName: emailUnSubscribe | emailUnsubscribe, dataFields: { createdAt: string | number, campaignId?: number | null, templateId?: number | null, workflowId?: number | null, emailListIds?: number[] | null, userListIds?: number[] | null, userIdListIds?: number[] | null } }",
+      "usageExample": "iterable({\n    webhookHooks: {\n        subscription: {\n            unsubscribed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

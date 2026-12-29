@@ -1,0 +1,762 @@
+---
+title: "Have I Been Pwned API reference"
+sidebarTitle: "API"
+description: "API reference for Have I Been Pwned: every `haveibeenpwned.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### listBreaches
+
+`accounts.listBreaches`
+
+Find breaches affecting an email address. Available on Core, Pro and High RPM subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.accounts.listBreaches({ account: 'person@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | — |
+| `truncateResponse` | `boolean` | No | — |
+| `domain` | `string` | No | — |
+| `includeUnverified` | `boolean` | No | — |
+| `v1Api` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| string[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name: string
+}[] | {
+  Name: string,
+  Title: string,
+  Domain: string,
+  BreachDate: string,
+  AddedDate: string,
+  ModifiedDate: string,
+  PwnCount: number | string,
+  Description: string,
+  DataClasses: string[],
+  IsVerified: boolean,
+  IsFabricated: boolean,
+  IsSensitive: boolean,
+  IsRetired: boolean,
+  IsSpamList: boolean,
+  IsMalware: boolean,
+  IsSubscriptionFree: boolean,
+  IsStealerLog: boolean,
+  LogoPath: string,
+  Attribution: string | null,
+  DisclosureUrl: string | null
+}[] | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPastes
+
+`accounts.listPastes`
+
+List pastes containing an email address. Available on Core, Pro, and High RPM subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.accounts.listPastes({ account: 'person@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Source: string,
+  Id: string,
+  Title: string | null,
+  Date: string | null,
+  EmailCount: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### searchRange
+
+`accounts.searchRange`
+
+Look up breaches using the first six characters of an account hash. Available on Pro and High RPM subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.accounts.searchRange({ prefix: '6B5917' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefix` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hashSuffix: string,
+  websites: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Breaches
+
+### get
+
+`breaches.get`
+
+Returns the full breach model for a single breach identified by its stable Name value.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.breaches.get({ name: 'Adobe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | — |
+| `Title` | `string` | Yes | — |
+| `Domain` | `string` | Yes | — |
+| `BreachDate` | `string` | Yes | — |
+| `AddedDate` | `string` | Yes | — |
+| `ModifiedDate` | `string` | Yes | — |
+| `PwnCount` | `number \| string` | Yes | — |
+| `Description` | `string` | Yes | — |
+| `DataClasses` | `string[]` | Yes | — |
+| `IsVerified` | `boolean` | Yes | — |
+| `IsFabricated` | `boolean` | Yes | — |
+| `IsSensitive` | `boolean` | Yes | — |
+| `IsRetired` | `boolean` | Yes | — |
+| `IsSpamList` | `boolean` | Yes | — |
+| `IsMalware` | `boolean` | Yes | — |
+| `IsSubscriptionFree` | `boolean` | Yes | — |
+| `IsStealerLog` | `boolean` | Yes | — |
+| `LogoPath` | `string` | Yes | — |
+| `Attribution` | `string \| null` | Yes | — |
+| `DisclosureUrl` | `string \| null` | Yes | — |
+
+
+
+---
+
+### getLatest
+
+`breaches.getLatest`
+
+Returns the most recently added breach based on AddedDate.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.breaches.getLatest({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | — |
+| `Title` | `string` | Yes | — |
+| `Domain` | `string` | Yes | — |
+| `BreachDate` | `string` | Yes | — |
+| `AddedDate` | `string` | Yes | — |
+| `ModifiedDate` | `string` | Yes | — |
+| `PwnCount` | `number \| string` | Yes | — |
+| `Description` | `string` | Yes | — |
+| `DataClasses` | `string[]` | Yes | — |
+| `IsVerified` | `boolean` | Yes | — |
+| `IsFabricated` | `boolean` | Yes | — |
+| `IsSensitive` | `boolean` | Yes | — |
+| `IsRetired` | `boolean` | Yes | — |
+| `IsSpamList` | `boolean` | Yes | — |
+| `IsMalware` | `boolean` | Yes | — |
+| `IsSubscriptionFree` | `boolean` | Yes | — |
+| `IsStealerLog` | `boolean` | Yes | — |
+| `LogoPath` | `string` | Yes | — |
+| `Attribution` | `string \| null` | Yes | — |
+| `DisclosureUrl` | `string \| null` | Yes | — |
+
+
+
+---
+
+### list
+
+`breaches.list`
+
+Returns the full breach catalogue.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.breaches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `isSpamList` | `boolean` | No | — |
+| `includeUnverified` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name: string,
+  Title: string,
+  Domain: string,
+  BreachDate: string,
+  AddedDate: string,
+  ModifiedDate: string,
+  PwnCount: number | string,
+  Description: string,
+  DataClasses: string[],
+  IsVerified: boolean,
+  IsFabricated: boolean,
+  IsSensitive: boolean,
+  IsRetired: boolean,
+  IsSpamList: boolean,
+  IsMalware: boolean,
+  IsSubscriptionFree: boolean,
+  IsStealerLog: boolean,
+  LogoPath: string,
+  Attribution: string | null,
+  DisclosureUrl: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Data Classes
+
+### list
+
+`dataClasses.list`
+
+Returns the names of data classes seen across breaches in the system.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.dataClasses.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+### listDescriptions
+
+`dataClasses.listDescriptions`
+
+Returns the data classes seen across breaches in the system, including a description and two Iconify identifiers for each class.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.dataClasses.listDescriptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  description: string,
+  icons: {
+    bi: string,
+    mdi: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Domains
+
+### generateDnsToken
+
+`domains.generateDnsToken`
+
+Generate a DNS verification token for a domain
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.domains.generateDnsToken({
+	body: { DomainName: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `txtRecordValue` | `string` | Yes | — |
+
+
+
+---
+
+### generateMetaTag
+
+`domains.generateMetaTag`
+
+Generate a home page verification meta tag
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.domains.generateMetaTag({
+	body: { DomainName: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metaTag` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`domains.list`
+
+List the domains monitored by this subscription. Available on Core and Pro subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.domains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  DomainName: string,
+  PwnCount: number | string | null,
+  PwnCountExcludingSpamLists: number | string | null,
+  PwnCountExcludingSpamListsAtLastSubscriptionRenewal: number | string | null,
+  NextSubscriptionRenewal: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listBreaches
+
+`domains.listBreaches`
+
+Find breached accounts on a verified domain. Available on Core and Pro subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.domains.listBreaches({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+### remove
+
+`domains.remove`
+
+Stop monitoring a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.haveibeenpwned.api.domains.remove({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### sendEmail
+
+`domains.sendEmail`
+
+Send a domain verification email to an approved mailbox. Available on Pro subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.haveibeenpwned.api.domains.sendEmail({
+	body: { DomainName: 'example.org', EmailAlias: 'security' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string,
+  EmailAlias: admin | hostmaster | info | security | webmaster
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### verifyDns
+
+`domains.verifyDns`
+
+Verify domain control using the published DNS record. Available on Pro subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.haveibeenpwned.api.domains.verifyDns({
+	body: { DomainName: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+### verifyMeta
+
+`domains.verifyMeta`
+
+Checks the public HTTPS home page for a matching tag in its HTML head.
+
+**Risk:** `write`
+
+```ts
+await corsair.haveibeenpwned.api.domains.verifyMeta({
+	body: { DomainName: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DomainName: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## Exposures
+
+### byEmail
+
+`exposures.byEmail`
+
+Get all stealer log domains for an email address on a verified domain with an eligible subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.exposures.byEmail({ email: 'person@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### byEmailDomain
+
+`exposures.byEmailDomain`
+
+Get all stealer log email aliases for an email domain on a verified domain with an eligible subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.exposures.byEmailDomain({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+### byWebsiteDomain
+
+`exposures.byWebsiteDomain`
+
+Get all stealer log email addresses for a website domain on a verified domain with an eligible subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.exposures.byWebsiteDomain({ domain: 'example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## Subscription
+
+### getStatus
+
+`subscription.getStatus`
+
+Check the current subscription and its usage limits. Available on Core, Pro, and High RPM subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.haveibeenpwned.api.subscription.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionName` | `string` | Yes | — |
+| `Description` | `string` | Yes | — |
+| `SubscribedUntil` | `string` | Yes | — |
+| `Rpm` | `number \| string` | Yes | — |
+| `DomainSearchMaxBreachedAccounts` | `number \| string \| null` | Yes | — |
+| `MaxBreachedDomains` | `number \| string \| null` | Yes | — |
+| `IncludesStealerLogs` | `boolean` | Yes | — |
+| `IncludesBulkDomainAdd` | `boolean` | Yes | — |
+| `IncludesAutoSubdomainVerification` | `boolean` | Yes | — |
+| `IncludesCustomerDomains` | `boolean` | Yes | — |
+| `IncludesKAnon` | `boolean` | Yes | — |
+
+
+
+---
+

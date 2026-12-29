@@ -1,0 +1,328 @@
+---
+title: "SureContact API reference"
+sidebarTitle: "API"
+description: "API reference for the SureContact plugin in Corsair: every `surecontact.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+SureContact has 156 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Automations
+
+Reference: [Automations](/plugins/surecontact/api/automations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`automations.get`](/plugins/surecontact/api/automations#get) | `read` | Retrieve an automation workflow by its workspace UUID. |
+| [`automations.list`](/plugins/surecontact/api/automations#list) | `read` | List the automation workflows defined in the workspace. |
+
+## Campaigns
+
+Reference: [Campaigns](/plugins/surecontact/api/campaigns)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`campaigns.countRecipients`](/plugins/surecontact/api/campaigns#countrecipients) | `read` | Get the total number of contacts that match the campaign's recipient filters. |
+| [`campaigns.create`](/plugins/surecontact/api/campaigns#create) | `destructive` | Create a new campaign as a draft. |
+| [`campaigns.delete`](/plugins/surecontact/api/campaigns#delete) | `destructive` | Soft-delete a campaign. |
+| [`campaigns.deleteMany`](/plugins/surecontact/api/campaigns#deletemany) | `destructive` | Delete campaigns by explicit UUID. |
+| [`campaigns.duplicate`](/plugins/surecontact/api/campaigns#duplicate) | `write` | Create a copy of an existing campaign. |
+| [`campaigns.estimateRecipients`](/plugins/surecontact/api/campaigns#estimaterecipients) | `read` | Get the number of contacts that would be targeted by a given set of recipient filters, without creating a campaign. |
+| [`campaigns.get`](/plugins/surecontact/api/campaigns#get) | `read` | Get full details of a specific campaign including content, recipients, and stats. |
+| [`campaigns.getProgress`](/plugins/surecontact/api/campaigns#getprogress) | `read` | Get live sending progress for a campaign currently in `sending` status. |
+| [`campaigns.list`](/plugins/surecontact/api/campaigns#list) | `read` | Get all campaigns for the current workspace with optional filtering and pagination. |
+| [`campaigns.listContacts`](/plugins/surecontact/api/campaigns#listcontacts) | `read` | Get the contacts a campaign was sent to, including per-contact engagement data (sent, delivered, opened, clicked, bounced, etc.). |
+| [`campaigns.listRecipients`](/plugins/surecontact/api/campaigns#listrecipients) | `read` | Get a sample of contacts that match the campaign's recipient filters. |
+| [`campaigns.preview`](/plugins/surecontact/api/campaigns#preview) | `read` | Render the campaign's HTML and text content with merge tags resolved against a real contact in the workspace. |
+| [`campaigns.update`](/plugins/surecontact/api/campaigns#update) | `destructive` | Update fields on an existing draft campaign. |
+
+## Companies
+
+Reference: [Companies](/plugins/surecontact/api/companies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`companies.archive`](/plugins/surecontact/api/companies#archive) | `write` | Archive a company to hide it from the active list. |
+| [`companies.create`](/plugins/surecontact/api/companies#create) | `write` | Counts against the `companies` plan limit. |
+| [`companies.createNote`](/plugins/surecontact/api/companies#createnote) | `write` | Create note for the selected company in the workspace. |
+| [`companies.delete`](/plugins/surecontact/api/companies#delete) | `destructive` | Deletes the company; pivot links to contacts are preserved and the contact's `company` string column is not affected. |
+| [`companies.get`](/plugins/surecontact/api/companies#get) | `read` | Returns a single company by UUID with createdBy, parentCompany, and customValues eager-loaded. |
+| [`companies.linkContact`](/plugins/surecontact/api/companies#linkcontact) | `write` | If `is_primary` is omitted, the link is auto-marked primary when this is the contact's first company link. |
+| [`companies.linkContacts`](/plugins/surecontact/api/companies#linkcontacts) | `write` | `is_primary` is only honored when exactly one contact_uuid is provided — for multi-attach it is ignored and the existing auto-promote rule… |
+| [`companies.list`](/plugins/surecontact/api/companies#list) | `read` | Returns a paginated, filterable, sortable list of companies in the current workspace. |
+| [`companies.listContacts`](/plugins/surecontact/api/companies#listcontacts) | `read` | Returns a paginated list of contacts the company is linked to, ordered with the primary contact first then by linked_at desc. |
+| [`companies.listDeals`](/plugins/surecontact/api/companies#listdeals) | `read` | List deals linked to the specified company. |
+| [`companies.listNotes`](/plugins/surecontact/api/companies#listnotes) | `read` | Get paginated notes for a specific company in reverse chronological order. |
+| [`companies.listTasks`](/plugins/surecontact/api/companies#listtasks) | `read` | List tasks linked to the specified company. |
+| [`companies.setPrimaryContact`](/plugins/surecontact/api/companies#setprimarycontact) | `write` | Marks this company as the contact's primary link and clears the flag from any other company links the contact has. |
+| [`companies.unarchive`](/plugins/surecontact/api/companies#unarchive) | `write` | Restore an archived company to the active list. |
+| [`companies.unlinkContact`](/plugins/surecontact/api/companies#unlinkcontact) | `destructive` | If the contact's primary link is removed, one of the remaining links is promoted to primary automatically. |
+| [`companies.update`](/plugins/surecontact/api/companies#update) | `write` | Setting `logo_url` to a non-empty value flips `logo_source` to `manual` and locks the favicon fetcher from overwriting it. |
+
+## Company Custom Fields
+
+Reference: [Company Custom Fields](/plugins/surecontact/api/company-custom-fields)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`companyCustomFields.get`](/plugins/surecontact/api/company-custom-fields#get) | `read` | Retrieve the workspace company custom fields record identified by its UUID. |
+| [`companyCustomFields.list`](/plugins/surecontact/api/company-custom-fields#list) | `read` | Returns the company-scoped custom field schema for the current workspace. |
+
+## Company Notes
+
+Reference: [Company Notes](/plugins/surecontact/api/company-notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`companyNotes.delete`](/plugins/surecontact/api/company-notes#delete) | `destructive` | Delete the selected company note from the workspace. |
+| [`companyNotes.get`](/plugins/surecontact/api/company-notes#get) | `read` | Retrieve the workspace company notes record identified by its UUID. |
+| [`companyNotes.update`](/plugins/surecontact/api/company-notes#update) | `write` | The note creator can always update their own note; everyone else requires manager+ role on the workspace. |
+
+## Contact Activities
+
+Reference: [Contact Activities](/plugins/surecontact/api/contact-activities)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contactActivities.get`](/plugins/surecontact/api/contact-activities#get) | `read` | Get details of a specific activity. |
+
+## Contact Notes
+
+Reference: [Contact Notes](/plugins/surecontact/api/contact-notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contactNotes.delete`](/plugins/surecontact/api/contact-notes#delete) | `destructive` | Soft delete a note. |
+| [`contactNotes.get`](/plugins/surecontact/api/contact-notes#get) | `read` | Get details of a specific note. |
+| [`contactNotes.update`](/plugins/surecontact/api/contact-notes#update) | `write` | Update an existing note. |
+
+## Contacts
+
+Reference: [Contacts](/plugins/surecontact/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.attachLists`](/plugins/surecontact/api/contacts#attachlists) | `destructive` | Attach lists for the selected contact in the workspace. |
+| [`contacts.attachTags`](/plugins/surecontact/api/contacts#attachtags) | `destructive` | Attach tags for the selected contact in the workspace. |
+| [`contacts.createActivity`](/plugins/surecontact/api/contacts#createactivity) | `write` | Create a new activity for a contact. |
+| [`contacts.createNote`](/plugins/surecontact/api/contacts#createnote) | `write` | Create a new note for a contact. |
+| [`contacts.delete`](/plugins/surecontact/api/contacts#delete) | `destructive` | Delete the selected contact from the workspace. |
+| [`contacts.detachLists`](/plugins/surecontact/api/contacts#detachlists) | `write` | Detach lists for the selected contact in the workspace. |
+| [`contacts.detachTags`](/plugins/surecontact/api/contacts#detachtags) | `write` | Detach tags for the selected contact in the workspace. |
+| [`contacts.findOrCreate`](/plugins/surecontact/api/contacts#findorcreate) | `destructive` | Find an existing contact by email or create a new one if not found. |
+| [`contacts.get`](/plugins/surecontact/api/contacts#get) | `read` | Retrieve the workspace contacts record identified by its UUID. |
+| [`contacts.getByEmail`](/plugins/surecontact/api/contacts#getbyemail) | `read` | Look up a contact by their email address. |
+| [`contacts.identify`](/plugins/surecontact/api/contacts#identify) | `destructive` | Creates the contact if it does not exist, or updates its name and phone. |
+| [`contacts.linkCompanies`](/plugins/surecontact/api/contacts#linkcompanies) | `write` | Symmetric counterpart of POST /companies/&#123;uuid&#125;/contacts/bulk-attach. |
+| [`contacts.list`](/plugins/surecontact/api/contacts#list) | `read` | List contacts with optional search and sorting. |
+| [`contacts.listActivities`](/plugins/surecontact/api/contacts#listactivities) | `read` | Get paginated activities for a specific contact. |
+| [`contacts.listNotes`](/plugins/surecontact/api/contacts#listnotes) | `read` | Get paginated notes for a specific contact. |
+| [`contacts.resendDoubleOptIn`](/plugins/surecontact/api/contacts#resenddoubleoptin) | `destructive` | Regenerates the opt-in token and re-sends the confirmation email using the workspace's configured opt-in template. |
+| [`contacts.startAutomation`](/plugins/surecontact/api/contacts#startautomation) | `destructive` | Manually triggers an active automation for a contact. |
+| [`contacts.update`](/plugins/surecontact/api/contacts#update) | `destructive` | Update an existing contact's information. |
+| [`contacts.updateStatus`](/plugins/surecontact/api/contacts#updatestatus) | `destructive` | Change the contact’s email delivery status. |
+| [`contacts.upsert`](/plugins/surecontact/api/contacts#upsert) | `destructive` | Create a new contact or update an existing one based on email address. |
+
+## Custom Fields
+
+Reference: [Custom Fields](/plugins/surecontact/api/custom-fields)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFields.get`](/plugins/surecontact/api/custom-fields#get) | `read` | Retrieve the workspace custom fields record identified by its UUID. |
+| [`customFields.list`](/plugins/surecontact/api/custom-fields#list) | `read` | Pass `?grouped=true` to receive fields nested under their sections. |
+
+## Deal Notes
+
+Reference: [Deal Notes](/plugins/surecontact/api/deal-notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dealNotes.delete`](/plugins/surecontact/api/deal-notes#delete) | `destructive` | Delete the selected deal note from the workspace. |
+| [`dealNotes.get`](/plugins/surecontact/api/deal-notes#get) | `read` | Retrieve the workspace deal notes record identified by its UUID. |
+| [`dealNotes.update`](/plugins/surecontact/api/deal-notes#update) | `write` | Change the supplied fields on the selected deal note. |
+
+## Deals
+
+Reference: [Deals](/plugins/surecontact/api/deals)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deals.attachCompanies`](/plugins/surecontact/api/deals#attachcompanies) | `write` | Attach companies for the selected deal in the workspace. |
+| [`deals.attachContacts`](/plugins/surecontact/api/deals#attachcontacts) | `write` | Attach contacts for the selected deal in the workspace. |
+| [`deals.create`](/plugins/surecontact/api/deals#create) | `write` | Create a deal in the workspace using the supplied fields. |
+| [`deals.createNote`](/plugins/surecontact/api/deals#createnote) | `write` | Create note for the selected deal in the workspace. |
+| [`deals.delete`](/plugins/surecontact/api/deals#delete) | `destructive` | Delete the selected deal from the workspace. |
+| [`deals.detachCompanies`](/plugins/surecontact/api/deals#detachcompanies) | `write` | Detach companies for the selected deal in the workspace. |
+| [`deals.detachContacts`](/plugins/surecontact/api/deals#detachcontacts) | `write` | Detach contacts for the selected deal in the workspace. |
+| [`deals.get`](/plugins/surecontact/api/deals#get) | `read` | Retrieve the workspace deals record identified by its UUID. |
+| [`deals.list`](/plugins/surecontact/api/deals#list) | `read` | List the workspace’s deals using the supplied filters. |
+| [`deals.listActivities`](/plugins/surecontact/api/deals#listactivities) | `read` | List activities for the selected deal in the workspace. |
+| [`deals.listNotes`](/plugins/surecontact/api/deals#listnotes) | `read` | List notes for the selected deal in the workspace. |
+| [`deals.markLost`](/plugins/surecontact/api/deals#marklost) | `write` | Mark the specified deal as lost with a reason and optional notes. |
+| [`deals.markWon`](/plugins/surecontact/api/deals#markwon) | `destructive` | Mark the specified deal as won. |
+| [`deals.moveStage`](/plugins/surecontact/api/deals#movestage) | `destructive` | Move an existing deal to the specified pipeline stage. |
+| [`deals.reopen`](/plugins/surecontact/api/deals#reopen) | `write` | Reopen a closed deal in the specified stage. |
+| [`deals.update`](/plugins/surecontact/api/deals#update) | `write` | Change the supplied fields on the selected deal. |
+
+## Emails
+
+Reference: [Emails](/plugins/surecontact/api/emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emails.send`](/plugins/surecontact/api/emails#send) | `destructive` | Send a one-off email to a contact. |
+
+## Email Templates
+
+Reference: [Email Templates](/plugins/surecontact/api/email-templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emailTemplates.get`](/plugins/surecontact/api/email-templates#get) | `read` | Retrieve the workspace email templates record identified by its UUID. |
+| [`emailTemplates.list`](/plugins/surecontact/api/email-templates#list) | `read` | List the workspace’s email templates using the supplied filters. |
+
+## Events
+
+Reference: [Events](/plugins/surecontact/api/events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`events.track`](/plugins/surecontact/api/events#track) | `destructive` | Send one event (`email`, `event`, optional `properties`, `url`, `referrer`, `occurred_at`, `idempotency_key`) or a batch of up to 100 as… |
+
+## Forms
+
+Reference: [Forms](/plugins/surecontact/api/forms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`forms.get`](/plugins/surecontact/api/forms#get) | `read` | Retrieve the workspace forms record identified by its UUID. |
+| [`forms.list`](/plugins/surecontact/api/forms#list) | `read` | List the workspace’s forms using the supplied filters. |
+| [`forms.listSubmissions`](/plugins/surecontact/api/forms#listsubmissions) | `read` | List submissions for the selected form in the workspace. |
+
+## Lists
+
+Reference: [Lists](/plugins/surecontact/api/lists)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`lists.addContacts`](/plugins/surecontact/api/lists#addcontacts) | `destructive` | Add contacts for the selected list in the workspace. |
+| [`lists.copy`](/plugins/surecontact/api/lists#copy) | `write` | Copy for the selected list in the workspace. |
+| [`lists.create`](/plugins/surecontact/api/lists#create) | `destructive` | Create a list in the workspace using the supplied fields. |
+| [`lists.delete`](/plugins/surecontact/api/lists#delete) | `destructive` | Delete the selected list from the workspace. |
+| [`lists.get`](/plugins/surecontact/api/lists#get) | `read` | Retrieve the workspace lists record identified by its UUID. |
+| [`lists.list`](/plugins/surecontact/api/lists#list) | `read` | List the workspace’s lists using the supplied filters. |
+| [`lists.listContacts`](/plugins/surecontact/api/lists#listcontacts) | `read` | List contacts in a list. |
+| [`lists.listRefreshStatus`](/plugins/surecontact/api/lists#listrefreshstatus) | `read` | List refresh status for the selected list in the workspace. |
+| [`lists.refresh`](/plugins/surecontact/api/lists#refresh) | `destructive` | Refresh for the selected list in the workspace. |
+| [`lists.refreshAll`](/plugins/surecontact/api/lists#refreshall) | `destructive` | Refresh all for the selected list in the workspace. |
+| [`lists.removeContacts`](/plugins/surecontact/api/lists#removecontacts) | `write` | Remove contacts for the selected list in the workspace. |
+| [`lists.update`](/plugins/surecontact/api/lists#update) | `destructive` | Change the supplied fields on the selected list. |
+
+## Pages
+
+Reference: [Pages](/plugins/surecontact/api/pages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`pages.create`](/plugins/surecontact/api/pages#create) | `destructive` | Create a new landing page as a draft. |
+| [`pages.delete`](/plugins/surecontact/api/pages#delete) | `destructive` | Soft-delete a landing page. |
+| [`pages.get`](/plugins/surecontact/api/pages#get) | `read` | Retrieve a single landing page including its full design JSON. |
+| [`pages.list`](/plugins/surecontact/api/pages#list) | `read` | Get all landing pages for the current workspace with optional filtering and sorting. |
+| [`pages.update`](/plugins/surecontact/api/pages#update) | `destructive` | Update an existing landing page. |
+
+## Pipelines
+
+Reference: [Pipelines](/plugins/surecontact/api/pipelines)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`pipelines.create`](/plugins/surecontact/api/pipelines#create) | `write` | Create a pipeline in the workspace using the supplied fields. |
+| [`pipelines.createStage`](/plugins/surecontact/api/pipelines#createstage) | `write` | Create a stage in the specified pipeline. |
+| [`pipelines.delete`](/plugins/surecontact/api/pipelines#delete) | `destructive` | Delete the selected pipeline from the workspace. |
+| [`pipelines.deleteStage`](/plugins/surecontact/api/pipelines#deletestage) | `destructive` | Delete the selected stage from its pipeline. |
+| [`pipelines.get`](/plugins/surecontact/api/pipelines#get) | `read` | Retrieve the workspace pipelines record identified by its UUID. |
+| [`pipelines.list`](/plugins/surecontact/api/pipelines#list) | `read` | List the workspace’s pipelines using the supplied filters. |
+| [`pipelines.listStages`](/plugins/surecontact/api/pipelines#liststages) | `read` | Requires ?pipeline_uuid= query param. |
+| [`pipelines.reorderStages`](/plugins/surecontact/api/pipelines#reorderstages) | `write` | Change stage order using a list of stage UUIDs and positions. |
+| [`pipelines.update`](/plugins/surecontact/api/pipelines#update) | `write` | Change the supplied fields on the selected pipeline. |
+| [`pipelines.updateStage`](/plugins/surecontact/api/pipelines#updatestage) | `write` | Change the supplied fields on a pipeline stage. |
+
+## Purchases
+
+Reference: [Purchases](/plugins/surecontact/api/purchases)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`purchases.cancel`](/plugins/surecontact/api/purchases#cancel) | `destructive` | Mark a purchase as cancelled. |
+| [`purchases.create`](/plugins/surecontact/api/purchases#create) | `destructive` | Track a new purchase for a contact. |
+| [`purchases.get`](/plugins/surecontact/api/purchases#get) | `read` | Retrieve a specific purchase by UUID. |
+| [`purchases.getContactStats`](/plugins/surecontact/api/purchases#getcontactstats) | `read` | Retrieve purchase statistics for a specific contact including total purchases, total spent, average order value, and purchase date range. |
+| [`purchases.list`](/plugins/surecontact/api/purchases#list) | `read` | Get paginated list of purchases for the workspace. |
+| [`purchases.listForContact`](/plugins/surecontact/api/purchases#listforcontact) | `read` | Retrieve purchase history for a specific contact, ordered by most recent first. |
+| [`purchases.refund`](/plugins/surecontact/api/purchases#refund) | `destructive` | Mark a purchase as refunded. |
+
+## Reports
+
+Reference: [Reports](/plugins/surecontact/api/reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reports.export`](/plugins/surecontact/api/reports#export) | `read` | Downloads report data as CSV or Excel file. |
+| [`reports.getBounces`](/plugins/surecontact/api/reports#getbounces) | `read` | Returns bounce statistics with hard/soft bounce breakdown. |
+| [`reports.getCampaignsSummary`](/plugins/surecontact/api/reports#getcampaignssummary) | `read` | Returns aggregated metrics across all campaigns. |
+| [`reports.getContactsGrowth`](/plugins/surecontact/api/reports#getcontactsgrowth) | `read` | Returns contact growth statistics with optional filtering by tag or list. |
+| [`reports.getEcommerceProducts`](/plugins/surecontact/api/reports#getecommerceproducts) | `read` | Returns top products by revenue and order count. |
+| [`reports.getEcommerceRevenue`](/plugins/surecontact/api/reports#getecommercerevenue) | `read` | Returns revenue statistics including total revenue, orders, AOV, and trends. |
+| [`reports.getEmailsEngagement`](/plugins/surecontact/api/reports#getemailsengagement) | `read` | Returns email engagement statistics including opens, clicks, and rates. |
+| [`reports.getEmailsSending`](/plugins/surecontact/api/reports#getemailssending) | `read` | Returns email sending statistics including sent, delivered, failed, and bounced counts. |
+| [`reports.getLinksClicks`](/plugins/surecontact/api/reports#getlinksclicks) | `read` | Returns top clicked links with total and unique click counts. |
+| [`reports.getOverview`](/plugins/surecontact/api/reports#getoverview) | `read` | Returns high-level KPIs across contacts, emails, engagement, and revenue with optional comparison to previous period. |
+| [`reports.getUnsubscribes`](/plugins/surecontact/api/reports#getunsubscribes) | `read` | Returns unsubscribe statistics with optional reasons breakdown. |
+
+## Sequences
+
+Reference: [Sequences](/plugins/surecontact/api/sequences)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sequences.enroll`](/plugins/surecontact/api/sequences#enroll) | `destructive` | Enrolls a contact in an active sequence. |
+| [`sequences.get`](/plugins/surecontact/api/sequences#get) | `read` | Returns a single sequence by UUID. |
+| [`sequences.list`](/plugins/surecontact/api/sequences#list) | `read` | Public-API alias of `index()` filtered to type=sequence. |
+| [`sequences.unenroll`](/plugins/surecontact/api/sequences#unenroll) | `destructive` | Cancels any active executions for the contact in the sequence and marks the subscriber as cancelled. |
+
+## Tags
+
+Reference: [Tags](/plugins/surecontact/api/tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tags.addContacts`](/plugins/surecontact/api/tags#addcontacts) | `destructive` | Add multiple contacts to a tag. |
+| [`tags.create`](/plugins/surecontact/api/tags#create) | `write` | Create a new tag in the current workspace. |
+| [`tags.delete`](/plugins/surecontact/api/tags#delete) | `destructive` | Permanently delete a tag. |
+| [`tags.get`](/plugins/surecontact/api/tags#get) | `read` | Get details of a specific tag. |
+| [`tags.list`](/plugins/surecontact/api/tags#list) | `read` | Get all tags for the current workspace with optional search and sorting. |
+| [`tags.listContacts`](/plugins/surecontact/api/tags#listcontacts) | `read` | Get all contacts that have this tag applied. |
+| [`tags.removeContacts`](/plugins/surecontact/api/tags#removecontacts) | `write` | Remove multiple contacts from a tag. |
+| [`tags.update`](/plugins/surecontact/api/tags#update) | `write` | Update an existing tag's details. |
+
+## Tasks
+
+Reference: [Tasks](/plugins/surecontact/api/tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tasks.attachCompanies`](/plugins/surecontact/api/tasks#attachcompanies) | `write` | Attach companies for the selected task in the workspace. |
+| [`tasks.attachContacts`](/plugins/surecontact/api/tasks#attachcontacts) | `write` | Attach contacts for the selected task in the workspace. |
+| [`tasks.complete`](/plugins/surecontact/api/tasks#complete) | `write` | Mark the selected task as done. |
+| [`tasks.create`](/plugins/surecontact/api/tasks#create) | `destructive` | Create a task in the workspace using the supplied fields. |
+| [`tasks.delete`](/plugins/surecontact/api/tasks#delete) | `destructive` | Delete the selected task from the workspace. |
+| [`tasks.detachCompanies`](/plugins/surecontact/api/tasks#detachcompanies) | `write` | Detach companies for the selected task in the workspace. |
+| [`tasks.detachContacts`](/plugins/surecontact/api/tasks#detachcontacts) | `write` | Detach contacts for the selected task in the workspace. |
+| [`tasks.get`](/plugins/surecontact/api/tasks#get) | `read` | Retrieve the workspace tasks record identified by its UUID. |
+| [`tasks.list`](/plugins/surecontact/api/tasks#list) | `read` | List the workspace’s tasks using the supplied filters. |
+| [`tasks.reopen`](/plugins/surecontact/api/tasks#reopen) | `write` | Mark the selected task as incomplete so it can be worked on again. |
+| [`tasks.update`](/plugins/surecontact/api/tasks#update) | `destructive` | Change the supplied fields on the selected task. |

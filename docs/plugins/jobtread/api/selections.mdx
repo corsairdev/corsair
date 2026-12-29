@@ -1,0 +1,198 @@
+---
+title: "JobTread API: Selections"
+sidebarTitle: "Selections"
+description: "JobTread API reference for Selections: 4 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`selections.create`
+
+Lets a person make selections on a job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.selections.create({
+	assignee: { membershipId: '22NSmem4b' },
+	isDocumentRecipient: true,
+	jobId: '22NSjob9q',
+	requireSignature: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee` | `object` | Yes | Who: a team member, a role, or an outside person by email |
+| `isDocumentRecipient` | `boolean` | Yes | — |
+| `jobId` | `string` | Yes | A JobTread id |
+| `requireSignature` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assignee full type">
+
+```text
+{
+  membershipId: string
+} | {
+  roleId: string
+} | {
+  accountType?: customer | vendor | null,
+  emailAddress: string,
+  name: string,
+  phoneNumber?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## delete
+
+`selections.delete`
+
+Deletes a selection assignment. This cannot be undone here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.selections.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`selections.list`
+
+Lists selection assignments of a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.selections.list({ jobId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  createdAt?: string | null,
+  requireSignature?: boolean | null,
+  job?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  membership?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`selections.update`
+
+Updates a selection assignment. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.selections.update({ id: '22NSid9q', requireSignature: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `isDocumentRecipient` | `boolean` | No | — |
+| `requireSignature` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

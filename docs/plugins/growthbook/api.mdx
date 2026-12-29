@@ -1,0 +1,800 @@
+---
+title: "GrowthBook API reference"
+sidebarTitle: "API"
+description: "API reference for the GrowthBook plugin in Corsair: every `growthbook.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Environments
+
+### list
+
+`environments.list`
+
+Identify production environments and the projects using them.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.environments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  id: string,
+  description?: string | null,
+  projects: string[],
+  parent?: string | null,
+  isProduction: boolean,
+  defaultState: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Experiments
+
+### get
+
+`experiments.get`
+
+Read the experiment status and any recorded result by internal ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.experiments.get({ id: 'exp_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="experiment full type">
+
+```text
+{
+  id: string,
+  dateCreated: string,
+  dateUpdated: string,
+  description?: string | null,
+  name: string,
+  trackingKey: string,
+  project: string,
+  status: string,
+  type: string,
+  archived: boolean,
+  tags: string[],
+  linkedFeatures?: string[] | null,
+  resultSummary?: {
+    status: string,
+    winner?: string | null,
+    releasedVariationId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`experiments.list`
+
+Find experiments by project, tracking key or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.experiments.list({
+	limit: 10,
+	offset: 0,
+	projectId: 'prj_example',
+	status: 'stopped',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `projectId` | `string` | No | — |
+| `datasourceId` | `string` | No | — |
+| `trackingKey` | `string` | No | — |
+| `status` | `draft \| running \| stopped` | No | — |
+| `tag` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+| `bandits` | `boolean` | No | — |
+| `sortBy` | `dateCreated \| dateUpdated \| name` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+| `experiments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="experiments full type">
+
+```text
+{
+  id: string,
+  dateCreated: string,
+  dateUpdated: string,
+  description?: string | null,
+  name: string,
+  trackingKey: string,
+  project: string,
+  status: string,
+  type: string,
+  archived: boolean,
+  tags: string[],
+  linkedFeatures?: string[] | null,
+  resultSummary?: {
+    status: string,
+    winner?: string | null,
+    releasedVariationId?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Features
+
+### create
+
+`features.create`
+
+Create a feature flag with a type-checked default value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.features.create({
+	id: 'trial',
+	project: 'prj_1',
+	valueType: 'boolean',
+	defaultValue: 'false',
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: boolean,
+  defaultValue: true | false
+} | {
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: number,
+  defaultValue: string
+} | {
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: string,
+  defaultValue: string
+} | {
+  id: string,
+  description?: string,
+  tags?: string[],
+  project?: string,
+  valueType: json,
+  defaultValue: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feature: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    project: string,
+    valueType: string,
+    tags: string[],
+    archived: boolean,
+    environments: Record<string, {
+      enabled: boolean
+    }>,
+    revision: {
+      id?: string | null,
+      version: number,
+      date: string
+    }
+  }
+} | {
+  confirmation: {
+    id: string,
+    url: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`features.delete`
+
+Delete a feature flag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.features.delete({ id: 'trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deletedId: string
+} | {
+  confirmation: {
+    id: string,
+    url: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`features.get`
+
+Inspect one flag by key, including the active revision date.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.features.get({ id: 'checkout.cart' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="feature full type">
+
+```text
+{
+  id: string,
+  dateCreated: string,
+  dateUpdated: string,
+  description?: string | null,
+  project: string,
+  valueType: string,
+  tags: string[],
+  archived: boolean,
+  environments: Record<string, {
+    enabled: boolean
+  }>,
+  revision: {
+    id?: string | null,
+    version: number,
+    date: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### keys
+
+`features.keys`
+
+List feature keys, optionally scoped to one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.features.keys({ projectId: 'prj_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### list
+
+`features.list`
+
+List flags with their published revision and enabled state in each environment. Set archived to true to also include archived flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.features.list({
+	limit: 10,
+	offset: 0,
+	projectId: 'prj_example',
+	archived: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `projectId` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+| `features` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  id: string,
+  dateCreated: string,
+  dateUpdated: string,
+  description?: string | null,
+  project: string,
+  valueType: string,
+  tags: string[],
+  archived: boolean,
+  environments: Record<string, {
+    enabled: boolean
+  }>,
+  revision: {
+    id?: string | null,
+    version: number,
+    date: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`features.update`
+
+Update a flag by key, including its default value or archive state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.features.update({ id: 'trial', defaultValue: 'false' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `project` | `string` | No | — |
+| `defaultValue` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feature: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    project: string,
+    valueType: string,
+    tags: string[],
+    archived: boolean,
+    environments: Record<string, {
+      enabled: boolean
+    }>,
+    revision: {
+      id?: string | null,
+      version: number,
+      date: string
+    }
+  }
+} | {
+  confirmation: {
+    id: string,
+    url: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Create a GrowthBook project.
+
+**Risk:** `write`
+
+```ts
+await corsair.growthbook.api.projects.create({ name: 'Trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `allowTargeting` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  project: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    name: string,
+    restrictAccess?: boolean | null,
+    allowTargeting?: boolean | null
+  }
+} | {
+  confirmation: {
+    id: string,
+    url: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`projects.delete`
+
+Delete a project by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.growthbook.api.projects.delete({ id: 'prj_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deletedId: string
+} | {
+  confirmation: {
+    id: string,
+    url: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`projects.get`
+
+Read one project and its access settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.projects.get({ id: 'prj_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: string,
+  dateCreated: string,
+  dateUpdated: string,
+  description?: string | null,
+  name: string,
+  restrictAccess?: boolean | null,
+  allowTargeting?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects accessible to this key.
+
+**Risk:** `read`
+
+```ts
+await corsair.growthbook.api.projects.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `count` | `number` | Yes | — |
+| `total` | `number` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: string,
+  dateCreated: string,
+  dateUpdated: string,
+  description?: string | null,
+  name: string,
+  restrictAccess?: boolean | null,
+  allowTargeting?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Update the name, description or targeting settings of a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.growthbook.api.projects.update({ id: 'prj_1', name: 'Trial' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `allowTargeting` | `boolean` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  project: {
+    id: string,
+    dateCreated: string,
+    dateUpdated: string,
+    description?: string | null,
+    name: string,
+    restrictAccess?: boolean | null,
+    allowTargeting?: boolean | null
+  }
+} | {
+  confirmation: {
+    id: string,
+    url: string,
+    status: pending | running | completed | rejected | expired
+  },
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

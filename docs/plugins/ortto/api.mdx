@@ -1,0 +1,2462 @@
+---
+title: "Ortto API reference"
+sidebarTitle: "API"
+description: "API reference for the Ortto plugin in Corsair: every `ortto.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getSchema
+
+`account.getSchema`
+
+See the fields and activities of the account by source, such as cm for your own.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.account.getSchema({
+	namespaces: ['cm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaces` | `string[]` | Yes | Which parts to give: cm for custom fields and activities, o for accounts, sh for Shopify and so on. An empty list gives all, which can be a lot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespaces` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="namespaces full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  fields?: Record<string, JsonValue> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Account Fields
+
+### addOptions
+
+`accountFields.addOptions`
+
+Add choices to a select field.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.accountFields.addOptions({
+	field_id: 'str:oc:brand',
+	add_values: ['Nike', 'Adidas'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | ID of the field, such as str:oc:industry, from accountFields.list. |
+| `add_values` | `string[]` | Yes | Choices to add. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`accountFields.create`
+
+Create a custom field for accounts. It can be deleted only in Ortto, under Settings, Customer data, Fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.accountFields.create({ type: 'text', name: 'apiCreateTextField' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `text \| large_text \| integer \| decimal \| currency \| price \| date \| time \| bool \| phone \| single_select \| multi_select \| link \| object` | Yes | Kind of field. price is an amount with a currency of its own, currency uses that of the account. |
+| `name` | `string` | Yes | Name of the field. Each name can be used once. |
+| `values` | `string[]` | No | Choices of a single_select or multi_select field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`accountFields.list`
+
+List the custom fields of accounts, with their IDs and choices.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.accountFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  display_type?: string | number | null,
+  liquid_name?: string | number | null,
+  dic_items?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeOptions
+
+`accountFields.removeOptions`
+
+Take choices away from a select field. Accounts that have one keep showing it until someone changes them by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.accountFields.removeOptions({
+	field_id: 'str:oc:brand',
+	remove_values: ['Nike', 'Adidas'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | ID of the field, such as str:oc:industry, from accountFields.list. |
+| `remove_values` | `string[]` | Yes | Choices to take away. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### replaceOptions
+
+`accountFields.replaceOptions`
+
+Replace all choices of a select field. Accounts that have a choice you leave out keep showing it until someone changes them by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.accountFields.replaceOptions({
+	field_id: 'str:oc:brand',
+	replace_values: ['Nike', 'Adidas'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | ID of the field, such as str:oc:industry, from accountFields.list. |
+| `replace_values` | `string[]` | Yes | All choices of the field from now on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Accounts
+
+### addPeople
+
+`accounts.addPeople`
+
+Put people in an account, at most 3,000 in one. A person is in one account at a time, so they leave the one they were in. This can start an account journey, which messages everyone in the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.accounts.addPeople({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01', '006046baa37f2e24cc56f122'],
+	accounts_id: '106051701f79e14b592cee00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the people. |
+| `accounts_id` | `string \| number` | Yes | Id of the account. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### archive
+
+`accounts.archive`
+
+Archive accounts, up to 100. This takes all their people out of them, and Ortto does not say that accounts.restore puts them back. No call lists archived accounts, so keep the ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.accounts.archive({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the accounts, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_accounts` | `number \| string \| null` | No | — |
+| `archived_accounts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`accounts.delete`
+
+Delete archived accounts for good, up to 100.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ortto.api.accounts.delete({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the accounts, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_accounts` | `number \| string \| null` | No | — |
+| `deleted_accounts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getByIds
+
+`accounts.getByIds`
+
+Get accounts by their ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.accounts.getByIds({
+	account_ids: ['10668b9d5c7d7d6dd895e100', '1066276f1272c7d821defc00'],
+	fields: ['str:o:name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_ids` | `(string \| number)[]` | Yes | Ids of accounts. |
+| `fields` | `string[]` | Yes | Field IDs to give, such as str:o:name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_offset` | `number \| string \| null` | No | — |
+| `cursor_id` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id: string | number,
+  fields?: Record<string, JsonValue> | null
+}[] | Record<string, {
+  id: string | number,
+  fields?: Record<string, JsonValue> | null
+}>
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_contacts?: number | string | null,
+  total_accounts?: number | string | null,
+  total_matches?: number | string | null,
+  total_subscribers?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`accounts.list`
+
+List accounts (companies), or find them by name or a filter. Name the fields you want: without them you get ids only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.accounts.list({
+	fields: ['str:o:name'],
+	q: 'acme',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Accounts to give, 1 to 500. Left out, Ortto uses 50. |
+| `offset` | `number` | No | Number of accounts to skip: next_offset of the reply. |
+| `cursor_id` | `string \| number` | No | cursor_id of the last reply, to go on from there. |
+| `sort_by_field_id` | `string \| number` | No | Field ID to sort by. |
+| `sort_order` | `asc \| desc` | No | asc or desc. Counts only with sort_by_field_id. Left out, Ortto uses desc. |
+| `fields` | `string[]` | No | Field IDs to give for each record. Without them only the id comes back. |
+| `q` | `string` | No | Part of the name of an account. |
+| `filter` | `Record<string, JsonValue>` | No | A filter of Ortto: one condition such as &#123;"$str::is": &#123;"field_id": "str:o:name", "value": "Acme"&#125;&#125;, or several inside $and or $or. $has_any_value and $has_no_value take only a field_id. |
+| `inclusion_ids` | `(string \| number)[]` | No | Only these accounts. |
+| `exclusion_ids` | `(string \| number)[]` | No | Without these accounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_offset` | `number \| string \| null` | No | — |
+| `cursor_id` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  id: string | number,
+  fields?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_contacts?: number | string | null,
+  total_accounts?: number | string | null,
+  total_matches?: number | string | null,
+  total_subscribers?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### merge
+
+`accounts.merge`
+
+Create accounts, or change the ones that exist, up to 100. Fields you leave out stay, and null empties one. This can start an account journey, which messages everyone in the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.accounts.merge({
+	accounts: [{
+		fields: {
+			'str:o:name': 'Ortto',
+			'int:o:employees': 60,
+			'str:o:industry': 'SaaS',
+			'str:o:website': 'https://ortto.com',
+			'geo:o:city': { name: 'San Francisco' },
+			'str:o:address': '1390 Market St',
+			'geo:o:region': { name: 'California' },
+			'geo:o:country': { name: 'United States' },
+			'str:o:postal': '94102',
+			'str:o:source': 'API',
+		},
+	}, {
+		fields: {
+			'str:o:name': 'My Online Store',
+			'int:o:employees': 200,
+			'str:o:industry': 'E-commerce',
+			'str:o:website': 'https://www.myonlinestore.studio',
+			'geo:o:city': { name: 'San Francisco' },
+			'str:o:address': '9000 O\'Dea Ave',
+			'geo:o:region': { name: 'California' },
+			'geo:o:country': { name: 'USA' },
+			'str:o:postal': '94123',
+			'str:o:source': 'API',
+		},
+	}],
+	merge_by: ['str:o:name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | 1 to 100 accounts. |
+| `merge_by` | `string[]` | Yes | One or two field IDs that find the account, mostly str:o:name. |
+| `merge_strategy` | `1 \| 2 \| 3` | No | What happens to an account that exists. 1 fills in empty fields only, 2 overwrites, 3 leaves it as it is. A multi_select field keeps its old choices beside the new ones: to replace them, send null for it first, then the new choices in a second call. Left out, Ortto uses 2. |
+| `find_strategy` | `0 \| 1` | No | How two merge_by fields work together. 0: the first one that finds an account. 1: the second one only where the first is empty. Left out, Ortto uses 0. |
+| `async` | `boolean` | No | true only queues the change. The reply then says queued, and not whether it worked. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  fields: Record<string, JsonValue>,
+  tags?: string[],
+  unset_tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accounts: {
+    person_id?: string | number | null,
+    account_id?: string | number | null,
+    status?: string | number | null,
+    error?: string | number | null
+  }[]
+} | {
+  status: queued
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removePeople
+
+`accounts.removePeople`
+
+Take people out of an account. The people stay in Ortto. This can start an account journey, which messages everyone in the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.accounts.removePeople({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01', '006046baa37f2e24cc56f122'],
+	accounts_id: '106051701f79e14b592cee00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the people. |
+| `accounts_id` | `string \| number` | Yes | Id of the account. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### restore
+
+`accounts.restore`
+
+Bring archived accounts back, up to 100. Ortto does not say that their people are in them again. This can start an account journey, which messages everyone in the account.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.accounts.restore({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the accounts, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_accounts` | `number \| string \| null` | No | — |
+| `restored_accounts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Activities
+
+### create
+
+`activities.create`
+
+Record what people did, for people you know by person_id. Up to 100 at once, and 50 of one activity for a person in 24 hours. Read each line of the reply: person_status invalid means the person was not found and nothing was recorded. With async true the reply can say only that the change is queued, so leave async out when you need the outcome of each one. An attribute that belongs to a field of the person overwrites that field. This can start a journey that messages the person. Only events of the last 6 hours do.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.activities.create({
+	activities: [{
+		activity_id: 'act:cm:flight-booked',
+		person_id: '00671822e88c13e21abf2302',
+		attributes: { 'str:cm:destination': 'London' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | 1 to 100 activities. |
+| `async` | `boolean` | No | true only queues the change. The reply then says queued, and not whether it worked. |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  activity_id: string,
+  person_id: string,
+  attributes?: Record<string, JsonValue>,
+  location?: {
+    source_ip?: string | null,
+    custom?: JsonValue | null,
+    address?: JsonValue | null
+  } | null,
+  created?: string,
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activities: {
+    person_id?: string | number | null,
+    status?: string | number | null,
+    person_status?: string | number | null,
+    activity_id?: string | number | null
+  }[]
+} | {
+  status: queued
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createWithPerson
+
+`activities.createWithPerson`
+
+Record what people did and save the people along with it. Someone Ortto does not know is created and subscribed to email. On someone who exists, "bol::p": false unsubscribes them from email, and true subscribes them again after they opted out. To save new people as not subscribed, send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. The event is still recorded for people who exist. person_status invalid means nothing was recorded for that person. With async true the reply can say only that the change is queued, so leave async out when you need the outcome of each one. This can start a journey that messages the person. Only events of the last 6 hours do. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.activities.createWithPerson({
+	activities: [{
+		activity_id: 'act:cm:flight-booked',
+		fields: { 'str::email': 'ana@example.com', 'bol::p': false },
+		attributes: { 'str:cm:destination': 'London' },
+	}],
+	merge_by: ['str::email'],
+	merge_strategy: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | 1 to 100 activities. |
+| `merge_by` | `string[]` | No | One or two field IDs that find the person, mostly str::email. Left out, the setting of the API key counts. |
+| `merge_strategy` | `1 \| 2 \| 3` | No | What happens to a person who exists. 1 fills in empty fields only, 2 overwrites, 3 leaves them as they are. Left out, the setting of the API key counts. |
+| `async` | `boolean` | No | true only queues the change. The reply then says queued, and not whether it worked. |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  activity_id: string,
+  fields: Record<string, JsonValue>,
+  attributes?: Record<string, JsonValue>,
+  location?: {
+    source_ip?: string | null,
+    custom?: JsonValue | null,
+    address?: JsonValue | null
+  } | null,
+  created?: string,
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activities: {
+    person_id?: string | number | null,
+    status?: string | number | null,
+    person_status?: string | number | null,
+    activity_id?: string | number | null
+  }[]
+} | {
+  status: queued
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Activity Definitions
+
+### archive
+
+`activityDefinitions.archive`
+
+Archive a kind of activity. No call brings it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ortto.api.activityDefinitions.archive({ activity_field_id: 'act:cm:act1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_field_id` | `string \| number` | Yes | ID of the activity, such as act:cm:act1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived_activity` | `string \| number` | Yes | — |
+
+
+
+---
+
+### create
+
+`activityDefinitions.create`
+
+Define a new kind of activity with its attributes. It shows as waiting until the first event. An attribute with a field_id is tied to that field of the person: each event can then overwrite it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.activityDefinitions.create({ name: 'act1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the activity. Each name can be used once. |
+| `icon_id` | `string` | No | A picture such as happy-illustration-icon, calendar-illustration-icon or moneys-illustration-icon. |
+| `track_conversion_value` | `boolean` | No | The activity can carry an amount. |
+| `touch` | `boolean` | No | It counts as a visit: first and last seen of the person move. |
+| `filterable` | `boolean` | No | It can be used in filters and reports. |
+| `visible_in_feeds` | `boolean` | No | It shows up in feeds. |
+| `display_style` | `object` | No | How it looks in a feed. |
+| `attributes` | `object[]` | No | Values an event can carry. |
+
+<AccordionGroup>
+<Accordion title="display_style full type">
+
+```text
+{
+  type: activity | activity_attribute | activity_template,
+  title?: string,
+  attribute_name?: string,
+  attribute_field_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  display_type: email | text | large_text | integer | decimal | currency | date | time | bool | phone | single_select | multi_select | link | object,
+  field_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_activity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_activity full type">
+
+```text
+{
+  activity_field_id: string | number,
+  name?: string | number | null,
+  state?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    field_id?: string | number | null,
+    display_type?: string | number | null,
+    liquid_name?: string | number | null
+  }[] | null,
+  icon_id?: string | number | null,
+  created_at?: string | number | null,
+  edited_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replace
+
+`activityDefinitions.replace`
+
+Replace the definition of an activity. Send all its attributes: Ortto does not say that the ones you leave out stay. An attribute with a field_id is tied to that field of the person: each event can then overwrite it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.activityDefinitions.replace({
+	activity_field_id: 'act:cm:act1',
+	name: 'act1',
+	icon_id: 'happy-illustration-icon',
+	track_conversion_value: false,
+	touch: false,
+	filterable: true,
+	visible_in_feeds: false,
+	display_style: {
+		type: 'activity_attribute',
+		title: '',
+		attribute_name: 'attr1',
+		attribute_field_id: 'str:cm:attr1',
+	},
+	attributes: [{ name: 'attr1', display_type: 'text' }, { name: 'attr2', display_type: 'integer', field_id: '' }, { name: 'attr3', display_type: 'single_select', field_id: 'do-not-map' }, { name: 'attr4', display_type: 'single_select', field_id: 'str:cm:cfieldsin' }, { name: 'attr5', display_type: 'text', field_id: 'str::first' }],
+	state: 'live',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_field_id` | `string \| number` | Yes | ID of the activity, such as act:cm:act1. |
+| `name` | `string` | Yes | Name of the activity. Each name can be used once. |
+| `icon_id` | `string` | Yes | A picture such as happy-illustration-icon, calendar-illustration-icon or moneys-illustration-icon. |
+| `track_conversion_value` | `boolean` | Yes | The activity can carry an amount. |
+| `touch` | `boolean` | Yes | It counts as a visit: first and last seen of the person move. |
+| `filterable` | `boolean` | Yes | It can be used in filters and reports. |
+| `visible_in_feeds` | `boolean` | Yes | It shows up in feeds. |
+| `display_style` | `object` | Yes | How it looks in a feed. |
+| `attributes` | `object[]` | Yes | Values an event can carry. |
+| `state` | `string` | Yes | awaiting_implementation until the first event, live after it. |
+
+<AccordionGroup>
+<Accordion title="display_style full type">
+
+```text
+{
+  type: activity | activity_attribute | activity_template,
+  title?: string,
+  attribute_name?: string,
+  attribute_field_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  display_type: email | text | large_text | integer | decimal | currency | date | time | bool | phone | single_select | multi_select | link | object,
+  field_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_activity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_activity full type">
+
+```text
+{
+  activity_field_id: string | number,
+  name?: string | number | null,
+  state?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    field_id?: string | number | null,
+    display_type?: string | number | null,
+    liquid_name?: string | number | null
+  }[] | null,
+  icon_id?: string | number | null,
+  created_at?: string | number | null,
+  edited_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Articles
+
+### get
+
+`articles.get`
+
+Get one article of the knowledge base with its HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.articles.get({ id: '650cf26b8bdeb4e9fbb12567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the article, from articles.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `html` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`articles.list`
+
+List articles of the knowledge base, or find them by words.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.articles.list({ q: 'refund' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `on \| off` | No | on for published articles, off for the others. Left out, both. |
+| `q` | `string` | No | Words in the title or description. |
+| `limit` | `number` | No | Articles to give, 1 to 50. Left out, Ortto uses 50. |
+| `offset` | `number` | No | Number of articles to skip: next_offset of the reply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `articles` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_offset` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="articles full type">
+
+```text
+{
+  id: string | number,
+  title?: string | number | null,
+  description?: string | number | null,
+  html?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Assets
+
+### getEmailHtml
+
+`assets.getEmailHtml`
+
+Get the HTML, subject and sender of an email.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.assets.getEmailHtml({ asset_id: '63f3f1d0ae7e17e725033fe3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string \| number` | Yes | Id of an email: asset_id in campaigns.listSent, or in the address of its page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string` | Yes | — |
+| `from_email` | `string \| number \| null` | No | — |
+| `from_name` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `preview` | `string \| number \| null` | No | — |
+| `reply_to` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getSms
+
+`assets.getSms`
+
+Get the text of an SMS filled in for one person, with its length and the number of parts you pay for.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.assets.getSms({ asset_id: '63f3f1d0ae7e17e725033fe3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `string \| number` | Yes | Id of an SMS. |
+| `contact_id` | `string \| number` | No | Fill it in for this person. Left out, Ortto takes anyone. |
+| `show_fallbacks` | `boolean` | No | Show the text used where a value is missing. Left out, Ortto uses false. |
+| `raw` | `boolean` | No | Show the tags themselves. Left out, Ortto uses false. |
+| `use_published` | `boolean` | No | true for the published version, false for the latest draft. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+| `encoding` | `string \| number \| null` | No | — |
+| `chars_count` | `number \| string \| null` | No | — |
+| `segments` | `number \| string \| null` | No | — |
+| `mapped_links` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## Audiences
+
+### list
+
+`audiences.list`
+
+List audiences, or find them by name, with how many members and subscribers each has.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.audiences.list({ search_term: 'subscribers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_term` | `string` | No | Part of the name. |
+| `with_filter` | `boolean` | No | Also give the conditions people enter by. Left out, Ortto uses false. |
+| `limit` | `number` | No | Audiences to give, 1 to 40. Left out, Ortto uses 40. |
+| `offset` | `number` | No | Number of audiences to skip: next_offset of the reply. |
+| `archived` | `boolean` | No | true gives archived audiences. |
+| `retention` | `boolean` | No | true gives retention audiences. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  type?: string | number | null,
+  ready?: boolean | number | string | null,
+  members?: number | string | null,
+  subscribers?: number | string | null,
+  sms_opted_in?: number | string | null,
+  added_last_30_days?: number | string | null,
+  is_public?: boolean | number | string | null,
+  public_name?: string | number | null,
+  filter?: JsonValue | null,
+  created?: string | number | null,
+  edited_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setSubscriptions
+
+`audiences.setSubscriptions`
+
+Subscribe or unsubscribe members of one audience for email or SMS. Record only what the person asked for. Someone who is not a member stays as they are, so read the status of each person in the reply. With async true the reply can say only that the change is queued, so leave async out when you need the outcome of each one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.audiences.setSubscriptions({
+	audience_id: '61380ac92593ecf2de4fd705',
+	people: [{ email: 'person1@example.com', subscribed: true }, { email: 'person2@example.com', subscribed: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audience_id` | `string \| number` | Yes | Id of the audience. |
+| `people` | `object[]` | Yes | 1 to 1,000 members of the audience, each by person_id, email or external_id. |
+| `async` | `boolean` | No | true only queues the change. The reply then says queued, and not whether it worked. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  person_id?: string | number,
+  email?: string,
+  external_id?: string | number,
+  subscribed?: boolean,
+  sms_opted_in?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  audience_id?: string | number | null,
+  people: {
+    status: string | number,
+    person_status?: string | number | null,
+    person_id?: string | number | null
+  }[]
+} | {
+  status: queued
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Campaigns
+
+### getReport
+
+`campaigns.getReport`
+
+Get the results of a sent campaign, or of one message in it: opens, clicks, bounces, revenue. Ortto does not say whether revenue is times 1000 here, as in fields. 60 calls in 10 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.campaigns.getReport({ campaign_id: '660f29e1c6e6a097e7b0ac9f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | Id of the campaign, from campaigns.listSent. |
+| `asset_id` | `string \| number` | No | Id of one message, such as variant_a_asset_id of an A/B test or resend. |
+| `shape_id` | `string \| number` | No | Id of a shape in a journey. |
+| `message_id` | `string \| number` | No | Id of a message in a playbook. |
+| `timeframe` | `string` | No | For journeys and playbooks, such as last-7-days or last-quarter. Left out, it is the last month. Single campaigns always count from the start. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `Record<string, JsonValue>` | Yes | — |
+| `report_type` | `string \| number \| null` | No | — |
+| `timeframe` | `JsonValue \| null` | No | — |
+| `last_updated` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### listSent
+
+`campaigns.listSent`
+
+List the emails, SMS and push messages sent in some months, with the ones scheduled for then. It gives the ids that reports and assets need.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.campaigns.listSent({
+	start: { year: 2024, month: 3 },
+	end: { year: 2024, month: 4 },
+	timezone: 'Australia/Sydney',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `object` | Yes | First month. |
+| `end` | `object` | Yes | Last month. |
+| `timezone` | `string` | Yes | Time zone, such as Europe/Amsterdam. |
+
+<AccordionGroup>
+<Accordion title="start full type">
+
+```text
+{
+  year: number,
+  month: number
+}
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  year: number,
+  month: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `today` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  type?: string | number | null,
+  state?: string | number | null,
+  asset_id?: string | number | null,
+  resend?: string | number | null,
+  a_b_testing?: JsonValue | null,
+  audience?: JsonValue | null,
+  sending_at?: string | number | null,
+  published_at?: string | number | null,
+  sent_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_campaigns?: number | string | null,
+  total_active_campaigns?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Conversations
+
+### create
+
+`conversations.create`
+
+Start a Talk conversation in the name of a person, as if they had written to you. Your team sees it, and your automatic answers can reply. Someone Ortto does not know is created and subscribed to email. On someone who exists, "bol::p": false unsubscribes them from email, and true subscribes them again after they opted out. There is no merge_strategy here: what happens to someone who exists is set on the API key in Ortto. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.conversations.create({
+	fields: { 'str::first': 'Joe', 'str::last': 'Citizen', 'str::email': 'some@email.com' },
+	merge_by: ['str::email'],
+	conversation: {
+		subject: 'Question about pricing',
+		messages: [{ type: 'text', body: 'Do you provide discounts for multi-year commitments?' }, { type: 'html', body: '<html>Do you provide <b>discounts</b> for <i>multi-year</i> commitments?</html>' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, JsonValue>` | Yes | Values by field ID, such as &#123;"str::email": "ana@example.com", "str:cm:job-title": "Engineer"&#125;. |
+| `merge_by` | `string[]` | Yes | One or two field IDs that find the person, such as str::email. |
+| `conversation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="conversation full type">
+
+```text
+{
+  subject: string,
+  messages: {
+    type: text | html,
+    body: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | — |
+| `person_id` | `string \| number \| null` | No | — |
+| `person_status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Messages
+
+### sendEmail
+
+`messages.sendEmail`
+
+Send an email to up to 100 people now. A transactional one (non_transactional false) also goes to people who unsubscribed. email_status queued means that Ortto accepted it, not that it arrived. The fields of each person are saved with their contact, and permission fields are refused. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ortto.api.messages.sendEmail({
+	asset: {
+		from_email: 'jenny@example.com',
+		from_name: 'Jenny',
+		subject: 'Your booking',
+		html_body: '<p>See you on Friday.</p>',
+	},
+	emails: [{
+		fields: { 'str::email': 'ana@example.com' },
+	}],
+	merge_by: ['str::email'],
+	non_transactional: false,
+	skip_non_existing: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | The email: campaign_id, asset_id, or from_email, subject and html_body. |
+| `static_json_values` | `Record<string, JsonValue>` | No | Values that are the same for everyone, for &#123;&#123; json.destination &#125;&#125; in the email. |
+| `emails` | `object[]` | Yes | 1 to 100 people to write to. |
+| `merge_by` | `string[]` | Yes | Field IDs that find the contact, such as str::email. |
+| `non_transactional` | `boolean` | Yes | false for a transactional message. Ortto sends it to people who unsubscribed as well, so it holds nothing promotional, and Ortto has to approve the use. true for marketing: only for people who are subscribed, with an unsubscribe link. |
+| `merge_strategy` | `1 \| 2 \| 3` | No | What happens to the fields of a contact who exists. 1 fills in empty ones only, 2 overwrites, 3 leaves them as they are. Left out, Ortto uses 2. |
+| `find_strategy` | `0 \| 1 \| 2` | No | How several merge_by fields work together. 0: the first one that finds someone. 1: the next one only where the first is empty. 2: all have to fit. Left out, Ortto uses 0. |
+| `skip_non_existing` | `boolean` | Yes | true sends only to people who are contacts already. false also creates a contact for the others, subscribed to email. |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  campaign_id?: string | number,
+  asset_id?: string | number,
+  from_email?: string,
+  from_name?: string,
+  reply_to?: string,
+  cc?: string[],
+  subject?: string,
+  email_name?: string,
+  html_body?: string,
+  no_click_tracks?: boolean,
+  no_opens_tracks?: boolean,
+  liquid_syntax_enabled?: boolean,
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[]
+}
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  fields: Record<string, JsonValue>,
+  json_values?: Record<string, JsonValue>,
+  location?: {
+    source_ip?: string | null,
+    custom?: JsonValue | null,
+    address?: JsonValue | null
+  } | null,
+  asset?: {
+    campaign_id?: string | number,
+    asset_id?: string | number,
+    from_email?: string,
+    from_name?: string,
+    reply_to?: string,
+    cc?: string[],
+    subject?: string,
+    email_name?: string,
+    html_body?: string,
+    no_click_tracks?: boolean,
+    no_opens_tracks?: boolean,
+    liquid_syntax_enabled?: boolean,
+    attachments?: (string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    })[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email_status: string | number,
+  contact_status?: string | number | null,
+  person_id?: string | number | null,
+  message_id?: string | number | null,
+  email_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sendSms
+
+`messages.sendSms`
+
+Send an SMS to up to 100 people now. You pay for each part of each message. The pages of Ortto disagree about people who are not subscribed to SMS: one says that a transactional SMS goes to them as well, the other that it is accepted and not sent. So text only people who agreed. The fields of each person are saved with their contact, and permission fields are refused. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ortto.api.messages.sendSms({
+	asset: { sms_body: 'See you on Friday.' },
+	smses: [{
+		fields: {
+			'phn::phone': { c: '1', n: '4155550100' },
+		},
+	}],
+	merge_by: ['phn::phone'],
+	non_transactional: false,
+	skip_non_existing: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | The SMS: asset_id or sms_body. |
+| `smses` | `object[]` | Yes | 1 to 100 people to text. |
+| `merge_by` | `string[]` | Yes | Field IDs that find the contact, such as str::email. |
+| `non_transactional` | `boolean` | Yes | false for a transactional message, which holds nothing promotional and which Ortto has to approve. true for marketing. For both, text only people who agreed to SMS. |
+| `merge_strategy` | `1 \| 2 \| 3` | No | What happens to the fields of a contact who exists. 1 fills in empty ones only, 2 overwrites, 3 leaves them as they are. Left out, Ortto uses 2. |
+| `find_strategy` | `0 \| 1 \| 2` | No | How several merge_by fields work together. 0: the first one that finds someone. 1: the next one only where the first is empty. 2: all have to fit. Left out, Ortto uses 0. |
+| `skip_non_existing` | `boolean` | Yes | true sends only to people who are contacts already. false also creates a contact for the others, subscribed to email. |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  asset_id?: string | number,
+  sms_body?: string,
+  sms_name?: string,
+  no_click_tracks?: boolean,
+  add_utm_tracking?: boolean,
+  preferred_phones?: Record<string, string[]>
+}
+```
+</Accordion>
+
+<Accordion title="smses full type">
+
+```text
+{
+  fields: Record<string, JsonValue>,
+  location?: {
+    source_ip?: string | null,
+    custom?: JsonValue | null,
+    address?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `smses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="smses full type">
+
+```text
+{
+  person_id?: string | number | null,
+  contact_status?: string | number | null,
+  message_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### archive
+
+`people.archive`
+
+Archive people, up to 100. Ortto deletes them for good after 29 days, unless people.restore brings them back before. If something an archived person does reaches Ortto in that time, it can add them again as someone new and subscribed, even if they had unsubscribed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.people.archive({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the people, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_contacts` | `number \| string \| null` | No | — |
+| `archived_contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`people.delete`
+
+Delete archived people for good, up to 100.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ortto.api.people.delete({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the people, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_contacts` | `number \| string \| null` | No | — |
+| `deleted_contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getByIds
+
+`people.getByIds`
+
+Get people by their ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.people.getByIds({
+	contact_ids: ['0066cc4c16dfd264d0e99b00', '00668d816ce2d34c550fe300'],
+	fields: ['str::email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_ids` | `(string \| number)[]` | Yes | Ids of people. |
+| `fields` | `string[]` | Yes | Field IDs to give, at most 150. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_offset` | `number \| string \| null` | No | — |
+| `cursor_id` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string | number,
+  fields?: Record<string, JsonValue> | null
+}[] | Record<string, {
+  id: string | number,
+  fields?: Record<string, JsonValue> | null
+}>
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_contacts?: number | string | null,
+  total_accounts?: number | string | null,
+  total_matches?: number | string | null,
+  total_subscribers?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSubscriptions
+
+`people.getSubscriptions`
+
+See which audiences people are in, and whether they can be emailed and texted.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.people.getSubscriptions({
+	people: [{ email: 'chris@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | People to look up, each by person_id, email or external_id. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  person_id?: string,
+  email?: string,
+  external_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  person_id?: string | number | null,
+  person_status?: string | number | null,
+  subscriptions?: {
+    audience_id: string | number,
+    audience_name?: string | number | null,
+    member_from?: string | number | null,
+    subscribed?: boolean | number | string | null,
+    subscribed_from?: string | number | null,
+    unsubscribed_from?: string | number | null,
+    sms_opted_in?: boolean | number | string | null,
+    sms_opted_out_from?: string | number | null
+  }[] | null,
+  email_permissions?: boolean | number | string | null,
+  sms_permissions?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`people.list`
+
+List people, or find them by words or a filter. Name the fields you want: without them you get ids only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.people.list({
+	fields: ['str::first', 'str::email'],
+	filter: {
+		'$str::is': { field_id: 'str::email', value: 'ana@example.com' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | People to give, 1 to 500. Left out, Ortto uses 50. |
+| `offset` | `number` | No | Number of people to skip: next_offset of the reply. |
+| `cursor_id` | `string \| number` | No | cursor_id of the last reply, to go on from there. |
+| `sort_by_field_id` | `string \| number` | No | Field ID to sort by. |
+| `sort_order` | `asc \| desc` | No | asc or desc. Counts only with sort_by_field_id. Left out, Ortto uses desc. |
+| `fields` | `string[]` | No | Field IDs to give for each record. Without them only the id comes back. |
+| `q` | `string` | No | Words to search for. |
+| `type` | `archived` | No | archived gives archived people. Then only q works next to it. |
+| `filter` | `Record<string, JsonValue>` | No | A filter of Ortto: one condition such as &#123;"$str::is": &#123;"field_id": "str::email", "value": "ana@example.com"&#125;&#125;, or several inside $and or $or. $has_any_value and $has_no_value take only a field_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_offset` | `number \| string \| null` | No | — |
+| `cursor_id` | `string \| number \| null` | No | — |
+| `has_more` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: string | number,
+  fields?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_contacts?: number | string | null,
+  total_accounts?: number | string | null,
+  total_matches?: number | string | null,
+  total_subscribers?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listActivities
+
+`people.listActivities`
+
+List what one person did, such as opened emails and clicks. One call a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.people.listActivities({ person_id: '0066accc0f626f3d5b8d9000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `string \| number` | Yes | Id of the person. |
+| `activities` | `string[]` | No | Activity IDs to give, such as act::o for opened emails and act::c for clicks. |
+| `limit` | `number` | No | Activities to give, 1 to 40. Left out, Ortto uses 40. |
+| `offset` | `number` | No | Number of activities to skip: next_offset of the reply. |
+| `timeframe` | `object` | No | Only this period. Ortto keeps 90 days unless data retention is on. |
+| `use_data_retention` | `boolean` | No | true gives only activities older than 90 days, for activities with data retention. |
+
+<AccordionGroup>
+<Accordion title="timeframe full type">
+
+```text
+{
+  type: last-24-hours | last-48-hours | last-7-days | last-14-days | last-30-days | last-90-days | today | yesterday | this-week | last-week | this-month | last-month | this-quarter | last-quarter | this-year | last-year | all
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  id: string | number,
+  field_id?: string | number | null,
+  created_at?: string | number | null,
+  attr?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total_activities?: number | string | null,
+  has_more?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### merge
+
+`people.merge`
+
+Create people, or change the ones who exist, up to 100. New people are subscribed to email, so add only people who agreed. On someone who exists, "bol::p": false unsubscribes them from email, and true subscribes them again after they opted out. To save new people as not subscribed, send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. Read the status of each person in the reply: suppressed or invalid means not saved. With async true the reply can say only that the change is queued, so leave async out when you need the outcome of each one. This can start a journey that messages the person. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.people.merge({
+	people: [{
+		fields: { 'str::email': 'ana@example.com', 'str::first': 'Ana', 'bol::p': false },
+	}],
+	merge_by: ['str::email'],
+	merge_strategy: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | 1 to 100 people. |
+| `merge_by` | `string[]` | Yes | Field IDs that find the record, at most three. With str::person_id it has to be the only one. |
+| `merge_strategy` | `1 \| 2 \| 3` | No | What happens to a person who exists. 1 fills in empty fields only, 2 overwrites, 3 leaves them as they are. A multi_select field keeps its old choices beside the new ones: to replace them, send null for it first, then the new choices in a second call. Left out, Ortto uses 2. |
+| `find_strategy` | `0 \| 1 \| 2` | No | How several merge_by fields work together. 0: the first one that finds someone. 1: the next one only where the first is empty. 2: all have to fit. Left out, Ortto uses 0. |
+| `skip_non_existing` | `boolean` | No | true leaves out people Ortto does not know. Left out, it creates a contact for them, subscribed to email. |
+| `suppression_list_field_id` | `string \| number` | No | Field with the email, mostly str::email. Ortto then skips new people whose email is on the suppression list. |
+| `async` | `boolean` | No | true only queues the change. The reply then says queued, and not whether it worked. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  fields: Record<string, JsonValue>,
+  location?: {
+    source_ip?: string | null,
+    custom?: JsonValue | null,
+    address?: JsonValue | null
+  } | null,
+  tags?: string[],
+  unset_tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  people: {
+    person_id?: string | number | null,
+    account_id?: string | number | null,
+    status?: string | number | null,
+    error?: string | number | null
+  }[]
+} | {
+  status: queued
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### restore
+
+`people.restore`
+
+Bring archived people back, up to 100. This can start a journey that messages the person. More people can cost money: with auto-upgrade on, Ortto bills the next plan after 7 days over the contact limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.people.restore({
+	inclusion_ids: ['00609384fa6de6e7a8d89d01'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inclusion_ids` | `(string \| number)[]` | Yes | Ids of the people, at most 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_contacts` | `number \| string \| null` | No | — |
+| `restored_contacts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`people.update`
+
+Change people who exist: fields and tags, up to 100. Nobody new is created, and the permission fields are refused here. Fields you leave out stay, and null empties one. This can start a journey that messages the person.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.people.update({
+	people: [{
+		fields: { 'str::email': 'ana@example.com', 'str:cm:job-title': 'Engineer' },
+		tags: ['VIP'],
+	}],
+	merge_by: ['str::email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[]` | Yes | 1 to 100 people. |
+| `merge_by` | `string[]` | Yes | Field IDs that find the record, at most three. With str::person_id it has to be the only one. |
+| `merge_strategy` | `1 \| 2` | No | 1 fills in empty fields only, 2 overwrites. Left out, Ortto uses 2. |
+| `find_strategy` | `0 \| 1 \| 2` | No | How several merge_by fields work together. 0: the first one that finds someone. 1: the next one only where the first is empty. 2: all have to fit. Left out, Ortto uses 0. |
+| `async` | `boolean` | No | true only queues the change. The reply then says queued, and not whether it worked. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  fields: Record<string, JsonValue>,
+  location?: {
+    source_ip?: string | null,
+    custom?: JsonValue | null,
+    address?: JsonValue | null
+  } | null,
+  tags?: string[],
+  unset_tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  people: {
+    person_id?: string | number | null,
+    account_id?: string | number | null,
+    status?: string | number | null,
+    error?: string | number | null
+  }[]
+} | {
+  status: queued
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Person Fields
+
+### addOptions
+
+`personFields.addOptions`
+
+Add choices to a select field.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.personFields.addOptions({
+	field_id: 'str:cm:brand',
+	add_values: ['Nike', 'Adidas'],
+	track_changes: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | ID of the field, such as str:cm:brand. |
+| `add_values` | `string[]` | Yes | Choices to add. |
+| `track_changes` | `boolean` | Yes | Whether changes of the field are recorded. Ortto does not say what it does without this, so give the present value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`personFields.create`
+
+Create a custom field for people. It can be deleted only in Ortto, under Settings, Customer data, Fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.ortto.api.personFields.create({ type: 'text', name: 'apiCreateTextField' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `text \| large_text \| integer \| decimal \| currency \| price \| date \| time \| bool \| phone \| single_select \| multi_select \| link \| object` | Yes | Kind of field. price is an amount with a currency of its own, currency uses that of the account. |
+| `name` | `string` | Yes | Name of the field. Each name can be used once. |
+| `values` | `string[]` | No | Choices of a single_select or multi_select field. |
+| `track_changes` | `boolean` | No | Record each change of the field as an activity. Not for multi_select. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`personFields.list`
+
+List the custom fields of people, with their IDs and choices.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.personFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field: {
+    id: string | number,
+    name?: string | number | null,
+    display_type?: string | number | null,
+    liquid_name?: string | number | null,
+    dic_items?: JsonValue[] | null
+  },
+  tracked_value?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeOptions
+
+`personFields.removeOptions`
+
+Take choices away from a select field. People who have one keep showing it until someone changes them by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.personFields.removeOptions({
+	field_id: 'str:cm:brand',
+	remove_values: ['Nike', 'Adidas'],
+	track_changes: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | ID of the field, such as str:cm:brand. |
+| `remove_values` | `string[]` | Yes | Choices to take away. |
+| `track_changes` | `boolean` | Yes | Whether changes of the field are recorded. Ortto does not say what it does without this, so give the present value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### replaceOptions
+
+`personFields.replaceOptions`
+
+Replace all choices of a select field. People who have a choice you leave out keep showing it until someone changes them by hand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ortto.api.personFields.replaceOptions({
+	field_id: 'str:cm:brand',
+	replace_values: ['Nike', 'Adidas'],
+	track_changes: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | ID of the field, such as str:cm:brand. |
+| `replace_values` | `string[]` | Yes | All choices of the field from now on. |
+| `track_changes` | `boolean` | Yes | Whether changes of the field are recorded. Ortto does not say what it does without this, so give the present value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_type` | `string \| number \| null` | No | — |
+| `values` | `(string \| number)[] \| null` | No | — |
+| `track_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+List tags, or find them by name, with how many people have each.
+
+**Risk:** `read`
+
+```ts
+await corsair.ortto.api.tags.list({ q: 'vip' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Words that all have to be in the name of the tag, in any order. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  type?: string | number | null,
+  source?: string | number | null,
+  count?: number | string | null,
+  subscribers?: number | string | null,
+  sms_opted_in?: number | string | null,
+  created_at?: string | number | null,
+  last_used?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

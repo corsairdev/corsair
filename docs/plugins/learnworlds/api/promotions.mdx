@@ -1,0 +1,491 @@
+---
+title: "LearnWorlds API: Promotions"
+sidebarTitle: "Promotions"
+description: "LearnWorlds API reference for Promotions: 7 `learnworlds.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LearnWorlds API reference](/plugins/learnworlds/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Create a promotion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.promotions.create({
+	body: {
+		name: 'my promo',
+		type: 'percentage',
+		value: 20.5,
+		applies_to_all: ['bundles'],
+		products: [{ type: 'course', id: 'my-first-course' }, { type: 'course', id: 'my-second-course' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: percentage | fixed | flat,
+  value?: number,
+  applies_to_all?: (bundles | courses | courses_bundles | none)[],
+  products?: {
+    type?: course | bundle | null,
+    id?: string | number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `coupons` | `Record<string, JsonValue>[] \| null` | No | — |
+| `applies_to_all` | `string[] \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `modified` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCoupon
+
+`promotions.createCoupon`
+
+Create a coupon in a promotion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.promotions.createCoupon({
+	pid: '61bb42d5e07e202700000008',
+	body: { code: 'coup-ZFPVOG', quantity: 4, expires: '2020-10-28' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string,
+  quantity?: number,
+  expires?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+| `bulk` | `boolean \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `times_used` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createCoupons
+
+`promotions.createCoupons`
+
+Create coupons in a promotion (Bulk).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learnworlds.api.promotions.createCoupons({
+	id: '61bb42d5e07e202700000008',
+	body: { prefix: 'bulk_prono', quantity: 3, expires: '2023-09-08' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prefix: string,
+  quantity: number,
+  expires?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  quantity?: number | string | null,
+  expires?: string | null,
+  bulk?: boolean | null,
+  prefix?: string | null,
+  times_used?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`promotions.get`
+
+Get promotion.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.promotions.get({ id: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `coupons` | `object[] \| null` | No | — |
+| `applies_to_all` | `string[] \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `created` | `number \| string \| null` | No | — |
+| `modified` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  code?: string | null,
+  quantity?: number | string | null,
+  expires?: string | null,
+  bulk?: boolean | null,
+  prefix?: string | null,
+  times_used?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCouponUsage
+
+`promotions.getCouponUsage`
+
+Get coupon usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.promotions.getCouponUsage({ pid: '61bb42d5e07e202700000008', cid: '61bb42d5e07e202700000008', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pid` | `string \| number` | Yes | — |
+| `cid` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  code?: string | null,
+  quantity?: number | string | null,
+  expires?: string | null,
+  bulk?: boolean | null,
+  prefix?: string | null,
+  times_used?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | number | null,
+  transaction_id?: string | number | null,
+  type?: string | null,
+  product?: {
+    id?: string | number | null,
+    type?: string | null,
+    name?: string | null,
+    description?: string | null,
+    image?: string | null,
+    trial_days?: number | string | null,
+    original_price?: number | string | null,
+    discount_price?: number | string | null,
+    final_price?: number | string | null
+  } | null,
+  price?: number | string | null,
+  discount?: number | string | null,
+  refund_at?: number | string | null,
+  user_id?: string | number | null,
+  paid_at?: number | string | null,
+  invoice?: string | null,
+  billing_info?: Record<string, JsonValue> | null,
+  coupon?: string | null,
+  instructors?: (string | number | {
+    id?: string | number | null,
+    percentage?: number | null
+  })[] | null,
+  instructors_total_percentage?: number | string | null,
+  tax_amount?: number | string | null,
+  tax_percentage?: number | string | null,
+  affiliate?: {
+    id?: string | number | null,
+    username?: string | null,
+    code?: string | null,
+    commission_percentage?: number | string | null,
+    commission_amount?: number | string | null,
+    payment_status?: string | null
+  } | null,
+  period?: string | null,
+  payment_plan_current_payment?: number | string | null,
+  payment_plan_total_payments?: number | string | null,
+  gateway?: string | null,
+  created?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+Get promotions.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.promotions.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  coupons?: {
+    code?: string | null,
+    quantity?: number | string | null,
+    expires?: string | null,
+    bulk?: boolean | null,
+    prefix?: string | null,
+    times_used?: number | string | null
+  }[] | null,
+  applies_to_all?: string[] | null,
+  products?: {
+    type?: string | null,
+    id?: string | number | null
+  }[] | null,
+  type?: string | null,
+  value?: number | string | null,
+  created?: number | string | null,
+  modified?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | string | null,
+  totalItems?: number | string | null,
+  totalPages?: number | string | null,
+  itemsPerPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCoupons
+
+`promotions.listCoupons`
+
+Get promotions coupons.
+
+**Risk:** `read`
+
+```ts
+await corsair.learnworlds.api.promotions.listCoupons({ pid: '61bb42d5e07e202700000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  quantity?: number | string | null,
+  expires?: string | null,
+  bulk?: boolean | null,
+  prefix?: string | null,
+  times_used?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

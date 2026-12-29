@@ -1,0 +1,233 @@
+---
+title: "Aikido Security API: Rules"
+sidebarTitle: "Rules"
+description: "Aikido Security API reference for Rules: 5 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCustomRule
+
+`rules.createCustomRule`
+
+Create a new custom semgrep rule Requires custom_sast_rules:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.rules.createCustomRule({
+	body: {
+		semgrep_rule: 'rules:\n- id: CUSTOM-RULE-1\n  pattern: console.log(...)\n  message: Semgrep found a debug statement\n  languages: [javascript]\n  severity: WARNING',
+		issue_title: 'console.log',
+		priority: 20,
+		tldr: 'console.log should be avoided in frontend applications',
+		how_to_fix: 'remove the console.log',
+		language: 'JS',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  semgrep_rule: string,
+  issue_title: string,
+  tldr: string,
+  how_to_fix: string,
+  priority: number,
+  language: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## editCustomRule
+
+`rules.editCustomRule`
+
+Edit a custom semgrep rule Requires custom_sast_rules:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.rules.editCustomRule({
+	rule_id: 1,
+	body: {
+		semgrep_rule: 'rules:\n- id: CUSTOM-RULE-1\n  pattern: console.log(...)\n  message: Semgrep found a debug statement\n  languages: [javascript]\n  severity: WARNING',
+		issue_title: 'console.log',
+		priority: 20,
+		tldr: 'console.log should be avoided in frontend applications',
+		how_to_fix: 'remove the console.log',
+		language: 'JS',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  semgrep_rule: string,
+  issue_title: string,
+  tldr: string,
+  how_to_fix: string,
+  priority: number,
+  language: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCustomRule
+
+`rules.getCustomRule`
+
+Get a custom semgrep rule Requires custom_sast_rules:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.rules.getCustomRule({ rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## listCustomRules
+
+`rules.listCustomRules`
+
+List custom semgrep rules Requires custom_sast_rules:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.rules.listCustomRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_rules` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## removeCustomRule
+
+`rules.removeCustomRule`
+
+Remove a custom semgrep rule Requires custom_sast_rules:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.rules.removeCustomRule({ rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

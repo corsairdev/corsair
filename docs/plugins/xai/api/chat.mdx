@@ -1,0 +1,414 @@
+---
+title: "xAI API: Chat"
+sidebarTitle: "Chat"
+description: "xAI API reference for Chat: 2 `xai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [xAI API reference](/plugins/xai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chat.create`
+
+Create a chat response from text/image chat prompts. This is the endpoint for making requests to chat and image understanding models.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xai.api.chat.create({
+	body: {
+		model: 'grok-4',
+		messages: [{ role: 'user', content: 'Summarize the launch notes.' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deferred?: boolean | null,
+  frequency_penalty?: number | null,
+  guidelines?: {
+    behavior: decline | allow,
+    category: nsfw | violence | profanity | cyber,
+    type: string
+  }[] | null,
+  logit_bias?: Record<string, number> | null,
+  logprobs?: boolean | null,
+  max_completion_tokens?: number | null,
+  max_tokens?: number | null,
+  messages: (
+    {
+      content: string | {
+        file?: JsonValue,
+        image_url?: JsonValue,
+        text?: JsonValue,
+        type: JsonValue
+      }[],
+      name?: string | null,
+      role: system
+    } | {
+      content: string | {
+        file?: JsonValue,
+        image_url?: JsonValue,
+        text?: JsonValue,
+        type: JsonValue
+      }[],
+      name?: string | null,
+      role: developer
+    } | {
+      content: string | {
+        file?: JsonValue,
+        image_url?: JsonValue,
+        text?: JsonValue,
+        type: JsonValue
+      }[],
+      name?: string | null,
+      role: user
+    } | {
+      content?: null | string | JsonValue[],
+      name?: string | null,
+      reasoning_content?: string | null,
+      role: assistant,
+      tool_calls?: {
+        function: {
+          arguments: JsonValue,
+          name: JsonValue
+        },
+        id: string,
+        index?: number | null,
+        type?: string | null
+      }[] | null
+    } | {
+      content: string | {
+        file?: JsonValue,
+        image_url?: JsonValue,
+        text?: JsonValue,
+        type: JsonValue
+      }[],
+      role: tool,
+      tool_call_id?: string | null
+    } | {
+      content: string | {
+        file?: JsonValue,
+        image_url?: JsonValue,
+        text?: JsonValue,
+        type: JsonValue
+      }[],
+      name?: string | null,
+      role: function
+    }
+  )[],
+  model: string,
+  n?: number | null,
+  parallel_tool_calls?: boolean | null,
+  presence_penalty?: number | null,
+  prompt_cache_key?: string | null,
+  reasoning_effort?: string | null,
+  response_format?: null | {
+    type: text
+  } | {
+    type: json_object
+  } | {
+    json_schema: JsonValue,
+    type: json_schema
+  },
+  safety_identifier?: string | null,
+  search_parameters?: null | {
+    from_date?: string | null,
+    max_search_results?: number | null,
+    mode?: string | null,
+    return_citations?: boolean | null,
+    sources?: (
+      {
+        excluded_x_handles?: JsonValue[] | null,
+        included_x_handles?: JsonValue[] | null,
+        post_favorite_count?: number | null,
+        post_view_count?: number | null,
+        type: x,
+        x_handles?: JsonValue[] | null
+      } | {
+        allowed_websites?: JsonValue[] | null,
+        country?: string | null,
+        excluded_websites?: JsonValue[] | null,
+        safe_search?: boolean | null,
+        type: web
+      } | {
+        country?: string | null,
+        excluded_websites?: JsonValue[] | null,
+        safe_search?: boolean | null,
+        type: news
+      } | {
+        links: JsonValue[],
+        type: rss
+      }
+    )[] | null,
+    to_date?: string | null
+  },
+  seed?: number | null,
+  service_tier?: null | default | priority | fast,
+  stop?: string[] | null,
+  stream?: false,
+  stream_options?: null | {
+    include_usage: boolean
+  },
+  temperature?: number | null,
+  tool_choice?: null | string | {
+    function?: null | {
+      name: string
+    },
+    type: string
+  },
+  tools?: (
+    {
+      function: {
+        defer_loading?: boolean | null,
+        description?: string | null,
+        name: string,
+        parameters: JsonValue,
+        strict?: boolean | null
+      },
+      type: function
+    } | {
+      sources: (
+        {
+          excluded_x_handles?: JsonValue[] | null,
+          included_x_handles?: JsonValue[] | null,
+          post_favorite_count?: number | null,
+          post_view_count?: number | null,
+          type: x,
+          x_handles?: JsonValue[] | null
+        } | {
+          allowed_websites?: JsonValue[] | null,
+          country?: string | null,
+          excluded_websites?: JsonValue[] | null,
+          safe_search?: boolean | null,
+          type: web
+        } | {
+          country?: string | null,
+          excluded_websites?: JsonValue[] | null,
+          safe_search?: boolean | null,
+          type: news
+        } | {
+          links: JsonValue[],
+          type: rss
+        }
+      )[],
+      type: live_search
+    }
+  )[] | null,
+  top_logprobs?: number | null,
+  top_p?: number | null,
+  user?: string | null,
+  web_search_options?: null | {
+    filters?: JsonValue,
+    search_context_size?: string | null,
+    user_location?: JsonValue
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  choices: {
+    finish_reason?: string | null | null,
+    index: number,
+    logprobs?: null | {
+      content?: {
+        bytes?: JsonValue | null,
+        logprob: JsonValue,
+        token: JsonValue,
+        top_logprobs: JsonValue
+      }[] | null | null
+    } | null,
+    message: {
+      content?: string | null | null,
+      reasoning_content?: string | null | null,
+      refusal?: string | null | null,
+      role: string,
+      tool_calls?: {
+        function: {
+          arguments: JsonValue,
+          name: JsonValue
+        },
+        id: string,
+        index?: number | null | null,
+        type?: string | null | null
+      }[] | null | null
+    }
+  }[],
+  citations?: string[] | null | null,
+  created: number,
+  id: string,
+  model: string,
+  object: string,
+  output_files?: {
+    file_id: string,
+    name: string
+  }[] | null | null,
+  service_tier?: default | priority | fast | null,
+  system_fingerprint?: string | null | null,
+  usage?: null | {
+    completion_tokens: number,
+    completion_tokens_details: {
+      accepted_prediction_tokens: number,
+      audio_tokens: number,
+      reasoning_tokens: number,
+      rejected_prediction_tokens: number
+    },
+    cost_in_usd_ticks?: number | null,
+    num_sources_used?: number | null,
+    prompt_tokens: number,
+    prompt_tokens_details: {
+      audio_tokens: number,
+      cached_tokens: number,
+      image_tokens: number,
+      text_tokens: number
+    },
+    server_side_tool_usage_details?: null | {
+      code_interpreter_calls: number,
+      document_search_calls: number,
+      file_search_calls: number,
+      image_generation_calls: number,
+      mcp_calls: number,
+      web_search_calls: number,
+      x_posts_fetched: number,
+      x_search_calls: number,
+      x_users_fetched: number
+    } | null,
+    total_tokens: number
+  } | null
+} | {
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`chat.get`
+
+Tries to fetch a result for a previously-started deferred completion. Returns `200 Success` with the response body, if the request has been completed. Returns `202 Accepted` when the request is pending processing.
+
+**Risk:** `read`
+
+```ts
+await corsair.xai.api.chat.get({ request_id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  choices: {
+    finish_reason?: string | null | null,
+    index: number,
+    logprobs?: null | {
+      content?: {
+        bytes?: JsonValue | null,
+        logprob: JsonValue,
+        token: JsonValue,
+        top_logprobs: JsonValue
+      }[] | null | null
+    } | null,
+    message: {
+      content?: string | null | null,
+      reasoning_content?: string | null | null,
+      refusal?: string | null | null,
+      role: string,
+      tool_calls?: {
+        function: {
+          arguments: JsonValue,
+          name: JsonValue
+        },
+        id: string,
+        index?: number | null | null,
+        type?: string | null | null
+      }[] | null | null
+    }
+  }[],
+  citations?: string[] | null | null,
+  created: number,
+  id: string,
+  model: string,
+  object: string,
+  output_files?: {
+    file_id: string,
+    name: string
+  }[] | null | null,
+  service_tier?: default | priority | fast | null,
+  system_fingerprint?: string | null | null,
+  usage?: null | {
+    completion_tokens: number,
+    completion_tokens_details: {
+      accepted_prediction_tokens: number,
+      audio_tokens: number,
+      reasoning_tokens: number,
+      rejected_prediction_tokens: number
+    },
+    cost_in_usd_ticks?: number | null,
+    num_sources_used?: number | null,
+    prompt_tokens: number,
+    prompt_tokens_details: {
+      audio_tokens: number,
+      cached_tokens: number,
+      image_tokens: number,
+      text_tokens: number
+    },
+    server_side_tool_usage_details?: null | {
+      code_interpreter_calls: number,
+      document_search_calls: number,
+      file_search_calls: number,
+      image_generation_calls: number,
+      mcp_calls: number,
+      web_search_calls: number,
+      x_posts_fetched: number,
+      x_search_calls: number,
+      x_users_fetched: number
+    } | null,
+    total_tokens: number
+  } | null
+} | {
+  httpStatus: 202
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

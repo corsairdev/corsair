@@ -1,9 +1,6 @@
 import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
-const ALLOWED_API_HOST =
-	/^(www\.)?zohoapis\.(com|eu|in|com\.au|jp|ca|com\.cn|sa)$/;
-
 export class ZohoInventoryAPIError extends Error {
 	constructor(
 		message: string,
@@ -21,6 +18,7 @@ export class ZohoInventoryAPIError extends Error {
  * Zoho Inventory datacenters.
  * @see https://www.zoho.com/inventory/api/v1/introduction/
  * @see https://www.zoho.com/inventory/api/v1/oauth/
+ * @see https://www.zoho.com/developer/oauth/multi-dc-support.html
  */
 export type ZohoInventoryRegion =
 	| 'us'
@@ -30,7 +28,10 @@ export type ZohoInventoryRegion =
 	| 'jp'
 	| 'ca'
 	| 'cn'
-	| 'sa';
+	| 'sa'
+	| 'uk'
+	| 'ae'
+	| 'sg';
 
 const REGION_TLD: Record<ZohoInventoryRegion, string> = {
 	us: 'com',
@@ -41,6 +42,9 @@ const REGION_TLD: Record<ZohoInventoryRegion, string> = {
 	ca: 'ca',
 	cn: 'com.cn',
 	sa: 'sa',
+	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 };
 
 /** Canada OAuth uses accounts.zohocloud.ca; API stays on zohoapis.ca. */
@@ -53,6 +57,9 @@ const OAUTH_HOST: Record<ZohoInventoryRegion, string> = {
 	ca: 'accounts.zohocloud.ca',
 	cn: 'accounts.zoho.com.cn',
 	sa: 'accounts.zoho.sa',
+	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 function regionTld(region?: ZohoInventoryRegion): string {
@@ -67,33 +74,108 @@ export function stripTrailingSlashes(str: string): string {
 	return str.slice(0, end);
 }
 
-export function isAllowedZohoApiDomain(apiDomain: string): boolean {
+/**
+ * The data center an `api_domain` from a Zoho token response names. Zoho
+ * sends it as https://www.zohoapis.<tld> or https://api.zoho.<tld>
+ * (also api.zohocloud.ca for Canada). Only those https hosts of a known data
+ * center count; anything else is undefined. The host itself is never called:
+ * calls go to that data center's www.zohoapis.<tld>.
+ */
+export function zohoInventoryRegionFromApiDomain(
+	apiDomain: string,
+): ZohoInventoryRegion | undefined {
+	let host: string;
 	try {
+		const trimmed = apiDomain.trim();
 		const parsed = new URL(
-			apiDomain.includes('://') ? apiDomain : `https://${apiDomain}`,
+			trimmed.includes('://') ? trimmed : `https://${trimmed}`,
 		);
-		return (
-			parsed.protocol === 'https:' && ALLOWED_API_HOST.test(parsed.hostname)
-		);
+		if (parsed.protocol !== 'https:') return undefined;
+		host = parsed.hostname.toLowerCase();
 	} catch {
-		return false;
+		return undefined;
 	}
+	const regions = Object.keys(REGION_TLD) as ZohoInventoryRegion[];
+	return regions.find((region) => {
+		const tld = REGION_TLD[region];
+		return (
+			host === `www.zohoapis.${tld}` ||
+			host === `zohoapis.${tld}` ||
+			host === `api.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' && host === 'api.zohocloud.ca')
+		);
+	});
 }
 
+export function isAllowedZohoApiDomain(apiDomain: string): boolean {
+	return zohoInventoryRegionFromApiDomain(apiDomain) !== undefined;
+}
+
+/** The account-key reader for the `api_domain` Zoho sent with the token. */
+export type ZohoApiDomainKeys = {
+	get_api_domain?: () => Promise<string | null | undefined>;
+};
+
+/**
+ * The `api_domain` stored with the account, or undefined when there is none,
+ * so the `region` option applies. A read that fails throws.
+ */
+export async function storedZohoApiDomain(
+	keys: ZohoApiDomainKeys | undefined,
+): Promise<string | undefined> {
+	// A read that fails throws: falling back would send this call to another
+	// data center than a read that worked elsewhere in the same operation.
+	const value = await keys?.get_api_domain?.();
+	return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+/**
+ * The `api_domain` that picks the data center for a call: the `apiDomain`
+ * option, else the account's stored `api_domain` (not with a `key` option),
+ * each only when it names a known data center. Undefined means "use
+ * `region`" (US by default).
+ */
+export async function resolveZohoInventoryApiDomain(ctx: {
+	options: { apiDomain?: string; key?: string };
+	keys?: ZohoApiDomainKeys;
+}): Promise<string | undefined> {
+	const configured = ctx.options.apiDomain?.trim();
+	if (configured && isAllowedZohoApiDomain(configured)) return configured;
+	// A `key` option is not the account's token, so the data center stored
+	// with the account doesn't apply to it: `region` stays in charge.
+	if (ctx.options.key) return undefined;
+	const stored = await storedZohoApiDomain(ctx.keys);
+	return stored && isAllowedZohoApiDomain(stored) ? stored : undefined;
+}
+
+/**
+ * The data center calls go to: the one `resolveZohoInventoryApiDomain` names,
+ * else `region`, else US (undefined). Token refreshes use it too.
+ */
+export async function resolveZohoInventoryRegion(ctx: {
+	options: { apiDomain?: string; key?: string; region?: ZohoInventoryRegion };
+	keys?: ZohoApiDomainKeys;
+}): Promise<ZohoInventoryRegion | undefined> {
+	const apiDomain = await resolveZohoInventoryApiDomain(ctx);
+	const fromDomain = apiDomain
+		? zohoInventoryRegionFromApiDomain(apiDomain)
+		: undefined;
+	return fromDomain ?? ctx.options.region;
+}
+
+/**
+ * The API base: the data center `apiDomain` names when it names one, else
+ * `region`, else US. Always www.zohoapis.<tld>, whatever host `apiDomain` has.
+ */
 export function zohoInventoryApiBase(
 	region?: ZohoInventoryRegion,
 	apiDomain?: string,
 ): string {
-	const trimmedDomain = apiDomain?.trim();
-	if (trimmedDomain && isAllowedZohoApiDomain(trimmedDomain)) {
-		const parsed = new URL(
-			trimmedDomain.includes('://')
-				? stripTrailingSlashes(trimmedDomain)
-				: `https://${stripTrailingSlashes(trimmedDomain)}`,
-		);
-		return `${parsed.origin}/inventory/v1`;
-	}
-	return `https://www.zohoapis.${regionTld(region)}/inventory/v1`;
+	const fromDomain = apiDomain
+		? zohoInventoryRegionFromApiDomain(apiDomain)
+		: undefined;
+	return `https://www.zohoapis.${regionTld(fromDomain ?? region)}/inventory/v1`;
 }
 
 export function zohoInventoryOAuthAuthUrl(

@@ -1,4 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import type { DigitalOceanAPIError } from './client';
 
 function getStatus(error: Error): number | undefined {
@@ -36,10 +37,12 @@ export const errorHandlers = {
 			const status = getStatus(error);
 			return status !== undefined && status >= 500;
 		},
-		handler: async () => ({
-			maxRetries: 2,
-			retryStrategy: 'exponential_backoff' as const,
-		}),
+		// DigitalOcean may have run a write that ends in a 5xx, and a second try
+		// could create, and bill, the same thing twice.
+		handler: async (error: Error) =>
+			error.cause instanceof ApiError && error.cause.request.method === 'GET'
+				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
+				: { maxRetries: 0 },
 	},
 	DEFAULT: {
 		match: () => true,

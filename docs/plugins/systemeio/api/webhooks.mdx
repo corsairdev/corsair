@@ -1,0 +1,276 @@
+---
+title: "systeme.io API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "systeme.io API reference for Webhooks: 5 `systemeio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [systeme.io API reference](/plugins/systemeio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.webhooks.create({
+	body: {
+		name: 'Autumn',
+		secret: 'replace-with-your-signing-secret',
+		url: 'https://example.org/inbox',
+		subscriptions: [{ event: 'CONTACT_CREATED', schemaVersion: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  secret: string,
+  url: string,
+  subscriptions: (CONTACT_CREATED | CONTACT_TAG_ADDED | CONTACT_TAG_REMOVED | CONTACT_OPT_IN | SALE_NEW | SALE_CANCELED | SUBSCRIPTION_PAYMENT_SUCCESSFUL | SUBSCRIPTION_PAYMENT_FAILED | {
+    event: CONTACT_CREATED | CONTACT_TAG_ADDED | CONTACT_TAG_REMOVED | CONTACT_OPT_IN | SALE_NEW | SALE_CANCELED | SUBSCRIPTION_PAYMENT_SUCCESSFUL | SUBSCRIPTION_PAYMENT_FAILED,
+    schemaVersion: number
+  })[],
+  active?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: number | string | null,
+  event?: string | null,
+  schemaVersion?: number | string | null,
+  disabledAt?: string | null,
+  disabledReason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Remove the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.webhooks.delete({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve the webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.webhooks.get({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: number | string | null,
+  event?: string | null,
+  schemaVersion?: number | string | null,
+  disabledAt?: string | null,
+  disabledReason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhook records.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  subscriptions?: {
+    id?: number | string | null,
+    event?: string | null,
+    schemaVersion?: number | string | null,
+    disabledAt?: string | null,
+    disabledReason?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.webhooks.update({
+	id: '12',
+	body: { name: 'Autumn' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  secret?: string | null,
+  subscriptions?: (CONTACT_CREATED | CONTACT_TAG_ADDED | CONTACT_TAG_REMOVED | CONTACT_OPT_IN | SALE_NEW | SALE_CANCELED | SUBSCRIPTION_PAYMENT_SUCCESSFUL | SUBSCRIPTION_PAYMENT_FAILED | {
+    event: CONTACT_CREATED | CONTACT_TAG_ADDED | CONTACT_TAG_REMOVED | CONTACT_OPT_IN | SALE_NEW | SALE_CANCELED | SUBSCRIPTION_PAYMENT_SUCCESSFUL | SUBSCRIPTION_PAYMENT_FAILED,
+    schemaVersion: number
+  })[],
+  active?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `subscriptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: number | string | null,
+  event?: string | null,
+  schemaVersion?: number | string | null,
+  disabledAt?: string | null,
+  disabledReason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

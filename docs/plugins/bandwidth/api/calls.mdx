@@ -1,0 +1,292 @@
+---
+title: "Bandwidth API: Calls"
+sidebarTitle: "Calls"
+description: "Bandwidth API reference for Calls: 5 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Call a phone number. The phone of a real person rings. When they answer, Bandwidth asks answerUrl on your server for BXML that says what to do. Automated calls need consent in many countries. A call lasts up to 24 hours unless your server ends it, and each minute is charged. Emergency numbers are not taken.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.calls.create({
+	body: {
+		to: '+19195551234',
+		from: '+19195554321',
+		applicationId: 'example-application-id',
+		answerUrl: 'https://example.org/answer',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  from: string,
+  privacy?: boolean | null,
+  displayName?: string | null,
+  uui?: string | null,
+  requestedAttestationLevel?: A | B | C | null,
+  identity?: string | null,
+  applicationId: number | string,
+  answerUrl: string,
+  answerMethod?: GET | POST | null,
+  answerFallbackUrl?: string,
+  answerFallbackMethod?: GET | POST | null,
+  disconnectUrl?: string,
+  disconnectMethod?: GET | POST | null,
+  callTimeout?: number | null,
+  callbackTimeout?: number | null,
+  machineDetection?: {
+    mode?: sync | async,
+    detectionTimeout?: number | null,
+    silenceTimeout?: number | null,
+    speechThreshold?: number | null,
+    speechEndThreshold?: number | null,
+    machineSpeechEndThreshold?: number | null,
+    delayResult?: boolean | null,
+    callbackUrl?: string,
+    callbackMethod?: GET | POST | null,
+    fallbackUrl?: string,
+    fallbackMethod?: GET | POST | null
+  },
+  priority?: number | null,
+  tag?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `callId` | `number \| string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `enqueuedTime` | `string \| null` | No | — |
+| `callUrl` | `string \| null` | No | — |
+| `callTimeout` | `number \| string \| null` | No | — |
+| `callbackTimeout` | `number \| string \| null` | No | — |
+| `tag` | `string \| null` | No | — |
+| `answerMethod` | `string \| null` | No | — |
+| `answerUrl` | `string \| null` | No | — |
+| `answerFallbackMethod` | `string \| null` | No | — |
+| `answerFallbackUrl` | `string \| null` | No | — |
+| `disconnectMethod` | `string \| null` | No | — |
+| `disconnectUrl` | `string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `requestedAttestationLevel` | `string \| null` | No | — |
+| `identity` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Read the state of one call. It can lag a few seconds behind.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.calls.get({ callId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `callId` | `number \| string \| null` | No | — |
+| `parentCallId` | `number \| string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `stirShaken` | `Record<string, string> \| null` | No | — |
+| `requestedAttestationLevel` | `string \| null` | No | — |
+| `identity` | `string \| null` | No | — |
+| `enqueuedTime` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `answerTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `disconnectCause` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `errorId` | `number \| string \| null` | No | — |
+| `lastUpdate` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List calls by number or time. next_page_token leads to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.calls.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | No | Filter results by the `to` field. |
+| `from` | `string` | No | Filter results by the `from` field. |
+| `minStartTime` | `string` | No | Filter results to calls which have a `startTime` after or including `minStartTime` (in ISO8601 format). |
+| `maxStartTime` | `string` | No | Filter results to calls which have a `startTime` before or including `maxStartTime` (in ISO8601 format). |
+| `disconnectCause` | `string` | No | Filter results to calls with specified call Disconnect Cause. |
+| `pageSize` | `number` | No | Specifies the max number of calls that will be returned. The default is 1000. |
+| `page_token` | `string` | No | next_page_token of the page before. Give the same filters again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_page_token` | `string` | No | Pass it as page_token for the next page. Missing on the last one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  applicationId?: number | string | null,
+  accountId?: number | string | null,
+  callId?: number | string | null,
+  parentCallId?: number | string | null,
+  to?: string | null,
+  from?: string | null,
+  direction?: string | null,
+  state?: string | null,
+  stirShaken?: Record<string, string> | null,
+  requestedAttestationLevel?: string | null,
+  identity?: string | null,
+  enqueuedTime?: string | null,
+  startTime?: string | null,
+  answerTime?: string | null,
+  endTime?: string | null,
+  disconnectCause?: string | null,
+  errorMessage?: string | null,
+  errorId?: number | string | null,
+  lastUpdate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runBxml
+
+`calls.runBxml`
+
+Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer or a forward calls another phone. Bandwidth charges for it. Recording a call or streaming it to another address needs the consent of everybody on it in many places.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.calls.runBxml({ callId: 'example-call-id', bxml: '<Bxml><SpeakSentence>One moment, please.</SpeakSentence></Bxml>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `bxml` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`calls.update`
+
+Hang up a call with state completed, or send it to new BXML at redirectUrl. The person on the phone notices it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.calls.update({
+	callId: 'example-call-id',
+	body: { state: 'completed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: active | completed | null,
+  redirectUrl?: string,
+  redirectMethod?: GET | POST | null,
+  redirectFallbackUrl?: string,
+  redirectFallbackMethod?: GET | POST | null,
+  tag?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

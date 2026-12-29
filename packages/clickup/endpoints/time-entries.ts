@@ -37,7 +37,7 @@ export async function range(
 	const { team_id, ...query } = input;
 	const response = await makeClickupRequest<TimeEntriesRangeResponse>(
 		`team/${team_id}/time_entries`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -56,7 +56,7 @@ export async function get(
 ): Promise<TimeEntriesGetResponse> {
 	const response = await makeClickupRequest<TimeEntriesGetResponse>(
 		`team/${input.team_id}/time_entries/${input.timer_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -76,7 +76,7 @@ export async function create(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<TimeEntriesCreateResponse>(
 		`team/${team_id}/time_entries`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -96,7 +96,7 @@ export async function update(
 	const { team_id, timer_id, ...body } = input;
 	const response = await makeClickupRequest<TimeEntriesUpdateResponse>(
 		`team/${team_id}/time_entries/${timer_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -115,7 +115,7 @@ export async function deleteFn(
 ): Promise<TimeEntriesDeleteResponse> {
 	const response = await makeClickupRequest<TimeEntriesDeleteResponse>(
 		`team/${input.team_id}/time_entries/${input.timer_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -134,7 +134,7 @@ export async function running(
 ): Promise<TimeEntriesRunningResponse> {
 	const response = await makeClickupRequest<TimeEntriesRunningResponse>(
 		`team/${input.team_id}/time_entries/current`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -154,7 +154,7 @@ export async function start(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<TimeEntriesStartResponse>(
 		`team/${team_id}/time_entries/start`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -173,7 +173,7 @@ export async function stop(
 ): Promise<TimeEntriesStopResponse> {
 	const response = await makeClickupRequest<TimeEntriesStopResponse>(
 		`team/${input.team_id}/time_entries/stop`,
-		ctx.key,
+		ctx,
 		{ method: 'POST' },
 	);
 
@@ -192,7 +192,7 @@ export async function history(
 ): Promise<TimeEntriesHistoryResponse> {
 	const response = await makeClickupRequest<TimeEntriesHistoryResponse>(
 		`team/${input.team_id}/time_entries/${input.timer_id}/history`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -211,7 +211,7 @@ export async function tagsGetAll(
 ): Promise<TimeEntryTagsGetAllResponse> {
 	const response = await makeClickupRequest<TimeEntryTagsGetAllResponse>(
 		`team/${input.team_id}/time_entries/tags`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -231,7 +231,7 @@ export async function tagsAdd(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<TimeEntryTagsAddResponse>(
 		`team/${team_id}/time_entries/tags`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -251,7 +251,7 @@ export async function tagsRemove(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<TimeEntryTagsRemoveResponse>(
 		`team/${team_id}/time_entries/tags`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', body },
 	);
 
@@ -271,7 +271,7 @@ export async function tagsUpdate(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<TimeEntryTagsUpdateResponse>(
 		`team/${team_id}/time_entries/tags`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 

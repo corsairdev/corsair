@@ -18,7 +18,7 @@ export async function get(
 ): Promise<UsersGetResponse> {
 	const response = await makeClickupRequest<UsersGetResponse>(
 		`team/${input.team_id}/user/${input.user_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -38,7 +38,7 @@ export async function invite(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<UsersInviteResponse>(
 		`team/${team_id}/user`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -58,7 +58,7 @@ export async function update(
 	const { team_id, user_id, ...body } = input;
 	const response = await makeClickupRequest<UsersUpdateResponse>(
 		`team/${team_id}/user/${user_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -77,7 +77,7 @@ export async function remove(
 ): Promise<UsersRemoveResponse> {
 	const response = await makeClickupRequest<UsersRemoveResponse>(
 		`team/${input.team_id}/user/${input.user_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 

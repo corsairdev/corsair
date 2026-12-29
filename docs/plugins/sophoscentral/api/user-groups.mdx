@@ -1,0 +1,117 @@
+---
+title: "Sophos Central API: User Groups"
+sidebarTitle: "User Groups"
+description: "Sophos Central API reference for User Groups: 2 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`userGroups.get`
+
+Get the display metadata for a directory group by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.userGroups.get({ groupId: '01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Group ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  users?: {
+    total?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`userGroups.list`
+
+List directory group metadata with numbered pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.userGroups.list({ page: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to fetch, starting with 1. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+| `pageSize` | `number` | No | Size of the page requested. |
+| `sourceType` | `custom \| activeDirectory \| azureActiveDirectory \| googleDirectory` | No | Source directory type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    users?: {
+      total?: number | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  pages?: {
+    current?: number | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

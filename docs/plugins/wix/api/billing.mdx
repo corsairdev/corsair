@@ -1,0 +1,859 @@
+---
+title: "Wix API: Billing"
+sidebarTitle: "Billing"
+description: "Wix API reference for Billing: 11 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteBillableItems
+
+`billing.bulkDeleteBillableItems`
+
+Tool to bulk delete billable items in Wix. Use when you need to remove multiple billable items at once by providing their IDs. This triggers a Billable Item Deleted event in the Wix system.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.billing.bulkDeleteBillableItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `billableItemIds` | `string[]` | Yes | Billable item GUIDs to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateBillableItems
+
+`billing.bulkUpdateBillableItems`
+
+Tool to bulk update billable items in Wix. Use when you need to modify multiple billable items at once. Each item requires its ID, current revision number, and the fields to update.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.billing.bulkUpdateBillableItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `billableItems` | `object[]` | Yes | Billable items to update |
+| `returnEntity` | `boolean` | No | Return updated billable items in the response |
+
+<AccordionGroup>
+<Accordion title="billableItems full type">
+
+```text
+{
+  billableItem: {
+    name?: string,
+    description?: string,
+    price?: string,
+    taxGroupId?: string,
+    image?: {
+      id?: string,
+      url?: string,
+      altText?: string
+    },
+    extendedFields?: {
+      namespaces?: {
+      }
+    },
+    tags?: {
+      privateTags?: {
+      },
+      tags?: JsonValue
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: string | number | null,
+    taxGroupId?: string | number | null,
+    image?: JsonValue | null,
+    extendedFields?: JsonValue | null,
+    tags?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTaxRegion
+
+`billing.createTaxRegion`
+
+Tool to create a tax region in Wix using the Tax Regions API. Use when you need to define a location-specific tax treatment by country and subdivision with an associated tax calculator.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.billing.createTaxRegion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `taxRegion` | `object` | Yes | A tax region uses a location to define a specific tax treatment |
+
+<AccordionGroup>
+<Accordion title="taxRegion full type">
+
+```text
+{
+  country: string,
+  subdivision?: string,
+  appId: string,
+  taxIncludedInPrice?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxRegion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxRegion full type">
+
+```text
+{
+  id?: string | number | null,
+  country?: string | number | null,
+  subdivision?: string | number | null,
+  appId?: string | number | null,
+  taxIncludedInPrice?: boolean | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteReceiptPreset
+
+`billing.deleteReceiptPreset`
+
+Tool to permanently delete a receipt preset from Wix. Use when you need to remove a receipt preset by its ID. This triggers a Receipt Preset Deleted event in the Wix system.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.billing.deleteReceiptPreset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `receiptPresetId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listDefaultTaxGroups
+
+`billing.listDefaultTaxGroups`
+
+Tool to retrieve the list of default tax groups for a Wix site. Use when you need to fetch the default tax groups that are inherited by apps installed on the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.billing.listDefaultTaxGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxGroups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefaultTaxGroupsByAppIds
+
+`billing.listDefaultTaxGroupsByAppIds`
+
+Tool to retrieve default tax groups for specific Wix apps by their app IDs. Use when you need to fetch predefined tax groups that are automatically assigned to products from specific apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.billing.listDefaultTaxGroupsByAppIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `appIds` | `string[]` | Yes | App GUIDs to retrieve default tax groups for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  taxGroupMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  taxGroup?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listManualTaxMappings
+
+`billing.listManualTaxMappings`
+
+Tool to retrieve up to 1,000 manual tax mappings from Wix. Use when you need to list custom tax rate configurations for specific tax group and region combinations. Results are sorted by createdDate in ascending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.billing.listManualTaxMappings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manualTaxMappings` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manualTaxMappings full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  taxGroupId?: string | number | null,
+  taxRegionId?: string | number | null,
+  taxRate?: string | number | null,
+  description?: string | number | null,
+  taxType?: string | number | null,
+  taxName?: string | number | null,
+  jurisdiction?: string | number | null,
+  jurisdictionType?: string | number | null,
+  exemptRates?: {
+    taxExemptGroupId?: string | number | null,
+    taxRate?: string | number | null
+  }[] | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryManualTaxMappings
+
+`billing.queryManualTaxMappings`
+
+Tool to retrieve a list of up to 100 manual tax mappings with optional paging, filtering, and sorting. Use when you need to query custom tax rate configurations for specific tax group and region combinations from a Wix store.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.billing.queryManualTaxMappings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manualTaxMappings` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="manualTaxMappings full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  taxGroupId?: string | number | null,
+  taxRegionId?: string | number | null,
+  taxRate?: string | number | null,
+  description?: string | number | null,
+  taxType?: string | number | null,
+  taxName?: string | number | null,
+  jurisdiction?: string | number | null,
+  jurisdictionType?: string | number | null,
+  exemptRates?: {
+    taxExemptGroupId?: string | number | null,
+    taxRate?: string | number | null
+  }[] | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryTaxGroups
+
+`billing.queryTaxGroups`
+
+Tool to retrieve a list of up to 100 tax groups with optional paging, filtering, and sorting. Only returns tax groups created by the site, not default tax groups. Use when you need to fetch custom tax group configurations from a Wix site.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.billing.queryTaxGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxGroups` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxGroups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefaultReceiptPreset
+
+`billing.setDefaultReceiptPreset`
+
+Tool to set a receipt preset as the default in Wix. Use when you need to designate a specific receipt preset as the default for receipt generation.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.billing.setDefaultReceiptPreset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `receiptPresetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptPreset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receiptPreset full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  name?: string | number | null,
+  displaySettings?: {
+    businessDisplayOptions?: JsonValue | null,
+    customerDisplayOptions?: JsonValue | null,
+    itemsDisplayOptions?: JsonValue | null,
+    totalsDisplayOptions?: JsonValue | null
+  } | null,
+  customFields?: {
+    headerCustomFields?: JsonValue[] | null,
+    businessCustomFields?: JsonValue[] | null,
+    customerCustomFields?: JsonValue[] | null,
+    footerCustomFields?: JsonValue[] | null
+  } | null,
+  default?: boolean | null,
+  displayValues?: {
+    titleOverride?: string | number | null
+  } | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReceiptPreset
+
+`billing.updateReceiptPreset`
+
+Tool to update a receipt preset in Wix. Use when you need to modify receipt preset settings including name, custom fields, display settings, or extended fields. Requires the current revision number to prevent conflicting changes. Triggers a Receipt Preset Updated event.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.billing.updateReceiptPreset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `receiptPreset` | `object` | Yes | A Receipt preset is a set of customizable receipt configurations that control the information, design, and branding of receipts to align with a site's |
+
+<AccordionGroup>
+<Accordion title="receiptPreset full type">
+
+```text
+{
+  id: string,
+  revision: string,
+  name?: string,
+  displaySettings?: {
+    businessDisplayOptions?: {
+      showBusinessEmail?: boolean,
+      showBusinessPhoneNumber?: boolean,
+      showBusinessAddress?: boolean
+    },
+    customerDisplayOptions?: {
+      showCustomerEmail?: boolean,
+      showCustomerPhoneNumber?: boolean,
+      showCustomerShippingAddress?: boolean,
+      showCustomerBillingAddress?: boolean,
+      showCustomerVatId?: boolean,
+      showCustomerCompanyName?: boolean
+    },
+    itemsDisplayOptions?: {
+      showItemsDescription?: boolean,
+      showTax?: boolean
+    },
+    totalsDisplayOptions?: {
+      showTaxBreakdown?: boolean,
+      showItemSubtotalPerTaxBreakdown?: boolean
+    }
+  },
+  customFields?: {
+    headerCustomFields?: {
+      title?: string,
+      value?: string
+    }[],
+    businessCustomFields?: JsonValue[],
+    customerCustomFields?: JsonValue[],
+    footerCustomFields?: {
+      title?: string,
+      value?: string
+    }[]
+  },
+  displayValues?: {
+    titleOverride?: string
+  },
+  extendedFields?: {
+    namespaces?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiptPreset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receiptPreset full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  name?: string | number | null,
+  displaySettings?: {
+    businessDisplayOptions?: JsonValue | null,
+    customerDisplayOptions?: JsonValue | null,
+    itemsDisplayOptions?: JsonValue | null,
+    totalsDisplayOptions?: JsonValue | null
+  } | null,
+  customFields?: {
+    headerCustomFields?: JsonValue[] | null,
+    businessCustomFields?: JsonValue[] | null,
+    customerCustomFields?: JsonValue[] | null,
+    footerCustomFields?: JsonValue[] | null
+  } | null,
+  default?: boolean | null,
+  displayValues?: {
+    titleOverride?: string | number | null
+  } | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,251 @@
+---
+title: "Resend API: Suppressions"
+sidebarTitle: "Suppressions"
+description: "Resend API reference for Suppressions: 6 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`suppressions.add`
+
+Stop all email from this account to an address.
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.suppressions.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to suppress. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | Unique identifier for the created suppression. |
+
+
+
+---
+
+## batchAdd
+
+`suppressions.batchAdd`
+
+Add up to 100 suppressions at once
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.suppressions.batchAdd({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | Email addresses to suppress. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array containing the created suppressions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## batchRemove
+
+`suppressions.batchRemove`
+
+Allow email again to up to 100 suppressed addresses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.suppressions.batchRemove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | No | Email addresses to remove from the suppression list. |
+| `ids` | `string[]` | No | Suppression IDs to remove from the suppression list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array containing the removed suppressions. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    object?: string | null,
+    id?: string | null,
+    deleted?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`suppressions.get`
+
+Retrieve a single suppression by ID or email
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.suppressions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression` | `string` | Yes | The Suppression ID or email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | Unique identifier for the suppression. |
+| `email` | `string \| null` | No | Email address that is suppressed. |
+| `origin` | `bounce \| complaint \| manual \| string \| null` | No | Origin of the suppression. |
+| `source_id` | `string \| null \| null` | No | Identifier of the event that caused the suppression, such as the email that bounced or complained. |
+| `created_at` | `string \| null` | No | Timestamp indicating when the suppression was created. |
+
+
+
+---
+
+## list
+
+`suppressions.list`
+
+Retrieve a list of suppressions
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.suppressions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `bounce \| complaint \| manual` | No | Filter suppressions by origin. |
+| `limit` | `number` | No | Number of items to return. |
+| `after` | `string` | No | Return items after this cursor. |
+| `before` | `string` | No | Return items before this cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing suppression information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    email?: string | null,
+    origin?: bounce | complaint | manual | string | null,
+    source_id?: string | null | null,
+    created_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`suppressions.remove`
+
+Allow email to a suppressed address again (by id or email).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.suppressions.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suppression` | `string` | Yes | The Suppression ID or email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `id` | `string \| null` | No | Unique identifier for the removed suppression. |
+| `deleted` | `boolean \| null` | No | Indicates whether the suppression was successfully deleted. |
+
+
+
+---
+

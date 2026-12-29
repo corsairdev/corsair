@@ -1,0 +1,315 @@
+---
+title: "Hostinger API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Hostinger API reference for Campaigns: 5 `hostinger.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hostinger API reference](/plugins/hostinger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Create an unsent draft with a verified sender. Check reach.getSenderDomain and choose a template from reach.listTemplates or reach.createTemplate.
+
+**Risk:** `write`
+
+```ts
+await corsair.hostinger.api.campaigns.create({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: { sender_name: 'Marketing Team', sender_email: 'marketing@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sender_name: string,
+  sender_email: string,
+  title?: string,
+  subject?: string,
+  template_uuid?: string | number,
+  metadata?: {
+    preheader?: string,
+    source?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `sender_email` | `string \| null` | No | — |
+| `template_uuid` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `is_all_contacts` | `boolean \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| [] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Check the saved audience, subject and delivery status of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.campaigns.get({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', campaignUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `campaignUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `sender_email` | `string \| null` | No | — |
+| `template_uuid` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `is_smart_send` | `boolean \| null` | No | — |
+| `is_all_contacts` | `boolean \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+| `segment_uuids` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  total_sent?: number | string | null,
+  estimated_total_recipients?: number | string | null,
+  subscribers_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns by status or type.
+
+**Risk:** `read`
+
+```ts
+await corsair.hostinger.api.campaigns.list({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', page: 1, per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `status` | `draft \| scheduled \| sending \| publish \| failed` | No | — |
+| `type` | `campaign \| automation \| double_opt_in` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  title?: string | null,
+  subject?: string | null,
+  sender_name?: string | null,
+  sender_email?: string | null,
+  template_uuid?: string | number | null,
+  status?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sent_at?: string | null,
+  scheduled_at?: string | null,
+  statistics?: {
+    total_sent?: JsonValue | null,
+    open_rate?: JsonValue | null,
+    click_rate?: JsonValue | null,
+    click_to_open_rate?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Irreversibly email the stored audience. Check the subject, verified sender, template and recipients first. Success means queued. Poll campaigns.get for publish or failed before considering a retry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.campaigns.send({ profileUuid: '01234567-89ab-4cde-8123-456789abcdef', campaignUuid: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `campaignUuid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Edit a draft, scheduled or failed campaign. Editing a failed campaign returns it to draft. Supply all_contacts with either segment list. Segment lists replace the current audience. Omit all audience fields to preserve it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hostinger.api.campaigns.update({
+	profileUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	campaignUuid: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		subject: 'News',
+		template_uuid: '01234567-89ab-4cde-8123-456789abcdef',
+		segment_uuids: ['01234567-89ab-4cde-8123-456789abcdef'],
+		all_contacts: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileUuid` | `string \| number` | Yes | — |
+| `campaignUuid` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  subject?: string,
+  sender_name?: string,
+  sender_email?: string,
+  template_uuid?: string | number,
+  all_contacts?: boolean,
+  segment_uuids?: string[],
+  excluded_segment_uuids?: string[],
+  metadata?: {
+    preheader?: string,
+    source?: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `sender_email` | `string \| null` | No | — |
+| `template_uuid` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `is_all_contacts` | `boolean \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| [] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

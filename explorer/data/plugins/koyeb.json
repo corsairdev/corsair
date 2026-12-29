@@ -1,0 +1,4576 @@
+{
+  "id": "koyeb",
+  "displayName": "Koyeb",
+  "description": "Manage Koyeb apps, services, deployments, domains, projects, instances and persistent volumes.",
+  "npmPackageName": "@corsair-dev/koyeb",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 121,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Koyeb API token",
+        "placeholder": "Create an API token in the Koyeb control panel under account settings"
+      }
+    },
+    "check": {
+      "op": "apps.list",
+      "args": {
+        "limit": "1",
+        "offset": "0"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "koyeb.api.account.getCurrentOrganization",
+      "shortPath": "account.getCurrentOrganization",
+      "description": "Get Current Organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.account.getCurrentUser",
+      "shortPath": "account.getCurrentUser",
+      "description": "Get Current User.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, avatar_url?: string | null, two_factor_authentication?: boolean | null, last_login?: string | null, last_login_ip?: string | null, updated_at?: string | null, created_at?: string | null, newsletter_subscribed?: boolean | null, github_id?: string | number | null, github_user?: string | null, flags?: string[] | null, name?: string | null, email_validated?: boolean | null, trialed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.account.getSettings",
+      "shortPath": "account.getSettings",
+      "description": "Get User Settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, failed_deployment_email_notification?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.account.listActivities",
+      "shortPath": "account.listActivities",
+      "description": "Get Account Activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activities",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.account.listUserOrganizations",
+      "shortPath": "account.listUserOrganizations",
+      "description": "List all organizations that the current user is a member of.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(WARNING | LOCKED | ACTIVE | DEACTIVATING | DEACTIVATED | DELETING | DELETED)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizations",
+            "optional": true,
+            "type": "{ id?: string | number | null, state?: string | null, name?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.account.updateProfile",
+      "shortPath": "account.updateProfile",
+      "description": "Update User V2.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string | number, email?: string, current_password?: string, password?: string, newsletter_subscribed?: boolean, name?: string }"
+          },
+          {
+            "key": "update_mask",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, avatar_url?: string | null, two_factor_authentication?: boolean | null, last_login?: string | null, last_login_ip?: string | null, updated_at?: string | null, created_at?: string | null, newsletter_subscribed?: boolean | null, github_id?: string | number | null, github_user?: string | null, flags?: string[] | null, name?: string | null, email_validated?: boolean | null, trialed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.account.updateSettings",
+      "shortPath": "account.updateSettings",
+      "description": "Enable or disable email notifications for failed deployments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ failed_deployment_email_notification?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, failed_deployment_email_notification?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "List Activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activities",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.appEvents.list",
+      "shortPath": "appEvents.list",
+      "description": "List App events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.apps.create",
+      "shortPath": "apps.create",
+      "description": "Create a named app.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, organization_id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, status?: string | null, messages?: string[] | null, version?: string | null, domains?: JsonValue[] | null, life_cycle?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.apps.createWithLifecycle",
+      "shortPath": "apps.createWithLifecycle",
+      "description": "Configure automatic deletion when the app becomes empty.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, life_cycle?: { delete_when_empty?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, organization_id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, status?: string | null, messages?: string[] | null, version?: string | null, domains?: JsonValue[] | null, life_cycle?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.apps.delete",
+      "shortPath": "apps.delete",
+      "description": "App deletion is allowed for all status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.apps.get",
+      "shortPath": "apps.get",
+      "description": "Get App.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, organization_id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, status?: string | null, messages?: string[] | null, version?: string | null, domains?: JsonValue[] | null, life_cycle?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.apps.list",
+      "shortPath": "apps.list",
+      "description": "List App.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "apps",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.apps.pause",
+      "shortPath": "apps.pause",
+      "description": "Pause App.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.apps.resume",
+      "shortPath": "apps.resume",
+      "description": "Resume App.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.apps.update",
+      "shortPath": "apps.update",
+      "description": "Change an app name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, organization_id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, status?: string | null, messages?: string[] | null, version?: string | null, domains?: JsonValue[] | null, life_cycle?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.apps.updateLifecycle",
+      "shortPath": "apps.updateLifecycle",
+      "description": "Configure automatic deletion when the app becomes empty.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, life_cycle?: { delete_when_empty?: boolean } }"
+          },
+          {
+            "key": "update_mask",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, organization_id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, status?: string | null, messages?: string[] | null, version?: string | null, domains?: JsonValue[] | null, life_cycle?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.billing.checkUnpaidInvoices",
+      "shortPath": "billing.checkUnpaidInvoices",
+      "description": "WARNING: Please don't use the following method.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_unpaid_invoices",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.billing.getNextInvoice",
+      "shortPath": "billing.getNextInvoice",
+      "description": "WARNING: Please don't use the following method.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stripe_invoice",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "discounts",
+            "optional": true,
+            "type": "{ type?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.catalog.getInstance",
+      "shortPath": "catalog.getInstance",
+      "description": "Get Instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance",
+            "optional": true,
+            "type": "{ id?: string | number | null, description?: string | null, vcpu?: number | string | null, memory?: string | null, disk?: string | null, price_per_second?: string | null, price_hourly?: string | null, price_monthly?: string | null, regions?: string[] | null, status?: string | null, require_plan?: string[] | null, vcpu_shares?: number | string | null, display_name?: string | null, aliases?: string[] | null, type?: string | null, gpu?: { name?: string | null } | null, service_types?: string[] | null, volumes_enabled?: boolean | null, light_sleep_enabled?: boolean | null, container_runtimes?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.catalog.getRegion",
+      "shortPath": "catalog.getRegion",
+      "description": "Get Region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, coordinates?: string[] | null, status?: string | null, instances?: string[] | null, datacenters?: string[] | null, volumes_enabled?: boolean | null, scope?: string | null, container_runtimes?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.catalog.listDatacenters",
+      "shortPath": "catalog.listDatacenters",
+      "description": "List datacenters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datacenters",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.catalog.listInstances",
+      "shortPath": "catalog.listInstances",
+      "description": "List Instances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instances",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.catalog.listRegions",
+      "shortPath": "catalog.listRegions",
+      "description": "List Region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.catalog.listUsage",
+      "shortPath": "catalog.listUsage",
+      "description": "List Usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ instances?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.coupons.check",
+      "shortPath": "coupons.check",
+      "description": "This API allows to check if a given coupon is valid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "percent_off",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "amount_off",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.coupons.redeem",
+      "shortPath": "coupons.redeem",
+      "description": "This API allows to redeem a coupon.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.deploymentEvents.list",
+      "shortPath": "deploymentEvents.list",
+      "description": "List Deployment events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.deployments.cancel",
+      "shortPath": "deployments.cancel",
+      "description": "Cancel Deployment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.deployments.get",
+      "shortPath": "deployments.get",
+      "description": "Read the deployment definition including environment names and secret references. Hidden values must stay marked when editing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, allocated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, terminated_at?: string | null, organization_id?: string | number | null, project_id?: string | number | null, app_id?: string | number | null, service_id?: string | number | null, parent_id?: string | number | null, child_id?: string | number | null, status?: string | null, metadata?: {} | null, definition?: { name?: string | null, type?: string | null } | null, messages?: string[] | null, provisioning_info?: {} | null, database_info?: {} | null, skip_build?: boolean | null, role?: string | null, version?: string | null, deployment_group?: string | null, instance_snapshot_id?: string | number | null, created_by?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.deployments.getScaling",
+      "shortPath": "deployments.getScaling",
+      "description": "Get Deployment Scaling.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "replica_index",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replicas",
+            "optional": true,
+            "type": "{ region?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.deployments.list",
+      "shortPath": "deployments.list",
+      "description": "List Deployments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(PENDING | PROVISIONING | SCHEDULED | CANCELING | CANCELED | ALLOCATING | STARTING | HEALTHY | DEGRADED | UNHEALTHY | STOPPING | STOPPED | ERRORING | ERROR | STASHED | SLEEPING)[]"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployments",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.domains.create",
+      "shortPath": "domains.create",
+      "description": "Create Domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, type?: AUTOASSIGNED | CUSTOM, app_id?: string | number, cloudflare?: Record<string, JsonValue>, koyeb?: { request_timeout_seconds?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ id?: string | number | null, organization_id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, status?: string | null, type?: string | null, app_id?: string | number | null, deployment_group?: string | null, verified_at?: string | null, intended_cname?: string | null, messages?: string[] | null, version?: string | null, cloudflare?: Record<string, JsonValue> | null, koyeb?: {} | null, project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.domains.delete",
+      "shortPath": "domains.delete",
+      "description": "Delete Domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.domains.get",
+      "shortPath": "domains.get",
+      "description": "Get Domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ id?: string | number | null, organization_id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, status?: string | null, type?: string | null, app_id?: string | number | null, deployment_group?: string | null, verified_at?: string | null, intended_cname?: string | null, messages?: string[] | null, version?: string | null, cloudflare?: Record<string, JsonValue> | null, koyeb?: {} | null, project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List Domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "(AUTOASSIGNED | CUSTOM)[]"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(PENDING | ACTIVE | ERROR | DELETING | DELETED)[]"
+          },
+          {
+            "key": "app_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, status?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.domains.update",
+      "shortPath": "domains.update",
+      "description": "Update Domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ app_id?: string | number, subdomain?: string }"
+          },
+          {
+            "key": "update_mask",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "{ id?: string | number | null, organization_id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, status?: string | null, type?: string | null, app_id?: string | number | null, deployment_group?: string | null, verified_at?: string | null, intended_cname?: string | null, messages?: string[] | null, version?: string | null, cloudflare?: Record<string, JsonValue> | null, koyeb?: {} | null, project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instanceEvents.list",
+      "shortPath": "instanceEvents.list",
+      "description": "List Instance events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instances.get",
+      "shortPath": "instances.get",
+      "description": "Get Instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, organization_id?: string | number | null, app_id?: string | number | null, service_id?: string | number | null, regional_deployment_id?: string | number | null, allocation_id?: string | number | null, type?: string | null, replica_index?: number | string | null, region?: string | null, datacenter?: string | null, hypervisor?: string | null, status?: string | null, messages?: string[] | null, started_at?: string | null, succeeded_at?: string | null, terminated_at?: string | null, xyz_deployment_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instances.list",
+      "shortPath": "instances.list",
+      "description": "List Instances.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "regional_deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "allocation_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "replica_index",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(ALLOCATING | STARTING | HEALTHY | UNHEALTHY | STOPPING | STOPPED | ERROR | SLEEPING)[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instances",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, type?: string | null, region?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instanceSnapshotEvents.list",
+      "shortPath": "instanceSnapshotEvents.list",
+      "description": "List Instance Snapshot Events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_snapshot_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instanceSnapshots.create",
+      "shortPath": "instanceSnapshots.create",
+      "description": "Create Instance Snapshot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ instance_id?: string | number, name?: string, type?: INSTANCE_SNAPSHOT_TYPE_INVALID | INSTANCE_SNAPSHOT_TYPE_FILESYSTEM | INSTANCE_SNAPSHOT_TYPE_FULL }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, available_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, project_id?: string | number | null, service_id?: string | number | null, deployment_id?: string | number | null, regional_deployment_id?: string | number | null, instance_id?: string | number | null, status?: string | null, type?: string | null, version?: string | null, messages?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instanceSnapshots.delete",
+      "shortPath": "instanceSnapshots.delete",
+      "description": "Delete Instance Snapshot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, available_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, project_id?: string | number | null, service_id?: string | number | null, deployment_id?: string | number | null, regional_deployment_id?: string | number | null, instance_id?: string | number | null, status?: string | null, type?: string | null, version?: string | null, messages?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instanceSnapshots.get",
+      "shortPath": "instanceSnapshots.get",
+      "description": "Get Instance Snapshot.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, available_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, project_id?: string | number | null, service_id?: string | number | null, deployment_id?: string | number | null, regional_deployment_id?: string | number | null, instance_id?: string | number | null, status?: string | null, type?: string | null, version?: string | null, messages?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.instanceSnapshots.list",
+      "shortPath": "instanceSnapshots.list",
+      "description": "List Instance Snapshots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(INSTANCE_SNAPSHOT_STATUS_INVALID | INSTANCE_SNAPSHOT_STATUS_CREATING | INSTANCE_SNAPSHOT_STATUS_AVAILABLE | INSTANCE_SNAPSHOT_STATUS_ERROR | INSTANCE_SNAPSHOT_STATUS_DELETING | INSTANCE_SNAPSHOT_STATUS_DELETED)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "INSTANCE_SNAPSHOT_TYPE_INVALID | INSTANCE_SNAPSHOT_TYPE_FILESYSTEM | INSTANCE_SNAPSHOT_TYPE_FULL"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instance_snapshots",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, status?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.logs.query",
+      "shortPath": "logs.query",
+      "description": "Read build or runtime logs for an app, service, deployment or instance. Pass pagination.next_start and next_end back as start and end.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "regional_deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "instance_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "streams",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "regex",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ msg?: string | null, created_at?: string | null, labels?: Record<string, string> | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ has_more?: boolean | null, next_start?: string | null, next_end?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.metrics.get",
+      "shortPath": "metrics.get",
+      "description": "Query metrics by service or instance ID, metric name and time window.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "instance_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "step",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metrics",
+            "optional": false,
+            "type": "{ labels?: Record<string, string>, samples?: { timestamp: string, value: number | string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "List Notifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unseen",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_read",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_seen",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "unread",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unseen",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizationInvitations.create",
+      "shortPath": "organizationInvitations.create",
+      "description": "Create Organization Invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, role?: string | null, status?: string | null, expires_at?: string | null, organization_id?: string | number | null, organization?: { id?: string | number | null, name?: string | null, status?: string | null } | null, invitee_id?: string | number | null, invitee?: { id?: string | number | null, name?: string | null } | null, inviter_id?: string | number | null, inviter?: { id?: string | number | null, name?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizationInvitations.delete",
+      "shortPath": "organizationInvitations.delete",
+      "description": "Delete Organization Invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.organizationInvitations.get",
+      "shortPath": "organizationInvitations.get",
+      "description": "Get Organization Invitation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, role?: string | null, status?: string | null, expires_at?: string | null, organization_id?: string | number | null, organization?: { id?: string | number | null, name?: string | null, status?: string | null } | null, invitee_id?: string | number | null, invitee?: { id?: string | number | null, name?: string | null } | null, inviter_id?: string | number | null, inviter?: { id?: string | number | null, name?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizationInvitations.list",
+      "shortPath": "organizationInvitations.list",
+      "description": "List Organization Invitations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(INVALID | PENDING | ACCEPTED | REFUSED | EXPIRED)[]"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitations",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizationInvitations.resend",
+      "shortPath": "organizationInvitations.resend",
+      "description": "Resend Organization Invitation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitation",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, role?: string | null, status?: string | null, expires_at?: string | null, organization_id?: string | number | null, organization?: { id?: string | number | null, name?: string | null, status?: string | null } | null, invitee_id?: string | number | null, invitee?: { id?: string | number | null, name?: string | null } | null, inviter_id?: string | number | null, inviter?: { id?: string | number | null, name?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizationMembers.list",
+      "shortPath": "organizationMembers.list",
+      "description": "List organization members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "organization_statuses",
+            "optional": true,
+            "type": "(WARNING | LOCKED | ACTIVE | DEACTIVATING | DEACTIVATED | DELETING | DELETED)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizationMembers.remove",
+      "shortPath": "organizationMembers.remove",
+      "description": "Remove an organization member.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": true,
+            "type": "{ id?: string | number | null, organization_id?: string | number | null, user_id?: string | number | null, external_id?: string | number | null, joined_at?: string | null, role?: string | null, status?: string | null, user?: { id?: string | number | null, name?: string | null } | null, organization?: { id?: string | number | null, name?: string | null, status?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.changePlan",
+      "shortPath": "organizations.changePlan",
+      "description": "Update Organization plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ plan?: hobby | starter | startup | business | enterprise | internal | hobby23 | no_plan | pro | scale | partner_csp | partner_csp_unit, coupon_code?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "Create Organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.createBudget",
+      "shortPath": "organizations.createBudget",
+      "description": "Create Budget.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ amount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "{ amount?: string | null, thresholds?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.deactivate",
+      "shortPath": "organizations.deactivate",
+      "description": "Deactivate an Organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ skip_confirmation?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.delete",
+      "shortPath": "organizations.delete",
+      "description": "Delete an Organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.deleteBudget",
+      "shortPath": "organizations.deleteBudget",
+      "description": "Delete Budget.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get Organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.getBudget",
+      "shortPath": "organizations.getBudget",
+      "description": "Get Budget.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "{ amount?: string | null, thresholds?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.getQuotas",
+      "shortPath": "organizations.getQuotas",
+      "description": "Get Quotas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quotas",
+            "optional": true,
+            "type": "{ apps?: string | null, services?: string | null, domains?: string | null, service_provisioning_concurrency?: string | null, memory_mb?: string | null, instance_types?: string[] | null, regions?: string[] | null, max_organization_members?: string | null, max_instances_by_type?: Record<string, JsonValue> | null, persistent_volumes_by_region?: Record<string, JsonValue> | null, custom_domains?: string | null, domains_load_balancer?: {} | null, metrics_retention?: number | string | null, logs_retention?: number | string | null, access_reserved_subdomains?: string[] | null, proxy_ports?: number | string | null, scale_to_zero?: {} | null, archives?: string | null, archive_max_size_mb?: string | null, lifecycle?: {} | null, max_projects?: string | null, instance_snapshots?: {} | null, persistent_volumes_disabled?: boolean | null, max_instances_per_service?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.getSummary",
+      "shortPath": "organizations.getSummary",
+      "description": "Get organization usage summary.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ organization_id?: string | number | null, instances?: {} | null, apps?: {} | null, services?: Record<string, JsonValue> | null, domains?: {} | null, secrets?: {} | null, neon_postgres?: {} | null, members?: {} | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.reactivate",
+      "shortPath": "organizations.reactivate",
+      "description": "Reactivate an Organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.rename",
+      "shortPath": "organizations.rename",
+      "description": "Update Organization Name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.setDefaultProject",
+      "shortPath": "organizations.setDefaultProject",
+      "description": "Set the default project for the organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ default_project_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.update",
+      "shortPath": "organizations.update",
+      "description": "Edit organization address and contact details.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, address1?: string, address2?: string, city?: string, postal_code?: string, state?: string, country?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.updateAdministration",
+      "shortPath": "organizations.updateAdministration",
+      "description": "Change organization membership policy, billing, plan or activation settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id?: string | number, external_id?: string | number, provisioning?: boolean, address1?: string, address2?: string, city?: string, postal_code?: string, state?: string, country?: string, company?: boolean, vat_number?: string, billing_name?: string, billing_email?: string, name?: string, plan?: hobby | starter | startup | business | enterprise | internal | hobby23 | no_plan | pro | scale | partner_csp | partner_csp_unit, plan_updated_at?: string, has_payment_method?: boolean, subscription_id?: string | number, current_subscription_id?: string | number, latest_subscription_id?: string | number, signup_qualification?: Record<string, JsonValue>, status?: WARNING | LOCKED | ACTIVE | DEACTIVATING | DEACTIVATED | DELETING | DELETED, status_message?: NEW | EMAIL_NOT_VALIDATED | BILLING_INFO_MISSING | LOCKED | PAYMENT_FAILURE | VALID | PENDING_VERIFICATION | VERIFICATION_FAILED | REVIEWING_ACCOUNT | PLAN_UPGRADE_REQUIRED, deactivation_reason?: INVALID | REQUESTED_BY_OWNER | SUBSCRIPTION_TERMINATION | LOCKED_BY_ADMIN | VERIFICATION_FAILED | TRIAL_DID_NOT_CONVERT, verified?: boolean, qualifies_for_hobby23?: boolean, reprocess_after?: string, trialing?: boolean, trial_starts_at?: string, trial_ends_at?: string, email_domain_allowlist?: string[], default_project_id?: string | number }"
+          },
+          {
+            "key": "update_mask",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string | number | null, external_id?: string | number | null, provisioning?: boolean | null, address1?: string | null, address2?: string | null, city?: string | null, postal_code?: string | null, state?: string | null, country?: string | null, company?: boolean | null, vat_number?: string | null, billing_name?: string | null, billing_email?: string | null, name?: string | null, plan?: string | null, plan_updated_at?: string | null, has_payment_method?: boolean | null, subscription_id?: string | number | null, current_subscription_id?: string | number | null, latest_subscription_id?: string | number | null, signup_qualification?: Record<string, JsonValue> | null, status?: string | null, status_message?: string | null, deactivation_reason?: string | null, verified?: boolean | null, qualifies_for_hobby23?: boolean | null, reprocess_after?: string | null, trialing?: boolean | null, trial_starts_at?: string | null, trial_ends_at?: string | null, email_domain_allowlist?: string[] | null, default_project_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.organizations.updateBudget",
+      "shortPath": "organizations.updateBudget",
+      "description": "Update Budget.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ amount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "budget",
+            "optional": true,
+            "type": "{ amount?: string | null, thresholds?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, organization_id?: string | number | null, updated_at?: string | null, created_at?: string | null, service_count?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, organization_id?: string | number | null, updated_at?: string | null, created_at?: string | null, service_count?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Update project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, organization_id?: string | number | null, updated_at?: string | null, created_at?: string | null, service_count?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.quotas.getUsage",
+      "shortPath": "quotas.getUsage",
+      "description": "Return the organization's current quota usage alongside the plan's limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ apps_used?: number | string | null, apps_limit?: number | string | null, services_used?: number | string | null, services_limit?: number | string | null, memory_mb_used?: number | string | null, memory_mb_limit?: number | string | null, custom_domains_used?: number | string | null, custom_domains_limit?: number | string | null, koyeb_lb_domains_used?: number | string | null, koyeb_lb_domains_limit?: number | string | null, proxy_ports_used?: number | string | null, proxy_ports_limit?: number | string | null, instances_by_type?: JsonValue[] | null, persistent_volumes_by_region?: JsonValue[] | null, instance_snapshots_by_type?: JsonValue[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.quotas.getWorkspaceLimits",
+      "shortPath": "quotas.getWorkspaceLimits",
+      "description": "Get Organization Workspace Quotas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quotas",
+            "optional": true,
+            "type": "{ apps?: string | null, services?: string | null, domains?: string | null, service_provisioning_concurrency?: string | null, memory_mb?: string | null, instance_types?: string[] | null, regions?: string[] | null, max_organization_members?: string | null, max_instances_by_type?: Record<string, JsonValue> | null, persistent_volumes_by_region?: Record<string, JsonValue> | null, custom_domains?: string | null, domains_load_balancer?: {} | null, metrics_retention?: number | string | null, logs_retention?: number | string | null, access_reserved_subdomains?: string[] | null, proxy_ports?: number | string | null, scale_to_zero?: {} | null, archives?: string | null, archive_max_size_mb?: string | null, lifecycle?: {} | null, max_projects?: string | null, instance_snapshots?: {} | null, persistent_volumes_disabled?: boolean | null, max_instances_per_service?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.regionalDeploymentEvents.list",
+      "shortPath": "regionalDeploymentEvents.list",
+      "description": "List Regional Deployment events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regional_deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.regionalDeployments.get",
+      "shortPath": "regionalDeployments.get",
+      "description": "Experimental: use at your own risk.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regional_deployment",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, scheduled_at?: string | null, allocated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, terminated_at?: string | null, organization_id?: string | number | null, app_id?: string | number | null, service_id?: string | number | null, region?: string | null, parent_id?: string | number | null, child_id?: string | number | null, status?: string | null, messages?: string[] | null, definition?: { name?: string | null, type?: string | null, region?: string | null } | null, datacenters?: string[] | null, metadata?: {} | null, provisioning_info?: {} | null, role?: string | null, instance_snapshot_id?: string | number | null, version?: string | null, deployment_group?: string | null, deployment_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.regionalDeployments.list",
+      "shortPath": "regionalDeployments.list",
+      "description": "Experimental: use at your own risk.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regional_deployments",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, region?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.search.query",
+      "shortPath": "search.query",
+      "description": "Search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizations",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "apps",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "services",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "global_deployments",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          },
+          {
+            "key": "regional_deployments",
+            "optional": true,
+            "type": "{ id?: string | number | null, region?: string | null }[] | null"
+          },
+          {
+            "key": "instances",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.secrets.create",
+      "shortPath": "secrets.create",
+      "description": "Create a simple secret for service environment references.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: SIMPLE, value: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | null, type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.secrets.list",
+      "shortPath": "secrets.list",
+      "description": "List secret IDs and names for environment references. Credential values are never returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secrets",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | null, type?: string | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.secrets.update",
+      "shortPath": "secrets.update",
+      "description": "Change a secret value without returning it. Redeploy dependent services to use the new value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, value: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | null, type?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.serviceEvents.list",
+      "shortPath": "serviceEvents.list",
+      "description": "List Service events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.servicePools.create",
+      "shortPath": "servicePools.create",
+      "description": "Create a ServicePool.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, size?: number, definition?: { name?: string | null, type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE | null, strategy?: { type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE | null } | null, routes?: { port?: number | null, path?: string | null, security_policies?: { basic_auths?: JsonValue | null, api_keys?: JsonValue | null } | null }[] | null, ports?: { port?: number | null, protocol?: string | null }[] | null, proxy_ports?: { port?: number | null, protocol?: tcp | null }[] | null, env?: { scopes?: string[] | null, key?: string | null, value?: string | null, secret?: string | null }[] | null, regions?: string[] | null, scalings?: { scopes?: string[] | null, min?: number | null, max?: number | null, targets?: JsonValue[] | null }[] | null, instance_types?: { scopes?: string[] | null, type?: string | null }[] | null, health_checks?: { grace_period?: number | null, interval?: number | null, restart_limit?: number | string | null, timeout?: number | null, tcp?: { port?: number | null } | null, http?: { port?: number | null, path?: string | null, method?: string | null, headers?: JsonValue | null } | null, grpc?: { port?: number | null, service?: string | null } | null }[] | null, volumes?: { id?: string | number | null, path?: string | null, replica_index?: number | null, scopes?: string[] | null }[] | null, config_files?: { path?: string | null, permissions?: string | null, content?: string | null }[] | null, skip_cache?: boolean | null, mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED | null, network_policy?: { egress?: { mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL | null, allow_list?: JsonValue[] | null } | null, mesh?: { scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM | null, name?: string | null } | null } | null, kill_timeout_secs?: number | null, container_runtime?: string | null, image_volumes?: { image?: string | null, path?: string | null }[] | null, docker?: { image?: string | null, command?: string | null, args?: string[] | null, image_registry_secret?: string | null, entrypoint?: string[] | null, privileged?: boolean | null } | null, git?: { repository?: string | null, branch?: string | null, tag?: string | null, sha?: string | null, build_command?: string | null, run_command?: string | null, no_deploy_on_push?: boolean | null, workdir?: string | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null, credential_source?: string | null, skip_submodules?: boolean | null } | null, database?: { neon_postgres?: { pg_version?: number | null, region?: string | null, instance_type?: string | null, roles?: JsonValue[] | null, databases?: JsonValue[] | null } | null } | null, archive?: { id?: string | number | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null } | null, model?: { model?: string | null, version?: string | null, flavor?: string | null } | null } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_pool",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, organization_id?: string | number | null, workspace_id?: string | number | null, name?: string | null, size?: number | string | null, ready_count?: number | string | null, definition?: { name?: string | null, type?: string | null } | null, status?: string | null, messages?: string[] | null, generation?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.servicePools.delete",
+      "shortPath": "servicePools.delete",
+      "description": "Delete a ServicePool.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.servicePools.get",
+      "shortPath": "servicePools.get",
+      "description": "Get a ServicePool.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_pool",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, organization_id?: string | number | null, workspace_id?: string | number | null, name?: string | null, size?: number | string | null, ready_count?: number | string | null, definition?: { name?: string | null, type?: string | null } | null, status?: string | null, messages?: string[] | null, generation?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.servicePools.list",
+      "shortPath": "servicePools.list",
+      "description": "List ServicePools.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_pools",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, name?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.servicePools.update",
+      "shortPath": "servicePools.update",
+      "description": "Replace the full pool definition. The SDK restores unambiguous hidden values. Supply all API keys on routes with several keys or when changing the list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ size?: number, definition?: { name?: string | null, type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE | null, strategy?: { type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE | null } | null, routes?: { port?: number | null, path?: string | null, security_policies?: { basic_auths?: JsonValue | null, api_keys?: JsonValue | null } | null }[] | null, ports?: { port?: number | null, protocol?: string | null }[] | null, proxy_ports?: { port?: number | null, protocol?: tcp | null }[] | null, env?: { scopes?: string[] | null, key?: string | null, value?: string | null, secret?: string | null }[] | null, regions?: string[] | null, scalings?: { scopes?: string[] | null, min?: number | null, max?: number | null, targets?: JsonValue[] | null }[] | null, instance_types?: { scopes?: string[] | null, type?: string | null }[] | null, health_checks?: { grace_period?: number | null, interval?: number | null, restart_limit?: number | string | null, timeout?: number | null, tcp?: { port?: number | null } | null, http?: { port?: number | null, path?: string | null, method?: string | null, headers?: JsonValue | null } | null, grpc?: { port?: number | null, service?: string | null } | null }[] | null, volumes?: { id?: string | number | null, path?: string | null, replica_index?: number | null, scopes?: string[] | null }[] | null, config_files?: { path?: string | null, permissions?: string | null, content?: string | null }[] | null, skip_cache?: boolean | null, mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED | null, network_policy?: { egress?: { mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL | null, allow_list?: JsonValue[] | null } | null, mesh?: { scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM | null, name?: string | null } | null } | null, kill_timeout_secs?: number | null, container_runtime?: string | null, image_volumes?: { image?: string | null, path?: string | null }[] | null, docker?: { image?: string | null, command?: string | null, args?: string[] | null, image_registry_secret?: string | null, entrypoint?: string[] | null, privileged?: boolean | null } | null, git?: { repository?: string | null, branch?: string | null, tag?: string | null, sha?: string | null, build_command?: string | null, run_command?: string | null, no_deploy_on_push?: boolean | null, workdir?: string | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null, credential_source?: string | null, skip_submodules?: boolean | null } | null, database?: { neon_postgres?: { pg_version?: number | null, region?: string | null, instance_type?: string | null, roles?: JsonValue[] | null, databases?: JsonValue[] | null } | null } | null, archive?: { id?: string | number | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null } | null, model?: { model?: string | null, version?: string | null, flavor?: string | null } | null } | null }"
+          },
+          {
+            "key": "update_mask",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_pool",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, organization_id?: string | number | null, workspace_id?: string | number | null, name?: string | null, size?: number | string | null, ready_count?: number | string | null, definition?: { name?: string | null, type?: string | null } | null, status?: string | null, messages?: string[] | null, generation?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.create",
+      "shortPath": "services.create",
+      "description": "Provision and deploy a service. Running instances can incur charges. Use provisioning_only_service_account with service_account_id to limit credentials to the init container.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ app_id?: string | number, definition?: { name?: string | null, type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE | null, strategy?: { type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE | null } | null, routes?: { port?: number | null, path?: string | null, security_policies?: { basic_auths?: JsonValue | null, api_keys?: JsonValue | null } | null }[] | null, ports?: { port?: number | null, protocol?: string | null }[] | null, proxy_ports?: { port?: number | null, protocol?: tcp | null }[] | null, env?: { scopes?: string[] | null, key?: string | null, value?: string | null, secret?: string | null }[] | null, regions?: string[] | null, scalings?: { scopes?: string[] | null, min?: number | null, max?: number | null, targets?: JsonValue[] | null }[] | null, instance_types?: { scopes?: string[] | null, type?: string | null }[] | null, health_checks?: { grace_period?: number | null, interval?: number | null, restart_limit?: number | string | null, timeout?: number | null, tcp?: { port?: number | null } | null, http?: { port?: number | null, path?: string | null, method?: string | null, headers?: JsonValue | null } | null, grpc?: { port?: number | null, service?: string | null } | null }[] | null, volumes?: { id?: string | number | null, path?: string | null, replica_index?: number | null, scopes?: string[] | null }[] | null, config_files?: { path?: string | null, permissions?: string | null, content?: string | null }[] | null, skip_cache?: boolean | null, mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED | null, network_policy?: { egress?: { mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL | null, allow_list?: JsonValue[] | null } | null, mesh?: { scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM | null, name?: string | null } | null } | null, kill_timeout_secs?: number | null, container_runtime?: string | null, image_volumes?: { image?: string | null, path?: string | null }[] | null, docker?: { image?: string | null, command?: string | null, args?: string[] | null, image_registry_secret?: string | null, entrypoint?: string[] | null, privileged?: boolean | null } | null, git?: { repository?: string | null, branch?: string | null, tag?: string | null, sha?: string | null, build_command?: string | null, run_command?: string | null, no_deploy_on_push?: boolean | null, workdir?: string | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null, credential_source?: string | null, skip_submodules?: boolean | null } | null, database?: { neon_postgres?: { pg_version?: number | null, region?: string | null, instance_type?: string | null, roles?: JsonValue[] | null, databases?: JsonValue[] | null } | null } | null, archive?: { id?: string | number | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null } | null, model?: { model?: string | null, version?: string | null, flavor?: string | null } | null } | null, life_cycle?: { delete_after_sleep?: number, delete_after_create?: number }, instance_snapshot_id?: string | number, name?: string, provisioning_only_service_account?: boolean, service_account_id?: string | number }"
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, name?: string | null, type?: string | null, organization_id?: string | number | null, project_id?: string | number | null, app_id?: string | number | null, status?: string | null, messages?: string[] | null, version?: string | null, active_deployment_id?: string | number | null, latest_deployment_id?: string | number | null, last_provisioned_deployment_id?: string | number | null, state?: {} | null, life_cycle?: {} | null, service_account_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.delete",
+      "shortPath": "services.delete",
+      "description": "Service deletion is allowed for all status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.services.deleteScaling",
+      "shortPath": "services.deleteScaling",
+      "description": "Delete the manual scaling override and restore the service scaling policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.services.get",
+      "shortPath": "services.get",
+      "description": "Get Service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, name?: string | null, type?: string | null, organization_id?: string | number | null, project_id?: string | number | null, app_id?: string | number | null, status?: string | null, messages?: string[] | null, version?: string | null, active_deployment_id?: string | number | null, latest_deployment_id?: string | number | null, last_provisioned_deployment_id?: string | number | null, state?: {} | null, life_cycle?: {} | null, service_account_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.getScaling",
+      "shortPath": "services.getScaling",
+      "description": "Returns the current scaling configuration for a service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scalings",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.list",
+      "shortPath": "services.list",
+      "description": "List Services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "(INVALID_TYPE | WEB | WORKER | DATABASE | SANDBOX | INFERENCE)[]"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(STARTING | HEALTHY | DEGRADED | UNHEALTHY | DELETING | DELETED | PAUSING | PAUSED | RESUMING)[]"
+          },
+          {
+            "key": "regions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, type?: string | null, created_at?: string | null, status?: string | null, state?: JsonValue | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.pause",
+      "shortPath": "services.pause",
+      "description": "Pause Service.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.services.redeploy",
+      "shortPath": "services.redeploy",
+      "description": "Redeploy the current service. Running instances can incur charges. Check deployments.get for progress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ deployment_group?: string, sha?: string, use_cache?: boolean, skip_build?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deployment",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, allocated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, terminated_at?: string | null, organization_id?: string | number | null, project_id?: string | number | null, app_id?: string | number | null, service_id?: string | number | null, parent_id?: string | number | null, child_id?: string | number | null, status?: string | null, metadata?: {} | null, definition?: { name?: string | null, type?: string | null } | null, messages?: string[] | null, provisioning_info?: {} | null, database_info?: {} | null, skip_build?: boolean | null, role?: string | null, version?: string | null, deployment_group?: string | null, instance_snapshot_id?: string | number | null, created_by?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.resume",
+      "shortPath": "services.resume",
+      "description": "Resume Service.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "skip_build",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "use_cache",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.services.setEnv",
+      "shortPath": "services.setEnv",
+      "description": "Merge variables and redeploy with the latest definition. Omit scopes to keep the existing scopes for a unique key. Specify scopes for repeated keys. Do not run setEnv and setImage concurrently because one edit can overwrite the other.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ env: { key: string, scopes?: string[], value?: string, secret?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": false,
+            "type": "{ id: string | number, status?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.setImage",
+      "shortPath": "services.setImage",
+      "description": "Change the Docker image and redeploy. This resends the latest definition. Do not run setImage and setEnv concurrently because one edit can overwrite the other. Check services.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ image: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": false,
+            "type": "{ id: string | number, status?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.update",
+      "shortPath": "services.update",
+      "description": "Redeploy with the supplied definition. The SDK restores unambiguous hidden values. Supply all API keys on routes with several keys or when changing the list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ definition?: { name?: string | null, type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE | null, strategy?: { type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE | null } | null, routes?: { port?: number | null, path?: string | null, security_policies?: { basic_auths?: JsonValue | null, api_keys?: JsonValue | null } | null }[] | null, ports?: { port?: number | null, protocol?: string | null }[] | null, proxy_ports?: { port?: number | null, protocol?: tcp | null }[] | null, env?: { scopes?: string[] | null, key?: string | null, value?: string | null, secret?: string | null }[] | null, regions?: string[] | null, scalings?: { scopes?: string[] | null, min?: number | null, max?: number | null, targets?: JsonValue[] | null }[] | null, instance_types?: { scopes?: string[] | null, type?: string | null }[] | null, health_checks?: { grace_period?: number | null, interval?: number | null, restart_limit?: number | string | null, timeout?: number | null, tcp?: { port?: number | null } | null, http?: { port?: number | null, path?: string | null, method?: string | null, headers?: JsonValue | null } | null, grpc?: { port?: number | null, service?: string | null } | null }[] | null, volumes?: { id?: string | number | null, path?: string | null, replica_index?: number | null, scopes?: string[] | null }[] | null, config_files?: { path?: string | null, permissions?: string | null, content?: string | null }[] | null, skip_cache?: boolean | null, mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED | null, network_policy?: { egress?: { mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL | null, allow_list?: JsonValue[] | null } | null, mesh?: { scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM | null, name?: string | null } | null } | null, kill_timeout_secs?: number | null, container_runtime?: string | null, image_volumes?: { image?: string | null, path?: string | null }[] | null, docker?: { image?: string | null, command?: string | null, args?: string[] | null, image_registry_secret?: string | null, entrypoint?: string[] | null, privileged?: boolean | null } | null, git?: { repository?: string | null, branch?: string | null, tag?: string | null, sha?: string | null, build_command?: string | null, run_command?: string | null, no_deploy_on_push?: boolean | null, workdir?: string | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null, credential_source?: string | null, skip_submodules?: boolean | null } | null, database?: { neon_postgres?: { pg_version?: number | null, region?: string | null, instance_type?: string | null, roles?: JsonValue[] | null, databases?: JsonValue[] | null } | null } | null, archive?: { id?: string | number | null, buildpack?: { build_command?: string | null, run_command?: string | null, privileged?: boolean | null } | null, docker?: { dockerfile?: string | null, entrypoint?: string[] | null, command?: string | null, args?: string[] | null, target?: string | null, privileged?: boolean | null } | null } | null, model?: { model?: string | null, version?: string | null, flavor?: string | null } | null } | null, metadata?: { trigger?: { type?: UNKNOWN_TYPE | GIT | RESUME | DATABASE_SYNC, actor?: UNKNOWN_ACTOR | USER | SYSTEM, git?: { provider?: UNKNOWN | GITHUB, repository?: string, branch?: string, sha?: string, message?: string, sender_username?: string, sender_avatar_url?: string, sender_profile_url?: string } }, database?: { neon_postgres?: { reset_role_passwords?: string[] } }, git?: { last_provisioned_deployment_id?: string | number, git_env?: { sha?: string, commit_author?: string, commit_message?: string } }, archive?: { last_provisioned_deployment_id?: string | number }, proxy_ports?: { host?: string, public_port?: number, port?: number, protocol?: tcp }[], sandbox?: { public_url?: string, routing_key?: string, internal_url?: string }, docker?: { resolved_digest?: string, resolved_entrypoint?: string[], resolved_cmd?: string[] } }, skip_build?: boolean, save_only?: boolean, life_cycle?: { delete_after_sleep?: number, delete_after_create?: number }, instance_snapshot_id?: string | number }"
+          },
+          {
+            "key": "update_mask",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, started_at?: string | null, succeeded_at?: string | null, paused_at?: string | null, resumed_at?: string | null, terminated_at?: string | null, name?: string | null, type?: string | null, organization_id?: string | number | null, project_id?: string | number | null, app_id?: string | number | null, status?: string | null, messages?: string[] | null, version?: string | null, active_deployment_id?: string | number | null, latest_deployment_id?: string | number | null, last_provisioned_deployment_id?: string | number | null, state?: {} | null, life_cycle?: {} | null, service_account_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.services.updateScaling",
+      "shortPath": "services.updateScaling",
+      "description": "Stores or updates the scaling configuration for a service to use manual scaling.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scalings?: { scopes?: string[], instances?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "koyeb.api.snapshots.create",
+      "shortPath": "snapshots.create",
+      "description": "Create a Snapshot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parent_volume_id?: string | number, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, size?: number | string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, parent_volume_id?: string | number | null, region?: string | null, status?: string | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.snapshots.delete",
+      "shortPath": "snapshots.delete",
+      "description": "Delete a Snapshot.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, size?: number | string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, parent_volume_id?: string | number | null, region?: string | null, status?: string | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.snapshots.get",
+      "shortPath": "snapshots.get",
+      "description": "Get a Snapshot.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, size?: number | string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, parent_volume_id?: string | number | null, region?: string | null, status?: string | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.snapshots.list",
+      "shortPath": "snapshots.list",
+      "description": "List all Snapshots.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(SNAPSHOT_STATUS_INVALID | SNAPSHOT_STATUS_CREATING | SNAPSHOT_STATUS_AVAILABLE | SNAPSHOT_STATUS_MIGRATING | SNAPSHOT_STATUS_DELETING | SNAPSHOT_STATUS_DELETED | SNAPSHOT_STATUS_ERROR)[]"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshots",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, region?: string | null, status?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.snapshots.rename",
+      "shortPath": "snapshots.rename",
+      "description": "Update a Snapshot.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snapshot",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, size?: number | string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, parent_volume_id?: string | number | null, region?: string | null, status?: string | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get Subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": true,
+            "type": "{ id?: string | number | null, created_at?: string | null, updated_at?: string | null, version?: string | null, organization_id?: string | number | null, stripe_subscription_id?: string | number | null, status?: string | null, messages?: string[] | null, has_pending_update?: boolean | null, stripe_pending_invoice_id?: string | number | null, terminate_at?: string | null, canceled_at?: string | null, terminated_at?: string | null, current_period_start?: string | null, current_period_end?: string | null, currency?: string | null, amount_payable?: string | null, amount_paid?: string | null, amount_remaining?: string | null, payment_failure?: {} | null, trialing?: boolean | null, trial_ends_at?: string | null, trial_max_spend?: string | null, current_spend?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.usages.getOrganization",
+      "shortPath": "usages.getOrganization",
+      "description": "Get organization usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ organization_id?: string | number | null, periods?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.usages.getOrganizationDetails",
+      "shortPath": "usages.getOrganizationDetails",
+      "description": "Get organization usage details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starting_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "usage_details",
+            "optional": true,
+            "type": "{ region?: string | null }[] | null"
+          },
+          {
+            "key": "database_details",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "V2 Delete user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, email?: string | null, avatar_url?: string | null, two_factor_authentication?: boolean | null, last_login?: string | null, last_login_ip?: string | null, updated_at?: string | null, created_at?: string | null, newsletter_subscribed?: boolean | null, github_id?: string | number | null, github_user?: string | null, flags?: string[] | null, name?: string | null, email_validated?: boolean | null, trialed?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.views.queryServices",
+      "shortPath": "views.queryServices",
+      "description": "Unstable: this endpoint may change without notice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filters.types",
+            "optional": true,
+            "type": "(INVALID_TYPE | WEB | WORKER | DATABASE | SANDBOX | INFERENCE)[]"
+          },
+          {
+            "key": "filters.statuses",
+            "optional": true,
+            "type": "(STARTING | HEALTHY | DEGRADED | UNHEALTHY | DELETING | DELETED | PAUSING | PAUSED | RESUMING)[]"
+          },
+          {
+            "key": "filters.regions",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filters.app_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filters.active_deployment_states",
+            "optional": true,
+            "type": "(NONE | STARTING | HEALTHY | DEGRADED | UNHEALTHY | STOPPING | PAUSED | SLEEPING)[]"
+          },
+          {
+            "key": "filters.latest_deployment_states",
+            "optional": true,
+            "type": "(NONE | STARTING | STOPPING | FAILED)[]"
+          },
+          {
+            "key": "filters.needs_attention",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sort.field",
+            "optional": true,
+            "type": "CREATED_AT | UPDATED_AT | NAME | APP_NAME | ACTIVE_DEPLOYMENT_STATE | LATEST_DEPLOYMENT_STATE"
+          },
+          {
+            "key": "sort.direction",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "NO_GROUP | APP"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "(TYPE | STATUS | REGION | APP | ACTIVE_DEPLOYMENT_STATE | LATEST_DEPLOYMENT_STATE | NEEDS_ATTENTION)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, type?: string | null, status?: string | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "facets",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.volumeEvents.list",
+      "shortPath": "volumeEvents.list",
+      "description": "List Persistent Volume events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "persistent_volume_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.volumes.create",
+      "shortPath": "volumes.create",
+      "description": "Create a PersistentVolume.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ volume_type?: PERSISTENT_VOLUME_BACKING_STORE_INVALID | PERSISTENT_VOLUME_BACKING_STORE_LOCAL_BLK, name?: string, region?: string, read_only?: boolean, max_size?: number, snapshot_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, snapshot_id?: string | number | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, service_id?: string | number | null, region?: string | null, read_only?: boolean | null, max_size?: number | string | null, cur_size?: number | string | null, status?: string | null, backing_store?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.volumes.delete",
+      "shortPath": "volumes.delete",
+      "description": "Delete a PersistentVolume.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, snapshot_id?: string | number | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, service_id?: string | number | null, region?: string | null, read_only?: boolean | null, max_size?: number | string | null, cur_size?: number | string | null, status?: string | null, backing_store?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.volumes.get",
+      "shortPath": "volumes.get",
+      "description": "Get a PersistentVolume.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, snapshot_id?: string | number | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, service_id?: string | number | null, region?: string | null, read_only?: boolean | null, max_size?: number | string | null, cur_size?: number | string | null, status?: string | null, backing_store?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.volumes.list",
+      "shortPath": "volumes.list",
+      "description": "List all PersistentVolumes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumes",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, region?: string | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "koyeb.api.volumes.update",
+      "shortPath": "volumes.update",
+      "description": "Update a PersistentVolume.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, max_size?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volume",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, snapshot_id?: string | number | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, organization_id?: string | number | null, service_id?: string | number | null, region?: string | null, read_only?: boolean | null, max_size?: number | string | null, cur_size?: number | string | null, status?: string | null, backing_store?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,454 @@
+---
+title: "Metaview API reference"
+sidebarTitle: "API"
+description: "API reference for the Metaview plugin in Corsair: every `metaview.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Application Reviews
+
+### list
+
+`applicationReviews.list`
+
+List Metaview application reviews matching a role.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.applicationReviews.list({ search_term: 'Sample role' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_term` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Conversations
+
+### chart
+
+`conversations.chart`
+
+Retrieve time-series interview metrics from Metaview.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.conversations.chart({
+	chart_inputs: [{
+		metric_id: 'aggregation:question_count',
+		function: 'average',
+		interval: 'week',
+		metric_arguments: { scope: 'internal' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | No | — |
+| `chart_inputs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field_id: string,
+  operation: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="chart_inputs full type">
+
+```text
+{
+  metric_id: string,
+  function: string,
+  interval: string,
+  metric_arguments?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### group
+
+`conversations.group`
+
+Group interview conversations and return aggregate metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.conversations.group({ group_by: 'default:interviewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | No | — |
+| `group_by` | `string` | No | — |
+| `metrics` | `JsonValue[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field_id: string,
+  operation: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### search
+
+`conversations.search`
+
+Find interview conversations and request selected summaries, transcripts or fields. Custom fields can trigger batch evaluation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaview.api.conversations.search({
+	fields: ['default:summary'],
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field_id: string,
+  operation: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Fields
+
+### list
+
+`fields.list`
+
+Find interview fields and aggregation metrics available in Metaview.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.fields.list({ search_term: 'Interview' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_term` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### listValues
+
+`fields.listValues`
+
+Find values available for a Metaview interview field.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.fields.listValues({ field_id: 'default:interviewer', search_term: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string` | Yes | — |
+| `search_term` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Note Templates
+
+### listGroups
+
+`noteTemplates.listGroups`
+
+List Metaview note template groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.noteTemplates.listGroups({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Reports
+
+### create
+
+`reports.create`
+
+Create a shared Metaview report with selected interview fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.metaview.api.reports.create({
+	name: 'Interview overview',
+	field_ids: ['default:summary'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `filters` | `object[]` | No | — |
+| `field_ids` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field_id: string,
+  operation: string,
+  value: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Sourcing
+
+### getMessages
+
+`sourcing.getMessages`
+
+Get the messages and results for a sourcing or research thread.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.sourcing.getMessages({ search_id: 'sample-search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### getSearch
+
+`sourcing.getSearch`
+
+Get the current details and progress of a sourcing search.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.sourcing.getSearch({ search_id: 'sample-search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+### listSearches
+
+`sourcing.listSearches`
+
+List sourcing and market research threads.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.sourcing.listSearches({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## Workspace
+
+### getContext
+
+`workspace.getContext`
+
+Get the connected user’s Metaview workspace and data access.
+
+**Risk:** `read`
+
+```ts
+await corsair.metaview.api.workspace.getContext({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---

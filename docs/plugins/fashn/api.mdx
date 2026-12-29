@@ -1,0 +1,682 @@
+---
+title: "FASHN API reference"
+sidebarTitle: "API"
+description: "API reference for the FASHN plugin in Corsair: every `fashn.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Agent
+
+### get
+
+`agent.get`
+
+Poll a FASHN Agent run without revealing media.
+
+**Risk:** `read`
+
+```ts
+await corsair.fashn.api.agent.get({ id: '3c1f6a52-8e0b-4d7a-9a51-2f4b7c9d0e18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `starting \| in_queue \| processing \| completed \| failed \| canceled \| time_out` | Yes | — |
+| `credits_used` | `number` | No | — |
+| `error` | `object \| string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  name: string
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### images
+
+`agent.images`
+
+Start an experimental Agent run for images. Costs up to 24 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.agent.images({
+	prompt: 'Show this coat against a plain background',
+	images: ['https://example.org/coat.png'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `images` | `string[]` | No | — |
+| `resolution` | `1k \| 2k \| 3k \| 4k` | No | — |
+| `aspect_ratio` | `1:1 \| 2:3 \| 3:2 \| 3:4 \| 4:3 \| 4:5 \| 5:4 \| 9:16 \| 16:9 \| 21:9` | No | — |
+| `return_base64` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### results
+
+`agent.results`
+
+Reveal private media from a completed Agent run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.agent.results({ id: '3c1f6a52-8e0b-4d7a-9a51-2f4b7c9d0e18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `completed` | Yes | — |
+| `predictions` | `object[]` | Yes | — |
+| `credits_used` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="predictions full type">
+
+```text
+{
+  id: string,
+  tool: string,
+  status: completed | failed,
+  results: (string | string)[],
+  credits_used: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### videos
+
+`agent.videos`
+
+Start an experimental Agent run for videos. Costs up to 480 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.agent.videos({
+	prompt: 'Show this coat against a plain background',
+	images: ['https://example.org/coat.png'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `images` | `string[]` | No | — |
+| `duration` | `number` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `aspect_ratio` | `16:9 \| 9:16 \| 4:3 \| 3:4 \| 1:1` | No | — |
+| `audio` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+## Credits
+
+### get
+
+`credits.get`
+
+Check purchased and subscription credit balances.
+
+**Risk:** `read`
+
+```ts
+await corsair.fashn.api.credits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  total: number,
+  subscription: number,
+  on_demand: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Predictions
+
+### animate
+
+`predictions.animate`
+
+Animate a still image. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.animate({ image: 'https://example.org/coat.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | — |
+| `prompt` | `string` | No | — |
+| `negative_prompt` | `string` | No | — |
+| `duration` | `5 \| 10` | No | — |
+| `resolution` | `480p \| 720p \| 1080p` | No | — |
+| `end_image` | `string` | No | — |
+| `seed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### changeBackground
+
+`predictions.changeBackground`
+
+Replace the background from a prompt. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.changeBackground({ image: 'https://example.org/coat.png', prompt: 'A neutral studio setting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `seed` | `number` | No | — |
+| `resolution` | `1k \| 2k \| 4k` | No | — |
+| `num_images` | `number` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### createModel
+
+`predictions.createModel`
+
+Create a fashion model from a description. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.createModel({ prompt: 'A neutral studio setting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `aspect_ratio` | `21:9 \| 1:1 \| 4:3 \| 3:2 \| 2:3 \| 5:4 \| 4:5 \| 3:4 \| 16:9 \| 9:16` | No | — |
+| `image_reference` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `num_images` | `number` | No | — |
+| `resolution` | `1k \| 2k \| 4k` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### edit
+
+`predictions.edit`
+
+Edit an image with a prompt or mask. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.edit({ image: 'https://example.org/coat.png', prompt: 'A neutral studio setting' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | — |
+| `mask` | `string` | No | — |
+| `prompt` | `string` | Yes | — |
+| `image_context` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `num_images` | `number` | No | — |
+| `resolution` | `1k \| 2k \| 4k` | No | — |
+| `aspect_ratio` | `21:9 \| 1:1 \| 4:3 \| 3:2 \| 2:3 \| 5:4 \| 4:5 \| 3:4 \| 16:9 \| 9:16` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### get
+
+`predictions.get`
+
+Poll a single prediction without revealing media.
+
+**Risk:** `read`
+
+```ts
+await corsair.fashn.api.predictions.get({ id: '123a87r9-4129-4bb3-be18-9c9fb5bd7fc1-u1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `starting \| in_queue \| processing \| completed \| failed \| canceled \| time_out` | Yes | — |
+| `credits_used` | `number` | No | — |
+| `error` | `object \| string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  name: string
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### packshot
+
+`predictions.packshot`
+
+Create a catalog product photo. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.packshot({ product_image: 'https://example.org/coat.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_image` | `string` | Yes | — |
+| `image_context` | `string` | No | — |
+| `prompt` | `string` | No | — |
+| `seed` | `number` | No | — |
+| `num_images` | `number` | No | — |
+| `resolution` | `1k \| 2k \| 4k` | No | — |
+| `aspect_ratio` | `21:9 \| 1:1 \| 4:3 \| 3:2 \| 2:3 \| 5:4 \| 4:5 \| 3:4 \| 16:9 \| 9:16` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### productToModel
+
+`predictions.productToModel`
+
+Show a product on a fashion model. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.productToModel({ product_image: 'https://example.org/coat.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_image` | `string` | Yes | — |
+| `model_image` | `string` | No | — |
+| `image_prompt` | `string` | No | — |
+| `prompt` | `string` | No | — |
+| `aspect_ratio` | `21:9 \| 1:1 \| 4:3 \| 3:2 \| 2:3 \| 5:4 \| 4:5 \| 3:4 \| 16:9 \| 9:16` | No | — |
+| `resolution` | `1k \| 2k \| 4k` | No | — |
+| `seed` | `number` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### reframe
+
+`predictions.reframe`
+
+Extend a photo to a new aspect ratio. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.reframe({ image: 'https://example.org/coat.png', aspect_ratio: '1:1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | — |
+| `aspect_ratio` | `21:9 \| 1:1 \| 4:3 \| 3:2 \| 2:3 \| 5:4 \| 4:5 \| 3:4 \| 16:9 \| 9:16` | Yes | — |
+| `seed` | `number` | No | — |
+| `num_images` | `number` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### removeBackground
+
+`predictions.removeBackground`
+
+Remove a product background. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.removeBackground({ image: 'https://example.org/coat.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | — |
+| `return_base64` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### results
+
+`predictions.results`
+
+Reveal private media from a completed prediction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.results({ id: '123a87r9-4129-4bb3-be18-9c9fb5bd7fc1-u1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `completed` | Yes | — |
+| `output` | `(string \| string)[]` | Yes | — |
+
+
+
+---
+
+### tryOn
+
+`predictions.tryOn`
+
+Run virtual try-on v1.6. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.tryOn({ model_image: 'https://example.org/model.jpg', garment_image: 'https://example.org/coat.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_image` | `string` | Yes | — |
+| `garment_image` | `string` | Yes | — |
+| `category` | `auto \| tops \| bottoms \| one-pieces` | No | — |
+| `segmentation_free` | `boolean` | No | — |
+| `garment_photo_type` | `auto \| flat-lay \| model` | No | — |
+| `mode` | `performance \| balanced \| quality` | No | — |
+| `seed` | `number` | No | — |
+| `num_samples` | `number` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---
+
+### tryOnMax
+
+`predictions.tryOnMax`
+
+Run a high fidelity try-on. Spends credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fashn.api.predictions.tryOnMax({ product_image: 'https://example.org/coat.png', model_image: 'https://example.org/model.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_image` | `string` | Yes | — |
+| `model_image` | `string` | Yes | — |
+| `prompt` | `string` | No | — |
+| `resolution` | `1k \| 2k \| 4k` | No | — |
+| `aspect_ratio` | `21:9 \| 1:1 \| 4:3 \| 3:2 \| 2:3 \| 5:4 \| 4:5 \| 3:4 \| 16:9 \| 9:16` | No | — |
+| `seed` | `number` | No | — |
+| `num_images` | `number` | No | — |
+| `output_format` | `png \| jpeg` | No | — |
+| `return_base64` | `boolean` | No | — |
+| `generation_mode` | `fast \| balanced \| quality` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `error` | `null` | Yes | — |
+
+
+
+---

@@ -1,0 +1,483 @@
+---
+title: "Fuse AI API: Campaign Steps"
+sidebarTitle: "Campaign Steps"
+description: "Fuse AI API reference for Campaign Steps: 8 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyCampaignSplitArm
+
+`campaignSteps.copyCampaignSplitArm`
+
+Copy one arm of an A/B split into the other. Replaces every step of one arm of an A/B split with copies of the other arm's steps, nested conditions and their lanes included, so the two arms can then differ in a single step. Each copied step gets its own copies of its attachments. Only before the campaign starts. Only the token owner may edit steps. Rate limit: 30 requests/minute and 1,000/day per token owner, shared by every campaign, scheduled-send, campaign-template and knowledge-hub endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.campaignSteps.copyCampaignSplitArm({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { fromBranchKey: 'a', toBranchKey: 'a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromBranchKey: a | b,
+  toBranchKey: a | b
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stepId?: string | null,
+  copiedStepCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createCampaignStep
+
+`campaignSteps.createCampaignStep`
+
+Add a sequence step.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.campaignSteps.createCampaignStep({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { channel: 'email', sequenceNumber: 0, daysBetween: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: email | linkedin_connection | linkedin_message | linkedin_visit | linkedin_like | inmail | dialer | todo | condition,
+  type?: manual | ai_generated | ai_reply,
+  sequenceNumber: number,
+  daysBetween: number,
+  subject?: string,
+  body?: JsonValue,
+  topic?: string,
+  cc?: string[],
+  parentStepId?: string | null,
+  branchKey?: yes | no | a | b | null | null,
+  conditionType?: invite_accepted | clicked_link | ab_split,
+  splitArms?: {
+    key: a | b,
+    label?: string | null,
+    weight: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  step?: {
+    id?: string | null,
+    channel?: string | null | null,
+    type?: string | null | null,
+    sequenceNumber?: number | null | null,
+    daysBetween?: number | null | null,
+    title?: string | null | null,
+    topic?: string | null | null,
+    subject?: string | null | null,
+    body?: string | null | null,
+    cc?: string[] | null,
+    parentStepId?: string | null | null,
+    branchKey?: string | null | null,
+    conditionType?: string | null | null,
+    splitArms?: any[] | null | null,
+    splitWeightsChangedAt?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteCampaignStep
+
+`campaignSteps.deleteCampaignStep`
+
+Remove a sequence step. Removes one sequence step; removing a `condition` step removes both of its lanes with it. The remaining steps are renumbered so `sequenceNumber` stays contiguous from 0. Queued sends already created for the removed step are not retro-actively deleted. Only the token owner may delete steps. Rate limit: 30 requests/minute and 1,000/day per token owner, shared by every campaign, scheduled-send, campaign-template and knowledge-hub endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.campaignSteps.deleteCampaignStep({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## generateCampaignStepPreview
+
+`campaignSteps.generateCampaignStepPreview`
+
+Render the step for a sample lead without saving or sending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.campaignSteps.generateCampaignStepPreview({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa', stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stepId?: string | null,
+  preview?: {
+    subject?: string | null | null,
+    body?: string | null | null,
+    channel?: string | null | null,
+    type?: string | null | null,
+    contact?: {
+      id?: any | null,
+      name?: any | null,
+      email?: any | null,
+      jobTitle?: any | null,
+      companyName?: any | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCampaignSteps
+
+`campaignSteps.listCampaignSteps`
+
+List a campaign's sequence steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.campaignSteps.listCampaignSteps({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  id?: string | null,
+  channel?: any | null,
+  type?: any | null,
+  sequenceNumber?: any | null,
+  daysBetween?: any | null,
+  title?: any | null,
+  topic?: any | null,
+  subject?: any | null,
+  body?: any | null,
+  cc?: string[] | null,
+  parentStepId?: any | null,
+  branchKey?: any | null,
+  conditionType?: any | null,
+  splitArms?: any | null,
+  splitWeightsChangedAt?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regenerateCampaignStepTopics
+
+`campaignSteps.regenerateCampaignStepTopics`
+
+Rebuild the AI topic plan across the campaign's steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.campaignSteps.regenerateCampaignStepTopics({ campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  totalStepCount?: number | null,
+  regeneratedStepCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendCampaignStepTestEmail
+
+`campaignSteps.sendCampaignStepTestEmail`
+
+Send the step as a test email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.campaignSteps.sendCampaignStepTestEmail({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { toEmail: 'person@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  toEmail: string,
+  fromEmail?: string,
+  contactId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sent?: boolean | null,
+  toEmail?: string | null,
+  fromEmail?: string | null,
+  subject?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCampaignStep
+
+`campaignSteps.updateCampaignStep`
+
+Edit a sequence step.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.campaignSteps.updateCampaignStep({
+	campaignId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	stepId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `stepId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  body?: string,
+  topic?: string,
+  daysBetween?: number,
+  splitArms?: {
+    key: a | b,
+    label?: string | null,
+    weight: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  stepId?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

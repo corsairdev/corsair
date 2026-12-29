@@ -1,0 +1,2833 @@
+{
+  "id": "drip",
+  "displayName": "Drip",
+  "description": "Manage Drip subscribers, draft broadcasts, run workflows and report ecommerce activity.",
+  "npmPackageName": "@corsair-dev/drip",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 74,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.drip.com/",
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal API token"
+      }
+    },
+    "check": {
+      "op": "accounts.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "drip.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Fetch an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, url?: string | null, default_from_name?: string | null, default_from_email?: string | null, default_postal_address?: string | null, primary_email?: string | null, enable_third_party_cookies?: boolean | null, phone_number?: string | null, created_at?: string | null, href?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List all accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, url?: string | null, default_from_name?: string | null, default_from_email?: string | null, default_postal_address?: string | null, primary_email?: string | null, enable_third_party_cookies?: boolean | null, phone_number?: string | null, created_at?: string | null, href?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.batches.recordCarts",
+      "shortPath": "batches.recordCarts",
+      "description": "Create or update a batch of carts. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ carts: { provider: string, person_id?: string | number, email?: string, initial_status?: string, action: created | updated, cart_id: string | number, occurred_at?: string, cart_public_id?: string | number, grand_total?: number, total_discounts?: number, currency?: string, cart_url?: string, items?: { id?: string | number, color?: string, sale_price?: number, product_id?: string | number, product_variant_id?: string | number, sku?: string, name: string, brand?: string, categories?: string[], price?: number, quantity?: number, discounts?: number, taxes?: number, fees?: number, shipping?: number, total?: number, product_url?: string, image_url?: string, product_tag?: string, amount?: number, tax?: number, discount?: number, upstream_id?: string | number, upstream_product_id?: string | number, upstream_product_variant_id?: string | number, taxable?: boolean, properties?: Record<string, JsonValue> }[], order_url?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_ids",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.batches.recordEvents",
+      "shortPath": "batches.recordEvents",
+      "description": "Record a batch of events. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ batches: { events: { email?: string, id?: string | number, action: string, prospect?: boolean, properties?: Record<string, JsonValue>, occurred_at?: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.batches.recordLegacyOrders",
+      "shortPath": "batches.recordLegacyOrders",
+      "description": "Create or update a batch of orders legacy. May start automations or send email. Supply monetary amounts in cents (4999 for $49.99).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ batches: { orders: { email?: string, id?: string | number, amount: number, provider?: string, tax?: number, fees?: number, discount?: number, permalink?: string, currency_code?: string, upstream_id?: string | number, identifier?: string, properties?: Record<string, JsonValue>, occurred_at?: string, closed_at?: string | null, cancelled_at?: string | null, financial_state?: string, billing_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string }, fulfillment_state?: string, shipping_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string }, items?: { id?: string | number, color?: string, sale_price?: number, product_id?: string | number, product_variant_id?: string | number, sku?: string, name: string, brand?: string, categories?: string[], price?: number, quantity?: number, discounts?: number, taxes?: number, fees?: number, shipping?: number, total?: number, product_url?: string, image_url?: string, product_tag?: string, amount?: number, tax?: number, discount?: number, upstream_id?: string | number, upstream_product_id?: string | number, upstream_product_variant_id?: string | number, taxable?: boolean, properties?: Record<string, JsonValue> }[] }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.batches.recordOrders",
+      "shortPath": "batches.recordOrders",
+      "description": "Create or update a batch of orders. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orders: { provider: string, person_id?: string | number, email?: string, initial_status?: string, action: placed | updated | paid | fulfilled | refunded | canceled, occurred_at?: string, order_id: string | number, order_public_id?: string | number, grand_total?: number, total_discounts?: number, total_taxes?: number, total_fees?: number, total_shipping?: number, refund_amount?: number, currency?: string, order_url?: string, items?: { id?: string | number, color?: string, sale_price?: number, product_id?: string | number, product_variant_id?: string | number, sku?: string, name: string, brand?: string, categories?: string[], price?: number, quantity?: number, discounts?: number, taxes?: number, fees?: number, shipping?: number, total?: number, product_url?: string, image_url?: string, product_tag?: string, amount?: number, tax?: number, discount?: number, upstream_id?: string | number, upstream_product_id?: string | number, upstream_product_variant_id?: string | number, taxable?: boolean, properties?: Record<string, JsonValue> }[], shipping_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string }, billing_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_ids",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.batches.recordProducts",
+      "shortPath": "batches.recordProducts",
+      "description": "Create or update a batch of products. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ products: { provider: string, action: created | updated | deleted, occurred_at?: string, product_id: string | number, product_variant_id: string | number, sku?: string, name: string, brand?: string, categories?: string[], currency?: string, price: number, inventory?: number, product_url?: string, image_url?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_ids",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.batches.unsubscribe",
+      "shortPath": "batches.unsubscribe",
+      "description": "Unsubscribe a batch of subscribers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ batches: { subscribers: { email?: string, id?: string | number }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.batches.upsertSubscribers",
+      "shortPath": "batches.upsertSubscribers",
+      "description": "Create or update a batch of subscribers. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ batches: { subscribers: { email?: string, id?: string | number, visitor_uuid?: string, new_email?: string, first_name?: string, last_name?: string, address1?: string, address2?: string, city?: string, state?: string, zip?: string | number, country?: string, phone?: string, sms_number?: string, sms_consent?: boolean, user_id?: string | number, time_zone?: string, lifetime_value?: number, ip_address?: string, custom_fields?: Record<string, JsonValue>, tags?: string[], remove_tags?: string[], prospect?: boolean, base_lead_score?: number, eu_consent?: string, eu_consent_message?: string, status?: string, initial_status?: string, utc_offset?: number }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.create",
+      "shortPath": "broadcasts.create",
+      "description": "Create a draft single-email campaign. HTML must include an unsubscribe tag (unsubscribe_url or unsubscribe_link) and an address tag (postal_address, inline_postal_address or html_postal_address).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ broadcasts: { name: string, subject: string, content: { html?: { type: string, value: string }, text?: { type: string, value: string } }, preheader?: string, postal_address?: string, from_name?: string, from_email_address_id?: string | number, reply_to_email_address_id?: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.delete",
+      "shortPath": "broadcasts.delete",
+      "description": "Delete a single email campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.get",
+      "shortPath": "broadcasts.get",
+      "description": "Fetch a single email campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.getAudience",
+      "shortPath": "broadcasts.getAudience",
+      "description": "Fetch the audience.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.list",
+      "shortPath": "broadcasts.list",
+      "description": "List all single email campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.schedule",
+      "shortPath": "broadcasts.schedule",
+      "description": "Schedule delivery or send immediately to the selected audience.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ send_at?: string, localize_sending_time?: boolean, send_immediately?: boolean, auto_resend?: boolean, resend_subject?: string, resend_delay?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.sendTest",
+      "shortPath": "broadcasts.sendTest",
+      "description": "Deliver a test email to up to five recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ to_emails: string[], preview_as?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.setAudience",
+      "shortPath": "broadcasts.setAudience",
+      "description": "Replace the audience. Use confirm only after reviewing the current filter. [[]] targets everyone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: { type: string, properties: Record<string, JsonValue> }[][], confirm?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.unschedule",
+      "shortPath": "broadcasts.unschedule",
+      "description": "Unschedule a single email campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.broadcasts.update",
+      "shortPath": "broadcasts.update",
+      "description": "Edit a draft broadcast before scheduling. HTML must include an unsubscribe tag (unsubscribe_url or unsubscribe_link) and an address tag (postal_address, inline_postal_address or html_postal_address).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ broadcasts: { name?: string, subject?: string, content?: { html?: { type: string, value: string }, text?: { type: string, value: string } }, preheader?: string, postal_address?: string, from_name?: string, from_email_address_id?: string | number | \"\" | null, reply_to_email_address_id?: string | number | \"\" | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, from_email_address_id?: string | number | null, reply_to?: string | null, reply_to_email_address_id?: string | number | null, postal_address?: string | null, localize_sending_time?: boolean | null, send_at?: string | null, bcc?: JsonValue | null, created_at?: string | null, href?: string | null, preview_url?: string | null, subject?: string | null, html_body?: string | null, text_body?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.campaigns.activate",
+      "shortPath": "campaigns.activate",
+      "description": "Activate an email series campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Fetch an email series campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "campaigns",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, reply_to?: string | null, postal_address?: string | null, minutes_from_midnight?: string | number | null, localize_sending_time?: boolean | null, days_of_the_week_mask?: string | null, start_immediately?: boolean | null, double_optin?: boolean | null, send_to_confirmation_page?: boolean | null, use_custom_confirmation_page?: boolean | null, confirmation_url?: JsonValue | null, notify_subscribe_email?: string | null, notify_unsubscribe_email?: string | null, bcc?: JsonValue | null, email_count?: string | number | null, active_subscriber_count?: string | number | null, unsubscribed_subscriber_count?: string | number | null, created_at?: string | null, href?: string | null, links?: {} | null }[]"
+          },
+          {
+            "key": "linked",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List all email series campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "campaigns",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, from_name?: string | null, from_email?: string | null, reply_to?: string | null, postal_address?: string | null, minutes_from_midnight?: string | number | null, localize_sending_time?: boolean | null, days_of_the_week_mask?: string | null, start_immediately?: boolean | null, double_optin?: boolean | null, send_to_confirmation_page?: boolean | null, use_custom_confirmation_page?: boolean | null, confirmation_url?: JsonValue | null, notify_subscribe_email?: string | null, notify_unsubscribe_email?: string | null, bcc?: JsonValue | null, email_count?: string | number | null, active_subscriber_count?: string | number | null, unsubscribed_subscriber_count?: string | number | null, created_at?: string | null, href?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.campaigns.listSubscribers",
+      "shortPath": "campaigns.listSubscribers",
+      "description": "List all subscribers subscribed to an email series campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.campaigns.listSubscriptions",
+      "shortPath": "campaigns.listSubscriptions",
+      "description": "List all of a subscriber's email series campaign subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subscriber_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "campaign_subscriptions",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.campaigns.pause",
+      "shortPath": "campaigns.pause",
+      "description": "Pause an email series campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.campaigns.subscribe",
+      "shortPath": "campaigns.subscribe",
+      "description": "Subscribe someone to an email series campaign. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscribers: { email: string, user_id?: string | number, time_zone?: string, double_optin?: boolean, starting_email_index?: number, custom_fields?: Record<string, JsonValue>, tags?: string[], reactivate_if_removed?: boolean, prospect?: boolean, base_lead_score?: number, eu_consent?: string, eu_consent_message?: string, utc_offset?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.conversions.get",
+      "shortPath": "conversions.get",
+      "description": "Fetch a conversion.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversion_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "goals",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, url?: string | null, default_value?: string | number | null, counting_method?: string | null, created_at?: string | null, href?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.conversions.list",
+      "shortPath": "conversions.list",
+      "description": "List all conversions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "goals",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, name?: string | null, url?: string | null, default_value?: string | number | null, counting_method?: string | null, created_at?: string | null, href?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "List all custom field identifiers used in an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_field_identifiers",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.events.listActions",
+      "shortPath": "events.listActions",
+      "description": "List all custom events actions used in an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "event_actions",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.events.record",
+      "shortPath": "events.record",
+      "description": "Record an event. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ events: { email?: string, id?: string | number, action: string, prospect?: boolean, properties?: Record<string, JsonValue>, occurred_at?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Fetch a form.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, headline?: string | null, description?: string | null, button_text?: string | null, confirmation_heading?: string | null, confirmation_text?: string | null, send_ga_event?: boolean | null, seconds_before_popup?: string | number | null, days_between_popup?: string | number | null, days_between_popup_after_close?: string | number | null, orientation?: string | null, opacity?: string | number | null, show_labels?: boolean | null, primary_color?: string | null, secondary_color?: string | null, is_widget_enabled?: boolean | null, whitelist?: JsonValue[] | null, blacklist?: JsonValue[] | null, is_whitelist_enabled?: boolean | null, is_blacklist_enabled?: boolean | null, hide_on_mobile?: boolean | null, is_embeddable?: boolean | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List all forms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, headline?: string | null, description?: string | null, button_text?: string | null, confirmation_heading?: string | null, confirmation_text?: string | null, send_ga_event?: boolean | null, seconds_before_popup?: string | number | null, days_between_popup?: string | number | null, days_between_popup_after_close?: string | number | null, orientation?: string | null, opacity?: string | number | null, show_labels?: boolean | null, primary_color?: string | null, secondary_color?: string | null, is_widget_enabled?: boolean | null, whitelist?: JsonValue[] | null, blacklist?: JsonValue[] | null, is_whitelist_enabled?: boolean | null, is_blacklist_enabled?: boolean | null, hide_on_mobile?: boolean | null, is_embeddable?: boolean | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.images.delete",
+      "shortPath": "images.delete",
+      "description": "Delete an image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.images.get",
+      "shortPath": "images.get",
+      "description": "Fetch an image.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, failure_reason?: JsonValue | null, url?: string | null, content_type?: string | null, file_size?: string | number | null, original_filename?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.images.importUrl",
+      "shortPath": "images.importUrl",
+      "description": "Import an image from a url. Requires the Images beta on this account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ images: { url: string, name?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, failure_reason?: JsonValue | null, url?: string | null, content_type?: string | null, file_size?: string | number | null, original_filename?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.images.list",
+      "shortPath": "images.list",
+      "description": "List all images.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, failure_reason?: JsonValue | null, url?: string | null, content_type?: string | null, file_size?: string | number | null, original_filename?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.images.rename",
+      "shortPath": "images.rename",
+      "description": "Update an image.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ images: { name: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "images",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, failure_reason?: JsonValue | null, url?: string | null, content_type?: string | null, file_size?: string | number | null, original_filename?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.images.upload",
+      "shortPath": "images.upload",
+      "description": "Upload one PNG, JPEG or GIF up to 10 MiB. Poll images.get with the returned image_id. Requires the Images beta on this account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.legacyOrders.record",
+      "shortPath": "legacyOrders.record",
+      "description": "Create or update an order. May start automations or send email. Supply monetary amounts in cents (4999 for $49.99).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orders: { email?: string, id?: string | number, amount: number, provider?: string, tax?: number, fees?: number, discount?: number, permalink?: string, currency_code?: string, upstream_id?: string | number, identifier?: string, properties?: Record<string, JsonValue>, occurred_at?: string, closed_at?: string | null, cancelled_at?: string | null, financial_state?: string, billing_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string }, fulfillment_state?: string, shipping_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string }, items?: { id?: string | number, color?: string, sale_price?: number, product_id?: string | number, product_variant_id?: string | number, sku?: string, name: string, brand?: string, categories?: string[], price?: number, quantity?: number, discounts?: number, taxes?: number, fees?: number, shipping?: number, total?: number, product_url?: string, image_url?: string, product_tag?: string, amount?: number, tax?: number, discount?: number, upstream_id?: string | number, upstream_product_id?: string | number, upstream_product_variant_id?: string | number, taxable?: boolean, properties?: Record<string, JsonValue> }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.legacyOrders.recordRefund",
+      "shortPath": "legacyOrders.recordRefund",
+      "description": "Record a refund in Drip for a legacy order. This does not move funds. Supply monetary amounts in cents (4999 for $49.99).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ refunds: { provider: string, order_upstream_id: string | number, amount: number, upstream_id?: string | number, note?: string, processed_at?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.metrics.email",
+      "shortPath": "metrics.email",
+      "description": "Get campaign, broadcast and workflow performance over a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "workflow_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "campaign_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "emails_total",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "emails_truncated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.metrics.links",
+      "shortPath": "metrics.links",
+      "description": "Get click counts for the links in one broadcast or email. Supply exactly one of broadcast_id or email_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "email_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "basis",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email_ids",
+            "optional": true,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "basis",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sends",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "links_total",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "links_truncated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.metrics.listClickers",
+      "shortPath": "metrics.listClickers",
+      "description": "List the subscribers who clicked a link. Supply exactly one of broadcast_id or email_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "email_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "basis",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email_ids",
+            "optional": true,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "basis",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "active_count",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.segments.get",
+      "shortPath": "segments.get",
+      "description": "Fetch a segment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List all segments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.shopper.recordCart",
+      "shortPath": "shopper.recordCart",
+      "description": "Create or update a cart. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ provider: string, person_id?: string | number, email?: string, initial_status?: string, action: created | updated, cart_id: string | number, occurred_at?: string, cart_public_id?: string | number, grand_total?: number, total_discounts?: number, currency?: string, cart_url?: string, items?: { id?: string | number, color?: string, sale_price?: number, product_id?: string | number, product_variant_id?: string | number, sku?: string, name: string, brand?: string, categories?: string[], price?: number, quantity?: number, discounts?: number, taxes?: number, fees?: number, shipping?: number, total?: number, product_url?: string, image_url?: string, product_tag?: string, amount?: number, tax?: number, discount?: number, upstream_id?: string | number, upstream_product_id?: string | number, upstream_product_variant_id?: string | number, taxable?: boolean, properties?: Record<string, JsonValue> }[], order_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.shopper.recordOrder",
+      "shortPath": "shopper.recordOrder",
+      "description": "Order activity. May start automations or send email. Use major currency units such as 16.99 for monetary amounts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ provider: string, person_id?: string | number, email?: string, initial_status?: string, action: placed | updated | paid | fulfilled | refunded | canceled, occurred_at?: string, order_id: string | number, order_public_id?: string | number, grand_total?: number, total_discounts?: number, total_taxes?: number, total_fees?: number, total_shipping?: number, refund_amount?: number, currency?: string, order_url?: string, items?: { id?: string | number, color?: string, sale_price?: number, product_id?: string | number, product_variant_id?: string | number, sku?: string, name: string, brand?: string, categories?: string[], price?: number, quantity?: number, discounts?: number, taxes?: number, fees?: number, shipping?: number, total?: number, product_url?: string, image_url?: string, product_tag?: string, amount?: number, tax?: number, discount?: number, upstream_id?: string | number, upstream_product_id?: string | number, upstream_product_variant_id?: string | number, taxable?: boolean, properties?: Record<string, JsonValue> }[], shipping_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string }, billing_address?: { label?: string, name?: string, first_name?: string, last_name?: string, company?: string, address_1?: string, address_2?: string, city?: string, state?: string, zip?: string | number, postal_code?: string | number, country?: string, phone?: string, email?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.shopper.recordProduct",
+      "shortPath": "shopper.recordProduct",
+      "description": "Create or update a product. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ provider: string, action: created | updated | deleted, occurred_at?: string, product_id: string | number, product_variant_id: string | number, sku?: string, name: string, brand?: string, categories?: string[], currency?: string, price: number, inventory?: number, product_url?: string, image_url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "Delete a subscriber.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id_or_email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.subscribers.get",
+      "shortPath": "subscribers.get",
+      "description": "Fetch a subscriber.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id_or_email_or_visitor_uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "List all subscribers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscribed_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscribed_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.subscribers.removeFromCampaign",
+      "shortPath": "subscribers.removeFromCampaign",
+      "description": "Remove this subscriber from the specified campaign. Omitting campaign_id removes them from all campaigns.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id_or_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.subscribers.unsubscribeAll",
+      "shortPath": "subscribers.unsubscribeAll",
+      "description": "Unsubscribe from all mailings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id_or_email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.subscribers.upsert",
+      "shortPath": "subscribers.upsert",
+      "description": "Create or update a subscriber. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscribers: { email?: string, id?: string | number, visitor_uuid?: string, new_email?: string, first_name?: string, last_name?: string, address1?: string, address2?: string, city?: string, state?: string, zip?: string | number, country?: string, phone?: string, sms_number?: string, sms_consent?: boolean, user_id?: string | number, time_zone?: string, lifetime_value?: number, ip_address?: string, custom_fields?: Record<string, JsonValue>, tags?: string[], remove_tags?: string[], prospect?: boolean, base_lead_score?: number, eu_consent?: string, eu_consent_message?: string, status?: string, initial_status?: string, utc_offset?: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.tags.apply",
+      "shortPath": "tags.apply",
+      "description": "Apply a tag to a subscriber. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tags: { email: string, tag: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List all tags used in an account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.tags.remove",
+      "shortPath": "tags.remove",
+      "description": "Remove a tag from a subscriber.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.users.current",
+      "shortPath": "users.current",
+      "description": "Fetch the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send selected events to an external callback. Drip does not document signing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ webhooks: { post_url: string, include_received_email?: boolean, events?: string[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, post_url?: string | null, version?: string | null, include_received_email?: boolean | null, events?: JsonValue[] | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Destroy a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Fetch a webhook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, post_url?: string | null, version?: string | null, include_received_email?: boolean | null, events?: JsonValue[] | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List all webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, post_url?: string | null, version?: string | null, include_received_email?: boolean | null, events?: JsonValue[] | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.activate",
+      "shortPath": "workflows.activate",
+      "description": "Activate a workflow.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.workflows.createTrigger",
+      "shortPath": "workflows.createTrigger",
+      "description": "Create a workflow trigger. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ triggers: { provider: string, trigger_type: string, properties?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Fetch a workflow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workflows",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.getDetails",
+      "shortPath": "workflows.getDetails",
+      "description": "Fetch a workflow's details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workflows",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.getEmail",
+      "shortPath": "workflows.getEmail",
+      "description": "Fetch a workflow email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_email_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "List all workflows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workflows",
+            "optional": false,
+            "type": "{ id?: string | number | null, href?: string | null, name?: string | null, status?: string | null, created_at?: string | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.listTriggers",
+      "shortPath": "workflows.listTriggers",
+      "description": "List all workflow triggers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.pause",
+      "shortPath": "workflows.pause",
+      "description": "Pause a workflow.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.workflows.removeSubscriber",
+      "shortPath": "workflows.removeSubscriber",
+      "description": "Remove a subscriber from a workflow.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id_or_email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "drip.api.workflows.start",
+      "shortPath": "workflows.start",
+      "description": "Start someone on a workflow. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscribers: { email?: string, id?: string | number, first_name?: string, last_name?: string, address1?: string, address2?: string, city?: string, state?: string, zip?: string | number, country?: string, phone?: string, user_id?: string | number, time_zone?: string, custom_fields?: Record<string, JsonValue>, tags?: string[], prospect?: boolean, eu_consent?: string, eu_consent_message?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | null, email?: string | null, first_name?: string | null, last_name?: string | null, address1?: string | null, address2?: string | null, city?: string | null, state?: string | null, zip?: string | null, country?: string | null, phone?: string | null, sms_number?: string | null, sms_consent?: boolean | null, eu_consent?: string | null, time_zone?: string | null, utc_offset?: string | number | null, visitor_uuid?: string | null, deliverable?: boolean | null, custom_fields?: {} | null, tags?: JsonValue[] | null, ip_address?: string | null, user_agent?: string | null, original_referrer?: string | null, landing_url?: string | null, prospect?: boolean | null, lead_score?: string | number | null, lifetime_value?: string | number | null, created_at?: string | null, href?: string | null, user_id?: string | number | null, base_lead_score?: string | number | null, links?: {} | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "drip.api.workflows.updateTrigger",
+      "shortPath": "workflows.updateTrigger",
+      "description": "Update a workflow trigger. May start automations or send email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trigger_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ triggers: { provider: string, trigger_type: string, properties?: Record<string, JsonValue> }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "JsonValue[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

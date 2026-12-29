@@ -1,0 +1,1004 @@
+---
+title: "Base44 API: Chat"
+sidebarTitle: "Chat"
+description: "Base44 API reference for Chat: 13 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`chat.answer`
+
+Approve or reject something the AI waits for, such as a plan or a question. The turn goes on and uses credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.answer({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { action: 'approved', tool_call_id: 'toolu_01A9FJd3kP2mNqRs7VwXyZ4b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tool_call_id: string | number,
+  action: approved | rejected,
+  extra_user_input?: Record<string, JsonValue> | {
+    encryption_consent?: {
+      acknowledged: boolean,
+      reason: string,
+      no_phi_fields?: string[],
+      typed_field_names?: Record<string, string>
+    },
+    answer?: string,
+    always_allow?: boolean,
+    allow_on_connection?: boolean
+  } | null,
+  nonblocking_cards?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null | null,
+  messages?: {
+    id?: string | number | null | null,
+    role?: string | null | null,
+    content?: string | null | null,
+    file_urls?: (JsonValue | null)[] | null,
+    hidden?: boolean | null | null,
+    checkpoint_id?: string | number | null | null,
+    tool_calls?: JsonValue[] | null | null,
+    usage?: {
+      prompt_tokens?: JsonValue | null,
+      completion_tokens?: JsonValue | null,
+      credits_charged?: JsonValue | null
+    } | null | null,
+    metadata?: {
+      created_date?: JsonValue | null,
+      created_by_email?: JsonValue | null,
+      created_by_id?: JsonValue | null
+    } | null | null,
+    next_message_suggestion?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clearQueue
+
+`chat.clearQueue`
+
+Remove all waiting messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.clearQueue({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `keep_pr_watch` | `string` | No | `true` keeps queued PR Watch runs. If any remain, the queue keeps its pause. |
+| `keep_sent` | `string` | No | `true` keeps messages already sent into the chat, which still run, and never refuses the clear with a 409. The response can then include them. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editAndResend
+
+`chat.editAndResend`
+
+Replace an earlier message and build again from there. Changes made after it are gone, and it uses credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.editAndResend({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { content: 'Add a contact form to the home page, with a phone field', message_id: '7f3a1c88-52d4-4a0e-9b31-2c6f0d8e4a19' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  file_urls?: string[] | null,
+  client_creation_id?: string | number | null,
+  suggest_next_message?: boolean,
+  message_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `undo_completed` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null | null,
+  messages?: {
+    id?: string | number | null | null,
+    role?: string | null | null,
+    content?: string | null | null,
+    file_urls?: (JsonValue | null)[] | null,
+    hidden?: boolean | null | null,
+    checkpoint_id?: string | number | null | null,
+    tool_calls?: JsonValue[] | null | null,
+    usage?: {
+      prompt_tokens?: JsonValue | null,
+      completion_tokens?: JsonValue | null,
+      credits_charged?: JsonValue | null
+    } | null | null,
+    metadata?: {
+      created_date?: JsonValue | null,
+      created_by_email?: JsonValue | null,
+      created_by_id?: JsonValue | null
+    } | null | null,
+    next_message_suggestion?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueue
+
+`chat.getQueue`
+
+List messages that wait for the AI.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.chat.getQueue({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chat.list`
+
+Read the chat of an app with its AI, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.chat.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `limit` | `number` | No | Maximum number of messages to return, counted back from the newest. Omit to return the whole conversation. |
+| `skip` | `number` | No | Number of messages to skip, counted back from the newest. Combine with `limit` to page back through the conversation. For example, `skip=20` with `limit=20` returns the 20 messages before the 20 most recent. Prefer `cursor`. |
+| `cursor` | `string` | No | `next_cursor` from the previous page, which returns the older messages before it. Send it without `skip`. It carries the page size, so `limit` is ignored. Pages are counted back from the newest message, so a message added while you page shifts the next page by one and repeats a message you already have. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `messages` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `archived_before` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | number | null | null,
+  role?: string | null | null,
+  content?: string | null | null,
+  file_urls?: (string | null)[] | null,
+  hidden?: boolean | null | null,
+  checkpoint_id?: string | number | null | null,
+  tool_calls?: {
+    id?: JsonValue | null | null,
+    name?: JsonValue | null | null,
+    status?: JsonValue | null | null,
+    requires_user_input?: JsonValue | null | null,
+    offers_always_allow?: JsonValue | null | null,
+    offers_connection_allow?: JsonValue | null | null,
+    arguments_string?: JsonValue | null | null
+  }[] | null,
+  usage?: {
+    prompt_tokens?: number | string | null | null,
+    completion_tokens?: number | string | null | null,
+    credits_charged?: number | string | null | null
+  } | null,
+  metadata?: {
+    created_date?: string | null | null,
+    created_by_email?: string | null | null,
+    created_by_id?: string | number | null | null
+  } | null,
+  next_message_suggestion?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseQueue
+
+`chat.pauseQueue`
+
+Pause waiting messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.chat.pauseQueue({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeQueued
+
+`chat.removeQueued`
+
+Remove a waiting message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.removeQueued({ item_id: '3b9d2f6e-8c41-4a7e-9f05-1d2c3b4a5e6f', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string \| number` | Yes | ID of the queued message to remove. Get it from `items[].id` in Get message queue. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderQueue
+
+`chat.reorderQueue`
+
+Change the order of waiting messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.chat.reorderQueue({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		item_ids: ['3b9d2f6e-8c41-4a7e-9f05-1d2c3b4a5e6f', '9a1c4e2b-6d3f-4b8a-a7e1-2f5c8d0b3e4a'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeQueue
+
+`chat.resumeQueue`
+
+Let waiting messages run. Each one changes the app and uses credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.resumeQueue({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`chat.send`
+
+Send a message to the AI that builds an app. Each turn changes the app and uses credits. Send the same idempotencyKey when you retry, so it isn't charged twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.send({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { content: 'Add a contact form to the home page' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string,
+  file_urls?: string[] | null,
+  client_creation_id?: string | number | null,
+  suggest_next_message?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `queued` | `boolean \| null \| null` | No | — |
+| `queue_state` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null | null,
+  messages?: {
+    id?: string | number | null | null,
+    role?: string | null | null,
+    content?: string | null | null,
+    file_urls?: (JsonValue | null)[] | null,
+    hidden?: boolean | null | null,
+    checkpoint_id?: string | number | null | null,
+    tool_calls?: JsonValue[] | null | null,
+    usage?: {
+      prompt_tokens?: JsonValue | null,
+      completion_tokens?: JsonValue | null,
+      credits_charged?: JsonValue | null
+    } | null | null,
+    metadata?: {
+      created_date?: JsonValue | null,
+      created_by_email?: JsonValue | null,
+      created_by_id?: JsonValue | null
+    } | null | null,
+    next_message_suggestion?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue_state full type">
+
+```text
+{
+  items?: {
+    id?: string | number | null,
+    content?: string | null,
+    branch_id?: string | number | null | null,
+    target_mode?: string | null | null,
+    is_continuation?: boolean | null | null,
+    steer_blocked_reason?: string | null | null,
+    created_at?: string | null
+  }[] | null,
+  is_paused?: boolean | null,
+  session_id?: string | number | null | null,
+  turn_running?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`chat.stop`
+
+Stop the turn that is running. Work done so far is charged.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.chat.stop({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `expected_request_id` | `string \| number` | No | ID of the active request to stop for Quick Edit. The request must still be active on the selected branch. Omit both IDs to stop the current turn without a request ID check. |
+| `pending_client_id` | `string \| number` | No | The client_creation_id of a message in transit. Use this parameter only for an eligible Builder chat. Do not send expected_request_id with it. |
+| `hold_queue_for_send` | `boolean` | No | Hold the message queue for your next message: the queued messages wait, and the next message you send runs first, before them; they run after it. Without it, Stop pauses the queue. Has no effect on a session's queue. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `stopped_client_id` | `string \| number \| null \| null` | No | — |
+| `stopped_request_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null | null,
+  messages?: {
+    id?: string | number | null | null,
+    role?: string | null | null,
+    content?: string | null | null,
+    file_urls?: (JsonValue | null)[] | null,
+    hidden?: boolean | null | null,
+    checkpoint_id?: string | number | null | null,
+    tool_calls?: JsonValue[] | null | null,
+    usage?: {
+      prompt_tokens?: JsonValue | null,
+      completion_tokens?: JsonValue | null,
+      credits_charged?: JsonValue | null
+    } | null | null,
+    metadata?: {
+      created_date?: JsonValue | null,
+      created_by_email?: JsonValue | null,
+      created_by_id?: JsonValue | null
+    } | null | null,
+    next_message_suggestion?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`chat.undo`
+
+Take back a message and the changes the AI made after it. The live app keeps them until you deploy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.undo({ message_id: '7f3a1c88-52d4-4a0e-9b31-2c6f0d8e4a19', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| number` | Yes | ID of the message to roll back to. Take it from Read conversation messages. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `conversation` | `object \| null` | No | — |
+| `undo_completed` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  request_id?: string | number | null | null,
+  last_updated_date?: string | null | null,
+  error_source?: string | null | null,
+  paywall_context?: {
+    billing_organization_id?: string | number | null,
+    user_id?: string | number | null,
+    evaluated_at?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+{
+  id?: string | number | null | null,
+  messages?: {
+    id?: string | number | null | null,
+    role?: string | null | null,
+    content?: string | null | null,
+    file_urls?: (JsonValue | null)[] | null,
+    hidden?: boolean | null | null,
+    checkpoint_id?: string | number | null | null,
+    tool_calls?: JsonValue[] | null | null,
+    usage?: {
+      prompt_tokens?: JsonValue | null,
+      completion_tokens?: JsonValue | null,
+      credits_charged?: JsonValue | null
+    } | null | null,
+    metadata?: {
+      created_date?: JsonValue | null,
+      created_by_email?: JsonValue | null,
+      created_by_id?: JsonValue | null
+    } | null | null,
+    next_message_suggestion?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateQueued
+
+`chat.updateQueued`
+
+Replace the text of a waiting message. The AI follows the new text, changes the app and uses credits when its turn comes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.chat.updateQueued({
+	item_id: '3b9d2f6e-8c41-4a7e-9f05-1d2c3b4a5e6f',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { content: 'Add a contact form with a phone number field to the home page' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string \| number` | Yes | ID of the queued message to edit. Get it from `items[].id` in Get message queue. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `main_session_id` | `string \| number` | No | ID of a session created with `on_main: true` that has no branch yet. Do not send with `branch_id` (`409 session_lane_on_branch`). Once the session's first change creates a branch, requests with `main_session_id` return `409 session_has_branch`; read `current_branch_id` from the session's lane and pass it as `branch_id` instead. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `is_paused` | `boolean \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `turn_running` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  content?: string | null,
+  branch_id?: string | number | null | null,
+  target_mode?: string | null | null,
+  is_continuation?: boolean | null | null,
+  steer_blocked_reason?: string | null | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

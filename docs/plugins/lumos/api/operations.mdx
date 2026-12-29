@@ -1,0 +1,70 @@
+---
+title: "Lumos API: Operations"
+sidebarTitle: "Operations"
+description: "Lumos API reference for Operations: 1 `lumos.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOperation
+
+`operations.getOperation`
+
+Poll a long-running operation by the id returned from the launching endpoint (e.g. `POST /v1/apps/{app_id}:sync`). While `done` is false the work is still running; poll again later. When `done` is true, exactly one of `result` and `error` is set. An app-sync operation reflects the app's latest sync: its id is a per-app view, not a per-run record. Unknown and malformed ids, and ids from another organization, are indistinguishable: all return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.operations.getOperation({ operation_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string` | Yes | The `id` of an operation returned in a `202` response. It is opaque, so don't decode it or build one yourself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opaque operation identifier. Poll `GET /v1/operations/{id}` with it; do not decode or construct it. |
+| `done` | `boolean` | Yes | Whether the operation reached a terminal state. While false, neither `result` nor `error` is set; when true, exactly one of them is. |
+| `result` | `object \| null` | No | Operation output on success. Shape depends on the operation kind. |
+| `error` | `object \| null` | No | Terminal failure details. Set only when `done` and the operation failed. |
+| `metadata` | `Record<string, string> \| null \| null` | No | Operation kind and launch context (e.g. type, the resource it runs against). Informational; keys may be added over time. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  errors?: {
+    field?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

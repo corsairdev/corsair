@@ -1,0 +1,131 @@
+---
+title: "Jibble plugin"
+sidebarTitle: "Overview"
+description: "Manage Jibble people, projects, schedules, time entries, approvals, and leave."
+---
+
+Use **Jibble** through Corsair: one client, typed API calls.
+
+Create a client ID and secret in Jibble Organization Settings → API Credentials. Corsair uses the client credentials grant and reissues the token as needed. Set clientId and clientSecret for the default tenant, or store client_id and client_secret on a connection. Collection queries support select, expand, filter, top, skip and orderby where the API documents them. Follow OData pagination using the next link and the documented query options.
+
+Employee screenshots and opaque attendance exports are outside this package.
+
+**What you get:**
+
+- 62 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jibble better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jibble better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jibble better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jibble better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jibble } from '@corsair-dev/jibble';
+
+export const corsair = createCorsair({
+	plugins: [
+		jibble(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Jibble API key before the first call: `pnpm corsair setup --plugin=jibble --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+jibble()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jibble',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List available positions**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jibble.api.positions.list({});
+```
+
+
+**Add a client**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jibble.api.clients.create({ name: 'NewClient - 138', id: '6801e1b2-02ab-4f49-982a-67b570e90062' });
+```
+
+
+See the full list on the [API](/plugins/jibble/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jibble/api">
+    Every `jibble.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,362 @@
+---
+title: "Heap API reference"
+sidebarTitle: "API"
+description: "API reference for the Heap plugin in Corsair: every `heap.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### setProperties
+
+`accounts.setProperties`
+
+Set account properties
+
+**Risk:** `write`
+
+```ts
+await corsair.heap.api.accounts.setProperties({
+	account_id: 'shop',
+	properties: { plan: 'trial' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `properties` | `Record<string, string \| number>` | Yes | — |
+
+
+
+**Output:** `object \| OK \| OK%`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: never,
+  err?: never
+} | OK | OK%
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setPropertiesBulk
+
+`accounts.setPropertiesBulk`
+
+Set properties for multiple accounts
+
+**Risk:** `write`
+
+```ts
+await corsair.heap.api.accounts.setPropertiesBulk({
+	accounts: [{
+		account_id: 'shop',
+		properties: { plan: 'trial' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id: string,
+  properties: Record<string, string | number>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| OK \| OK%`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: never,
+  err?: never
+} | OK | OK%
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Events
+
+### track
+
+`events.track`
+
+Track an event
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heap.api.events.track({ event: 'Order completed', identity: 'buyer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `event` | `string` | Yes | — |
+| `session_id` | `string` | No | — |
+| `properties` | `Record<string, string \| number \| (string \| number)[]>` | No | — |
+| `timestamp` | `string` | No | — |
+| `idempotency_key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `never` | No | — |
+| `err` | `never` | No | — |
+
+
+
+---
+
+### trackBulk
+
+`events.trackBulk`
+
+Track a batch of events
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heap.api.events.trackBulk({
+	events: [{ event: 'Order completed', identity: 'buyer' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  identity?: string,
+  user_id?: string,
+  event: string,
+  session_id?: string,
+  properties?: Record<string, string | number | (string | number)[]>,
+  timestamp?: string,
+  idempotency_key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `never` | No | — |
+| `err` | `never` | No | — |
+
+
+
+---
+
+## Privacy
+
+### deleteUsers
+
+`privacy.deleteUsers`
+
+Delete users across all environments
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heap.api.privacy.deleteUsers({
+	users: [{ identity: 'buyer' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+(
+  {
+    identity: string
+  } | {
+    user_id: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletion_request_id` | `string` | Yes | — |
+| `status` | `pending \| complete` | Yes | — |
+| `deletion_request_location` | `string` | Yes | — |
+
+
+
+---
+
+### status
+
+`privacy.status`
+
+Check a deletion request
+
+**Risk:** `read`
+
+```ts
+await corsair.heap.api.privacy.status({ id: 'c93fae81-f67a-46d6-acf1-0c3ba1c3e5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletion_request_id` | `string` | Yes | — |
+| `status` | `pending \| complete` | Yes | — |
+
+
+
+---
+
+## Users
+
+### setProperties
+
+`users.setProperties`
+
+Set user properties
+
+**Risk:** `write`
+
+```ts
+await corsair.heap.api.users.setProperties({
+	identity: 'buyer',
+	properties: { plan: 'trial' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `properties` | `Record<string, string \| number>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `never` | No | — |
+| `err` | `never` | No | — |
+
+
+
+---
+
+### setPropertiesBulk
+
+`users.setPropertiesBulk`
+
+Set properties for multiple users
+
+**Risk:** `write`
+
+```ts
+await corsair.heap.api.users.setPropertiesBulk({
+	users: [{
+		identity: 'buyer',
+		properties: { plan: 'trial' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  identity: string,
+  properties: Record<string, string | number>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `never` | No | — |
+| `err` | `never` | No | — |
+
+
+
+---

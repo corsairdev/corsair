@@ -1,0 +1,337 @@
+---
+title: "Docamatic API reference"
+sidebarTitle: "API"
+description: "API reference for the Docamatic plugin in Corsair: every `docamatic.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Credits
+
+### get
+
+`credits.get`
+
+Check production and test balances for this billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.docamatic.api.credits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `production` | `object` | Yes | — |
+| `test` | `object` | Yes | — |
+| `period_start` | `string \| null` | No | — |
+| `period_end` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="production full type">
+
+```text
+{
+  limit: number,
+  used: number,
+  remaining: number
+}
+```
+</Accordion>
+
+<Accordion title="test full type">
+
+```text
+{
+  limit: number,
+  used: number,
+  remaining: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### generate
+
+`documents.generate`
+
+Generate a PDF from HTML or a URL using print or screen styles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docamatic.api.documents.generate({
+	source: '<h1>Invoice</h1>',
+	media: 'print',
+	format: 'A4',
+	margin_top: 2,
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | No | — |
+| `encode` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `landscape` | `boolean` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `unit` | `px \| in \| cm \| mm` | No | — |
+| `format` | `Letter \| Legal \| Tabloid \| Ledger \| A0 \| A1 \| A2 \| A3 \| A4 \| A5` | No | — |
+| `source` | `string` | Yes | — |
+| `media` | `screen \| print` | No | — |
+| `margin_top` | `number` | No | — |
+| `margin_left` | `number` | No | — |
+| `margin_right` | `number` | No | — |
+| `margin_bottom` | `number` | No | — |
+| `margin_unit` | `px \| in \| cm \| mm` | No | — |
+| `page_numbers` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `document` | `string \| string` | Yes | — |
+| `size` | `string \| null` | No | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+---
+
+### merge
+
+`documents.merge`
+
+Combine two or more PDF URLs or base64 documents in order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docamatic.api.documents.merge({
+	files: ['https://example.org/first.pdf', 'https://example.org/second.pdf'],
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | No | — |
+| `encode` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `files` | `(string \| string)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `document` | `string \| string` | Yes | — |
+| `size` | `string \| null` | No | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+---
+
+### writeText
+
+`documents.writeText`
+
+Place text at millimeter coordinates on pages of an existing PDF.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docamatic.api.documents.writeText({
+	source: 'https://example.org/form.pdf',
+	text: [{
+		text_value: 'Draft',
+		text_x: 18,
+		text_y: 100,
+		font_size: 24,
+	}],
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | No | — |
+| `encode` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `source` | `string \| string` | Yes | — |
+| `text` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="text full type">
+
+```text
+{
+  text_value: string,
+  text_x: number,
+  text_y: number,
+  text_color?: string,
+  font_size?: number,
+  text_page_number?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `document` | `string \| string` | Yes | — |
+| `size` | `string \| null` | No | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+---
+
+## Images
+
+### generate
+
+`images.generate`
+
+Capture HTML or a webpage as a PNG, WebP or JPG.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docamatic.api.images.generate({
+	source: 'https://example.org',
+	file_type: 'png',
+	full_page: true,
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | No | — |
+| `encode` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `landscape` | `boolean` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `unit` | `px \| in \| cm \| mm` | No | — |
+| `source` | `string` | Yes | — |
+| `media` | `screen \| print` | No | — |
+| `file_type` | `png \| webp \| jpg` | No | — |
+| `quality` | `number` | No | — |
+| `full_page` | `boolean` | No | — |
+| `grayscale` | `boolean` | No | — |
+| `clip` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="clip full type">
+
+```text
+{
+  x: number,
+  y: number,
+  width: number,
+  height: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `document` | `string \| string` | Yes | — |
+| `size` | `string \| null` | No | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+---
+
+## Templates
+
+### generate
+
+`templates.generate`
+
+Fill a predefined template with JSON data and return a PDF or image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docamatic.api.templates.generate({
+	template: 'conference_badge',
+	file_type: 'pdf',
+	data: { first_name: 'Alex', attendee_type: 'Speaker' },
+	test: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test` | `boolean` | No | — |
+| `encode` | `boolean` | No | — |
+| `name` | `string` | No | — |
+| `landscape` | `boolean` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `unit` | `px \| in \| cm \| mm` | No | — |
+| `format` | `Letter \| Legal \| Tabloid \| Ledger \| A0 \| A1 \| A2 \| A3 \| A4 \| A5` | No | — |
+| `template` | `string` | Yes | — |
+| `file_type` | `png \| webp \| jpg \| pdf` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `document` | `string \| string` | Yes | — |
+| `size` | `string \| null` | No | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+---

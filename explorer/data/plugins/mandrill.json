@@ -1,0 +1,3712 @@
+{
+  "id": "mandrill",
+  "displayName": "Mailchimp Transactional",
+  "description": "Send and schedule transactional email, manage templates and rejection lists, and inspect delivery and sender statistics.",
+  "npmPackageName": "@corsair-dev/mandrill",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 83,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "email",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Mailchimp Transactional API key"
+      }
+    },
+    "check": {
+      "op": "users.ping"
+    }
+  },
+  "api": [
+    {
+      "path": "mandrill.api.allowlists.add",
+      "shortPath": "allowlists.add",
+      "description": "Add email to allowlist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, comment?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.allowlists.delete",
+      "shortPath": "allowlists.delete",
+      "description": "Remove email from allowlist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.allowlists.list",
+      "shortPath": "allowlists.list",
+      "description": "List allowlisted emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string, detail?: string, created_at?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.addDomain",
+      "shortPath": "inbound.addDomain",
+      "description": "Add inbound domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_mx",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.addRoute",
+      "shortPath": "inbound.addRoute",
+      "description": "Add route.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain?: string, phone?: string, pattern?: string, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.checkDomain",
+      "shortPath": "inbound.checkDomain",
+      "description": "Check domain settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_mx",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.deleteDomain",
+      "shortPath": "inbound.deleteDomain",
+      "description": "Delete inbound domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_mx",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.deleteRoute",
+      "shortPath": "inbound.deleteRoute",
+      "description": "Delete mailbox route.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.domains",
+      "shortPath": "inbound.domains",
+      "description": "List inbound domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: string, created_at?: string, valid_mx?: boolean }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.routes",
+      "shortPath": "inbound.routes",
+      "description": "List routes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain?: string, phone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, pattern?: string, url?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.inbound.updateRoute",
+      "shortPath": "inbound.updateRoute",
+      "description": "Update mailbox route.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, pattern?: string, url?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.ips.checkCustomDns",
+      "shortPath": "ips.checkCustomDns",
+      "description": "Test custom dns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ip: string, domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.ips.info",
+      "shortPath": "ips.info",
+      "description": "Get ip info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ip?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pool",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_dns",
+            "optional": true,
+            "type": "{ enabled?: boolean, valid?: boolean, error?: string }"
+          },
+          {
+            "key": "warmup",
+            "optional": true,
+            "type": "{ warming_up?: boolean, start_at?: string, end_at?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.ips.list",
+      "shortPath": "ips.list",
+      "description": "List ip addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ip?: string, created_at?: string, pool?: string, domain?: string, custom_dns?: { enabled?: boolean, valid?: boolean, error?: string }, warmup?: { warming_up?: boolean, start_at?: string, end_at?: string } }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.ips.listPools",
+      "shortPath": "ips.listPools",
+      "description": "List ip pools.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string, created_at?: string, ips?: { ip?: string, created_at?: string, pool?: string, domain?: string, custom_dns?: { enabled?: boolean, valid?: boolean, error?: string }, warmup?: { warming_up?: boolean, start_at?: string, end_at?: string } }[] }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.ips.poolInfo",
+      "shortPath": "ips.poolInfo",
+      "description": "Get ip pool info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pool: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ips",
+            "optional": true,
+            "type": "{ ip?: string, created_at?: string, pool?: string, domain?: string, custom_dns?: { enabled?: boolean, valid?: boolean, error?: string }, warmup?: { warming_up?: boolean, start_at?: string, end_at?: string } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.mctemplates.info",
+      "shortPath": "mctemplates.info",
+      "description": "Get Mailchimp Template info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mc_template_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mc_template_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mc_template_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "draft_updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_broken_template",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.mctemplates.list",
+      "shortPath": "mctemplates.list",
+      "description": "List Mailchimp Transactional Templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ search_query?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ mc_template_id?: number, mc_template_name?: string, labels?: string[], code?: string, subject?: string, from_email?: string, from_name?: string, text?: string, publish_code?: string, publish_text?: string, published_at?: string, created_at?: string, updated_at?: string, draft_updated_at?: string, is_broken_template?: boolean }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.mctemplates.render",
+      "shortPath": "mctemplates.render",
+      "description": "Render Mailchimp Transactional Template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mc_template_id: number, mc_template_version?: published | draft, merge_vars?: { name?: string, content?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.mctemplates.timeSeries",
+      "shortPath": "mctemplates.timeSeries",
+      "description": "Get Mailchimp Transactional Template Time Series.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mc_template_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.cancelScheduled",
+      "shortPath": "messages.cancelScheduled",
+      "description": "Cancel scheduled email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string, created_at?: string, send_at?: string, from_email?: string, to?: string, subject?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.content",
+      "shortPath": "messages.content",
+      "description": "Get message content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "{ email?: string, name?: string }"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string, type?: string, content?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.messages.info",
+      "shortPath": "messages.info",
+      "description": "Get message info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "template",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "opens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "opens_detail",
+            "optional": true,
+            "type": "{ ts?: number, ip?: string, location?: string, ua?: string }[]"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "clicks_detail",
+            "optional": true,
+            "type": "{ ts?: number, url?: string, ip?: string, location?: string, ua?: string }[]"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "sent | bounced | rejected"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "smtp_events",
+            "optional": true,
+            "type": "{ ts?: number, type?: string, diag?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.messages.listScheduled",
+      "shortPath": "messages.listScheduled",
+      "description": "List scheduled emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ to?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string, created_at?: string, send_at?: string, from_email?: string, to?: string, subject?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.parse",
+      "shortPath": "messages.parse",
+      "description": "Parse mime document.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ raw_message: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "{ email?: string, name?: string }[]"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name?: string, type?: string, binary?: boolean, content?: string }[]"
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ name?: string, type?: string, content?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.messages.reschedule",
+      "shortPath": "messages.reschedule",
+      "description": "Reschedule email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, send_at: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string, created_at?: string, send_at?: string, from_email?: string, to?: string, subject?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.search",
+      "shortPath": "messages.search",
+      "description": "Search messages by date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, date_from?: string, date_to?: string, tags?: string[], senders?: string[], api_keys?: string[], limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ts?: number, _id?: string, sender?: string, template?: string, subject?: string, email?: string, tags?: string[], opens?: number, opens_detail?: { ts?: number, ip?: string, location?: string, ua?: string }[], clicks?: number, clicks_detail?: { ts?: number, url?: string, ip?: string, location?: string, ua?: string }[], state?: sent | bounced | rejected, metadata?: Record<string, JsonValue> }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.searchTimeSeries",
+      "shortPath": "messages.searchTimeSeries",
+      "description": "Search messages by hour.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ query?: string, date_from?: string, date_to?: string, tags?: string[], senders?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send new message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message: { html?: string, text?: string, subject?: string, from_email?: string, from_name?: string, to?: { email: string, name?: string, type?: to | cc | bcc }[], headers?: Record<string, JsonValue>, important?: boolean, track_opens?: boolean, track_clicks?: boolean, auto_text?: boolean, auto_html?: boolean, inline_css?: boolean, url_strip_qs?: boolean, preserve_recipients?: boolean, view_content_link?: boolean, bcc_address?: string, tracking_domain?: string, signing_domain?: string, return_path_domain?: string, merge?: boolean, merge_language?: mailchimp | handlebars, global_merge_vars?: { name?: string, content?: string }[], merge_vars?: { rcpt: string, vars?: { name?: string, content?: string }[] }[], tags?: string[], subaccount?: string, google_analytics_domains?: string[], google_analytics_campaign?: string, metadata?: Record<string, string | number | boolean | null>, recipient_metadata?: { rcpt?: string, values?: Record<string, string | number | boolean | null> }[], attachments?: { type?: string, name?: string, content?: string }[], images?: { type?: string, name?: string, content?: string }[] }, async?: boolean, ip_pool?: string, send_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string, status?: sent | queued | scheduled | rejected | invalid, reject_reason?: hard-bounce | soft-bounce | spam | unsub | custom | invalid-sender | invalid | test-mode-limit | unsigned | rule | null, queued_reason?: attachments | multiple-recipients | free-trial-sends-exhausted | hourly-quota-exhausted | monthly-limit-reached | sending-paused | sending-suspended | account-suspended | sending-backlogged | null, _id?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.sendMcTemplate",
+      "shortPath": "messages.sendMcTemplate",
+      "description": "Send using Mailchimp template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ mc_template_id: number, mc_template_version?: draft | published, message: { html?: string, text?: string, subject?: string, from_email?: string, from_name?: string, to?: { email: string, name?: string, type?: to | cc | bcc }[], headers?: Record<string, JsonValue>, important?: boolean, track_opens?: boolean, track_clicks?: boolean, auto_text?: boolean, auto_html?: boolean, inline_css?: boolean, url_strip_qs?: boolean, preserve_recipients?: boolean, view_content_link?: boolean, bcc_address?: string, tracking_domain?: string, signing_domain?: string, return_path_domain?: string, merge?: boolean, merge_language?: mailchimp | handlebars, global_merge_vars?: { name?: string, content?: string }[], merge_vars?: { rcpt: string, vars?: { name?: string, content?: string }[] }[], tags?: string[], subaccount?: string, google_analytics_domains?: string[], google_analytics_campaign?: string, metadata?: Record<string, string | number | boolean | null>, recipient_metadata?: { rcpt?: string, values?: Record<string, string | number | boolean | null> }[], attachments?: { type?: string, name?: string, content?: string }[], images?: { type?: string, name?: string, content?: string }[] }, async?: boolean, ip_pool?: string, send_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string, status?: sent | queued | scheduled | rejected | invalid, reject_reason?: hard-bounce | soft-bounce | spam | unsub | custom | invalid-sender | invalid | test-mode-limit | unsigned | rule | null, queued_reason?: attachments | multiple-recipients | free-trial-sends-exhausted | hourly-quota-exhausted | monthly-limit-reached | sending-paused | sending-suspended | account-suspended | sending-backlogged | null, _id?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.sendRaw",
+      "shortPath": "messages.sendRaw",
+      "description": "Send mime document.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ raw_message: string, from_email?: string, from_name?: string, to?: string[], async?: boolean, ip_pool?: string, send_at?: string, return_path_domain?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string, status?: sent | queued | scheduled | rejected | invalid, reject_reason?: hard-bounce | soft-bounce | spam | unsub | custom | invalid-sender | invalid | test-mode-limit | unsigned | rule | null, queued_reason?: attachments | multiple-recipients | free-trial-sends-exhausted | hourly-quota-exhausted | monthly-limit-reached | sending-paused | sending-suspended | account-suspended | sending-backlogged | null, _id?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.sendSms",
+      "shortPath": "messages.sendSms",
+      "description": "Send SMS message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message: { sms: { text: string, to: string[], from: string, consent: onetime | recurring | recurring-no-confirm, track_clicks?: boolean } }, async?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ to?: string, from?: string, status?: sent | queued | scheduled | rejected | invalid, reject_reason?: hard-bounce | soft-bounce | spam | unsub | custom | invalid-sender | invalid | test-mode-limit | unsigned | rule | null, queue_reason?: multiple recipients | async requested by user, _id?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.messages.sendTemplate",
+      "shortPath": "messages.sendTemplate",
+      "description": "Send using message template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template_name: string, template_content: { name?: string, content?: string }[], message: { html?: string, text?: string, subject?: string, from_email?: string, from_name?: string, to?: { email: string, name?: string, type?: to | cc | bcc }[], headers?: Record<string, JsonValue>, important?: boolean, track_opens?: boolean, track_clicks?: boolean, auto_text?: boolean, auto_html?: boolean, inline_css?: boolean, url_strip_qs?: boolean, preserve_recipients?: boolean, view_content_link?: boolean, bcc_address?: string, tracking_domain?: string, signing_domain?: string, return_path_domain?: string, merge?: boolean, merge_language?: mailchimp | handlebars, global_merge_vars?: { name?: string, content?: string }[], merge_vars?: { rcpt: string, vars?: { name?: string, content?: string }[] }[], tags?: string[], subaccount?: string, google_analytics_domains?: string[], google_analytics_campaign?: string, metadata?: Record<string, string | number | boolean | null>, recipient_metadata?: { rcpt?: string, values?: Record<string, string | number | boolean | null> }[], attachments?: { type?: string, name?: string, content?: string }[], images?: { type?: string, name?: string, content?: string }[] }, async?: boolean, ip_pool?: string, send_at?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string, status?: sent | queued | scheduled | rejected | invalid, reject_reason?: hard-bounce | soft-bounce | spam | unsub | custom | invalid-sender | invalid | test-mode-limit | unsigned | rule | null, queued_reason?: attachments | multiple-recipients | free-trial-sends-exhausted | hourly-quota-exhausted | monthly-limit-reached | sending-paused | sending-suspended | account-suspended | sending-backlogged | null, _id?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.metadata.add",
+      "shortPath": "metadata.add",
+      "description": "Add metadata field.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, view_template?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | delete | index"
+          },
+          {
+            "key": "view_template",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.metadata.delete",
+      "shortPath": "metadata.delete",
+      "description": "Delete metadata field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | delete | index"
+          },
+          {
+            "key": "view_template",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.metadata.list",
+      "shortPath": "metadata.list",
+      "description": "List metadata fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string, state?: active | delete | index, view_template?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.metadata.update",
+      "shortPath": "metadata.update",
+      "description": "Update metadata field.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, view_template: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | delete | index"
+          },
+          {
+            "key": "view_template",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.rejects.add",
+      "shortPath": "rejects.add",
+      "description": "Add email to denylist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, comment?: string, subaccount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.rejects.addSms",
+      "shortPath": "rejects.addSms",
+      "description": "Add phone number to SMS denylist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phone: string, comment?: string, subaccount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subaccount",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.rejects.delete",
+      "shortPath": "rejects.delete",
+      "description": "Delete email from denylist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, subaccount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subaccount",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.rejects.deleteSms",
+      "shortPath": "rejects.deleteSms",
+      "description": "Delete phone number from SMS denylist.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phone: string, subaccount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subaccount",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.rejects.list",
+      "shortPath": "rejects.list",
+      "description": "List denylisted emails.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, include_expired?: boolean, subaccount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string, reason?: string, detail?: string, created_at?: string, last_event_at?: string, expires_at?: string, expired?: boolean, sender?: { address?: string, created_at?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, clicks?: number, unique_opens?: number, unique_clicks?: number }, subaccount?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.rejects.listSms",
+      "shortPath": "rejects.listSms",
+      "description": "List SMS denylist entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ phone?: string, include_expired?: boolean, subaccount?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ phone?: string, created_at?: string, expires_at?: string, expired?: boolean, subaccount?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.senders.addDomain",
+      "shortPath": "senders.addDomain",
+      "description": "Add sender domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_tested_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spf",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dkim",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "verified_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_signing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "verify_txt_key",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.senders.checkDomain",
+      "shortPath": "senders.checkDomain",
+      "description": "Check domain settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_tested_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spf",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dkim",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dkim2",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dmarc",
+            "optional": true,
+            "type": "{ valid?: boolean, error?: string }"
+          },
+          {
+            "key": "verified_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_signing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "verify_txt_key",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.senders.deleteDomain",
+      "shortPath": "senders.deleteDomain",
+      "description": "Delete sender domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_tested_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "spf",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dkim",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dkim2",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "dmarc",
+            "optional": true,
+            "type": "{ valid?: boolean, error?: string }"
+          },
+          {
+            "key": "verified_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "valid_signing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "verify_txt_key",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.senders.domains",
+      "shortPath": "senders.domains",
+      "description": "List sender domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: string, created_at?: string, last_tested_at?: string, spf?: { valid?: boolean, valid_after?: string, error?: string }, dkim?: { valid?: boolean, valid_after?: string, error?: string }, dkim2?: { valid?: boolean, valid_after?: string, error?: string }, dmarc?: { valid?: boolean, error?: string }, verified_at?: string, valid_signing?: boolean, verify_txt_key?: string }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.senders.info",
+      "shortPath": "senders.info",
+      "description": "Get sender info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ address: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hard_bounces",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "soft_bounces",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rejects",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "complaints",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unsubs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "opens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ today?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_7_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_30_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_60_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_90_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.senders.list",
+      "shortPath": "senders.list",
+      "description": "List account senders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ address?: string, created_at?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, clicks?: number, unique_opens?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.senders.timeSeries",
+      "shortPath": "senders.timeSeries",
+      "description": "View sender history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ address: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.senders.verifyDomain",
+      "shortPath": "senders.verifyDomain",
+      "description": "Verify domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string, mailbox: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.add",
+      "shortPath": "subaccounts.add",
+      "description": "Add subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, name?: string, notes?: string, custom_quota?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_weekly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_monthly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.delete",
+      "shortPath": "subaccounts.delete",
+      "description": "Delete subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_weekly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_monthly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.info",
+      "shortPath": "subaccounts.info",
+      "description": "Get subaccount info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_weekly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_monthly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_hourly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hourly_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_30_days",
+            "optional": true,
+            "type": "{ sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.list",
+      "shortPath": "subaccounts.list",
+      "description": "List subaccounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ q?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string, name?: string, custom_quota?: number, status?: active | paused, reputation?: number, created_at?: string, first_sent_at?: string, sent_weekly?: number, sent_monthly?: number, sent_total?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.pause",
+      "shortPath": "subaccounts.pause",
+      "description": "Pause subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_weekly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_monthly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.resume",
+      "shortPath": "subaccounts.resume",
+      "description": "Resume subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_weekly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_monthly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.subaccounts.update",
+      "shortPath": "subaccounts.update",
+      "description": "Update subaccount.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, name?: string, notes?: string, custom_quota?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_sent_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent_weekly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_monthly",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent_total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.tags.allTimeSeries",
+      "shortPath": "tags.allTimeSeries",
+      "description": "View all tags history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hard_bounces",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "soft_bounces",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rejects",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "complaints",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unsubs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "opens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unique_opens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unique_clicks",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.tags.info",
+      "shortPath": "tags.info",
+      "description": "Get tag info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hard_bounces",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "soft_bounces",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rejects",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "complaints",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unsubs",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "opens",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "clicks",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ today?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_7_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_30_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_60_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_90_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tag?: string, reputation?: number, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, clicks?: number, unique_opens?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.tags.timeSeries",
+      "shortPath": "tags.timeSeries",
+      "description": "View tag history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.templates.add",
+      "shortPath": "templates.add",
+      "description": "Add template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, from_email?: string, from_name?: string, subject?: string, code?: string, text?: string, publish?: boolean, labels?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_broken_template",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_broken_template",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.templates.info",
+      "shortPath": "templates.info",
+      "description": "Get template info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_broken_template",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ slug?: string, name?: string, labels?: string[], code?: string, subject?: string, from_email?: string, from_name?: string, text?: string, publish_name?: string, publish_code?: string, publish_subject?: string, publish_from_email?: string, publish_from_name?: string, publish_text?: string, published_at?: string, created_at?: string, updated_at?: string, is_broken_template?: boolean }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.templates.publish",
+      "shortPath": "templates.publish",
+      "description": "Publish template content.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_broken_template",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.templates.render",
+      "shortPath": "templates.render",
+      "description": "Render html template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ template_name: string, template_content: { name: string, content: string }[], merge_vars?: { name?: string, content?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.templates.timeSeries",
+      "shortPath": "templates.timeSeries",
+      "description": "Get template history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Update template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, from_email?: string, from_name?: string, subject?: string, code?: string, text?: string, publish?: boolean, labels?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_from_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publish_text",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_broken_template",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.urls.addTrackingDomain",
+      "shortPath": "urls.addTrackingDomain",
+      "description": "Add tracking domains.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_tested_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cname",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "valid_tracking",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.urls.checkTrackingDomain",
+      "shortPath": "urls.checkTrackingDomain",
+      "description": "Check cname settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_tested_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cname",
+            "optional": true,
+            "type": "{ valid?: boolean, valid_after?: string, error?: string }"
+          },
+          {
+            "key": "valid_tracking",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.urls.deleteTrackingDomain",
+      "shortPath": "urls.deleteTrackingDomain",
+      "description": "Delete tracking domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_tested_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cname",
+            "optional": true,
+            "type": "{ valid: boolean, valid_after: string, error: JsonValue }"
+          },
+          {
+            "key": "valid_tracking",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.urls.trackingDomains",
+      "shortPath": "urls.trackingDomains",
+      "description": "List tracking domains.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ domain?: string, created_at?: string, last_tested_at?: string, cname?: { valid?: boolean, valid_after?: string, error?: string }, valid_tracking?: boolean }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.users.info",
+      "shortPath": "users.info",
+      "description": "Get user info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "public_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reputation",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "hourly_quota",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backlog",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ today?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_7_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_30_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_60_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, last_90_days?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number }, all_time?: { sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, unique_opens?: number, clicks?: number, unique_clicks?: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.users.ping",
+      "shortPath": "users.ping",
+      "description": "Ping.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "PONG!"
+      }
+    },
+    {
+      "path": "mandrill.api.users.ping2",
+      "shortPath": "users.ping2",
+      "description": "Ping 2.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "PING",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.users.senders",
+      "shortPath": "users.senders",
+      "description": "List account senders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ address?: string, created_at?: string, sent?: number, hard_bounces?: number, soft_bounces?: number, rejects?: number, complaints?: number, unsubs?: number, opens?: number, clicks?: number, unique_opens?: number, unique_clicks?: number }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "batches_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "events_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.webhooks.info",
+      "shortPath": "webhooks.info",
+      "description": "Get webhook info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "batches_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "events_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "mandrill.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number, url?: string, description?: string | null, events?: (send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[], created_at?: string, last_sent_at?: string | null, batches_sent?: number, events_sent?: number, last_error?: string | null }[]"
+      }
+    },
+    {
+      "path": "mandrill.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number, url: string, description?: string | null, events?: (send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "(send | delivered | deferral | hard_bounce | soft_bounce | open | click | spam | unsub | reject | blacklist | whitelist)[]"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "batches_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "events_sent",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

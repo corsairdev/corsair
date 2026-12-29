@@ -1,0 +1,1852 @@
+---
+title: "Metricool API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Metricool API reference for Dashboards: 23 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContent
+
+`dashboards.addContent`
+
+Add posts or ad campaigns to a dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.dashboards.addContent({
+	dashboardId: 25,
+	blogId: 123456,
+	contents: [{
+		contentDate: { dateTime: '2027-01-15T10:00:00' },
+		network: 'instagram',
+		type: 'example',
+		contentId: 'abc123',
+		status: 'PUBLISHED',
+		isCollaborative: true,
+	}],
+	campaigns: [{
+		advertiserId: 'abc123',
+		network: 'instagram',
+		type: 'campaign',
+		campaignId: 'abc123',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `contents` | `object[]` | Yes | List of content items to be added to the dashboard |
+| `campaigns` | `object[]` | Yes | List of campaign items to be added to the dashboard |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  contentDate: {
+    dateTime: string,
+    timezone?: string
+  },
+  network: string,
+  type: string,
+  contentId?: string | number,
+  status?: string,
+  isCollaborative?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="campaigns full type">
+
+```text
+{
+  advertiserId: string | number,
+  network: string,
+  type: string,
+  campaignId: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countPlanned
+
+`dashboards.countPlanned`
+
+Count the planned and draft posts linked to a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.countPlanned({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  planned?: number | string | null,
+  draft?: number | string | null,
+  pendingReview?: number | string | null,
+  rejected?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countTagged
+
+`dashboards.countTagged`
+
+Count the content a tag dashboard would cover, before creating it.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.countTagged({
+	blogId: 123456,
+	networks: ['instagram'],
+	tagIds: [25],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `networks` | `string[]` | Yes | Networks of the dashboard. |
+| `tagIds` | `(string \| number)[]` | Yes | Brand tag ids, at least one; with tagMatch 'all', at most 20. |
+| `tagMatch` | `string` | No | 'any' (default) or 'all' of tagIds. |
+| `from` | `string` | No | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | No | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `rollingDays` | `number` | No | Last X days up to yesterday in the brand zone, 1 to 365, instead of from and to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  publishedCount?: number | string | null,
+  plannedCount?: number | string | null,
+  adsCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`dashboards.create`
+
+Create a dashboard that follows the results of a campaign on several networks.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.dashboards.create({
+	blogId: 123456,
+	title: 'Example',
+	description: 'example',
+	networks: ['instagram'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `title` | `string` | Yes | Title of the Performance Dashboard |
+| `description` | `string` | Yes | Description of the Performance Dashboard |
+| `from` | `object` | No | — |
+| `to` | `object` | No | — |
+| `networks` | `string[]` | Yes | List of networks configured for the dashboard |
+| `autoCategorize` | `boolean` | No | Whether to trigger automatic post categorization on creation |
+| `viewsGoal` | `number` | No | Optional goal: total impressions to reach (organic + ads). Available on any dashboard. |
+| `interactionsGoal` | `number` | No | Optional goal: organic interactions to reach. Requires at least one organic network among 'networks'. |
+| `clicksGoal` | `number` | No | Optional goal: paid clicks to reach. Requires at least one ads network among 'networks'. |
+| `contentSource` | `manual \| tags` | No | How the content is chosen: 'manual' (default, added by hand) or 'tags' (recalculated from the brand tags; needs the Advanced Analytics add-on). Cannot change later. |
+| `tagIds` | `(string \| number)[]` | No | Tag dashboards only: at least one live brand tag id; with tagMatch 'all', at most 20. |
+| `tagMatch` | `any \| all` | No | Tag dashboards only: content needs 'any' (default) or 'all' of tagIds. |
+| `rollingDays` | `number` | No | Tag dashboards only: last X days up to yesterday, 1 to 365, instead of from/to. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  brandId?: string | number | null,
+  creatorUserId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  lastSyncDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  from?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  to?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: {
+    network?: string | number | null,
+    connected?: boolean | number | string | null,
+    connectionName?: string | number | null
+  }[] | null,
+  contentCount?: number | string | null,
+  dashboardConfig?: {
+    logo?: string | number | null,
+    defaultLogo?: boolean | number | string | null
+  } | null,
+  locked?: boolean | number | string | null,
+  viewsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  interactionsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  clicksGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  contentSource?: string | number | null,
+  tagIds?: (string | number)[] | null,
+  tagMatch?: string | number | null,
+  rollingDays?: number | string | null,
+  lastSyncChanges?: {
+    postsAdded?: number | string | null,
+    postsRemoved?: number | string | null,
+    campaignsAdded?: number | string | null,
+    campaignsRemoved?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShareLink
+
+`dashboards.createShareLink`
+
+Create a link with which anyone who has it can see a dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.dashboards.createShareLink({ dashboardId: 42, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Delete a campaign dashboard.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.dashboards.delete({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id to delete. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteShareLink
+
+`dashboards.deleteShareLink`
+
+End the public link of a dashboard.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.dashboards.deleteShareLink({ dashboardId: 42, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## exportContent
+
+`dashboards.exportContent`
+
+Get the content of a dashboard with its metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.exportContent({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | No | Network or ads platform to export, addressed by the very token the content-metrics response hands back. Required: the file holds one network. |
+| `type` | `string` | No | (Optional) Content types to export, comma separated. Omit it to export every type the network has in the dashboard. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## get
+
+`dashboards.get`
+
+Get one campaign dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.get({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  brandId?: string | number | null,
+  creatorUserId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  lastSyncDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  from?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  to?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: {
+    network?: string | number | null,
+    connected?: boolean | number | string | null,
+    connectionName?: string | number | null
+  }[] | null,
+  contentCount?: number | string | null,
+  dashboardConfig?: {
+    logo?: string | number | null,
+    defaultLogo?: boolean | number | string | null
+  } | null,
+  locked?: boolean | number | string | null,
+  viewsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  interactionsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  clicksGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  contentSource?: string | number | null,
+  tagIds?: (string | number)[] | null,
+  tagMatch?: string | number | null,
+  rollingDays?: number | string | null,
+  lastSyncChanges?: {
+    postsAdded?: number | string | null,
+    postsRemoved?: number | string | null,
+    campaignsAdded?: number | string | null,
+    campaignsRemoved?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalytics
+
+`dashboards.getAnalytics`
+
+Get the metrics of a campaign dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.getAnalytics({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `networks` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postMetrics?: {
+    network?: string | number | null,
+    date?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    type?: string | number | null,
+    metricName?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  networkAggregates?: {
+    network?: string | number | null,
+    metricName?: string | number | null,
+    value?: number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsights
+
+`dashboards.getInsights`
+
+Get the AI summary of a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.getInsights({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  dashboardId?: string | number | null,
+  status?: string | number | null,
+  startedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  finishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  errorMessage?: string | number | null,
+  content?: {
+    language?: string | number | null,
+    executiveSummary?: {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    } | null,
+    organicNetworks?: Record<string, {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    }> | null,
+    adsPlatforms?: Record<string, {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    }> | null,
+    bestPosts?: {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgress
+
+`dashboards.getProgress`
+
+See how far Metricool is with sorting posts into a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.getProgress({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Id of the dashboard, from dashboards.list. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | number | null,
+  processed?: number | string | null,
+  total?: number | string | null,
+  added?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShareLink
+
+`dashboards.getShareLink`
+
+Get the link with which anyone can see a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.getShareLink({ dashboardId: 42, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  link?: string | number | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+List the campaign dashboards of a brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.list({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  brandId?: string | number | null,
+  creatorUserId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  lastSyncDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  from?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  to?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: {
+    network?: string | number | null,
+    connected?: boolean | number | string | null,
+    connectionName?: string | number | null
+  }[] | null,
+  contentCount?: number | string | null,
+  dashboardConfig?: {
+    logo?: string | number | null,
+    defaultLogo?: boolean | number | string | null
+  } | null,
+  locked?: boolean | number | string | null,
+  viewsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  interactionsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  clicksGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  contentSource?: string | number | null,
+  tagIds?: (string | number)[] | null,
+  tagMatch?: string | number | null,
+  rollingDays?: number | string | null,
+  lastSyncChanges?: {
+    postsAdded?: number | string | null,
+    postsRemoved?: number | string | null,
+    campaignsAdded?: number | string | null,
+    campaignsRemoved?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableContent
+
+`dashboards.listAvailableContent`
+
+List the posts and campaigns that can be added to a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.listAvailableContent({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  contentItems?: {
+    id?: string | number | null,
+    network?: string | number | null,
+    text?: string | number | null,
+    link?: string | number | null,
+    picture?: string | number | null,
+    publicationDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    type?: string | number | null,
+    status?: string | number | null,
+    isCollaborative?: boolean | number | string | null,
+    collaborativeOwnerUsername?: string | number | null,
+    brandTags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  campaigns?: {
+    advertiserId?: string | number | null,
+    network?: string | number | null,
+    campaignId?: string | number | null,
+    name?: string | number | null,
+    objective?: string | number | null,
+    created?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    updated?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBestPosts
+
+`dashboards.listBestPosts`
+
+List the best posts of a dashboard by a metric.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.listBestPosts({ dashboardId: 25, blogId: 123456, metric: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `metric` | `string` | Yes | Metric to rank by: impressions or interactions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bestPosts?: {
+    contentId?: string | number | null,
+    network?: string | number | null,
+    type?: string | number | null,
+    thumbnail?: string | number | null,
+    caption?: string | number | null,
+    link?: string | number | null,
+    publicationDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    impressions?: number | string | null,
+    interactions?: number | string | null,
+    improvementPercentage?: number | string | null,
+    networkDisplayName?: string | number | null,
+    networkImageUrl?: string | number | null,
+    collaborativeOwnerUsername?: string | number | null,
+    isCollaborative?: boolean | number | string | null
+  }[] | null,
+  metric?: string | number | null,
+  averageMetricValue?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBestPostsByNetwork
+
+`dashboards.listBestPostsByNetwork`
+
+List the best posts of a dashboard for each network.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.listBestPostsByNetwork({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  networks?: {
+    network?: string | number | null,
+    networkDisplayName?: string | number | null,
+    networkImageUrl?: string | number | null,
+    averageImpressions?: number | string | null,
+    averageInteractions?: number | string | null,
+    topPostsByImpressions?: {
+      contentId?: string | number | null,
+      network?: string | number | null,
+      type?: string | number | null,
+      thumbnail?: string | number | null,
+      caption?: string | number | null,
+      link?: string | number | null,
+      publicationDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      impressions?: number | string | null,
+      interactions?: number | string | null,
+      improvementPercentage?: number | string | null,
+      networkDisplayName?: string | number | null,
+      networkImageUrl?: string | number | null,
+      collaborativeOwnerUsername?: string | number | null,
+      isCollaborative?: boolean | number | string | null
+    }[] | null,
+    topPostsByInteractions?: {
+      contentId?: string | number | null,
+      network?: string | number | null,
+      type?: string | number | null,
+      thumbnail?: string | number | null,
+      caption?: string | number | null,
+      link?: string | number | null,
+      publicationDate?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      impressions?: number | string | null,
+      interactions?: number | string | null,
+      improvementPercentage?: number | string | null,
+      networkDisplayName?: string | number | null,
+      networkImageUrl?: string | number | null,
+      collaborativeOwnerUsername?: string | number | null,
+      isCollaborative?: boolean | number | string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContent
+
+`dashboards.listContent`
+
+List the posts and campaigns in a dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.dashboards.listContent({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  contentItems?: {
+    contentDate?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    network?: string | number | null,
+    type?: string | number | null,
+    contentId?: string | number | null,
+    status?: string | number | null,
+    collaborativeOwnerUsername?: string | number | null,
+    isCollaborative?: boolean | number | string | null
+  }[] | null,
+  campaigns?: {
+    advertiserId?: string | number | null,
+    network?: string | number | null,
+    type?: string | number | null,
+    campaignId?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regenerateInsights
+
+`dashboards.regenerateInsights`
+
+Write one section of the AI summary again. The old text is replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.dashboards.regenerateInsights({ dashboardId: 25, blogId: 123456, section: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `section` | `string` | Yes | Section id, e.g. instagram, googleAds |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeContent
+
+`dashboards.removeContent`
+
+Take posts or ad campaigns out of a dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.dashboards.removeContent({
+	dashboardId: 25,
+	blogId: 123456,
+	contents: [{
+		contentDate: { dateTime: '2027-01-15T10:00:00' },
+		network: 'instagram',
+		type: 'example',
+		contentId: 'abc123',
+		status: 'PUBLISHED',
+		isCollaborative: true,
+	}],
+	campaigns: [{
+		advertiserId: 'abc123',
+		network: 'instagram',
+		type: 'campaign',
+		campaignId: 'abc123',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id to delete. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `contents` | `object[]` | Yes | List of content items to be added to the dashboard |
+| `campaigns` | `object[]` | Yes | List of campaign items to be added to the dashboard |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  contentDate: {
+    dateTime: string,
+    timezone?: string
+  },
+  network: string,
+  type: string,
+  contentId?: string | number,
+  status?: string,
+  isCollaborative?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="campaigns full type">
+
+```text
+{
+  advertiserId: string | number,
+  network: string,
+  type: string,
+  campaignId: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`dashboards.sync`
+
+Fetch new numbers for a dashboard. It runs in the background.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.dashboards.sync({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id to sync. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dashboards.update`
+
+Change a campaign dashboard. Only the fields sent are changed. A shorter period can remove content; confirmContentRemoval says that is meant.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.dashboards.update({ dashboardId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id. |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `confirmContentRemoval` | `boolean` | No | Whether the user confirmed removing the content the new dates leave out. Without it, a change that removes content answers 409 and changes nothing. |
+| `title` | `string` | No | Dashboard title. |
+| `description` | `string` | No | Dashboard description. |
+| `viewsGoal` | `number` | No | Views/impressions goal to reach. Available on any dashboard. |
+| `interactionsGoal` | `number` | No | Interactions goal to reach. Requires at least one organic network in the dashboard. |
+| `clicksGoal` | `number` | No | Paid clicks goal to reach. Requires at least one ads network in the dashboard. |
+| `from` | `object` | No | — |
+| `to` | `object` | No | — |
+| `tagIds` | `(string \| number)[]` | No | Tag dashboards only: at least one live brand tag id, replacing the current ones; with tagMatch 'all', at most 20. |
+| `tagMatch` | `any \| all` | No | Tag dashboards only: content needs 'any' or 'all' of the tags. |
+| `rollingDays` | `number \| null` | No | Tag dashboards only: last X days up to yesterday, 1 to 365. null goes back to fixed dates, which then need from and to. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  dateTime: string,
+  timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  brandId?: string | number | null,
+  creatorUserId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  lastSyncDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  createdAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  updatedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  from?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  to?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  networks?: {
+    network?: string | number | null,
+    connected?: boolean | number | string | null,
+    connectionName?: string | number | null
+  }[] | null,
+  contentCount?: number | string | null,
+  dashboardConfig?: {
+    logo?: string | number | null,
+    defaultLogo?: boolean | number | string | null
+  } | null,
+  locked?: boolean | number | string | null,
+  viewsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  interactionsGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  clicksGoal?: {
+    goal?: number | string | null,
+    currentValue?: number | string | null,
+    byNetwork?: Record<string, number | string> | null
+  } | null,
+  contentSource?: string | number | null,
+  tagIds?: (string | number)[] | null,
+  tagMatch?: string | number | null,
+  rollingDays?: number | string | null,
+  lastSyncChanges?: {
+    postsAdded?: number | string | null,
+    postsRemoved?: number | string | null,
+    campaignsAdded?: number | string | null,
+    campaignsRemoved?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInsights
+
+`dashboards.updateInsights`
+
+Replace the text of one section of the AI summary.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.dashboards.updateInsights({
+	dashboardId: 25,
+	blogId: 123456,
+	section: 'example',
+	content: [{ text: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboardId` | `string \| number` | Yes | Dashboard id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `section` | `string` | Yes | Section id, e.g. instagram, googleAds |
+| `content` | `object[]` | Yes | Ordered boxes of the section (0 to 4). An empty list clears the section. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  text: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  dashboardId?: string | number | null,
+  status?: string | number | null,
+  startedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  finishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  errorMessage?: string | number | null,
+  content?: {
+    language?: string | number | null,
+    executiveSummary?: {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    } | null,
+    organicNetworks?: Record<string, {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    }> | null,
+    adsPlatforms?: Record<string, {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    }> | null,
+    bestPosts?: {
+      generationStatus?: string | number | null,
+      content?: {
+        text?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

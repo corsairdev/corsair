@@ -1,0 +1,1271 @@
+---
+title: "Social Fetch webhooks"
+sidebarTitle: "Webhooks"
+description: "Social Fetch incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Social Fetch plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/socialfetch/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `adTracker`
+  - `adsLaunched` (`adTracker.adsLaunched`)
+  - `adsStopped` (`adTracker.adsStopped`)
+  - `briefReady` (`adTracker.briefReady`)
+  - `weeklyDigest` (`adTracker.weeklyDigest`)
+- `jobs`
+  - `completed` (`jobs.completed`)
+- `monitors`
+  - `newItems` (`monitors.newItems`)
+  - `statusChanged` (`monitors.statusChanged`)
+- `savedQueries`
+  - `briefing` (`savedQueries.briefing`)
+  - `matches` (`savedQueries.matches`)
+  - `spike` (`savedQueries.spike`)
+  - `threshold` (`savedQueries.threshold`)
+  - `view` (`savedQueries.view`)
+- `webhookEndpoints`
+  - `test` (`webhookEndpoints.test`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Ad Tracker
+
+### Ads Launched
+
+`adTracker.adsLaunched`
+
+The Ad Tracker found new ads of a competitor in one ad library.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  competitor: {
+    id: string,
+    name?: string | null
+  },
+  library?: string | null,
+  count: number,
+  truncated?: boolean | null,
+  ads: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    competitor: {
+      id: string,
+      name?: string | null
+    },
+    library?: string | null,
+    count: number,
+    truncated?: boolean | null,
+    ads: {
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        adTracker: {
+            adsLaunched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Ads Stopped
+
+`adTracker.adsStopped`
+
+The Ad Tracker found that ads of a competitor stopped running.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  competitor: {
+    id: string,
+    name?: string | null
+  },
+  library?: string | null,
+  count: number,
+  truncated?: boolean | null,
+  ads: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    competitor: {
+      id: string,
+      name?: string | null
+    },
+    library?: string | null,
+    count: number,
+    truncated?: boolean | null,
+    ads: {
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        adTracker: {
+            adsStopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Brief Ready
+
+`adTracker.briefReady`
+
+A competitor's monthly brief is ready in the app.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  brief?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    brief?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        adTracker: {
+            briefReady: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Weekly Digest
+
+`adTracker.weeklyDigest`
+
+The Ad Tracker's Monday summary of the week.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  periodStart?: string | null,
+  periodEnd?: string | null,
+  totals?: {
+  } | null,
+  competitors?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    periodStart?: string | null,
+    periodEnd?: string | null,
+    totals?: {
+    } | null,
+    competitors?: {
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        adTracker: {
+            weeklyDigest: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Jobs
+
+### Completed
+
+`jobs.completed`
+
+A batch job ended; read its results with jobs.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job: {
+    id: string,
+    status?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    job: {
+      id: string,
+      status?: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        jobs: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Monitors
+
+### New Items
+
+`monitors.newItems`
+
+A monitor found new posts: up to 100 in data.items, in the shape of the endpoint it watches.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `monitor` | `object` | Yes | — |
+| `source` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  operationId: string,
+  params?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+  }[],
+  count: number,
+  truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  monitor: {
+    id: string,
+    name?: string | null
+  },
+  source?: {
+    operationId: string,
+    params?: {
+    } | null
+  } | null,
+  data: {
+    items: {
+    }[],
+    count: number,
+    truncated?: boolean | null
+  },
+  billing?: {
+    creditsCharged: number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        monitors: {
+            newItems: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`monitors.statusChanged`
+
+A monitor was paused, resumed, broke or ran out of credits; data.reason says why.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `monitor` | `object` | Yes | — |
+| `source` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="monitor full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  operationId: string,
+  params?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  from?: string | null,
+  to: string,
+  reason?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  monitor: {
+    id: string,
+    name?: string | null
+  },
+  source?: {
+    operationId: string,
+    params?: {
+    } | null
+  } | null,
+  data: {
+    from?: string | null,
+    to: string,
+    reason?: string | null
+  },
+  billing?: {
+    creditsCharged: number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        monitors: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Saved Queries
+
+### Briefing
+
+`savedQueries.briefing`
+
+A saved query's daily or weekly summary.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  savedQuery: {
+    id: string,
+    name?: string | null
+  },
+  headline?: string | null,
+  cadence?: string | null,
+  period?: {
+    from: string,
+    to: string
+  } | null,
+  count: number,
+  previousCount?: number | null,
+  changePercent?: number | null,
+  topPosts?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    savedQuery: {
+      id: string,
+      name?: string | null
+    },
+    headline?: string | null,
+    cadence?: string | null,
+    period?: {
+      from: string,
+      to: string
+    } | null,
+    count: number,
+    previousCount?: number | null,
+    changePercent?: number | null,
+    topPosts?: {
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        savedQueries: {
+            briefing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Matches
+
+`savedQueries.matches`
+
+A saved query stored new posts.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  savedQuery: {
+    id: string,
+    name?: string | null
+  },
+  run?: {
+    id: string
+  } | null,
+  count: number,
+  matches: {
+  }[],
+  truncated?: boolean | null,
+  lookBack?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    savedQuery: {
+      id: string,
+      name?: string | null
+    },
+    run?: {
+      id: string
+    } | null,
+    count: number,
+    matches: {
+    }[],
+    truncated?: boolean | null,
+    lookBack?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        savedQueries: {
+            matches: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Spike
+
+`savedQueries.spike`
+
+A saved query's last 24 hours were far louder than usual, or far more negative.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  savedQuery: {
+    id: string,
+    name?: string | null
+  },
+  kind?: string | null,
+  count24h: number,
+  baseline?: number | null,
+  window?: {
+    from: string,
+    to: string
+  } | null,
+  topMatches?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    savedQuery: {
+      id: string,
+      name?: string | null
+    },
+    kind?: string | null,
+    count24h: number,
+    baseline?: number | null,
+    window?: {
+      from: string,
+      to: string
+    } | null,
+    topMatches?: {
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        savedQueries: {
+            spike: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Threshold
+
+`savedQueries.threshold`
+
+A saved query reached its volume alert's number of posts in an hour or a day.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  savedQuery: {
+    id: string,
+    name?: string | null
+  },
+  threshold: {
+    posts: number,
+    window: string
+  },
+  count: number,
+  window?: {
+    from: string,
+    to: string
+  } | null,
+  topMatches?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    savedQuery: {
+      id: string,
+      name?: string | null
+    },
+    threshold: {
+      posts: number,
+      window: string
+    },
+    count: number,
+    window?: {
+      from: string,
+      to: string
+    } | null,
+    topMatches?: {
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        savedQueries: {
+            threshold: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### View
+
+`savedQueries.view`
+
+New posts matched a saved view whose alert is on (set in the Social Fetch app).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: string | null,
+  url?: string | null,
+  savedQuery: {
+    id: string,
+    name?: string | null
+  },
+  view: {
+    id: string,
+    name?: string | null
+  },
+  run?: {
+    id: string
+  } | null,
+  count: number,
+  matches: {
+  }[],
+  truncated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+    summary?: string | null,
+    url?: string | null,
+    savedQuery: {
+      id: string,
+      name?: string | null
+    },
+    view: {
+      id: string,
+      name?: string | null
+    },
+    run?: {
+      id: string
+    } | null,
+    count: number,
+    matches: {
+    }[],
+    truncated?: boolean | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        savedQueries: {
+            view: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook Endpoints
+
+### Test
+
+`webhookEndpoints.test`
+
+A test event sent with webhookEndpoints.sendTest or from the app.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The same on every retry and redelivery: use it to drop repeats. |
+| `apiVersion` | `string \| null` | No | — |
+| `type` | `string` | Yes | Social Fetch's own event type. |
+| `createdAt` | `string` | Yes | — |
+| `sample` | `boolean \| null` | No | True on a test event. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  apiVersion?: string | null,
+  type: string,
+  createdAt: string,
+  sample?: boolean | null,
+  data: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+socialfetch({
+    webhookHooks: {
+        webhookEndpoints: {
+            test: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

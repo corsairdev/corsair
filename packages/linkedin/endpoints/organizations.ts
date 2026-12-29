@@ -1,50 +1,50 @@
 import { logEventFromContext } from 'corsair/core';
-import { LinkedInAPIError, makeAuthenticatedLinkedInRequest } from '../client';
+import { makeAuthenticatedLinkedInRequest } from '../client';
 import type { LinkedInEndpoints } from '../index';
+import type { RestliExpression, RestliQuery } from '../restli';
+import { encodeUrnPath, restli, restliList } from '../restli';
 import type { LinkedInEndpointOutputs } from './types';
 
-type Query = Record<
-	string,
-	string | number | boolean | ReadonlyArray<string> | undefined
->;
+type TimeRange = { start?: number; end?: number } | undefined;
+
+/**
+ * timeIntervals=(timeRange:(start:..,end:..),timeGranularityType:DAY) in
+ * Rest.li 2.0 form, or undefined for lifetime statistics. Either bound may be
+ * left out: LinkedIn reads from the beginning or until now.
+ */
+function timeIntervals(
+	range: TimeRange,
+	granularity: string | undefined,
+): RestliExpression | undefined {
+	if (range?.start === undefined && range?.end === undefined) {
+		return undefined;
+	}
+	return restli({
+		timeRange: { start: range?.start, end: range?.end },
+		timeGranularityType: granularity ?? 'DAY',
+	});
+}
 
 export const getCompanyInfo: LinkedInEndpoints['GetCompanyInfo'] = async (
 	ctx,
 	input,
 ) => {
-	let roleAssignee = input.role_assignee;
-
-	if (!roleAssignee) {
-		const me = await makeAuthenticatedLinkedInRequest<
-			LinkedInEndpointOutputs['GetMyInfo']
-		>('/v2/userinfo', ctx, { method: 'GET' });
-		const memberId = me.sub ?? me.id;
-		if (!memberId) {
-			throw new LinkedInAPIError(
-				'Could not determine the authenticated member id to list organizations.',
-			);
-		}
-		roleAssignee = `urn:li:person:${memberId}`;
-	}
-
-	const query: Query = {
+	// q=roleAssignee always answers for the authenticated member, so no
+	// member lookup is needed. LinkedIn takes a single role filter.
+	const role = Array.isArray(input.role) ? input.role[0] : input.role;
+	const query: RestliQuery = {
 		q: 'roleAssignee',
-		roleAssignee,
+		role,
 		state: input.state ?? 'APPROVED',
+		// organizationAcls is paginated; without start/count LinkedIn returns
+		// only the first page.
+		start: input.start,
+		count: input.count,
 	};
-	if (input.role && input.role.length > 0) {
-		// Pass the array through so it serializes as repeated role= keys;
-		// a comma-joined value is not parsed as multiple filters by LinkedIn.
-		query.role = input.role;
-	}
-	// organizationAcls is paginated; without start/count LinkedIn returns
-	// only the first page, silently truncating members with many roles.
-	if (input.start !== undefined) query.start = input.start;
-	if (input.count !== undefined) query.count = input.count;
 
 	const result = await makeAuthenticatedLinkedInRequest<
 		LinkedInEndpointOutputs['GetCompanyInfo']
-	>('/v2/organizationAcls', ctx, { method: 'GET', query });
+	>('/rest/organizationAcls', ctx, { method: 'GET', query });
 
 	await logEventFromContext(
 		ctx,
@@ -59,24 +59,14 @@ export const getNetworkSize: LinkedInEndpoints['GetNetworkSize'] = async (
 	ctx,
 	input,
 ) => {
-	// Follower-statistics elements vary by metric; we only read the follower
-	// counts, so the rest of the element shape is intentionally untyped.
-	type FollowerStatsResponse = {
-		elements?: Array<Record<string, unknown>>;
-	};
-
-	const result = await makeAuthenticatedLinkedInRequest<FollowerStatsResponse>(
-		'/v2/organizationalEntityFollowerStatistics',
-		ctx,
-		{
-			method: 'GET',
-			query: { q: 'organizationHandle', organization: input.organization_urn },
-		},
-	);
-
-	const stats = result.elements?.[0];
-	const totalFollowerCount = stats?.totalFollowerCount;
-	const organizationFollowerCount = stats?.organizationFollowerCount;
+	// Follower statistics no longer return a total; LinkedIn points to
+	// networkSizes with edgeType COMPANY_FOLLOWED_BY_MEMBER (202305 onward).
+	const result = await makeAuthenticatedLinkedInRequest<{
+		firstDegreeSize?: number;
+	}>(`/rest/networkSizes/${encodeUrnPath(input.organization_urn)}`, ctx, {
+		method: 'GET',
+		query: { edgeType: 'COMPANY_FOLLOWED_BY_MEMBER' },
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -86,33 +76,57 @@ export const getNetworkSize: LinkedInEndpoints['GetNetworkSize'] = async (
 	);
 
 	return {
-		totalFollowerCount:
-			typeof totalFollowerCount === 'number' ? totalFollowerCount : undefined,
-		organizationFollowerCount:
-			typeof organizationFollowerCount === 'number'
-				? organizationFollowerCount
-				: undefined,
-		elements: result.elements,
+		...result,
+		totalFollowerCount: result.firstDegreeSize,
 	};
+};
+
+export const getFollowerStats: LinkedInEndpoints['GetFollowerStats'] = async (
+	ctx,
+	input,
+) => {
+	const result = await makeAuthenticatedLinkedInRequest<
+		LinkedInEndpointOutputs['GetFollowerStats']
+	>('/rest/organizationalEntityFollowerStatistics', ctx, {
+		method: 'GET',
+		query: {
+			q: 'organizationalEntity',
+			organizationalEntity: input.organization_urn,
+			timeIntervals: timeIntervals(
+				input.time_integrated,
+				input.time_granularity,
+			),
+		},
+	});
+
+	await logEventFromContext(
+		ctx,
+		'linkedin.organizations.getFollowerStats',
+		{ ...input },
+		'completed',
+	);
+	return result;
 };
 
 export const getOrgPageStats: LinkedInEndpoints['GetOrgPageStats'] = async (
 	ctx,
 	input,
 ) => {
-	const query: Query = {
-		q: 'organization',
-		organization: input.organization_urn,
-	};
-	if (input.start !== undefined) query.start = input.start;
-	if (input.count !== undefined) query.count = input.count;
-	if (input.time_integrated?.start && input.time_integrated?.end) {
-		query.timeIntervals = `(timeDuration:(start:${input.time_integrated.start},end:${input.time_integrated.end}))`;
-	}
-
 	const result = await makeAuthenticatedLinkedInRequest<
 		LinkedInEndpointOutputs['GetOrgPageStats']
-	>('/v2/organizationPageStatistics', ctx, { method: 'GET', query });
+	>('/rest/organizationPageStatistics', ctx, {
+		method: 'GET',
+		query: {
+			q: 'organization',
+			organization: input.organization_urn,
+			timeIntervals: timeIntervals(
+				input.time_integrated,
+				input.time_granularity,
+			),
+			start: input.start,
+			count: input.count,
+		},
+	});
 
 	await logEventFromContext(
 		ctx,
@@ -127,19 +141,25 @@ export const getShareStats: LinkedInEndpoints['GetShareStats'] = async (
 	ctx,
 	input,
 ) => {
-	const query: Query = {
-		q: 'organization',
-		organization: input.organization_urn,
+	// This finder does not page; it returns every matching entry at once.
+	const query: RestliQuery = {
+		q: 'organizationalEntity',
+		organizationalEntity: input.organization_urn,
+		timeIntervals: timeIntervals(input.time_integrated, input.time_granularity),
 	};
-	if (input.start !== undefined) query.start = input.start;
-	if (input.count !== undefined) query.count = input.count;
-	if (input.time_integrated?.start && input.time_integrated?.end) {
-		query.timeIntervals = `(timeDuration:(start:${input.time_integrated.start},end:${input.time_integrated.end}))`;
+	if (input.shares && input.shares.length > 0) {
+		query.shares = restliList(input.shares);
+	}
+	if (input.ugc_posts && input.ugc_posts.length > 0) {
+		query.ugcPosts = restliList(input.ugc_posts);
 	}
 
 	const result = await makeAuthenticatedLinkedInRequest<
 		LinkedInEndpointOutputs['GetShareStats']
-	>('/v2/organizationalEntityShareStatistics', ctx, { method: 'GET', query });
+	>('/rest/organizationalEntityShareStatistics', ctx, {
+		method: 'GET',
+		query,
+	});
 
 	await logEventFromContext(
 		ctx,

@@ -1,0 +1,143 @@
+---
+title: "UniFi plugin"
+sidebarTitle: "Overview"
+description: "Find UniFi consoles, clients and sites, manage networks and firewall policies, and control Protect devices through Site Manager."
+---
+
+Use **UniFi** through Corsair: one client, typed API calls.
+
+At https://unifi.ui.com create a Site Manager API key for your own equipment. Choose Read Only to inspect devices or Read & Write to change them. To change permissions, create a new key. Call site.listHosts for the consoleId, then network.listLocalSites for siteId. Site Manager uses nextToken. Network uses offset and limit. Cloud Connector requires a reachable console. Targets Network 11.1.65, Protect 7.4.119, Mobility 1.0.0 and InnerSpace 1.3.23. Network writes can interrupt service. Treat alarm and physical device controls as live changes. Reads omit WiFi passwords and guest codes. Supply fresh credentials when replacing a broadcast.
+
+Cloud Connector only. Direct LAN addresses are unsupported. Use console firmware 5.0.3 or later and stay within 100 requests per minute per console.
+
+Protect device asset uploads are limited to 25 MiB for both remote and inline files.
+
+See the [UniFi API reference](https://developer.ui.com/llms.txt).
+
+**What you get:**
+
+- 179 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/unifi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/unifi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/unifi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/unifi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { unifi } from '@corsair-dev/unifi';
+
+export const corsair = createCorsair({
+	plugins: [
+		unifi({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the UniFi credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+unifi({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'unifi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List Hosts.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.unifi.api.site.listHosts({});
+```
+
+
+**`mobility.updateDeviceName`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.unifi.api.mobility.updateDeviceName({
+	workspaceID: '48cc3c26-f830-4eea-934a-cb66030ee1bc',
+	deviceID: '48cc3c26-f830-4eea-934a-cb66030ee1bc',
+	body: { name: 'Branch Office Router' },
+});
+```
+
+
+See the full list on the [API](/plugins/unifi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/unifi/api">
+    Every `unifi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

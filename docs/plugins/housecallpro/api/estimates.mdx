@@ -1,0 +1,125 @@
+---
+title: "Housecall Pro API: Estimates"
+sidebarTitle: "Estimates"
+description: "Housecall Pro API reference for Estimates: 2 `housecallpro.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Housecall Pro API reference](/plugins/housecallpro/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`estimates.get`
+
+Get a single estimate by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.housecallpro.api.estimates.get({ estimate_id: 'ref_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimate_id` | `string` | Yes | — |
+| `expand` | `attachments[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `estimate_number` | `string \| number \| null` | No | — |
+| `work_status` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+Get Estimates.
+
+**Risk:** `read`
+
+```ts
+await corsair.housecallpro.api.estimates.list({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_start_min` | `string` | No | — |
+| `scheduled_start_max` | `string` | No | — |
+| `scheduled_end_min` | `string` | No | — |
+| `scheduled_end_max` | `string` | No | — |
+| `employee_ids` | `string[]` | No | — |
+| `customer_id` | `string` | No | — |
+| `page` | `number` | No | — |
+| `work_status` | `(unscheduled \| scheduled \| in_progress \| completed \| canceled)[]` | No | — |
+| `page_size` | `number` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `location_ids` | `string[]` | No | — |
+| `expand` | `attachments[]` | No | — |
+| `sort_by` | `created_at \| updated_at \| id` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | Yes | — |
+| `page_size` | `number \| string` | Yes | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `total_pages_count` | `number \| string \| null` | No | — |
+| `estimates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="estimates full type">
+
+```text
+{
+  id: string,
+  estimate_number?: string | number | null,
+  work_status?: string | null,
+  customer?: {
+    id: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

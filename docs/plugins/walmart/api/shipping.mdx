@@ -1,0 +1,792 @@
+---
+title: "Walmart Marketplace API: Shipping"
+sidebarTitle: "Shipping"
+description: "Walmart Marketplace API reference for Shipping: 10 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLabel
+
+`shipping.createLabel`
+
+This API generates shipping labels using the shipment information provided.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.shipping.createLabel({
+	packageType: 'CUSTOM_PACKAGE',
+	boxDimensions: {
+		boxLength: 13,
+		boxWidth: 9,
+		boxHeight: 0,
+		boxWeight: 13,
+		boxDimensionUnit: 'IN',
+		boxWeightUnit: 'LB',
+	},
+	boxItems: [{ sku: 'PRECISE3PGLASS9', quantity: 1, lineNumber: '1' }],
+	fromAddress: {
+		contactName: 'sample',
+		companyName: 'sample',
+		addressLine1: 'sample',
+		addressLine2: 'sample',
+		city: 'Anchorage',
+		state: 'AK',
+		postalCode: '99501',
+		country: 'US',
+		phone: 'sample',
+		email: 'sample',
+	},
+	purchaseOrderId: '97108719025934786',
+	carrierName: 'sample',
+	carrierServiceType: 'FEDEX_2_DAY',
+	hazmat: true,
+	hazmatConsent: 'FULLY_REGULATED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageType` | `string` | Yes | Package Type. This value maps to 'packageTypeShortName' from Supported carrier package types API response. |
+| `boxDimensions` | `object` | Yes | Box dimensions and weight for a shipping package. |
+| `boxItems` | `object[]` | Yes | Box Items |
+| `fromAddress` | `object` | No | From address |
+| `purchaseOrderId` | `string` | Yes | Purchase order ID |
+| `carrierName` | `string` | Yes | Carrier name. This value maps to 'shortName' from the supported carriers API response. Currently, Fedex, USPS, and UPS are supported carriers. |
+| `carrierServiceType` | `string` | Yes | Carrier service type. This value maps to 'serviceTypes.name' from Shipping Estimates API response |
+| `addOns` | `(SIGNATURE \| INSURANCE)[]` | No | Add-on response items. Add-ons can be opted during label generation for a shipping. Supported values for Add-ons are INSURANCE and SIGNATURE. We support standard SIGNATURE Type for now. |
+| `returnAddress` | `object` | No | Return Address. This is only mandatory field for yanwen. |
+| `hasBattery` | `boolean` | No | hasBattery flag. Pass 'true' if the shipment consists of battery. This is a mandatory field for yanwen. |
+| `hazmat` | `boolean` | No | Hazmat flag. Pass `true` if the shipment contains hazardous material. |
+| `hazmatConsent` | `FULLY_REGULATED \| REGULATED` | No | Hazmat consent type. **Required when `hazmat` is `true`.** Indicates the regulatory classification of the hazardous material being shipped. Allowed values: `FULLY_REGULATED, REGULATED`. Use the [U.S. DOT "Check the Box" guidance](https://www.transportation.gov/check-the-box) to verify if your item is fully regulated. **Note:** The consent provided will be accepted, but label generation is blocked for fully regulated shipments; the Ship with Walma |
+| `accountType` | `string` | No | Account type. This is a mandatory field for Bring Your Own Account (BYOA). |
+| `shipOnDate` | `string` | No | Optional. The ship-on date for the label in YYYY-MM-DD format. Use the [Get ship-on-date API](https://developer.walmart.com/api/us/mp/ship-with-walmart#operation/getShipOnDate) to retrieve the valid ship-on date window before creating a label. |
+
+<AccordionGroup>
+<Accordion title="boxDimensions full type">
+
+```text
+{
+  boxLength?: number,
+  boxWidth?: number,
+  boxHeight?: number,
+  boxWeight: number,
+  boxDimensionUnit?: IN | FT | CM,
+  boxWeightUnit: LB | KG | OZ
+}
+```
+</Accordion>
+
+<Accordion title="boxItems full type">
+
+```text
+{
+  sku: string,
+  quantity: number,
+  lineNumber: string,
+  productName?: string,
+  productNameInLocale?: string,
+  hsCode?: string,
+  originState?: string,
+  originCity?: string,
+  countryOfOrigin?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fromAddress full type">
+
+```text
+{
+  contactName: string,
+  companyName?: string,
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  state: string,
+  postalCode: string,
+  country: string,
+  phone: string,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="returnAddress full type">
+
+```text
+{
+  contactName: string,
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  state: string,
+  postalCode: string,
+  country: string,
+  phone: string,
+  email?: string,
+  shipNode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    purchaseOrderId?: string | null,
+    trackingNo?: string | null,
+    boxItems?: {
+      sku?: string | null,
+      quantity?: number | string | null,
+      lineNumber?: string | null,
+      productName?: string | null,
+      productNameInLocale?: string | null,
+      hsCode?: string | null,
+      originState?: string | null,
+      originCity?: string | null,
+      countryOfOrigin?: string | null
+    }[] | null,
+    carrierName?: string | null,
+    carrierFullName?: string | null,
+    carrierServiceType?: string | null,
+    trackingUrl?: string | null,
+    addOns?: {
+      name?: string | null,
+      charge?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      declaredValue?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refLink?: string | null,
+      status?: string | null
+    }[] | null
+  } | null,
+  errors?: {
+    info?: string | null,
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    httpStatus?: number | string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createScanForm
+
+`shipping.createScanForm`
+
+This API generates a scan form using the provided tracking numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.shipping.createScanForm({
+	scanFormId: 'string',
+	carrierName: 'sample',
+	shipOnDate: '2025-08-23',
+	fromAddress: {
+		contactName: 'sample',
+		companyName: 'sample',
+		addressLine1: 'sample',
+		addressLine2: 'sample',
+		city: 'Sunnyvale',
+		state: 'CA',
+		postalCode: '63116',
+		country: 'US',
+		phone: 'sample',
+		email: 'sample',
+	},
+	trackingNumbers: ['100044481029'],
+	documentFormat: 'PDF',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanFormId` | `string` | Yes | Client-generated unique identifier for this scan form. Acts as a natural idempotency key — submitting a second POST with the same scanFormId returns 409 Conflict without creating a duplicate. Use a deterministic value (e.g., sellerId + shipOnDate + shipNode) to enable safe retries on network failure. |
+| `carrierName` | `string` | Yes | Carrier short name for the scan form request. This value maps to shortName from the supported carriers API response. |
+| `shipOnDate` | `string` | Yes | Ship-on date for the scan form. This is the date when the shipment is scheduled for carrier pickup. Format: yyyy-MM-dd. |
+| `fromAddress` | `object` | Yes | Origin address used for the scan form. |
+| `trackingNumbers` | `string[]` | Yes | List of tracking numbers to include in the scan form. Maximum 200 tracking numbers per scan form (USPS limit). |
+| `carrierServiceType` | `string` | No | Carrier service type. This value maps to serviceTypes.name from the shipping estimates API response. |
+| `documentFormat` | `string` | Yes | Requested scan form output format. Allowed values: PDF, ZPL, PNG, BLOB. Default is PDF. |
+
+<AccordionGroup>
+<Accordion title="fromAddress full type">
+
+```text
+{
+  contactName: string,
+  companyName?: string,
+  addressLine1: string,
+  addressLine2?: string,
+  city: string,
+  state: string,
+  postalCode: string,
+  country: string,
+  phone: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    manifestId?: string | null,
+    status?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## discardLabel
+
+`shipping.discardLabel`
+
+This API marks a generated label as discarded.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.shipping.discardLabel({ carrierShortName: 'sample', trackingNo: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierShortName` | `string` | Yes | carrierShortName from getCarriers API |
+| `trackingNo` | `string` | Yes | trackingNo |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: boolean | null,
+  errors?: {
+    info?: string | null,
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    httpStatus?: number | string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEstimate
+
+`shipping.getEstimate`
+
+This API retrieves shipping cost estimates for available shipping services based on address and package (example, customer address, packaged weight.).
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.getEstimate({
+	boxDimensions: {
+		boxLength: 6,
+		boxWidth: 6,
+		boxHeight: 6,
+		boxWeight: 1,
+		boxDimensionUnit: 'IN',
+		boxWeightUnit: 'LB',
+	},
+	deliverByDate: '2023-06-07T23:00:00.611Z',
+	shipByDate: '2023-06-05T08:00:00.611Z',
+	fromAddress: {
+		postalCode: '91776',
+		countryCode: 'US',
+		addressLines: ['sample'],
+		city: 'SAN GABRIEL1as',
+		state: 'CA',
+	},
+	toAddress: {
+		postalCode: '94085',
+		countryCode: 'US',
+		addressLines: ['sample'],
+		city: 'SUNNYVALE',
+		state: 'CA',
+	},
+	carriers: ['FEDEX'],
+	packageType: 'CUSTOM_PACKAGE',
+	includeServicesNotMeetingDeliveryPromise: true,
+	purchaseOrderId: '91088062299813853',
+	boxItems: [{ sku: 'sku-1NMeZnK1B1MNJdXde5771022', quantity: 1, lineNumber: '1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boxDimensions` | `object` | Yes | Box dimensions and weight for a shipping package. |
+| `deliverByDate` | `string` | No | The estimated delivery date will be fetched from purchase order provided. |
+| `shipByDate` | `string` | No | The ship by date will be fetched from purchase order provided. |
+| `fromAddress` | `object` | Yes | Seller's fulfillment center address. |
+| `toAddress` | `object` | Yes | To Address - Customer's delivery address. |
+| `carriers` | `string[]` | No | Carriers List. This value maps to 'shortName' from All carriers API response.If not provided, it will fetch response for all service types. |
+| `packageType` | `string` | Yes | Package Type. This value maps to 'packageTypeShortName' from All carrier package types API response. |
+| `includeServicesNotMeetingDeliveryPromise` | `boolean` | No | Delivery promise date flag. Pass 'false' if only services meeting promised delivery dates needs to be fetched, else 'true' to fetch all supported delivery dates |
+| `purchaseOrderId` | `string` | Yes | An unique identifier associated with the seller's purchase order. |
+| `boxItems` | `object[]` | Yes | boxItems - A list of items that the seller will be shipping in this package. Each item must correspond to a line item in the specified purchaseOrder. The lineId and SKU fields are used to uniquely identify the specific item being shipped. |
+| `addOns` | `boolean` | No | addOns flag. Pass 'true' to fetch all addOns cost and we support two add ons type: SIGNATURE and INSURANCE. To get Insurance Estimate, please provide purchaseOrderId and boxItems details. By default, The value of addOns will be false. |
+| `hasBattery` | `boolean` | No | hasBattery flag. Pass 'true' if the shipment consists of battery. This is a mandatory field for yanwen. |
+
+<AccordionGroup>
+<Accordion title="boxDimensions full type">
+
+```text
+{
+  boxLength?: number,
+  boxWidth?: number,
+  boxHeight?: number,
+  boxWeight: number,
+  boxDimensionUnit?: IN | FT | CM,
+  boxWeightUnit: LB | KG | OZ
+}
+```
+</Accordion>
+
+<Accordion title="fromAddress full type">
+
+```text
+{
+  postalCode: string,
+  countryCode: string,
+  addressLines: string[],
+  city: string,
+  state: string
+}
+```
+</Accordion>
+
+<Accordion title="toAddress full type">
+
+```text
+{
+  postalCode: string,
+  countryCode: string,
+  addressLines: string[],
+  city: string,
+  state: string
+}
+```
+</Accordion>
+
+<Accordion title="boxItems full type">
+
+```text
+{
+  sku: string,
+  quantity: number,
+  lineNumber: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    estimates?: {
+      serviceTypeGroupName?: string | null,
+      serviceTypeGroupDisplayName?: string | null,
+      name?: string | null,
+      displayName?: string | null,
+      estimatedRate?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      deliveryDate?: string | null,
+      carrierName?: string | null,
+      carrierDisplayName?: string | null,
+      isDeliveryPromiseFulfilled?: boolean | null,
+      addOns?: {
+        name?: string | null,
+        charge?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        declaredValue?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        refLink?: string | null,
+        status?: string | null
+      }[] | null
+    }[] | null,
+    alertMessage?: string | null
+  } | null,
+  errors?: {
+    info?: string | null,
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    httpStatus?: number | string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLabel
+
+`shipping.getLabel`
+
+This API retrieves all label details generated for a purchase order ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.getLabel({ purchaseOrderId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchaseOrderId` | `string` | Yes | purchaseOrderId |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    purchaseOrderId?: string | null,
+    trackingNo?: string | null,
+    boxItems?: {
+      sku?: string | null,
+      quantity?: number | string | null,
+      lineNumber?: string | null,
+      productName?: string | null,
+      productNameInLocale?: string | null,
+      hsCode?: string | null,
+      originState?: string | null,
+      originCity?: string | null,
+      countryOfOrigin?: string | null
+    }[] | null,
+    carrierName?: string | null,
+    carrierFullName?: string | null,
+    carrierServiceType?: string | null,
+    trackingUrl?: string | null,
+    addOns?: {
+      name?: string | null,
+      charge?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      declaredValue?: {
+        amount?: number | string | null,
+        currency?: string | null
+      } | null,
+      refLink?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  errors?: {
+    info?: string | null,
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    httpStatus?: number | string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLabelByTracking
+
+`shipping.getLabelByTracking`
+
+This API retrieves label for a carrier & tracking number combination.The response to a successful call contains the tracking number with the pdf or image type based on the media type passed in Accept header.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.getLabelByTracking({ carrierShortName: 'sample', trackingNo: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierShortName` | `string` | Yes | carrierShortName |
+| `trackingNo` | `string` | Yes | trackingNo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getScanForm
+
+`shipping.getScanForm`
+
+This API retrieves a scan form for a given manifest ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.getScanForm({ manifestId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `manifestId` | `string` | Yes | Manifest ID returned by the create scan form API. Use this value to download the scan form document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getShipOnDate
+
+`shipping.getShipOnDate`
+
+This API retrieves the default ship-on-date, max ship-on-date, allowed ship dates, and estimated ship date (in MM/dd/yyyy format) for the given ship node.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.getShipOnDate({ shipNodeId: 'NODE-001', estimatedShipDate: '03/20/2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipNodeId` | `string` | Yes | Ship node identifier. |
+| `estimatedShipDate` | `string` | Yes | The estimated ship date of the order in MM/DD/YYYY format. Example: `/v3/shipping/ship-nodes/{shipNodeId}/ship-on-date?estimatedShipDate={MM/dd/yyyy}`. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    defaultShipOnDate?: string | null,
+    maxShipOnDate?: string | null,
+    allowedShipDates?: {
+      date?: string | null,
+      cutoffTime?: string | null
+    }[] | null
+  } | null,
+  errors?: {
+    type?: string | null,
+    title?: string | null,
+    status?: number | string | null,
+    detail?: string | null,
+    instance?: string | null,
+    code?: string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCarriers
+
+`shipping.listCarriers`
+
+This API retrieves all carriers supported by Ship With Walmart.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.listCarriers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carriers?: {
+    carrierId?: string | null,
+    shortName?: string | null,
+    carrierName?: string | null
+  }[] | null,
+  errors?: {
+    info?: string | null,
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    httpStatus?: number | string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPackageTypes
+
+`shipping.listPackageTypes`
+
+This API retrieves all supported package types for the selected carrier.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.shipping.listPackageTypes({ carrierShortName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierShortName` | `string` | Yes | carrierShortName fetched from carrier API response or pass 'ALL' to fetch all package types of supported carriers |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    packageTypeShortName?: string | null,
+    packageTypeDisplayName?: string | null,
+    length?: number | string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    dimensionUnit?: string | null
+  }[] | null,
+  errors?: {
+    info?: string | null,
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    httpStatus?: number | string | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

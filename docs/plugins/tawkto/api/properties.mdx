@@ -1,0 +1,195 @@
+---
+title: "tawk.to API: Properties"
+sidebarTitle: "Properties"
+description: "tawk.to API reference for Properties: 3 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSite
+
+`properties.createSite`
+
+Create a new property of type site. Does not email the widget install instructions.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.properties.createSite({ name: 'My New Fancy Page', uri: 'https://shop.myfancystore.com', lang: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the new property |
+| `uri` | `string` | No | Domain URI for the new property |
+| `lang` | `string` | No | Language code values |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`properties.get`
+
+Read a property. Set fields to also get its settings, agents, widgets, assets or creation time.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.properties.get({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	fields: {
+		settings: true,
+		agents: true,
+		widgets: true,
+		assets: true,
+		createdOn: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | Id of property |
+| `fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  settings?: boolean,
+  agents?: boolean,
+  widgets?: boolean,
+  assets?: boolean,
+  createdOn?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  domain?: string | null,
+  agents?: {
+    id?: string | null,
+    role?: string | null,
+    enabled?: boolean | null
+  }[] | null,
+  widgets?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    enabled?: boolean | null
+  }[] | null,
+  assets?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    enabled?: boolean | null,
+    config?: {
+      tawkId?: string | null,
+      widgetId?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  created?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`properties.list`
+
+List the properties (sites) this account can open. Their propertyId is needed by almost every other operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.properties.list({ type: 'business', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `business \| profile` | No | Type to filter property to |
+| `enabled` | `boolean` | No | Enabled state to filter properties to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  propertyId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  domain?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

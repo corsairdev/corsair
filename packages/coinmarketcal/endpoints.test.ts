@@ -158,7 +158,9 @@ describe('Coinmarketcal endpoints', () => {
 		upsertCategory.mockClear();
 	});
 
-	it('surfaces the provider error message on rejected requests', async () => {
+	it("passes core's error through, the provider's reason included", async () => {
+		// Core puts the body's reason after the status word (and redacts it);
+		// the plugin adds nothing from the raw body.
 		const error = new ApiError(
 			{ method: 'GET', url: '/v2/categories' },
 			{
@@ -170,7 +172,7 @@ describe('Coinmarketcal endpoints', () => {
 					error: 'Categories endpoint requires Standard tier or above',
 				},
 			},
-			'Forbidden',
+			'Forbidden: Categories endpoint requires Standard tier or above',
 		);
 		mockRequest.mockRejectedValue(error);
 

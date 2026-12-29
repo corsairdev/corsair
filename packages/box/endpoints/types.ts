@@ -1,3 +1,4 @@
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared sub-schemas ────────────────────────────────────────────────────────
@@ -174,9 +175,15 @@ const FilesShareInputSchema = z.object({
 });
 
 const FilesUploadInputSchema = z.object({
-	name: z.string(),
-	parent_id: z.string(),
-	content: z.string(),
+	name: z.string().describe('The file name in Box, like q3.pdf.'),
+	parent_id: z.string().describe('The folder id; "0" is the top level.'),
+	file: FileInputSchema.optional().describe(
+		'The file: a public URL to it, {url}, or {base64} for a small one. Up to 25 MB. Give this or content.',
+	),
+	content: z
+		.string()
+		.optional()
+		.describe('The content as text, for a text file. Give this or file.'),
 	content_created_at: z.string().optional(),
 	content_modified_at: z.string().optional(),
 	description: z.string().optional(),
@@ -246,7 +253,7 @@ const FilesDeleteResponseSchema = z.object({
 	success: z.boolean(),
 });
 
-const FilesDownloadResponseSchema = z.string();
+const FilesDownloadResponseSchema = FileOutputSchema;
 
 const FilesSearchResponseSchema = z.object({
 	total_count: z.number().optional(),

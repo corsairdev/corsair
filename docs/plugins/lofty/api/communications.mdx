@@ -1,0 +1,350 @@
+---
+title: "Lofty API: Communications"
+sidebarTitle: "Communications"
+description: "Lofty API reference for Communications: 7 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCall
+
+`communications.getCall`
+
+Returns the call identified by the given communication ID. The communication must be a call record, and you must have manage permission on the owning lead; otherwise 400 PERMISSION_DENIED is returned (no existence leak).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.getCall({ communicationId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communicationId` | `string \| number` | Yes | Communication ID of the call. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `dialerCallRecordId` | `number \| string \| null` | No | — |
+| `userId` | `number \| string \| null` | No | — |
+| `userPhoneNumber` | `string \| null` | No | — |
+| `leadId` | `number \| string \| null` | No | — |
+| `leadPhoneNumber` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `callingOutcome` | `string \| null` | No | — |
+| `rateScore` | `number \| string \| null` | No | — |
+| `recordingSwitch` | `boolean \| null` | No | — |
+| `showUserNumber` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `updateTime` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `isMachineAnswered` | `boolean \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `elapsedTime` | `string \| null` | No | — |
+| `recordingUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## getEmail
+
+`communications.getEmail`
+
+Returns the email identified by the given communication ID. The communication must be an email record, and you must have manage permission on the owning lead; otherwise 400 PERMISSION_DENIED is returned (no existence leak).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.getEmail({ communicationId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communicationId` | `string \| number` | Yes | Communication ID of the email. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `leadId` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `emailEventTime` | `string \| null` | No | — |
+| `emailType` | `string \| null` | No | — |
+| `emailSubject` | `string \| null` | No | — |
+| `fromPond` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getText
+
+`communications.getText`
+
+Returns the text message identified by the given communication ID. The communication must be a text record, and you must have manage permission on the owning lead; otherwise 400 PERMISSION_DENIED is returned (no existence leak).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.getText({ communicationId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `communicationId` | `string \| number` | Yes | Communication ID of the text message. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `leadId` | `number \| string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `textOutcome` | `string \| null` | No | — |
+| `textTime` | `string \| null` | No | — |
+| `textType` | `string \| null` | No | — |
+| `textContent` | `string \| null` | No | — |
+
+
+
+---
+
+## listCalls
+
+`communications.listCalls`
+
+Returns call history entries for the given lead, including additional event types not covered by the v1 variant. Lead must belong to your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.listCalls({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose call history to return. Starts at 1. |
+| `offset` | `number` | No | Zero-based index of the first entry to return. |
+| `limit` | `number` | No | Number of entries per page. From 1 to 1000. |
+| `currentId` | `string \| number` | No | This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calls` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="calls full type">
+
+```text
+{
+  id?: number | string | null,
+  agentId?: number | string | null,
+  leadId?: number | string | null,
+  createTime?: string | null,
+  direction?: string | null,
+  leadPhoneNumber?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmails
+
+`communications.listEmails`
+
+Returns email history entries for the given lead. Lead must belong to your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.listEmails({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose email history to return. Starts at 1. |
+| `offset` | `number` | No | Zero-based index of the first entry to return. |
+| `limit` | `number` | No | Number of entries per page. From 1 to 1000. |
+| `currentId` | `string \| number` | No | This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  direction?: string | null,
+  agentId?: number | string | null,
+  eventType?: string | null,
+  emailEventTime?: string | null,
+  emailType?: string | null,
+  emailSubject?: string | null,
+  fromPond?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTexts
+
+`communications.listTexts`
+
+Returns text message history entries for the given lead. Lead must belong to your team.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.listTexts({ leadId: 100001 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose text history to return. Starts at 1. |
+| `offset` | `number` | No | Zero-based index of the first entry to return. |
+| `limit` | `number` | No | Number of entries per page. From 1 to 1000. |
+| `currentId` | `string \| number` | No | This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `texts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="texts full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  direction?: string | null,
+  agentId?: number | string | null,
+  textOutcome?: string | null,
+  textTime?: string | null,
+  textType?: string | null,
+  textContent?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchByAgent
+
+`communications.searchByAgent`
+
+Returns communication timeline entries for you (or your team when teamView=true, requiring ACCESS_ALL_TEAM_LEADS permission) within a time range. - The time window (endTime - startTime) may span up to 90 days in a single query. - type accepts CALL, TEXT, EMAIL, or ALL to fetch all three together in one request. - limit controls the page size and must be between 1 and 1000 (default 100). - Cursor pagination: the response returns a nextCursor token; pass it back as the 'cursor' parameter to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.communications.searchByAgent({ startTime: 946710000000, endTime: 954486000000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `CALL \| TEXT \| EMAIL \| ALL` | No | Communication type to query: CALL, TEXT, EMAIL or ALL. |
+| `startTime` | `string \| number` | Yes | Start timestamp (epoch milliseconds), inclusive. |
+| `endTime` | `string \| number` | Yes | End timestamp (epoch milliseconds), inclusive. |
+| `limit` | `number` | No | Number of entries per page. From 1 to 1000. |
+| `cursor` | `string` | No | Opaque pagination token returned as nextCursor by the previous page. |
+| `teamView` | `boolean` | No | Search the team leads' communications. Requires ACCESS_ALL_TEAM_LEADS permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  agentId?: number | string | null,
+  direction?: string | null,
+  callOutcome?: string | null,
+  callDuration?: string | null,
+  status?: string | null,
+  communicationTime?: string | null,
+  communicationType?: string | null,
+  eventType?: string | null,
+  fromPond?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

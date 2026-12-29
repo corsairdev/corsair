@@ -1,0 +1,107 @@
+---
+title: "Ninox API: History"
+sidebarTitle: "History"
+description: "Ninox API reference for History: 1 `ninox.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## feed
+
+`history.feed`
+
+Retrieves the audit log oldest first: record changes, data model changes and access changes, with the actor, the state before and after, and the hash chain. Pass `page_info.next_cursor` as `cursor` to continue. A page can hold fewer than `limit` records, so continue until `page_info.next_cursor` is null. Every record is served whole, without the row and field read rules and regardless of the plan's retention window, so the chain has no gap. Each record has a `hash` and the `prevHash` of the record before it, so a consumer can check that the chain has no gap. The hash is the lowercase hex sha256 of the UTF-8 text `prevHash` (empty for the first chained record) followed directly, with no separator, by the RFC 8785 canonical JSON of the stored entry. The canonical JSON sorts object members by name as UTF-16 code units at every depth.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.history.feed({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `cursor` | `string` | No | The `page_info.next_cursor` of the previous page |
+| `limit` | `number` | No | Maximum number of records to return (1-1000, default 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Oldest first, the same records as the History export |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    action?: string | null,
+    actor?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    after?: {
+    } | null | null,
+    before?: {
+    } | null | null,
+    createdAt?: string | null,
+    hash?: string | null | null,
+    id?: string | null,
+    integrity?: {
+      actor?: any | null,
+      before?: any | null,
+      change?: any | null,
+      changeType?: string | null,
+      createdAt?: string | null,
+      id?: string | null,
+      moduleId?: string | null | null,
+      objectKind?: string | null | null,
+      occurredAt?: string | null | null,
+      rowId?: string | null | null,
+      source?: string | null | null,
+      tableId?: string | null,
+      userId?: string | null
+    } | null,
+    kind?: data | rights | schema | string | null,
+    moduleId?: string | null | null,
+    occurredAt?: string | null,
+    prevHash?: string | null | null,
+    rowId?: number | string | null | null,
+    source?: string | null | null,
+    tableId?: string | null,
+    target?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

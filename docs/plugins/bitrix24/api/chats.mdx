@@ -1,0 +1,366 @@
+---
+title: "Bitrix24 API: Chats"
+sidebarTitle: "Chats"
+description: "Bitrix24 API reference for Chats: 10 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chats.create`
+
+Creates a new chat. The people in USERS are added and see the chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.chats.create({
+	USERS: [103, 547],
+	TYPE: 'CHAT',
+	TITLE: 'Deal Chat',
+	DESCRIPTION: 'Discussing the deal here',
+	COLOR: 'PINK',
+	MESSAGE: 'Welcome to the deal chat',
+	ENTITY_TYPE: 'CRM',
+	ENTITY_ID: 'DEAL|1663',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `USERS` | `JsonValue[]` | No | — |
+| `TYPE` | `string` | No | — |
+| `TITLE` | `string` | No | — |
+| `DESCRIPTION` | `string` | No | — |
+| `COLOR` | `string` | No | — |
+| `MESSAGE` | `string` | No | — |
+| `AVATAR` | `string` | No | — |
+| `ENTITY_TYPE` | `string` | No | — |
+| `ENTITY_ID` | `string \| number` | No | — |
+| `COPILOT_MAIN_ROLE` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`chats.get`
+
+Retrieves the chat ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.chats.get({ ENTITY_TYPE: 'CRM', ENTITY_ID: 'DEAL|1663' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ENTITY_TYPE` | `string` | Yes | — |
+| `ENTITY_ID` | `string \| number` | Yes | — |
+| `DIALOG_ID` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getUnreadCounts
+
+`chats.getUnreadCounts`
+
+Retrieves the counters for unread messages and notifications for the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.chats.getUnreadCounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ONLY_COUNTER` | `string` | No | — |
+| `JSON` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## leave
+
+`chats.leave`
+
+Removes the current user from the chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.chats.leave({ CHAT_ID: 2935 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CHAT_ID` | `string \| number` | Yes | — |
+| `DIALOG_ID` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listSearchHistory
+
+`chats.listSearchHistory`
+
+Returns a list of dialogs from the history of the last search.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.chats.listSearchHistory({ SKIP_OPENLINES: 'N', SKIP_CHAT: 'N', SKIP_DIALOG: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SKIP_OPENLINES` | `string` | No | — |
+| `SKIP_CHAT` | `string` | No | — |
+| `SKIP_DIALOG` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## mute
+
+`chats.mute`
+
+Disables or enables notifications in the specified chat.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.chats.mute({ CHAT_ID: 1489, MUTE: 'Y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CHAT_ID` | `string \| number` | No | — |
+| `DIALOG_ID` | `string \| number` | No | — |
+| `MUTE` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## search
+
+`chats.search`
+
+Performs a search for chats that the current user has access to. The search is conducted based on the title, first name, and last name of chat participants. Results are sorted in descending order of identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.chats.search({ FIND: 'Project', OFFSET: 0, LIMIT: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FIND` | `string` | No | — |
+| `FIND_LINES` | `string` | No | — |
+| `OFFSET` | `string \| number` | No | — |
+| `LIMIT` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setOwner
+
+`chats.setOwner`
+
+Changes the owner of the chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.chats.setOwner({ CHAT_ID: 2935, USER_ID: 1271 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CHAT_ID` | `string \| number` | Yes | — |
+| `DIALOG_ID` | `string \| number` | No | — |
+| `USER_ID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateColor
+
+`chats.updateColor`
+
+Updates the chat color for the mobile application.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.chats.updateColor({ CHAT_ID: 2935, COLOR: 'SAND' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CHAT_ID` | `string \| number` | Yes | — |
+| `DIALOG_ID` | `string \| number` | No | — |
+| `COLOR` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateTitle
+
+`chats.updateTitle`
+
+Updates the chat title.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.chats.updateTitle({ CHAT_ID: 2935, TITLE: 'Project Chat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CHAT_ID` | `string \| number` | Yes | — |
+| `DIALOG_ID` | `string \| number` | No | — |
+| `TITLE` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,497 @@
+---
+title: "Social Fetch API: Rumble"
+sidebarTitle: "Rumble"
+description: "Social Fetch API reference for Rumble: 5 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getVideo
+
+`rumble.getVideo`
+
+Get metadata for a Rumble video by URL. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.rumble.getVideo({ url: 'https://rumble.com/v79xhhm-discovery-why-glenn-wants-israel-to-sue-the-new-york-times.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Rumble video. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  video?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    thumbnailUrl?: string | null,
+    durationSeconds?: number | null,
+    durationFormatted?: string | null,
+    publishedAt?: string | null,
+    publishDateText?: string | null,
+    metrics?: {
+      views?: number | null,
+      likes?: number | null,
+      dislikes?: number | null
+    } | null,
+    width?: number | null,
+    height?: number | null,
+    channel?: {
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    captionTracks?: {
+      language?: string | null,
+      label?: string | null,
+      url?: string | null
+    }[] | null,
+    embedUrl?: string | null,
+    shareUrl?: string | null,
+    isLive?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoTranscript
+
+`rumble.getVideoTranscript`
+
+Get captions for a Rumble video when available. Cost: 1 credit when a transcript is found; free when captions are unavailable.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.rumble.getVideoTranscript({ url: 'https://rumble.com/v79xhhm-discovery-why-glenn-wants-israel-to-sue-the-new-york-times.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Rumble video. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  video?: {
+    id?: string | null,
+    url?: string | null
+  } | null,
+  transcript?: {
+    language?: string | null,
+    plainText?: string | null,
+    segments?: {
+      text?: string | null,
+      startMs?: number | null,
+      endMs?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannelVideos
+
+`rumble.listChannelVideos`
+
+List videos and Shorts from a Rumble channel, a page of each at a time. Keep paging until hasMore is false to read both. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.rumble.listChannelVideos({ url: 'https://rumble.com/c/StevenCrowder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Rumble channel (`https://rumble.com/c/<name>` or `https://rumble.com/user/<name>`). A name on its own is read as `https://rumble.com/c/<name>`: when that page doesn't exist the answer is `not_found`, so pass the full link for a `/user/` page. |
+| `cursor` | `string` | No | `page.nextCursor` from a previous response, passed back unchanged. A page number (`2`) also works. A cursor whose channel page is gone gets a free `400 bad_request`: start again without a cursor. Each page holds the next page of the channel's videos and of its Shorts. One list can end before the other: it is then empty on later pages while the other goes on. Keep paging until `page.hasMore` is false to read both in full. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  channel?: {
+    name?: string | null,
+    handle?: string | null,
+    url?: string | null
+  } | null,
+  videos?: {
+    id?: string | null,
+    kind?: string | null,
+    url?: string | null,
+    title?: string | null,
+    thumbnailUrl?: string | null,
+    channel?: {
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    viewCount?: number | null,
+    viewCountText?: string | null,
+    publishedAt?: string | null,
+    publishedTimeText?: string | null,
+    durationSeconds?: number | null,
+    durationText?: string | null,
+    badges?: string[] | null
+  }[] | null,
+  shorts?: {
+    id?: string | null,
+    kind?: string | null,
+    url?: string | null,
+    title?: string | null,
+    thumbnailUrl?: string | null,
+    channel?: {
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    viewCount?: number | null,
+    viewCountText?: string | null,
+    publishedAt?: string | null,
+    publishedTimeText?: string | null,
+    durationSeconds?: number | null,
+    durationText?: string | null,
+    badges?: string[] | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVideoComments
+
+`rumble.listVideoComments`
+
+List top-level comments on a Rumble video. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.rumble.listVideoComments({ url: 'https://rumble.com/v792vns-the-splc-is-a-deceitful-and-poisonous-group.-but-was-their-behavior-crimina.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Link to the Rumble video. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  video?: {
+    id?: string | null,
+    url?: string | null
+  } | null,
+  comments?: {
+    id?: string | null,
+    text?: string | null,
+    createdAt?: string | null,
+    publishedTimeText?: string | null,
+    likeCount?: number | null,
+    dislikeCount?: number | null,
+    replyCount?: number | null,
+    author?: {
+      displayName?: string | null,
+      handle?: string | null,
+      profileUrl?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`rumble.search`
+
+Search Rumble for videos and Shorts by keyword. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.rumble.search({ query: 'breaking news' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query text for Rumble content. |
+| `cursor` | `string` | No | Page number from a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  videos?: {
+    id?: string | null,
+    kind?: string | null,
+    url?: string | null,
+    title?: string | null,
+    thumbnailUrl?: string | null,
+    channel?: {
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    viewCount?: number | null,
+    viewCountText?: string | null,
+    publishedAt?: string | null,
+    publishedTimeText?: string | null,
+    durationSeconds?: number | null,
+    durationText?: string | null,
+    badges?: string[] | null
+  }[] | null,
+  shorts?: {
+    id?: string | null,
+    kind?: string | null,
+    url?: string | null,
+    title?: string | null,
+    thumbnailUrl?: string | null,
+    channel?: {
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    viewCount?: number | null,
+    viewCountText?: string | null,
+    publishedAt?: string | null,
+    publishedTimeText?: string | null,
+    durationSeconds?: number | null,
+    durationText?: string | null,
+    badges?: string[] | null
+  }[] | null,
+  channels?: {
+    id?: string | null,
+    name?: string | null,
+    handle?: string | null,
+    description?: string | null,
+    thumbnailUrl?: string | null,
+    subscriberCount?: number | null,
+    subscriberCountText?: string | null,
+    badges?: string[] | null
+  }[] | null,
+  playlists?: {
+    id?: string | null,
+    title?: string | null,
+    url?: string | null,
+    thumbnailUrl?: string | null,
+    videoCount?: number | null,
+    videoId?: string | null,
+    videoUrl?: string | null,
+    channel?: {
+      id?: string | null,
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  liveStreams?: {
+    id?: string | null,
+    kind?: string | null,
+    url?: string | null,
+    title?: string | null,
+    thumbnailUrl?: string | null,
+    channel?: {
+      name?: string | null,
+      handle?: string | null,
+      url?: string | null
+    } | null,
+    viewCount?: number | null,
+    viewCountText?: string | null,
+    publishedAt?: string | null,
+    publishedTimeText?: string | null,
+    durationSeconds?: number | null,
+    durationText?: string | null,
+    badges?: string[] | null
+  }[] | null,
+  totalResults?: number | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

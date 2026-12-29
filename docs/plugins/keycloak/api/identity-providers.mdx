@@ -1,0 +1,681 @@
+---
+title: "Keycloak API: Identity Providers"
+sidebarTitle: "Identity Providers"
+description: "Keycloak API reference for Identity Providers: 17 `keycloak.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Keycloak API reference](/plugins/keycloak/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInstances
+
+`identityProviders.createInstances`
+
+Create a new identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.createInstances({
+	realm: 'acme',
+	body: { displayName: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alias?: string,
+  displayName?: string,
+  internalId?: string | number,
+  providerId?: string | number,
+  enabled?: boolean,
+  updateProfileFirstLoginMode?: string,
+  trustEmail?: boolean,
+  storeToken?: boolean,
+  addReadTokenRoleOnCreate?: boolean,
+  authenticateByDefault?: boolean,
+  linkOnly?: boolean,
+  hideOnLogin?: boolean,
+  firstBrokerLoginFlowAlias?: string,
+  postBrokerLoginFlowAlias?: string,
+  organizationLinks?: Record<string, JsonValue>[],
+  config?: Record<string, JsonValue>,
+  types?: string[],
+  updateProfileFirstLogin?: boolean,
+  organizationId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+
+
+
+---
+
+## createInstancesMappers
+
+`identityProviders.createInstancesMappers`
+
+Add a mapper to identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.createInstancesMappers({
+	realm: 'acme',
+	alias: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  identityProviderAlias?: string,
+  identityProviderMapper?: string,
+  config?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createUploadCertificate
+
+`identityProviders.createUploadCertificate`
+
+Uploads a certificate, prepares the jwks or public key associated, and returns the certificate representation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.createUploadCertificate({
+	realm: 'acme',
+	body: {
+		file: { filename: 'public.pem', base64: 'ZmlsZQ==' },
+		keystoreFormat: 'Certificate PEM',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  keystoreFormat: string,
+  keyAlias?: string,
+  storePassword?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  publicKey?: string | null,
+  certificate?: string | null,
+  kid?: string | null,
+  jwks?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getInstances
+
+`identityProviders.getInstances`
+
+Get the identity provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getInstances({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `internalId` | `string \| number \| null` | No | — |
+| `providerId` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `updateProfileFirstLoginMode` | `string \| null` | No | — |
+| `trustEmail` | `boolean \| null` | No | — |
+| `authenticateByDefault` | `boolean \| null` | No | — |
+| `linkOnly` | `boolean \| null` | No | — |
+| `hideOnLogin` | `boolean \| null` | No | — |
+| `firstBrokerLoginFlowAlias` | `string \| null` | No | — |
+| `postBrokerLoginFlowAlias` | `string \| null` | No | — |
+| `organizationLinks` | `Record<string, JsonValue>[] \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `types` | `string[] \| null` | No | — |
+| `updateProfileFirstLogin` | `boolean \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getInstancesExport
+
+`identityProviders.getInstancesExport`
+
+Export public broker configuration for identity provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getInstancesExport({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `format` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| string`
+
+
+---
+
+## getInstancesManagementPermissions
+
+`identityProviders.getInstancesManagementPermissions`
+
+Return object stating whether client Authorization permissions have been initialized or not and a reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getInstancesManagementPermissions({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `scopePermissions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getInstancesMappers
+
+`identityProviders.getInstancesMappers`
+
+Get mapper by id for the identity provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getInstancesMappers({ realm: 'acme', alias: 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `identityProviderAlias` | `string \| null` | No | — |
+| `identityProviderMapper` | `string \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getInstancesMapperTypes
+
+`identityProviders.getInstancesMapperTypes`
+
+Get mapper types for identity provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getInstancesMapperTypes({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getInstancesReloadKeys
+
+`identityProviders.getInstancesReloadKeys`
+
+Reaload keys for the identity provider if the provider supports it, "true" is returned if reload was performed, "false" if not.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getInstancesReloadKeys({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## getProviders
+
+`identityProviders.getProviders`
+
+Get the identity provider factory for that provider id.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.getProviders({ realm: 'acme', provider_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `provider_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listInstances
+
+`identityProviders.listInstances`
+
+List identity providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.listInstances({ realm: 'acme', first: 0, max: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `briefRepresentation` | `boolean` | No | — |
+| `capability` | `string` | No | — |
+| `first` | `number` | No | — |
+| `max` | `number` | No | — |
+| `realmOnly` | `boolean` | No | — |
+| `search` | `string` | No | — |
+| `type` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## listInstancesMappers
+
+`identityProviders.listInstancesMappers`
+
+Get mappers for identity provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.keycloak.api.identityProviders.listInstancesMappers({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>[]`
+
+
+---
+
+## removeInstances
+
+`identityProviders.removeInstances`
+
+Delete the identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.removeInstances({ realm: 'acme', alias: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeInstancesMappers
+
+`identityProviders.removeInstancesMappers`
+
+Delete a mapper for the identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.removeInstancesMappers({ realm: 'acme', alias: 'sample', id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateInstances
+
+`identityProviders.updateInstances`
+
+Update the identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.updateInstances({
+	realm: 'acme',
+	alias: 'sample',
+	body: { displayName: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alias?: string,
+  displayName?: string,
+  internalId?: string | number,
+  providerId?: string | number,
+  enabled?: boolean,
+  updateProfileFirstLoginMode?: string,
+  trustEmail?: boolean,
+  storeToken?: boolean,
+  addReadTokenRoleOnCreate?: boolean,
+  authenticateByDefault?: boolean,
+  linkOnly?: boolean,
+  hideOnLogin?: boolean,
+  firstBrokerLoginFlowAlias?: string,
+  postBrokerLoginFlowAlias?: string,
+  organizationLinks?: Record<string, JsonValue>[],
+  config?: Record<string, JsonValue>,
+  types?: string[],
+  updateProfileFirstLogin?: boolean,
+  organizationId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateInstancesManagementPermissions
+
+`identityProviders.updateInstancesManagementPermissions`
+
+Return object stating whether client Authorization permissions have been initialized or not and a reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.updateInstancesManagementPermissions({
+	realm: 'acme',
+	alias: 'sample',
+	body: { enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  resource?: string,
+  scopePermissions?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `resource` | `string \| null` | No | — |
+| `scopePermissions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateInstancesMappers
+
+`identityProviders.updateInstancesMappers`
+
+Update a mapper for the identity provider.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keycloak.api.identityProviders.updateInstancesMappers({
+	realm: 'acme',
+	alias: 'sample',
+	id: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `realm` | `string` | Yes | — |
+| `alias` | `string` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  identityProviderAlias?: string,
+  identityProviderMapper?: string,
+  config?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

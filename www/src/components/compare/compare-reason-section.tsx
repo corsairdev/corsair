@@ -24,23 +24,23 @@ export function CompareReasonSection({
 			>
 				<div className="flex flex-col gap-5">
 					<div className="flex items-center gap-3">
-						<span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#1c1c1c1a] bg-white font-[family-name:var(--landing-font-mono)] text-xs font-semibold text-[#4a38f5]">
+						<span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card font-[family-name:var(--font-code)] text-xs font-semibold text-primary">
 							{String(index).padStart(2, '0')}
 						</span>
-						<div className="h-px flex-1 bg-[#1c1c1c1a]" />
+						<div className="h-px flex-1 bg-foreground/10" />
 					</div>
 
-					<h2 className="text-2xl font-medium leading-snug tracking-[-0.02em] text-[#1c1c1c] md:text-[1.75rem]">
+					<h2 className="text-2xl font-medium leading-snug tracking-[-0.02em] text-foreground md:text-[1.75rem]">
 						{title}
 					</h2>
 
-					<div className="space-y-4 text-[15px] leading-[1.7] text-[#1c1c1c99] md:text-base">
+					<div className="space-y-4 text-[15px] leading-[1.7] text-muted-foreground md:text-base">
 						{description}
 					</div>
 				</div>
 
 				{children ? (
-					<div className="relative border border-[#1c1c1c1a] bg-white p-5 sm:p-6 md:p-8">
+					<div className="relative border border-border bg-card p-5 sm:p-6 md:p-8">
 						<span className="pointer-events-none absolute -left-[7px] -top-[7px]">
 							<PlusCorner />
 						</span>

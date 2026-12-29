@@ -1,0 +1,144 @@
+---
+title: "Practice Better API: Tags"
+sidebarTitle: "Tags"
+description: "Practice Better API reference for Tags: 4 `practicebetter.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Practice Better API reference](/plugins/practicebetter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Add a tag. If there is one with this name already, that one comes back. Letters, digits, spaces, dots, hyphens and underscores are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.practicebetter.api.tags.create({ name: 'Spring program' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag for good and take it off every client. An automation can no longer add it. What becomes of automatic messages that go to people with this tag is not documented, so look at the automations first. A tag that decides what team members may see cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.practicebetter.api.tags.delete({ tagId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | The unique identifier of the tag. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tags.get`
+
+Get one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.tags.get({ tagId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagId` | `string \| number` | Yes | The unique identifier of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags of the account, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `string \| number` | No | Give what comes after this id. |
+| `before_id` | `string \| number` | No | Give what comes before this id. In a list with the newest first, this is the next page: give the last id you have. |
+| `limit` | `number` | No | How many to give, 100 at most. Left out, it is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

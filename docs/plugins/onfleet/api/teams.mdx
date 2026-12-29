@@ -1,0 +1,752 @@
+---
+title: "Onfleet API: Teams"
+sidebarTitle: "Teams"
+description: "Onfleet API reference for Teams: 9 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`teams.create`
+
+Add a team. Its drivers and managers get access to its tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.teams.create({
+	name: 'Sunset',
+	workers: ['1LjhGUWdxFbvdsTAAXs0TFos', 'F8WPCqGmQYWpCkQ2c8zJTCpW'],
+	managers: ['Mrq7aKqzPFKX22pmjdLx*ohM'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique in the organization |
+| `workers` | `string[]` | Yes | Driver ids |
+| `managers` | `string[]` | Yes | Admin ids |
+| `hub` | `string` | No | Hub id |
+| `enableSelfAssignment` | `boolean` | No | Drivers may take unassigned tasks of the team |
+| `metadata` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  visibility?: (api | dashboard | worker)[],
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `workers` | `(string \| number)[] \| null` | No | — |
+| `managers` | `(string \| number)[] \| null` | No | — |
+| `hub` | `string \| number \| null` | No | — |
+| `tasks` | `(string \| number)[] \| null` | No | — |
+| `enableSelfAssignment` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | number | null,
+  visibility?: (string | number)[] | null,
+  value?: JsonValue | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`teams.delete`
+
+Delete a team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.teams.delete({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## dispatch
+
+`teams.dispatch`
+
+Assign the tasks of a team to its drivers on duty in the best order. It runs in the background; the event dispatch.completed or tasks.list shows the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.teams.dispatch({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `maxTasksPerRoute` | `number` | No | 100 by default |
+| `taskTimeWindow` | `number[]` | No | Which tasks to include. 4 hours before and after now by default. Start and end in Unix time in seconds |
+| `scheduleTimeWindow` | `number[]` | No | When the drivers work. The next 6 hours by default. Start and end in Unix time in seconds |
+| `serviceTime` | `number` | No | Minutes at a stop that has no service time. 2 by default |
+| `routeEnd` | `string \| null` | No | teams://DEFAULT for the hub of the team, workers://ROUTING_ADDRESS for the address of the driver, hub:// and a hub id, or null for anywhere |
+| `maxAllowedDelay` | `number` | No | Minutes a task may be late. 10 by default |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  workers?: {
+    maxContainerSize?: number,
+    vehicleType?: CAR | MOTORCYCLE | BICYCLE | TRUCK
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatchId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## estimate
+
+`teams.estimate`
+
+Estimate how long the nearest driver of a team needs for a pickup, a dropoff or both, for a task that does not exist yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.teams.estimate({
+	id: 'kc8SS1tzuZ~jqjlebKGrUmpe',
+	dropoffLocation: [-122.42, 37.78],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `dropoffLocation` | `number[]` | No | Longitude and latitude, in that order. Give this, pickupLocation or both |
+| `pickupLocation` | `number[]` | No | Longitude and latitude, in that order |
+| `pickupTime` | `number` | No | Unix time in seconds. Needed for a pickup less than 3 hours ahead |
+| `restrictedVehiclesTypes` | `(CAR \| MOTORCYCLE \| BICYCLE \| TRUCK)[]` | No | Vehicle types to leave out |
+| `serviceTime` | `number` | No | Seconds at each stop. 120 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workerId` | `string \| number \| null` | No | — |
+| `vehicle` | `string \| number \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  location?: (number | string)[] | null,
+  travelTime?: number | string | null,
+  distance?: number | string | null,
+  serviceTime?: number | string | null,
+  arrivalTime?: number | string | null,
+  completionTime?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get one team.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.teams.get({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `workers` | `(string \| number)[] \| null` | No | — |
+| `managers` | `(string \| number)[] \| null` | No | — |
+| `hub` | `string \| number \| null` | No | — |
+| `tasks` | `(string \| number)[] \| null` | No | — |
+| `enableSelfAssignment` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | number | null,
+  visibility?: (string | number)[] | null,
+  value?: JsonValue | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams with their drivers, managers and hub.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  workers?: (string | number)[] | null,
+  managers?: (string | number)[] | null,
+  hub?: string | number | null,
+  tasks?: (string | number)[] | null,
+  enableSelfAssignment?: boolean | number | string | null,
+  metadata?: {
+    type?: string | number | null,
+    visibility?: (string | number)[] | null,
+    value?: JsonValue | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTasks
+
+`teams.listTasks`
+
+List tasks of a team that no driver has yet, up to 64 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.teams.listTasks({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `isPickupTask` | `boolean` | No | true for pickups only, false for dropoffs only |
+| `from` | `number` | No | Start of the time range. Unix time in milliseconds. Seven days ago by default |
+| `to` | `number` | No | End of the time range. Unix time in milliseconds. Now by default |
+| `lastId` | `string \| number` | No | lastId of the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastId` | `string \| number \| null` | No | — |
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  organization?: string | number | null,
+  shortId?: string | number | null,
+  orderShortId?: string | number | null,
+  trackingURL?: string | number | null,
+  worker?: string | number | null,
+  merchant?: string | number | null,
+  executor?: string | number | null,
+  creator?: string | number | null,
+  dependencies?: (string | number)[] | null,
+  state?: number | string | null,
+  completeAfter?: number | string | null,
+  completeBefore?: number | string | null,
+  pickupTask?: boolean | number | string | null,
+  type?: number | string | null,
+  notes?: string | number | null,
+  completionDetails?: {
+    failureNotes?: string | number | null,
+    successNotes?: string | number | null,
+    failureReason?: string | number | null,
+    events?: {
+      name?: string | number | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null,
+    actions?: JsonValue[] | null,
+    time?: number | string | null,
+    signatureUploadId?: string | number | null,
+    photoUploadId?: string | number | null,
+    photoUploadIds?: JsonValue[] | null,
+    firstLocation?: (number | string)[] | null,
+    lastLocation?: (number | string)[] | null,
+    unavailableAttachments?: JsonValue[] | null,
+    notes?: string | number | null,
+    success?: boolean | number | string | null,
+    distance?: number | string | null
+  } | null,
+  feedback?: JsonValue[] | null,
+  metadata?: {
+    visibility?: (string | number)[] | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    subtype?: string | number | null,
+    value?: JsonValue | null
+  }[] | null,
+  overrides?: {
+    recipientSkipSMSNotifications?: JsonValue | null,
+    recipientNotes?: JsonValue | null,
+    recipientName?: string | number | null,
+    useMerchantForProxy?: JsonValue | null
+  } | null,
+  quantity?: number | string | null,
+  additionalQuantities?: {
+    quantityA?: number | string | null,
+    quantityB?: number | string | null,
+    quantityC?: number | string | null
+  } | null,
+  serviceTime?: number | string | null,
+  identity?: {
+    failedScanCount?: number | string | null,
+    checksum?: JsonValue | null
+  } | null,
+  appearance?: {
+    triangleColor?: JsonValue | null
+  } | null,
+  scanOnlyRequiredBarcodes?: boolean | number | string | null,
+  customFieldGroup?: JsonValue | null,
+  customRequirements?: {
+    key?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    type?: string | number | null,
+    asArray?: boolean | number | string | null,
+    contexts?: {
+      name?: string | number | null,
+      isRequired?: boolean | number | string | null,
+      conditions?: {
+        fieldName?: JsonValue | null,
+        comparison?: JsonValue | null,
+        targetValue?: JsonValue | null
+      }[] | null
+    }[] | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    fieldRules?: {
+      taskCompletionField?: boolean | number | string | null
+    } | null,
+    requiredOnSuccess?: boolean | number | string | null
+  }[] | null,
+  customFields?: {
+    description?: string | number | null,
+    asArray?: boolean | number | string | null,
+    visibility?: (string | number)[] | null,
+    editability?: (string | number)[] | null,
+    key?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    contexts?: {
+      isRequired?: boolean | number | string | null,
+      conditions?: JsonValue[] | null,
+      name?: string | number | null
+    }[] | null,
+    value?: JsonValue | null
+  }[] | null,
+  container?: {
+    type?: string | number | null,
+    organization?: string | number | null,
+    worker?: string | number | null,
+    team?: string | number | null
+  } | null,
+  trackingViewed?: boolean | number | string | null,
+  packages?: {
+    organization?: string | number | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    barcode?: JsonValue | null,
+    pickupCompletionStatus?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    capturedBarcode?: {
+      symbology?: string | number | null,
+      data?: string | number | null,
+      location?: (number | string)[] | null,
+      time?: string | number | null,
+      deviceId?: string | number | null,
+      platform?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      id?: string | number | null
+    } | null,
+    id?: string | number | null
+  }[] | null,
+  delayTime?: number | string | null,
+  estimatedCompletionTime?: number | string | null,
+  estimatedArrivalTime?: number | string | null,
+  eta?: JsonValue | null,
+  recipients?: {
+    id?: string | number | null,
+    organization?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    notes?: string | number | null,
+    skipSMSNotifications?: boolean | number | string | null,
+    metadata?: JsonValue[] | null
+  }[] | null,
+  order?: {
+    id?: string | number | null,
+    shortId?: string | number | null,
+    timeCreated?: number | string | null,
+    timeLastModified?: number | string | null,
+    source?: string | number | null,
+    events?: JsonValue[] | null,
+    pickupTask?: string | number | null,
+    dropoffTask?: string | number | null,
+    organization?: string | number | null,
+    deliveryService?: string | number | null,
+    orchestrationDetails?: JsonValue | null,
+    price?: number | string | null,
+    priceBreakdown?: {
+      name?: string | number | null,
+      ratingType?: string | number | null,
+      isBaseRate?: boolean | number | string | null,
+      cost?: number | string | null,
+      id?: string | number | null
+    }[] | null,
+    currency?: string | number | null,
+    deliveryServiceInvoice?: JsonValue | null,
+    status?: string | number | null
+  } | null,
+  destination?: JsonValue | null,
+  barcodes?: {
+    required?: {
+      data?: string | number | null,
+      blockCompletion?: boolean | number | string | null,
+      id?: string | number | null,
+      noBarcode?: boolean | number | string | null,
+      dropoffTask?: string | number | null,
+      pickupCompletionStatus?: string | number | null
+    }[] | null,
+    captured?: {
+      id?: string | number | null,
+      symbology?: string | number | null,
+      data?: string | number | null,
+      wasRequested?: boolean | number | string | null,
+      time?: number | string | null,
+      location?: (number | string)[] | null
+    }[] | null
+  } | null,
+  routePlan?: string | number | null,
+  assignmentHistory?: {
+    actionContext?: {
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    containerDescription?: {
+      type?: string | number | null,
+      organization?: string | number | null,
+      worker?: string | number | null
+    } | null,
+    time?: number | string | null
+  }[] | null,
+  didAutoAssign?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  priority?: JsonValue | null,
+  group?: JsonValue | null,
+  bulkTasks?: JsonValue[] | null,
+  requirements?: {
+    signature?: boolean | number | string | null,
+    notes?: boolean | number | string | null,
+    photo?: boolean | number | string | null,
+    minimumAge?: number | string | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  commConfig?: {
+    doProxy?: boolean | number | string | null
+  } | null,
+  computed?: {
+    arrival?: {
+      location?: JsonValue[] | null
+    } | null,
+    departure?: {
+      location?: JsonValue[] | null
+    } | null,
+    firstLocation?: JsonValue[] | null,
+    lastLocation?: JsonValue[] | null
+  } | null,
+  lastModifiedBy?: string | number | null,
+  isFulfilled?: boolean | number | string | null,
+  attachments?: JsonValue[] | null,
+  recipientFirstViewedTime?: JsonValue | null,
+  recipientFeedbackTime?: JsonValue | null,
+  startTime?: JsonValue | null,
+  completionPreference?: number | string | null,
+  optimizationId?: JsonValue | null,
+  isSelfAssigned?: boolean | number | string | null,
+  isSelfAssignable?: boolean | number | string | null,
+  weight?: {
+    value?: JsonValue | null,
+    units?: string | number | null
+  } | null,
+  pinVerification?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMetadata
+
+`teams.searchMetadata`
+
+Find teams by metadata. All entries you give must match.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.teams.searchMetadata({
+	body: [{ name: 'hasDog', type: 'boolean', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  name?: string | number | null,
+  workers?: (string | number)[] | null,
+  managers?: (string | number)[] | null,
+  hub?: string | number | null,
+  tasks?: (string | number)[] | null,
+  enableSelfAssignment?: boolean | number | string | null,
+  metadata?: {
+    type?: string | number | null,
+    visibility?: (string | number)[] | null,
+    value?: JsonValue | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`teams.update`
+
+Change a team. workers and managers replace the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.teams.update({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | Unique in the organization |
+| `workers` | `string[]` | No | All drivers of the team. Replaces the earlier ones |
+| `managers` | `string[]` | No | All managers of the team. Replaces the earlier ones |
+| `hub` | `string` | No | Hub id |
+| `enableSelfAssignment` | `boolean` | No | Drivers may take unassigned tasks of the team |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  $set?: {
+    name: string,
+    type: boolean | number | string | object | array,
+    subtype?: boolean | number | string | object,
+    visibility?: (api | dashboard | worker)[],
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[],
+  $pop?: {
+    name: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `workers` | `(string \| number)[] \| null` | No | — |
+| `managers` | `(string \| number)[] \| null` | No | — |
+| `hub` | `string \| number \| null` | No | — |
+| `tasks` | `(string \| number)[] \| null` | No | — |
+| `enableSelfAssignment` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  type?: string | number | null,
+  visibility?: (string | number)[] | null,
+  value?: JsonValue | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

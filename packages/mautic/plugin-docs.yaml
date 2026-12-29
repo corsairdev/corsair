@@ -1,0 +1,861 @@
+displayName: Mautic
+domain: mautic.org
+category: marketing
+description: Manage contacts, companies, segments and campaigns on your own Mautic server. Prepare and send emails and texts, and read reports.
+readmeAuthLine: Turn on the API in Mautic, then create OAuth 2 credentials under **API Credentials** and copy the public and secret key.
+recommendedAuth: api_key
+connect:
+  fields:
+    server:
+      required: true
+      label: Mautic address
+      placeholder: https://mautic.example.com
+      example: https://mautic.example.com
+    client_id:
+      required: true
+      label: Public key, or your username
+      placeholder: 1_3f8kq0...
+    api_key:
+      required: true
+      label: Secret key, or your password
+  check:
+    op: tags.list
+    args:
+      limit: 1
+overviewNote: |-
+  Mautic runs on your own server or with a host, and its API is off at first.
+
+  1. In Mautic, open **Configuration > API Settings** and set **API enabled** to yes.
+  2. Open **API Credentials** in the admin menu and create one with **OAuth 2** and the role the agent should have.
+  3. Enter your Mautic address, the **Public Key** and the **Secret Key** here. You can paste the address straight from your browser.
+
+  Or sign in with a Mautic user: also turn on **HTTP basic auth** in API Settings, then enter the username and password in place of the two keys.
+
+  This plugin follows Mautic 7.2 and works with 5 and later. Point insights and a few other calls need Mautic 7.
+
+  New emails, texts, campaigns, pages, forms and similar items are created unpublished. Publish them with the matching `update`, which asks for approval. Changing a contact, its tags, points or segments can start campaigns that send messages.
+
+  Contact values go in `fields` by alias, such as `firstname`. `contacts.listFields` shows the aliases. Lists take `search` with Mautic's own search commands, such as `segment:vip` or `is:unowned`, and return 30 items unless you set `limit`. Raise `start` for the next page. `total` is the number of matches.
+
+  **Webhooks.** Corsair can create the webhook for you. To do it by hand, open **Webhooks > New**, enter the URL from Corsair, choose the events, and save the webhook's **Secret** here. Page visits aren't part of the automatic setup, because a busy site sends one for every view. With queued delivery, Mautic puts several events in one message, so read all of `items`.
+
+  [API reference](https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html)
+examples:
+  read:
+    path: contacts.list
+    title: Find contacts in a segment
+    args:
+      search: segment:vip
+      limit: 20
+  write:
+    path: contacts.create
+    title: Add a contact with a tag
+    args:
+      fields:
+        firstname: Alex
+        email: alex@example.org
+      tags:
+      - webinar
+factory:
+  options:
+    server: https://mautic.example.com
+  note: With OAuth, also pass your Mautic address to the plugin as `server`. It has to match the address saved on the account, because sign-in links and
+    tokens are made for it.
+apiExamples:
+  contacts.list:
+    args:
+      limit: 10
+  contacts.get:
+    args:
+      id: 47
+  contacts.create:
+    args:
+      fields:
+        firstname: Alex
+        email: alex@example.org
+      tags:
+      - webinar
+  contacts.update:
+    args:
+      id: 47
+      tags:
+      - webinar
+  contacts.delete:
+    args:
+      id: 5
+  contacts.updateAndMerge:
+    args:
+      id: 47
+      fields:
+        email: alex@example.org
+  contacts.createMany:
+    args:
+      contacts:
+      - fields:
+          firstname: Alex
+          email: alex@example.org
+  contacts.updateMany:
+    args:
+      contacts:
+      - id: 47
+        tags:
+        - webinar
+  contacts.deleteMany:
+    args:
+      ids:
+      - 47
+      - 48
+  contacts.stopMessages:
+    args:
+      id: 47
+      channel: email
+      reason: 3
+      comments: Asked by phone
+  contacts.allowMessages:
+    args:
+      id: 47
+      channel: email
+  contacts.changePoints:
+    args:
+      id: 47
+      operator: plus
+      points: 10
+      eventName: Score via API
+  contacts.changeGroupPoints:
+    args:
+      id: 47
+      groupId: 6
+      operator: set
+      points: 21
+  contacts.listGroupPoints:
+    args:
+      id: 47
+  contacts.getGroupPoints:
+    args:
+      id: 47
+      groupId: 6
+  contacts.listNotes:
+    args:
+      id: 47
+  contacts.listSegments:
+    args:
+      id: 47
+  contacts.listCampaigns:
+    args:
+      id: 47
+  contacts.listCompanies:
+    args:
+      id: 47
+  contacts.listDevices:
+    args:
+      id: 47
+  contacts.listActivity:
+    args:
+      id: 47
+      filters:
+        includeEvents:
+        - email.read
+      limit: 10
+  contacts.listAllActivity:
+    args:
+      limit: 10
+  contacts.addUtmTags:
+    args:
+      id: 47
+      utm_campaign: autumn
+      utm_source: newsletter
+  contacts.removeUtmTags:
+    args:
+      id: 47
+      utmId: 3
+  companies.list:
+    args:
+      limit: 10
+  companies.get:
+    args:
+      id: 1
+  companies.create:
+    args:
+      companyname: Acme Corporation
+      companycity: Boston
+  companies.update:
+    args:
+      id: 1
+      companycity: Boston
+  companies.delete:
+    args:
+      id: 5
+  companies.addContact:
+    args:
+      id: 1
+      contactId: 47
+  companies.removeContact:
+    args:
+      id: 1
+      contactId: 47
+  segments.list:
+    args:
+      limit: 10
+  segments.get:
+    args:
+      id: 2
+  segments.create:
+    args:
+      name: VIP
+      filters:
+      - glue: and
+        field: email
+        object: lead
+        type: email
+        operator: like
+        properties:
+          filter: example.org
+  segments.update:
+    args:
+      id: 2
+      description: Best customers
+  segments.delete:
+    args:
+      id: 5
+  segments.addContact:
+    args:
+      id: 3
+      contactId: 47
+  segments.addContacts:
+    args:
+      id: 3
+      ids:
+      - 1
+      - 2
+      - 3
+  segments.removeContact:
+    args:
+      id: 3
+      contactId: 47
+  campaigns.list:
+    args:
+      limit: 10
+  campaigns.get:
+    args:
+      id: 3
+  campaigns.create:
+    args:
+      name: Welcome
+      lists:
+      - id: 3
+      events:
+      - id: new1
+        name: Send welcome email
+        type: email.send
+        eventType: action
+        order: 1
+        triggerMode: immediate
+        properties:
+          email: 7
+      canvasSettings:
+        nodes:
+        - id: new1
+          positionX: '650'
+          positionY: '189'
+        - id: lists
+          positionX: '629'
+          positionY: '65'
+        connections:
+        - sourceId: lists
+          targetId: new1
+          anchors:
+            source: leadsource
+            target: top
+  campaigns.update:
+    args:
+      id: 3
+      isPublished: true
+  campaigns.delete:
+    args:
+      id: 5
+  campaigns.listContacts:
+    args:
+      id: 311
+  campaigns.export:
+    args:
+      id: 3
+  campaigns.import:
+    args:
+      data:
+      - campaign:
+        - name: Welcome
+  campaigns.addContact:
+    args:
+      id: 3
+      contactId: 47
+  campaigns.removeContact:
+    args:
+      id: 3
+      contactId: 47
+  campaignEvents.list:
+    args:
+      limit: 10
+  campaignEvents.get:
+    args:
+      id: 12
+  campaignEvents.listForContact:
+    args:
+      contactId: 47
+  campaignEvents.listForContactInCampaign:
+    args:
+      id: 3
+      contactId: 47
+  campaignEvents.reschedule:
+    args:
+      eventId: 12
+      contactId: 47
+      triggerDate: '2026-11-04 12:00:00'
+  emails.list:
+    args:
+      limit: 10
+  emails.get:
+    args:
+      id: 1
+  emails.create:
+    args:
+      name: Autumn news
+      subject: News
+      customHtml: <p>Hello {contactfield=firstname}</p>
+      emailType: template
+  emails.update:
+    args:
+      id: 1
+      subject: Autumn news
+  emails.delete:
+    args:
+      id: 5
+  emails.send:
+    args:
+      id: 7
+      lists:
+      - 3
+      limit: 100
+  emails.sendToContact:
+    args:
+      id: 7
+      contactId: 47
+      tokens:
+        '{custom}': Hi
+  emails.logReply:
+    args:
+      trackingHash: 65a1b2c3d4e5f
+  textMessages.list:
+    args:
+      limit: 10
+  textMessages.get:
+    args:
+      id: 1
+  textMessages.create:
+    args:
+      name: Reminder
+      message: Your session starts at 10.
+  textMessages.update:
+    args:
+      id: 1
+      message: Your session starts at 11.
+  textMessages.delete:
+    args:
+      id: 5
+  textMessages.send:
+    args:
+      id: 2
+      contactId: 47
+  notifications.list:
+    args:
+      limit: 10
+  notifications.get:
+    args:
+      id: 1
+  notifications.create:
+    args:
+      name: Sale
+      heading: Sale
+      message: Today only
+  notifications.update:
+    args:
+      id: 1
+      message: Until Friday
+  notifications.delete:
+    args:
+      id: 5
+  tweets.list:
+    args:
+      limit: 10
+  tweets.get:
+    args:
+      id: 1
+  tweets.create:
+    args:
+      name: Launch
+      text: We are live
+  tweets.update:
+    args:
+      id: 1
+      text: We are live now
+  tweets.delete:
+    args:
+      id: 5
+  marketingMessages.list:
+    args:
+      limit: 10
+  marketingMessages.get:
+    args:
+      id: 4
+  marketingMessages.create:
+    args:
+      name: Welcome message
+  marketingMessages.update:
+    args:
+      id: 4
+      name: Welcome
+  marketingMessages.delete:
+    args:
+      id: 5
+  dynamicContent.list:
+    args:
+      limit: 10
+  dynamicContent.get:
+    args:
+      id: 8
+  dynamicContent.create:
+    args:
+      name: Hero banner
+      content: <p>Hello</p>
+  dynamicContent.update:
+    args:
+      id: 8
+      content: <p>Hi</p>
+  dynamicContent.delete:
+    args:
+      id: 5
+  pages.list:
+    args:
+      limit: 10
+  pages.get:
+    args:
+      id: 6
+  pages.create:
+    args:
+      title: Landing page
+      customHtml: <html></html>
+  pages.update:
+    args:
+      id: 6
+      title: Autumn
+  pages.delete:
+    args:
+      id: 5
+  focusItems.list:
+    args:
+      limit: 10
+  focusItems.get:
+    args:
+      id: 3
+  focusItems.create:
+    args:
+      name: Exit popup
+      type: notice
+      style: modal
+  focusItems.update:
+    args:
+      id: 3
+      website: https://example.com
+  focusItems.delete:
+    args:
+      id: 5
+  focusItems.getScript:
+    args:
+      id: 3
+  forms.list:
+    args:
+      limit: 10
+  forms.get:
+    args:
+      id: 2
+  forms.create:
+    args:
+      name: Newsletter
+      postAction: message
+      postActionProperty: Thanks!
+      fields:
+      - label: Email
+        type: email
+        mappedObject: contact
+        mappedField: email
+      actions: []
+  forms.update:
+    args:
+      id: 2
+      description: Autumn
+  forms.delete:
+    args:
+      id: 5
+  forms.listSubmissions:
+    args:
+      id: 2
+      limit: 10
+  forms.getSubmission:
+    args:
+      id: 2
+      submissionId: 2
+  forms.listContactSubmissions:
+    args:
+      id: 2
+      contactId: 47
+  forms.deleteFields:
+    args:
+      id: 2
+      fields:
+      - 11
+      - 12
+  forms.deleteActions:
+    args:
+      id: 2
+      actions:
+      - 11
+      - 12
+  assets.list:
+    args:
+      limit: 10
+  assets.get:
+    args:
+      id: 1
+  assets.create:
+    args:
+      title: Whitepaper
+      storageLocation: remote
+      file: https://example.org/whitepaper.pdf
+  assets.update:
+    args:
+      id: 1
+      title: Whitepaper 2027
+  assets.delete:
+    args:
+      id: 5
+  files.list:
+    args:
+      dir: images
+  files.upload:
+    args:
+      dir: images
+      file:
+        filename: logo.png
+        contentType: image/png
+        base64: aGVsbG8=
+  files.delete:
+    args:
+      dir: images
+      file: logo.png
+  themes.download:
+    args:
+      theme: blank
+  themes.install:
+    args:
+      file:
+        filename: autumn.zip
+        contentType: application/zip
+        base64: UEsDBAo=
+  themes.delete:
+    args:
+      theme: autumn
+  notes.list:
+    args:
+      limit: 10
+  notes.get:
+    args:
+      id: 1
+  notes.create:
+    args:
+      lead: 47
+      text: Called about the demo
+  notes.update:
+    args:
+      id: 1
+      text: Demo booked
+  notes.delete:
+    args:
+      id: 5
+  tags.list:
+    args:
+      limit: 1
+  tags.get:
+    args:
+      id: 34
+  tags.create:
+    args:
+      tag: tagA
+  tags.update:
+    args:
+      id: 34
+      description: A group
+  tags.delete:
+    args:
+      id: 5
+  stages.list:
+    args:
+      limit: 10
+  stages.get:
+    args:
+      id: 7
+  stages.create:
+    args:
+      name: Lead
+      weight: 10
+  stages.update:
+    args:
+      id: 7
+      description: New people
+  stages.delete:
+    args:
+      id: 5
+  stages.addContact:
+    args:
+      id: 1
+      contactId: 47
+  stages.removeContact:
+    args:
+      id: 1
+      contactId: 47
+  categories.list:
+    args:
+      limit: 10
+  categories.get:
+    args:
+      id: 221
+  categories.create:
+    args:
+      title: Autumn
+      bundle: email
+  categories.update:
+    args:
+      id: 221
+      title: Winter
+  categories.delete:
+    args:
+      id: 5
+  devices.list:
+    args:
+      limit: 10
+  devices.get:
+    args:
+      id: 60
+  devices.create:
+    args:
+      device: desktop
+      lead: 47
+  devices.update:
+    args:
+      id: 60
+      deviceOsName: Ubuntu
+  devices.delete:
+    args:
+      id: 5
+  customFields.list:
+    args:
+      object: contact
+      limit: 10
+  customFields.get:
+    args:
+      object: contact
+      id: 165
+  customFields.create:
+    args:
+      object: contact
+      label: Shoe size
+      alias: shoe_size
+      type: number
+  customFields.update:
+    args:
+      object: contact
+      id: 165
+      label: Size
+  customFields.delete:
+    args:
+      object: contact
+      id: 5
+  pointActions.list:
+    args:
+      limit: 10
+  pointActions.get:
+    args:
+      id: 2
+  pointActions.create:
+    args:
+      name: Opened an email
+      type: email.open
+      delta: 5
+  pointActions.update:
+    args:
+      id: 2
+      delta: 10
+  pointActions.delete:
+    args:
+      id: 5
+  pointTriggers.list:
+    args:
+      limit: 10
+  pointTriggers.get:
+    args:
+      id: 1
+  pointTriggers.create:
+    args:
+      name: Hot lead
+      points: 100
+  pointTriggers.update:
+    args:
+      id: 1
+      points: 120
+  pointTriggers.delete:
+    args:
+      id: 5
+  pointGroups.list:
+    args:
+      limit: 10
+  pointGroups.get:
+    args:
+      id: 47
+  pointGroups.create:
+    args:
+      name: Group A
+  pointGroups.update:
+    args:
+      id: 47
+      description: First
+  pointGroups.delete:
+    args:
+      id: 5
+  pointInsights.list:
+    args:
+      limit: 10
+  pointInsights.get:
+    args:
+      id: 12
+  pointInsights.create:
+    args:
+      name: Main interest
+      pointGroups:
+      - 47
+      - 48
+      customField: main_interest
+  pointInsights.update:
+    args:
+      id: 12
+      pointGroups:
+      - 47
+      - 48
+      - 49
+  pointInsights.delete:
+    args:
+      id: 5
+  reports.list:
+    args:
+      limit: 10
+  reports.create:
+    args:
+      name: Contacts
+      source: leads
+      columns:
+      - l.email
+  reports.update:
+    args:
+      id: 13
+      description: All contacts
+  reports.delete:
+    args:
+      id: 5
+  reports.run:
+    args:
+      id: 3
+      dateFrom: '2026-11-01'
+      dateTo: '2026-12-01'
+      limit: 5
+      page: 1
+  stats.get:
+    args:
+      table: asset_downloads
+      where:
+      - col: lead_id
+        expr: eq
+        val: 31
+      limit: 10
+  dashboard.get:
+    args:
+      type: created.leads.in.time
+      dateFrom: '2026-11-01'
+      dateTo: '2026-11-30'
+      timeUnit: d
+  users.list:
+    args:
+      limit: 10
+  users.get:
+    args:
+      id: 3
+  users.create:
+    args:
+      username: sam
+      firstName: Sam
+      lastName: Lee
+      email: sam@example.org
+      plainPassword:
+        password: a-long-passphrase
+        confirm: a-long-passphrase
+      role: 2
+  users.update:
+    args:
+      id: 3
+      position: Marketing
+  users.delete:
+    args:
+      id: 5
+  users.listRoles:
+    args:
+      filter: Admin
+  users.checkPermissions:
+    args:
+      id: 1
+      permissions:
+      - user:users:view
+      - user:users:edit
+  roles.list:
+    args:
+      limit: 10
+  roles.get:
+    args:
+      id: 3
+  roles.create:
+    args:
+      name: Editors
+      rawPermissions:
+        email:emails:
+        - viewown
+  roles.update:
+    args:
+      id: 3
+      description: Email team
+  roles.delete:
+    args:
+      id: 5
+  webhooks.list:
+    args:
+      limit: 10
+  webhooks.get:
+    args:
+      id: 2
+  webhooks.create:
+    args:
+      name: CRM
+      webhookUrl: https://example.org/hook
+      triggers:
+      - mautic.lead_post_save_new
+  webhooks.update:
+    args:
+      id: 2
+      isPublished: false
+  webhooks.delete:
+    args:
+      id: 5

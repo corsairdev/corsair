@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for BuiltWith: every `builtwith.api.*` operation with input and output types."
+title: "BuiltWith API reference"
+sidebarTitle: "API"
+description: "API reference for the BuiltWith plugin in Corsair: every `builtwith.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `builtwith.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -31,7 +30,7 @@ await corsair.builtwith.api.createDomainListFile({
 |------|------|----------|-------------|
 | `domains` | `string[]` | Yes | — |
 | `fileName` | `string` | No | — |
-| `format` | `txt \| zip` | Yes | — |
+| `format` | `txt \| zip` | No | Defaults to "txt". |
 
 
 
@@ -83,7 +82,7 @@ await corsair.builtwith.api.datasets.lookup({ tech: 'Shopify', date: '2024-01-01
 <AccordionGroup>
 <Accordion title="Tech full type">
 
-```ts
+```text
 {
   name: string,
   description?: string,
@@ -106,7 +105,7 @@ await corsair.builtwith.api.datasets.lookup({ tech: 'Shopify', date: '2024-01-01
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number
@@ -160,7 +159,7 @@ await corsair.builtwith.api.domain.lookup({ lookup: 'builtwith.com', liveonly: t
 <AccordionGroup>
 <Accordion title="Results full type">
 
-```ts
+```text
 {
   Lookup?: string,
   Result?: {
@@ -208,8 +207,7 @@ await corsair.builtwith.api.domain.lookup({ lookup: 'builtwith.com', liveonly: t
       number: string
     }[] | null
   },
-  Attributes?: {
-  },
+  Attributes?: Record<string, number | null>,
   FirstIndexed?: string | number,
   LastIndexed?: string | number
 }[]
@@ -218,7 +216,7 @@ await corsair.builtwith.api.domain.lookup({ lookup: 'builtwith.com', liveonly: t
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number
@@ -263,14 +261,14 @@ await corsair.builtwith.api.financial.lookup({ lookup: 'shopify.com' });
 | `followers` | `number` | No | — |
 | `products` | `number` | No | — |
 | `spend` | `number` | No | — |
-| `edgar` | `object` | No | — |
-| `companyhouse` | `object` | No | — |
+| `edgar` | `object \| null` | No | — |
+| `companyhouse` | `object \| null` | No | — |
 | `Errors` | `object[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="edgar full type">
 
-```ts
+```text
 {
   companyName?: string,
   cik?: string | number,
@@ -288,13 +286,13 @@ await corsair.builtwith.api.financial.lookup({ lookup: 'shopify.com' });
     cash?: number,
     equity?: number
   }[]
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="companyhouse full type">
 
-```ts
+```text
 {
   companyName?: string,
   regNo?: string | number,
@@ -307,13 +305,13 @@ await corsair.builtwith.api.financial.lookup({ lookup: 'shopify.com' });
     currentAssets?: number,
     creditors?: number
   }[]
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number
@@ -353,14 +351,14 @@ await corsair.builtwith.api.free.lookup({ lookup: 'builtwith.com' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `domain` | `string` | Yes | — |
-| `first` | `number` | No | — |
-| `last` | `number` | No | — |
-| `groups` | `object[]` | No | — |
+| `first` | `number \| null` | No | — |
+| `last` | `number \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="groups full type">
 
-```ts
+```text
 {
   name: string,
   live?: number | null,
@@ -374,7 +372,7 @@ await corsair.builtwith.api.free.lookup({ lookup: 'builtwith.com' });
     latest?: number | null,
     oldest?: number | null
   }[] | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -422,7 +420,7 @@ await corsair.builtwith.api.lists.getList({ tech: 'Shopify', country: 'US' });
 <AccordionGroup>
 <Accordion title="Results full type">
 
-```ts
+```text
 {
   D: string,
   LOS?: string[],
@@ -456,7 +454,7 @@ await corsair.builtwith.api.lists.getList({ tech: 'Shopify', country: 'US' });
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number
@@ -498,7 +496,7 @@ await corsair.builtwith.api.mcp.lookup({ search: 'payments' });
 <AccordionGroup>
 <Accordion title="Output full type">
 
-```ts
+```text
 {
   Domain?: string,
   Category?: string,
@@ -563,7 +561,7 @@ await corsair.builtwith.api.product.lookup({ query: 'running shoes', limit: 10 }
 <AccordionGroup>
 <Accordion title="shops full type">
 
-```ts
+```text
 {
   Domain: string,
   Products?: {
@@ -614,7 +612,7 @@ await corsair.builtwith.api.recommendations.lookup({ lookup: 'builtwith.com' });
 <AccordionGroup>
 <Accordion title="Recommendations full type">
 
-```ts
+```text
 {
   Domain: string,
   Compiled?: string,
@@ -632,7 +630,7 @@ await corsair.builtwith.api.recommendations.lookup({ lookup: 'builtwith.com' });
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number
@@ -679,7 +677,7 @@ await corsair.builtwith.api.redirects.lookup({ lookup: 'builtwith.com' });
 <AccordionGroup>
 <Accordion title="Inbound full type">
 
-```ts
+```text
 {
   Domain: string,
   FirstDetected?: string,
@@ -690,7 +688,7 @@ await corsair.builtwith.api.redirects.lookup({ lookup: 'builtwith.com' });
 
 <Accordion title="Outbound full type">
 
-```ts
+```text
 {
   Domain: string,
   FirstDetected?: string,
@@ -701,7 +699,7 @@ await corsair.builtwith.api.redirects.lookup({ lookup: 'builtwith.com' });
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number
@@ -746,7 +744,7 @@ await corsair.builtwith.api.social.lookup({ lookup: 'twitter.com/builtwith' });
 <AccordionGroup>
 <Accordion title="Socials full type">
 
-```ts
+```text
 {
   Name?: string,
   Results?: {
@@ -762,7 +760,7 @@ await corsair.builtwith.api.social.lookup({ lookup: 'twitter.com/builtwith' });
 
 <Accordion title="Errors full type">
 
-```ts
+```text
 {
   Message: string,
   Code: number

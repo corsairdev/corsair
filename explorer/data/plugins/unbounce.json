@@ -1,0 +1,1335 @@
+{
+  "id": "unbounce",
+  "displayName": "Unbounce",
+  "description": "Explore landing pages, domains and page groups, inspect form fields, and manage leads and deletion requests.",
+  "npmPackageName": "@corsair-dev/unbounce",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "accounts.list"
+    }
+  },
+  "api": [
+    {
+      "path": "unbounce.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Read a single account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "List accounts accessible to the authenticated user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accounts",
+            "optional": false,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, state?: string | null }[]"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.deletions.create",
+      "shortPath": "deletions.create",
+      "description": "As account owner, request permanent deletion of selected leads or all leads in a page or date range using OAuth",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ pageId: string, lead_ids: string[] } | { pageId: string, all_leads: true, from?: string, to?: string }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "page_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_leads_deleted",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ lead_ids?: (number | string)[], all_leads?: boolean, from?: string | null, to?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.deletions.get",
+      "shortPath": "deletions.get",
+      "description": "Read the status and result of a lead deletion request",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "page_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_leads_deleted",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ lead_ids?: (number | string)[], all_leads?: boolean, from?: string | null, to?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.domains.get",
+      "shortPath": "domains.get",
+      "description": "Get one registered custom domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.domains.list",
+      "shortPath": "domains.list",
+      "description": "List custom domains for a client",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.leads.create",
+      "shortPath": "leads.create",
+      "description": "Create a lead from a form submission and optionally record a conversion",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversion",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "visitor_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "form_submission",
+            "optional": false,
+            "type": "{ variant_id: string, submitter_ip: string | string, form_data: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, page_id: number | string, variant_id?: number | string | null, submitter_ip?: string | null, form_data: Record<string, JsonValue>, extra_data?: { request_id?: string | null, created_by?: string | null } | null } | { id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null }"
+      }
+    },
+    {
+      "path": "unbounce.api.leads.delete",
+      "shortPath": "leads.delete",
+      "description": "Permanently delete a single lead as account owner using OAuth",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null } | { deleted: true }"
+      }
+    },
+    {
+      "path": "unbounce.api.leads.get",
+      "shortPath": "leads.get",
+      "description": "Read a lead by ID without a page ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "variant_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "submitter_ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "form_data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "extra_data",
+            "optional": true,
+            "type": "{ request_id?: string | null, created_by?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.leads.getForPage",
+      "shortPath": "leads.getForPage",
+      "description": "Retrieve a lead from a specific landing page",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "page_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "variant_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "submitter_ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "form_data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "extra_data",
+            "optional": true,
+            "type": "{ request_id?: string | null, created_by?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "List leads for a page, popup or sticky bar by creation date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "leads",
+            "optional": false,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, page_id: number | string, variant_id?: number | string | null, submitter_ip?: string | null, form_data: Record<string, JsonValue>, extra_data?: { request_id?: string | null, created_by?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pageGroups.list",
+      "shortPath": "pageGroups.list",
+      "description": "List page groups belonging to a client",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "page_groups",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.get",
+      "shortPath": "pages.get",
+      "description": "Get one landing page and current test results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sub_account_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "integrations_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "integrations_errors_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "integrations",
+            "optional": true,
+            "type": "{ type?: string | null, errors_count?: number | string | null }[] | null"
+          },
+          {
+            "key": "tests",
+            "optional": true,
+            "type": "{ current?: { id?: number | string | null, champion?: string | null, winner?: string | null, losers?: string | null, has_results?: boolean | null, clicks?: number | string | null, conversion_rate?: number | string | null, conversion_rate_delta?: number | string | null, conversions?: number | string | null, form_submits?: number | string | null, visitors?: number | string | null, visits?: number | string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.list",
+      "shortPath": "pages.list",
+      "description": "List accessible pages by role and optionally include test statistics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "with_stats",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "viewer | author"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, sub_account_id?: number | string | null, domain?: string | null, url?: string | null, state?: string | null, last_published_at?: string | null, variants_count?: number | string | null, integrations_count?: number | string | null, integrations_errors_count?: number | string | null, integrations?: { type?: string | null, errors_count?: number | string | null }[] | null, tests?: { current?: { id?: number | string | null, champion?: string | null, winner?: string | null, losers?: string | null, has_results?: boolean | null, clicks?: number | string | null, conversion_rate?: number | string | null, conversion_rate_delta?: number | string | null, conversions?: number | string | null, form_submits?: number | string | null, visitors?: number | string | null, visits?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.listForAccount",
+      "shortPath": "pages.listForAccount",
+      "description": "List landing pages in an account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, sub_account_id?: number | string | null, domain?: string | null, url?: string | null, state?: string | null, last_published_at?: string | null, variants_count?: number | string | null, integrations_count?: number | string | null, integrations_errors_count?: number | string | null, integrations?: { type?: string | null, errors_count?: number | string | null }[] | null, tests?: { current?: { id?: number | string | null, champion?: string | null, winner?: string | null, losers?: string | null, has_results?: boolean | null, clicks?: number | string | null, conversion_rate?: number | string | null, conversion_rate_delta?: number | string | null, conversions?: number | string | null, form_submits?: number | string | null, visitors?: number | string | null, visits?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.listForDomain",
+      "shortPath": "pages.listForDomain",
+      "description": "List landing pages for a domain",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domainId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, sub_account_id?: number | string | null, domain?: string | null, url?: string | null, state?: string | null, last_published_at?: string | null, variants_count?: number | string | null, integrations_count?: number | string | null, integrations_errors_count?: number | string | null, integrations?: { type?: string | null, errors_count?: number | string | null }[] | null, tests?: { current?: { id?: number | string | null, champion?: string | null, winner?: string | null, losers?: string | null, has_results?: boolean | null, clicks?: number | string | null, conversion_rate?: number | string | null, conversion_rate_delta?: number | string | null, conversions?: number | string | null, form_submits?: number | string | null, visitors?: number | string | null, visits?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.listForGroup",
+      "shortPath": "pages.listForGroup",
+      "description": "List landing pages in a page group",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageGroupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, sub_account_id?: number | string | null, domain?: string | null, url?: string | null, state?: string | null, last_published_at?: string | null, variants_count?: number | string | null, integrations_count?: number | string | null, integrations_errors_count?: number | string | null, integrations?: { type?: string | null, errors_count?: number | string | null }[] | null, tests?: { current?: { id?: number | string | null, champion?: string | null, winner?: string | null, losers?: string | null, has_results?: boolean | null, clicks?: number | string | null, conversion_rate?: number | string | null, conversion_rate_delta?: number | string | null, conversions?: number | string | null, form_submits?: number | string | null, visitors?: number | string | null, visits?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.listFormFields",
+      "shortPath": "pages.listFormFields",
+      "description": "List fields across variants, optionally including subpages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "include_sub_pages",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "form_fields",
+            "optional": true,
+            "type": "{ id: number | string, name: string, type: string, options?: string[] | null, validations?: { required?: boolean, email?: boolean, phone?: boolean } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.pages.listForSubAccount",
+      "shortPath": "pages.listForSubAccount",
+      "description": "List landing pages belonging to a client",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subAccountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, sub_account_id?: number | string | null, domain?: string | null, url?: string | null, state?: string | null, last_published_at?: string | null, variants_count?: number | string | null, integrations_count?: number | string | null, integrations_errors_count?: number | string | null, integrations?: { type?: string | null, errors_count?: number | string | null }[] | null, tests?: { current?: { id?: number | string | null, champion?: string | null, winner?: string | null, losers?: string | null, has_results?: boolean | null, clicks?: number | string | null, conversion_rate?: number | string | null, conversion_rate_delta?: number | string | null, conversions?: number | string | null, form_submits?: number | string | null, visitors?: number | string | null, visits?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.subAccounts.get",
+      "shortPath": "subAccounts.get",
+      "description": "Read one client and its domain count",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subAccountId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "domains_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.subAccounts.list",
+      "shortPath": "subAccounts.list",
+      "description": "List clients belonging to an account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null, count: number | string }"
+          },
+          {
+            "key": "sub_accounts",
+            "optional": true,
+            "type": "{ id: number | string, created_at?: string | null, metadata?: { location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null, name: string, uuid?: string | null, account_id: number | string, domains_count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.users.get",
+      "shortPath": "users.get",
+      "description": "Read a user by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unbounce.api.users.me",
+      "shortPath": "users.me",
+      "description": "Retrieve the authenticated user",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ location?: string | null, documentation?: string | null, related?: Record<string, any> | null } | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

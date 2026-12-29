@@ -1,0 +1,114 @@
+---
+title: "Walmart Marketplace API: Lag Time"
+sidebarTitle: "Lag Time"
+description: "Walmart Marketplace API reference for Lag Time: 2 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`lagTime.get`
+
+This API allows the retrieval of Lag Time for an item with a given SKU.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.lagTime.get({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. This will be used by the seller in the XSD file to refer to each item. Special characters in the sku needing encoding are: ':', '/', '?', '#', '[', ']', '@', '!', '$', '&', "'", '(', ')', '*', '+', ',', ';', '=', ‘ ’, '&#123;', '&#125;' as well as '%' itself if it's a part of sku. Make sure to encode space with %20. Other characters don't need to be encoded. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sku?: string | null,
+  fulfillmentLagTime?: number | string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBulk
+
+`lagTime.updateBulk`
+
+Update fulfillment lag time for multiple items in a single feed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.lagTime.updateBulk({
+	lagTimeHeader: { version: 'sample', feedDate: '2026-12-01' },
+	lagTime: [{ sku: '30348_KFTest', fulfillmentLagTime: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lagTimeHeader` | `object` | Yes | — |
+| `lagTime` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="lagTimeHeader full type">
+
+```text
+{
+  version?: string,
+  feedDate?: string
+}
+```
+</Accordion>
+
+<Accordion title="lagTime full type">
+
+```text
+{
+  sku: string,
+  fulfillmentLagTime?: number,
+  additionalAttributes?: {
+    name: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  feedId?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

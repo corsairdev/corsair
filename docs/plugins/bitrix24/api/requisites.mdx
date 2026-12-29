@@ -1,0 +1,277 @@
+---
+title: "Bitrix24 API: Requisites"
+sidebarTitle: "Requisites"
+description: "Bitrix24 API reference for Requisites: 5 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`requisites.create`
+
+Adds a requisite to a contact or company and returns its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.requisites.create({
+	entity: 'company',
+	fields: {
+		companyId: 3167,
+		presetId: 1,
+		name: 'Main requisite',
+		companyTitle: 'Müller GmbH',
+		inn: '21/815/08150',
+		vatNumber: 'DE123456789',
+		usrle: 'HRB 123456',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`requisites.delete`
+
+Deletes a requisite of a contact or company together with its addresses and bank details. If the requisite was selected in a deal, invoice, or another item, the selection is cleared: clientDetails.get returns requisiteId: null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.requisites.delete({ entity: 'company', id: 549 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`requisites.get`
+
+Returns a requisite of a contact or company by ID, optionally with its addresses and bank details.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.requisites.get({
+	entity: 'company',
+	id: 549,
+	select: ['id', 'companyId', 'presetId', 'name', 'inn', 'vatNumber', 'addresses.typeId', 'addresses.city', 'bankRequisites.name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`requisites.list`
+
+Returns the requisites of one contact or one company.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.requisites.list({
+	entity: 'company',
+	filter: [['companyId', '=', 3167]],
+	select: ['id', 'companyId', 'presetId', 'name', 'inn', 'vatNumber'],
+	order: { id: 'asc' },
+	pagination: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `filter` | `JsonValue[]` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`requisites.update`
+
+Updates the fields of a contact or company requisite. The method changes only the passed fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.requisites.update({
+	entity: 'company',
+	id: 549,
+	fields: { vatNumber: 'DE987654321', active: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

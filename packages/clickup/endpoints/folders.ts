@@ -25,7 +25,7 @@ export async function list(
 	const { space_id, ...query } = input;
 	const response = await makeClickupRequest<FoldersListResponse>(
 		`space/${space_id}/folder`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -44,7 +44,7 @@ export async function get(
 ): Promise<FoldersGetResponse> {
 	const response = await makeClickupRequest<FoldersGetResponse>(
 		`folder/${input.folder_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -64,7 +64,7 @@ export async function create(
 	const { space_id, ...body } = input;
 	const response = await makeClickupRequest<FoldersCreateResponse>(
 		`space/${space_id}/folder`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -84,7 +84,7 @@ export async function update(
 	const { folder_id, ...body } = input;
 	const response = await makeClickupRequest<FoldersUpdateResponse>(
 		`folder/${folder_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -103,7 +103,7 @@ export async function deleteFn(
 ): Promise<FoldersDeleteResponse> {
 	const response = await makeClickupRequest<FoldersDeleteResponse>(
 		`folder/${input.folder_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -122,7 +122,7 @@ export async function viewsGet(
 ): Promise<FoldersViewsGetResponse> {
 	const response = await makeClickupRequest<FoldersViewsGetResponse>(
 		`folder/${input.folder_id}/view`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -142,7 +142,7 @@ export async function viewsCreate(
 	const { folder_id, ...body } = input;
 	const response = await makeClickupRequest<FoldersViewsCreateResponse>(
 		`folder/${folder_id}/view`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 

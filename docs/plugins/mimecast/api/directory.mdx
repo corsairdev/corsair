@@ -1,0 +1,622 @@
+---
+title: "Mimecast API: Directory"
+sidebarTitle: "Directory"
+description: "Mimecast API reference for Directory: 11 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroupMembers
+
+`directory.addGroupMembers`
+
+Add selected members to the specified local group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.directory.addGroupMembers({
+	groupId: 'example',
+	body: {
+		members: [{ memberType: 'address', value: 'a@example.org', notes: 'Example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members: (
+    {
+      memberType: address | domain,
+      memberId: string,
+      notes?: string
+    } | {
+      memberType: address | domain,
+      value: string,
+      notes?: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+(
+  {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
+    memberId: string
+  } | {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
+    value: string
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createGroups
+
+`directory.createGroups`
+
+Create a new local group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.directory.createGroups({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  parentId?: string,
+  displayName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| null` | No | — |
+| `uniqueId` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteGroupMembers
+
+`directory.deleteGroupMembers`
+
+Remove members by ID. Setting all to true removes every group member of the selected type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.directory.deleteGroupMembers({
+	groupId: 'example',
+	body: {
+		members: [{ memberType: 'domain', memberId: 'd1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members: (
+    {
+      memberType: address | domain,
+      memberId: string
+    } | {
+      memberType: address | domain,
+      all: true
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchSummaryMeta` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="batchSummaryMeta full type">
+
+```text
+{
+  batchSummary?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+(
+  {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
+    memberId: string
+  } | {
+    memberType: address | domain,
+    error?: {
+      code?: string,
+      message?: string
+    },
+    all: boolean
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteGroups
+
+`directory.deleteGroups`
+
+Delete an existing local group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.directory.deleteGroups({ groupId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## findGroups
+
+`directory.findGroups`
+
+Find groups that exist on a tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.directory.findGroups({
+	body: {
+		data: [{}],
+		meta: {
+			pagination: { pageSize: 1 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    query?: string,
+    source?: ldap | cloud
+  }[],
+  meta?: {
+    pagination: {
+      pageSize?: number,
+      pageToken?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `fail` | `object[]` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folders?: Record<string, any>[] | null,
+  query?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fail full type">
+
+```text
+{
+  ids: string[],
+  codes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    next?: string | null,
+    previous?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttributeTypes
+
+`directory.getAttributeTypes`
+
+List attribute types configured for a tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.directory.getAttributeTypes({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `directory \| local` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `includeCount` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeTypes` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  nextPage?: string | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGroup
+
+`directory.getGroup`
+
+Retrieve details of a specific group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.directory.getGroup({ groupId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `includeMemberCount` | `all` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| null` | No | — |
+| `uniqueId` | `string \| null` | No | — |
+| `externalId` | `string \| null` | No | — |
+| `parentId` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `hasChildGroups` | `boolean \| null` | No | — |
+| `memberCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getGroupsChildren
+
+`directory.getGroupsChildren`
+
+Retrieve the direct child groups of a group (tree structure).
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.directory.getGroupsChildren({ groupId: 'example', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `origin` | `directory \| local` | No | — |
+| `displayNameLike` | `string` | No | — |
+| `includeCount` | `boolean` | No | — |
+| `includeMemberCount` | `all` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  nextPage?: string | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupMembers
+
+`directory.listGroupMembers`
+
+Retrieve members of a specific group.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.directory.listGroupMembers({ groupId: 'example', pageToken: 'second', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `displayNameLike` | `string` | No | — |
+| `ownership` | `internal \| external` | No | — |
+| `domain` | `string` | No | — |
+| `memberTypes` | `all \| user` | No | — |
+| `includeCount` | `boolean` | No | — |
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  nextPage?: string | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`directory.listGroups`
+
+Retrieve a list of groups based on filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.directory.listGroups({ pageToken: 'second', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `origin` | `directory \| local` | No | — |
+| `displayNameLike` | `string` | No | — |
+| `uniqueId` | `string[]` | No | — |
+| `parentGroupId` | `string` | No | — |
+| `includeMemberCount` | `all` | No | — |
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  nextPage?: string | null,
+  count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGroups
+
+`directory.updateGroups`
+
+Partially update an existing local group using HTTP merge-patch semantics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mimecast.api.directory.updateGroups({
+	groupId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  displayName?: string,
+  parentId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

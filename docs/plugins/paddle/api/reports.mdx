@@ -1,0 +1,548 @@
+---
+title: "Paddle API: Reports"
+sidebarTitle: "Reports"
+description: "Paddle API reference for Reports: 3 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Create a report
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.reports.create({
+	body: { type: 'adjustments' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: adjustments | adjustment_line_items,
+  filters?: {
+    name?: action | currency_code | status | updated_at,
+    operator?: lt | gte | null,
+    value?: (pending_approval | approved | rejected | reversed)[] | (credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse)[] | string | string | string[] | string
+  }[]
+} | {
+  type: transactions | transaction_line_items,
+  filters?: {
+    name?: collection_mode | currency_code | origin | status | updated_at,
+    operator?: lt | gte | null,
+    value?: string[] | string
+  }[]
+} | {
+  type: products_prices,
+  filters?: {
+    name?: product_status | price_status | product_type | price_type | product_updated_at | price_updated_at,
+    operator?: lt | gte | null,
+    value?: string[] | string
+  }[]
+} | {
+  type: discounts,
+  filters?: {
+    name?: type | status | updated_at,
+    operator?: lt | gte | null,
+    value?: string[] | string
+  }[]
+} | {
+  type: balance,
+  filters?: {
+    name?: updated_at,
+    operator?: lt | gte | null,
+    value?: string[] | string
+  }[]
+} | {
+  type: payout_reconciliation,
+  filters?: {
+    name?: remittance_reference | transaction_updated_at | balance_movement_date | balance_movement_type,
+    operator?: lt | gte | null,
+    value?: string[] | string | (rebate | swift_fee | sale | refund | chargeback_warning | chargeback_warning_reverse | chargeback | chargeback_reverse | credit)[]
+  }[]
+} | {
+  type: checkouts,
+  filters?: {
+    name?: checkout_created_at | customer_country_code,
+    operator?: lt | gte | null,
+    value?: string[] | string
+  }[]
+} | {
+  type: subscriptions,
+  filters?: {
+    name?: subscription_status | subscription_created_at | customer_country_code | subscription_scheduled_change_action,
+    operator?: lt | gte | null,
+    value?: string[] | string | (active | canceled | past_due | paused | trialing)[] | (cancel | pause | resume | none)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: adjustments | adjustment_line_items,
+  filters: {
+    name: action | currency_code | status | updated_at,
+    operator: lt | gte | null,
+    value: (pending_approval | approved | rejected | reversed)[] | (credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse)[] | string | string[]
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: transactions | transaction_line_items,
+  filters: {
+    name: collection_mode | currency_code | origin | status | updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: products_prices,
+  filters: {
+    name: product_status | price_status | product_type | price_type | product_updated_at | price_updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: discounts,
+  filters: {
+    name: type | status | updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: balance,
+  filters: {
+    name: updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: payout_reconciliation,
+  filters: {
+    name: remittance_reference | transaction_updated_at | balance_movement_date | balance_movement_type,
+    operator: lt | gte | null,
+    value: string[] | string | (rebate | swift_fee | sale | refund | chargeback_warning | chargeback_warning_reverse | chargeback | chargeback_reverse | credit)[]
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: checkouts,
+  filters: {
+    name: checkout_created_at | customer_country_code,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: subscriptions,
+  filters: {
+    name: subscription_status | subscription_created_at | customer_country_code | subscription_scheduled_change_action,
+    operator: lt | gte | null,
+    value: string[] | string | (active | canceled | past_due | paused | trialing)[] | (cancel | pause | resume | none)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Get a report
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.reports.get({ report_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: adjustments | adjustment_line_items,
+  filters: {
+    name: action | currency_code | status | updated_at,
+    operator: lt | gte | null,
+    value: (pending_approval | approved | rejected | reversed)[] | (credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse)[] | string | string[]
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: transactions | transaction_line_items,
+  filters: {
+    name: collection_mode | currency_code | origin | status | updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: products_prices,
+  filters: {
+    name: product_status | price_status | product_type | price_type | product_updated_at | price_updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: discounts,
+  filters: {
+    name: type | status | updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: balance,
+  filters: {
+    name: updated_at,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: payout_reconciliation,
+  filters: {
+    name: remittance_reference | transaction_updated_at | balance_movement_date | balance_movement_type,
+    operator: lt | gte | null,
+    value: string[] | string | (rebate | swift_fee | sale | refund | chargeback_warning | chargeback_warning_reverse | chargeback | chargeback_reverse | credit)[]
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: checkouts,
+  filters: {
+    name: checkout_created_at | customer_country_code,
+    operator: lt | gte | null,
+    value: string[] | string
+  }[]
+} | {
+  id: string,
+  status: pending | ready | failed | expired,
+  rows: number | null,
+  expires_at: string | null,
+  updated_at: string,
+  created_at: string,
+  type: subscriptions,
+  filters: {
+    name: subscription_status | subscription_created_at | customer_country_code | subscription_scheduled_change_action,
+    operator: lt | gte | null,
+    value: string[] | string | (active | canceled | past_due | paused | trialing)[] | (cancel | pause | resume | none)[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List reports
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.reports.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `order_by` | `string` | No | — |
+| `status` | `(pending \| ready \| failed \| expired)[]` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: adjustments | adjustment_line_items,
+    filters: {
+      name: action | currency_code | status | updated_at,
+      operator: lt | gte | null,
+      value: (pending_approval | approved | rejected | reversed)[] | (credit | refund | chargeback | chargeback_reverse | chargeback_warning | chargeback_warning_reverse | credit_reverse)[] | string | string[]
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: transactions | transaction_line_items,
+    filters: {
+      name: collection_mode | currency_code | origin | status | updated_at,
+      operator: lt | gte | null,
+      value: string[] | string
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: products_prices,
+    filters: {
+      name: product_status | price_status | product_type | price_type | product_updated_at | price_updated_at,
+      operator: lt | gte | null,
+      value: string[] | string
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: discounts,
+    filters: {
+      name: type | status | updated_at,
+      operator: lt | gte | null,
+      value: string[] | string
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: balance,
+    filters: {
+      name: updated_at,
+      operator: lt | gte | null,
+      value: string[] | string
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: payout_reconciliation,
+    filters: {
+      name: remittance_reference | transaction_updated_at | balance_movement_date | balance_movement_type,
+      operator: lt | gte | null,
+      value: string[] | string | (rebate | swift_fee | sale | refund | chargeback_warning | chargeback_warning_reverse | chargeback | chargeback_reverse | credit)[]
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: checkouts,
+    filters: {
+      name: checkout_created_at | customer_country_code,
+      operator: lt | gte | null,
+      value: string[] | string
+    }[]
+  } | {
+    id: string,
+    status: pending | ready | failed | expired,
+    rows: number | null,
+    expires_at: string | null,
+    updated_at: string,
+    created_at: string,
+    type: subscriptions,
+    filters: {
+      name: subscription_status | subscription_created_at | customer_country_code | subscription_scheduled_change_action,
+      operator: lt | gte | null,
+      value: string[] | string | (active | canceled | past_due | paused | trialing)[] | (cancel | pause | resume | none)[]
+    }[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

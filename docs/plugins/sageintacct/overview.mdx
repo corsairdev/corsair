@@ -1,0 +1,187 @@
+---
+title: "Sage Intacct plugin"
+sidebarTitle: "Overview"
+description: "Work with Sage Intacct through its REST API: accounts payable and receivable, general ledger, cash management, purchasing, order entry, inventory, contracts, projects, construction, fixed assets, expenses, time, tax and company configuration objects, their workflows (submit, approve, reverse, post...), the query, export and bulk services, financial reports, and Platform trigger webhooks (2,215 operations)."
+---
+
+Use **Sage Intacct** through Corsair: one client, typed API calls, and incoming webhooks.
+
+The plugin covers the Sage Intacct REST API (`https://api.intacct.com/ia/api/v1`) as Sage publishes it at developer.sage.com/intacct: every object (list, create, get, update, delete), every workflow (submit, approve, decline, reverse, post, void and the rest) and every service (query, export, view, model, composite and bulk requests, reports, consolidation, construction forecasting). Operations are grouped by module: `accountsPayable.createBill`, `generalLedger.listJournalEntries`, `core.query`.
+
+Sign-in uses OAuth 2.0 with an app registered in the Sage Developer Console, which needs a Sage Intacct web services license (a sender ID). The company must authorize the sender ID (Company &gt; Security &gt; Web Services authorizations), or an admin approves it at sign-in.
+
+- **Client credentials** (`api_key`, the default): store the app's client secret as `api_key`, its `client_id`, and the web services user as `username`: `userId@companyId`, or `userId@companyId|entityId` to work in one entity of a multi-entity company. The plugin requests a token from `/oauth2/token` and keeps it until five minutes before it expires (tokens last 12 hours).
+- **Authorization code** (`oauth_2`): a user signs in and approves the app; `offline_access` adds a refresh token. The token works at the top level of the company.
+
+Reading: the list operations return keys and links only, the first page; use core.query (filters, fields, order, `start` and `size`) to find records and read their fields, and the get operations for one record. core.export returns the exported file (PDF, CSV, Word, Excel or XML); the report services answer with a report or job reference; reports.getStatus and reports.download read the result once it's ready (the answer's `retryAfterSeconds` says when to poll).
+
+Writes: create and update take the object's fields as Sage documents them; server-set fields (`key`, `id`, `href`, audit fields) carried back from a read are left out of the request. Composite requests run many writes in one call. The bulk job create (`/services/bulk/job/create`) is left out: Sage takes it as multipart with the records file, which its spec doesn't document; bulk.getJobStatus reads jobs started elsewhere.
+
+Answers never carry personal or bank identifiers: social security numbers, tax ids and VAT numbers, bank account and routing numbers, sort codes and card numbers are left out of every answer, query and export results included. Stored credentials (a cloud storage delivery's password, an HTTP storage address with a signed key) come back as `[REDACTED]`. `/services/core/session/id` is left out: it returns an XML API session ID, which signs in as the user.
+
+Approval: deletes, every workflow step that changes a document's state (approve, decline, reverse, post, void, confirm, print, release, cancel and the like), payments, advances, deposits, funds transfers, journal entries, allocations, reconciliations, consolidations, users, roles and permissions, sandboxes, cloud storage, preferences and transaction definitions, bank accounts and bank file setups, objects that carry bank or tax details (a vendor's ACH account), bulk and composite requests, bank file generation and schedule reallocations need approval. Submitting or recalling a document for approval, ignoring a bank transaction and holding or resuming schedules are writes.
+
+Rate limits: Intacct answers 429 when a rate or concurrency limit is reached and names the wait in `X-IA-Throttle-Limit-Retry-After`, `X-IA-TENANT-Throttle-Limit-Retry-After` or `X-IA-Hour-Rate-Limit-Retry-After`. The plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep Intacct's `code`, message, `errorId`, details and `supportId`.
+
+Webhooks: create a Platform trigger of type HTTP POST with **Use webhook delivery** and your app's client ID, pointing at the Corsair webhook URL. Intacct signs each delivery with a JWT (HS256, the app's client secret) that names the SHA-256 of the body; the plugin refuses a delivery whose signature, issuer, expiry or body hash doesn't check out. The verifying key is the account's `webhook_signature` (the client secret), else its `api_key`. Deliveries are routed by the company number Intacct sends in `X-ClientContext` (`COMPANY`): store it on the account as `company_key` (or pass `companyKey` for the default tenant). A delivery for a company no account names is refused (403), never handled by another account. Works with `processWebhook` (self-hosted); delivery through Corsair Hub needs Hub support for Sage Intacct.
+
+**What you get:**
+
+- 2215 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sageintacct better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sageintacct better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sageintacct better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sageintacct better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sageintacct } from '@corsair-dev/sageintacct';
+
+export const corsair = createCorsair({
+	plugins: [
+		sageintacct(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Sage Intacct API key before the first call: `pnpm corsair setup --plugin=sageintacct --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+sageintacct()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Sage Intacct OAuth app.
+
+```ts
+sageintacct({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sageintacct',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find active vendors**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sageintacct.api.core.query({
+	object: 'accounts-payable/vendor',
+	fields: ['id', 'name', 'status'],
+	filters: [{
+		$eq: { status: 'active' },
+	}],
+	orderBy: [{ id: 'asc' }],
+	size: 50,
+});
+```
+
+
+**Enter a vendor bill**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sageintacct.api.accountsPayable.createBill({
+	billNumber: 'INV-20261210',
+	vendor: { id: 'GK183' },
+	createdDate: '2026-12-10',
+	dueDate: '2027-01-09',
+	lines: [{
+		glAccount: { id: '6000' },
+		txnAmount: '1250.00',
+		memo: 'December consulting',
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/sageintacct/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/sageintacct/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sageintacct/api">
+    Every `sageintacct.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/sageintacct/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

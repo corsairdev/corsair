@@ -1,0 +1,279 @@
+---
+title: "HarvestAPI API: Jobs"
+sidebarTitle: "Jobs"
+description: "HarvestAPI API reference for Jobs: 3 `harvestapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [HarvestAPI API reference](/plugins/harvestapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`jobs.get`
+
+Get the LinkedIn job details by job ID or URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.harvestapi.api.jobs.get({ jobId: '4153069088' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | No | ID of the LinkedIn job (optional) |
+| `url` | `string` | No | URL of the LinkedIn job (optional) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `element` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="element full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  linkedinUrl?: string | null,
+  jobState?: string | null,
+  postedDate?: string | null,
+  descriptionText?: string | null,
+  descriptionHtml?: string | null,
+  location?: {
+    linkedinText?: string | null,
+    postalAddress?: string | null,
+    parsed?: {
+      text?: string | null,
+      countryCode?: string | null,
+      regionCode?: string | null,
+      country?: string | null,
+      countryFull?: string | null,
+      state?: string | null,
+      city?: string | null
+    } | null
+  } | null,
+  employmentType?: string | null,
+  workplaceType?: string | null,
+  workRemoteAllowed?: boolean | null,
+  easyApplyUrl?: string | null,
+  applicants?: number | null,
+  companyName?: string | null,
+  companyLogo?: string | null,
+  companyLink?: string | null,
+  companyUniversalName?: string | null,
+  salary?: {
+    min?: string | null,
+    max?: string | null,
+    currency?: string | null,
+    text?: string | null
+  } | null,
+  views?: number | null,
+  expireAt?: string | null,
+  new?: boolean | null,
+  jobApplicationLimitReached?: boolean | null,
+  applicantTrackingSystem?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`jobs.search`
+
+Search jobs by title, company, location and filters. Use jobs.searchSemantic for consistent filtering across semantic search results. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.jobs.search({
+	search: 'Software Engineer',
+	companyId: '1441',
+	location: 'US',
+	sortBy: 'date',
+	workplaceType: ['hybrid'],
+	postedLimit: 'month',
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search jobs by title |
+| `companyId` | `string` | No | Filter by company ID. One value or multiple comma-separated. |
+| `location` | `string` | No | Filter by location text |
+| `geoId` | `string` | No | Filter by location as LinkedIn Geo ID. Overrides the location query param. Use the /linkedin/geo-id-search endpoint to find the Geo ID |
+| `sortBy` | `relevance \| date` | No | Sort by field. Supported values: 'relevance', 'date' |
+| `workplaceType` | `(office \| hybrid \| remote)[]` | No | Filter by workplace type. One or multiple values comma-separated. Supported values: 'office', 'hybrid', 'remote' |
+| `employmentType` | `(full-time \| part-time \| contract \| temporary \| internship)[]` | No | Filter by employment type. One or multiple values comma-separated. Supported values: 'full-time', 'part-time', 'contract', 'temporary', 'internship' |
+| `salary` | `40k+ \| 60k+ \| 80k+ \| 100k+ \| 120k+ \| 140k+ \| 160k+ \| 180k+ \| 200k+` | No | Filter by salary range. Supported values: '40k+', '60k+', '80k+', '100k+', '120k+', '140k+', '160k+', '180k+', '200k+' |
+| `postedLimit` | `24h \| week \| month` | No | Filter posts by maximum posted date. Supported values: '24h', 'week', 'month' |
+| `experienceLevel` | `(internship \| entry \| associate \| mid-senior \| director \| executive)[]` | No | Filter by experience level. One or multiple values comma-separated. Supported values: 'internship', 'entry', 'associate', 'mid-senior', 'director', 'executive' |
+| `industryId` | `string` | No | Filter by industry ID. One value or multiple comma-separated industry IDs. Full list of IDs: https://github.com/HarvestAPI/linkedin-industry-codes-v2/blob/main/linkedin_industry_code_v2_all_eng.csv |
+| `functionId` | `(acct \| adm \| advr \| anls \| art \| bd \| cnsl \| cust \| dist \| dsgn \| edu \| eng \| fin \| genb \| hcpr \| hr \| it \| lgl \| mgmt \| mnfc \| mrkt \| othr \| pr \| prch \| prdm \| prjm \| prod \| qa \| rsch \| sale \| sci \| stra \| supl \| trng \| wrt)[]` | No | Filter by job function. One or multiple values comma-separated. Supported values: 'acct' (Accounting / Auditing), 'adm' (Administrative), 'advr' (Advertising), 'anls' (Analyst), 'art' (Art / Creative), 'bd' (Business Development), 'cnsl' (Consulting), 'cust' (Customer Service), 'dist' (Distribution), 'dsgn' (Design), 'edu' (Education), 'eng' (Engineering), 'fin' (Finance), 'genb' (General Business), 'hcpr' (Healthcare Provider), 'hr' (Human Resources), 'it' (Information Technology), 'lgl' (Legal), 'mgmt' (Management), 'mnfc' (Manufacturing), 'mrkt' (Marketing), 'othr' (Other), 'pr' (Public Relations), 'prch' (Purchasing), 'prdm' (Product Management), 'prjm' (Project Management), 'prod' (Production), 'qa' (Quality Assurance), 'rsch' (Research), 'sale' (Sales), 'sci' (Science), 'stra' (Strategy / Planning), 'supl' (Supply Chain), 'trng' (Training), 'wrt' (Writing / Editing) |
+| `under10Applicants` | `boolean` | No | Include this parameter to filter jobs with under 10 applicants |
+| `easyApply` | `boolean` | No | Set this parameter to 'true' filter jobs with Easy Apply option or 'false' to exclude. Values can be 'true' or 'false' |
+| `page` | `number` | No | Page number for pagination, from 1 to 40, 25 jobs a page. LinkedIn now returns at most about 250 jobs per search, so `pagination.totalPages` is about 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  postedDate?: string | null,
+  company?: {
+    name?: string | null,
+    universalName?: string | null,
+    linkedinUrl?: string | null
+  } | null,
+  location?: {
+    linkedinText?: string | null
+  } | null,
+  easyApply?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSemantic
+
+`jobs.searchSemantic`
+
+Search jobs by meaning and apply workplace, employment, experience and date filters to every result. Reuse the sessionId when paging and check pagination.hasNextPage for more results. Marked destructive for approval in clients that enforce operation permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.harvestapi.api.jobs.searchSemantic({
+	search: 'Growth Analyst',
+	location: 'United States',
+	workplaceType: ['remote'],
+	postedLimit: 'week',
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | Keywords, up to 500 characters. LinkedIn matches them by meaning: results include related job titles, and quoted phrases are not matched exactly |
+| `location` | `string` | No | Location as text, e.g. 'United States' or 'Berlin'. A location (this or `geoId`) is required: the search does not search worldwide |
+| `geoId` | `string` | No | Location as LinkedIn Geo ID. Overrides the location query param. Use the /linkedin/geo-id-search endpoint to find the Geo ID. Worldwide (92000000) is not supported |
+| `companyId` | `string` | No | Filter by company ID. One value or multiple comma-separated |
+| `company` | `string` | No | Filter by company page URL, company ID or company name (a name is matched to a company). One value or multiple comma-separated |
+| `workplaceType` | `(office \| hybrid \| remote)[]` | No | Filter by workplace type. One or multiple values comma-separated. Supported values: 'office', 'hybrid', 'remote' |
+| `employmentType` | `(full-time \| part-time \| contract \| internship \| volunteer)[]` | No | Filter by employment type. One or multiple values comma-separated. Supported values: 'full-time', 'part-time', 'contract', 'internship', 'volunteer' |
+| `experienceLevel` | `(entry \| senior \| manager \| director \| executive)[]` | No | Filter by experience level. One or multiple values comma-separated. Supported values: 'entry', 'senior', 'manager', 'director', 'executive' |
+| `postedLimit` | `24h \| week \| month` | No | Filter jobs by maximum posted date. Supported values: '24h', 'week', 'month' |
+| `under10Applicants` | `boolean` | No | Set to 'true' to get jobs with under 10 applicants only |
+| `easyApply` | `true` | No | Set to 'true' to get Easy Apply jobs only. There is no filter for jobs without Easy Apply: 'false' is answered with status 400 |
+| `page` | `number` | No | Page number from 1 to 40, 25 jobs a page. A page with fewer than 25 jobs is the last; `pagination.hasNextPage` says whether there are more |
+| `sessionId` | `string` | No | A string of your choice (e.g. a UUID), the same for every page of one search: its pages then continue one LinkedIn results list and neither repeat nor skip jobs. Without it each page is searched anew, and later pages can repeat jobs of earlier ones. See https://docs.harvestapi.io/linkedin-api-reference/leads/search-leads#session-id for how sessions are processed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elements` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null | null,
+  company?: {
+    name?: string | null,
+    logo?: string | null | null
+  } | null | null,
+  location?: {
+    linkedinText?: string | null | null
+  } | null,
+  workplaceType?: string | null | null,
+  postedAgo?: string | null | null,
+  salary?: string | null | null,
+  benefits?: string | null | null,
+  easyApply?: boolean | null,
+  earlyApplicant?: boolean | null,
+  verified?: boolean | null,
+  insights?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  totalPages?: number | null,
+  totalElements?: number | null,
+  pageNumber?: number | null,
+  previousElements?: number | null,
+  pageSize?: number | null,
+  paginationToken?: string | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

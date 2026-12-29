@@ -1,0 +1,504 @@
+---
+title: "Ringover API: Whatsapp"
+sidebarTitle: "Whatsapp"
+description: "Ringover API reference for Whatsapp: 9 `ringover.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ringover API reference](/plugins/ringover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWhatsappTemplate
+
+`whatsapp.createWhatsappTemplate`
+
+Create a WhatsApp template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.whatsapp.createWhatsappTemplate({
+	body: { name: 'Example', account_uuid: 'account_uuid_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  account_uuid: string,
+  data?: string,
+  category?: MARKETING | UTILITY | AUTHENTICATION,
+  components?: {
+    type: HEADER | BODY | FOOTER | BUTTONS,
+    format?: TEXT | IMAGE | VIDEO | DOCUMENT,
+    text?: string,
+    media_url?: string,
+    buttons?: {
+      type: QUICK_REPLY | URL | PHONE_NUMBER,
+      text: string,
+      url?: string,
+      phone_number?: string
+    }[],
+    variables?: {
+      variable_label: string,
+      example_value?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## deleteWhatsappTemplate
+
+`whatsapp.deleteWhatsappTemplate`
+
+Delete a WhatsApp template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.whatsapp.deleteWhatsappTemplate({ template_uuid: 'template_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## getWhatsappAccounts
+
+`whatsapp.getWhatsappAccounts`
+
+List WhatsApp accounts
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.whatsapp.getWhatsappAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account_name?: string,
+  account_namespace?: string,
+  account_number?: number,
+  account_uuid?: string,
+  application_id?: string,
+  creation_date?: string,
+  status?: string,
+  team_id?: number,
+  update_date?: string,
+  users?: number[],
+  groups?: number[],
+  uuid?: string,
+  waba_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWhatsappConversations
+
+`whatsapp.getWhatsappConversations`
+
+List WhatsApp conversations
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.whatsapp.getWhatsappConversations({
+	body: { limit_count: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  limit_count?: number,
+  limit_offset?: number,
+  account_uuid?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit_offset_setted` | `number` | No | — |
+| `limit_count_setted` | `number` | No | — |
+| `total_conversation_count` | `number` | No | — |
+| `conversation_list_count` | `number` | No | — |
+| `conversation_list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversation_list full type">
+
+```text
+{
+  account_name?: string,
+  account_namespace?: string,
+  account_number?: number,
+  account_uuid?: string,
+  application_id?: string,
+  creation_date?: string,
+  external_number?: {
+    alphanumeric?: string,
+    number?: number
+  },
+  internal_number?: {
+    alphanumeric?: string,
+    number?: number
+  },
+  is_archived?: boolean,
+  is_favorite?: boolean,
+  last_message?: {
+    OCost?: number,
+    Orate?: number,
+    creation_date?: string,
+    data?: string,
+    direction?: string,
+    failed_cause?: string | null,
+    is_failed?: boolean,
+    schedule_date?: string | null,
+    status?: string,
+    update_date?: string,
+    user_id?: number,
+    uuid?: string
+  },
+  last_message_data?: string,
+  note_count?: number,
+  star?: string | null,
+  status?: string,
+  team_id?: number,
+  unread_message_count?: number,
+  unread_note_count?: number,
+  update_date?: string,
+  uuid?: string,
+  waba_id?: string,
+  window_start_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWhatsappMessages
+
+`whatsapp.getWhatsappMessages`
+
+Get WhatsApp conversation messages
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.whatsapp.getWhatsappMessages({ conversation_uuid: 'conversation_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_uuid` | `string` | Yes | — |
+| `limit_count` | `number` | No | — |
+| `last_message_uuid` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_messages_count` | `number` | No | — |
+| `messages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  uuid?: string,
+  data?: string,
+  user_id?: number,
+  direction?: string,
+  status?: string,
+  is_failed?: boolean,
+  failed_cause?: string,
+  creation_date?: string,
+  update_date?: string,
+  schedule_date?: string,
+  reply_to?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWhatsappTemplates
+
+`whatsapp.getWhatsappTemplates`
+
+List templates for a WhatsApp account
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.whatsapp.getWhatsappTemplates({ account_uuid: 'account_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_uuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  account_uuid?: string,
+  content?: string,
+  creation_date?: string,
+  status?: string,
+  template_uuid?: string,
+  title?: string,
+  components?: {
+    type?: HEADER | BODY | FOOTER | BUTTONS,
+    format?: string,
+    value?: string,
+    buttons?: {
+      type?: QUICK_REPLY | URL | PHONE_NUMBER,
+      text?: string,
+      url?: string,
+      phone_number?: string
+    }[],
+    variables?: {
+      variable_label: string,
+      example_value?: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## putWhatsappTemplate
+
+`whatsapp.putWhatsappTemplate`
+
+Update a WhatsApp template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.whatsapp.putWhatsappTemplate({
+	template_uuid: 'template_uuid_1',
+	body: {
+		category: 'MARKETING',
+		components: [{ type: 'HEADER' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: MARKETING | UTILITY | AUTHENTICATION,
+  components: {
+    type: HEADER | BODY | FOOTER | BUTTONS,
+    format?: TEXT | IMAGE | VIDEO | DOCUMENT,
+    text?: string,
+    media_url?: string,
+    buttons?: {
+      type: QUICK_REPLY | URL | PHONE_NUMBER,
+      text: string,
+      url?: string,
+      phone_number?: string
+    }[],
+    variables?: {
+      variable_label: string,
+      example_value?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## sendWhatsappMessage
+
+`whatsapp.sendWhatsappMessage`
+
+Send a WhatsApp message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.whatsapp.sendWhatsappMessage({
+	body: { conversation_uuid: 'conversation_uuid_1', data: 'data_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conversation_uuid: string,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+## sendWhatsappTemplate
+
+`whatsapp.sendWhatsappTemplate`
+
+Send a WhatsApp template message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.whatsapp.sendWhatsappTemplate({
+	body: { template_uuid: 'template_uuid_1', external_number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  template_uuid: string,
+  external_number: number,
+  account_uuid?: string,
+  variables?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---

@@ -1,0 +1,336 @@
+---
+title: "Eurostat API reference"
+sidebarTitle: "API"
+description: "API reference for the Eurostat plugin in Corsair: every `eurostat.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Codelists
+
+### get
+
+`codelists.get`
+
+Browse or search the codes and translated labels of an SDMX code list.
+
+**Risk:** `read`
+
+```ts
+await corsair.eurostat.api.codelists.get({ id: 'FREQ', query: 'Annual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `lang` | `EN \| FR \| DE` | No | — |
+| `version` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Data
+
+### get
+
+`data.get`
+
+Get a filtered JSON-stat dataset with dimensions, category labels, sparse values, flags and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.eurostat.api.data.get({
+	dataset: 'DEMO_R_D3DENS',
+	filters: { geo: 'EU27_2020', time: '2022' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+| `lang` | `EN \| FR \| DE` | No | — |
+| `filters` | `Record<string, string \| string[]>` | No | — |
+| `geoLevel` | `aggregate \| country \| nuts1 \| nuts2 \| nuts3 \| city` | No | — |
+| `sinceTimePeriod` | `string` | No | — |
+| `untilTimePeriod` | `string` | No | — |
+| `lastTimePeriod` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `class` | `dataset` | Yes | — |
+| `version` | `2.0` | Yes | — |
+| `label` | `string` | Yes | — |
+| `source` | `string` | No | — |
+| `updated` | `string` | No | — |
+| `id` | `string[]` | Yes | — |
+| `size` | `number[]` | Yes | — |
+| `dimension` | `object` | Yes | — |
+| `value` | `Record<string, number \| null> \| (number \| null)[]` | Yes | — |
+| `status` | `string \| Record<string, string \| null> \| (string \| null)[]` | No | — |
+| `extension` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="dimension full type">
+
+```text
+Record<string, {
+  label?: string,
+  category: {
+    index: Record<string, number> | string[],
+    label?: Record<string, string>
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Datasets
+
+### get
+
+`datasets.get`
+
+Read a dataflow name, description and reference to its SDMX data structure.
+
+**Risk:** `read`
+
+```ts
+await corsair.eurostat.api.datasets.get({ id: 'DEMO_R_D3DENS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `lang` | `EN \| FR \| DE` | No | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `structure` | `string` | Yes | — |
+
+
+
+---
+
+### search
+
+`datasets.search`
+
+Search dataset and predefined table titles and codes in the Eurostat catalogue.
+
+**Risk:** `read`
+
+```ts
+await corsair.eurostat.api.datasets.search({ query: 'demo_r_d3dens', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `lang` | `EN \| FR \| DE` | No | — |
+| `query` | `string` | No | — |
+| `type` | `dataset \| table` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  code: string,
+  title: string,
+  type: dataset | table,
+  updated: string | null,
+  structureUpdated: string | null,
+  start: string | null,
+  end: string | null,
+  values: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Observations
+
+### list
+
+`observations.list`
+
+Decode filtered JSON-stat values into paged observations with dimension codes and status flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.eurostat.api.observations.list({
+	dataset: 'DEMO_R_D3DENS',
+	filters: { geo: 'EU27_2020', time: '2022' },
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset` | `string` | Yes | — |
+| `lang` | `EN \| FR \| DE` | No | — |
+| `filters` | `Record<string, string \| string[]>` | No | — |
+| `geoLevel` | `aggregate \| country \| nuts1 \| nuts2 \| nuts3 \| city` | No | — |
+| `sinceTimePeriod` | `string` | No | — |
+| `untilTimePeriod` | `string` | No | — |
+| `lastTimePeriod` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `nextOffset` | `number \| null` | Yes | — |
+| `label` | `string` | Yes | — |
+| `updated` | `string` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  coordinates: Record<string, string>,
+  value: number,
+  status: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Structures
+
+### get
+
+`structures.get`
+
+List dimensions and attributes of a data structure, including code list IDs and versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.eurostat.api.structures.get({ id: 'DEMO_R_D3DENS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `lang` | `EN \| FR \| DE` | No | — |
+| `version` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `dimensions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dimensions full type">
+
+```text
+{
+  id: string,
+  role: Dimension | TimeDimension | Attribute,
+  position?: number,
+  codelist?: string,
+  version?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

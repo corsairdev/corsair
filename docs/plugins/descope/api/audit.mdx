@@ -1,0 +1,159 @@
+---
+title: "Descope API: Audit"
+sidebarTitle: "Audit"
+description: "Descope API reference for Audit: 2 `descope.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Descope API reference](/plugins/descope/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAuditEvent
+
+`audit.createAuditEvent`
+
+Create Audit Event
+
+**Risk:** `write`
+
+```ts
+await corsair.descope.api.audit.createAuditEvent({
+	body: {
+		action: 'sample',
+		tenantId: 'sample',
+		type: 'info',
+		actorId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId?: string,
+  action: string,
+  tenantId: string,
+  type: info | warn | error,
+  actorId: string,
+  data?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+## searchAudit
+
+`audit.searchAudit`
+
+Search Audit
+
+**Risk:** `read`
+
+```ts
+await corsair.descope.api.audit.searchAudit({
+	body: { from: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  userIds?: string[],
+  actions?: string[],
+  devices?: string[],
+  methods?: string[],
+  geos?: string[],
+  remoteAddresses?: string[],
+  externalIds?: string[],
+  tenants?: string[],
+  noTenants?: boolean,
+  text?: string,
+  excludedActions?: string[],
+  actorIds?: string[],
+  size?: number,
+  page?: number,
+  searchFields?: {
+    field?: string,
+    valArr?: string[],
+    valStr?: string,
+    negative?: boolean,
+    valType?: string
+  }[],
+  oldestFirst?: boolean,
+  loginIdsContain?: string[],
+  loginIdsNotContain?: string[],
+  excludedExternalIds?: string[],
+  auditTypes?: (info | warn | error | "")[],
+  levels?: (company | project | "")[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audits` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audits full type">
+
+```text
+{
+  ID?: string | null,
+  projectId?: string | null,
+  userId?: string | null,
+  action?: string | null,
+  occurred?: string | null,
+  device?: string | null,
+  method?: string | null,
+  geo?: string | null,
+  remoteAddress?: string | null,
+  externalIds?: string[] | null,
+  tenants?: string[] | null,
+  data?: Record<string, JsonValue> | null,
+  type?: string | null,
+  actorId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

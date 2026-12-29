@@ -1,0 +1,1782 @@
+{
+  "id": "nextcloud",
+  "displayName": "Nextcloud",
+  "description": "Manage files, calendars, contacts, notes and shares on your Nextcloud server.",
+  "npmPackageName": "@corsair-dev/nextcloud",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 48,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "server", "username"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "server"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "App password from Personal settings → Security"
+      },
+      "username": {
+        "required": true,
+        "label": "Login name used to create the app password",
+        "example": "alice"
+      },
+      "server": {
+        "required": true,
+        "label": "Server URL including the installation folder",
+        "example": "https://cloud.example.org/team"
+      }
+    },
+    "check": {
+      "op": "account.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "nextcloud.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the signed-in user ID and profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "displayname",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.create",
+      "shortPath": "calendar.create",
+      "description": "Create a new resource without overwriting. May notify attendees.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.delete",
+      "shortPath": "calendar.delete",
+      "description": "Delete the resource. May notify attendees.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.download",
+      "shortPath": "calendar.download",
+      "description": "Download the complete ics resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.list",
+      "shortPath": "calendar.list",
+      "description": "List available calendars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.listItems",
+      "shortPath": "calendar.listItems",
+      "description": "List resource names and ETags in the collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.query",
+      "shortPath": "calendar.query",
+      "description": "Read events overlapping a UTC interval (YYYYMMDDTHHMMSSZ). The end is exclusive.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.calendar.replace",
+      "shortPath": "calendar.replace",
+      "description": "Replace the complete resource, losing omitted data. May notify attendees.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "etag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a new resource without overwriting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete the resource.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.download",
+      "shortPath": "contacts.download",
+      "description": "Download the complete vcf resource.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List available address books.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.listItems",
+      "shortPath": "contacts.listItems",
+      "description": "List resource names and ETags in the collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.query",
+      "shortPath": "contacts.query",
+      "description": "Find vCards by formatted name. The response includes address-data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.contacts.replace",
+      "shortPath": "contacts.replace",
+      "description": "Replace the complete resource, losing omitted data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "etag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.files.copy",
+      "shortPath": "files.copy",
+      "description": "Copy an item without overwriting its destination.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.files.createFolder",
+      "shortPath": "files.createFolder",
+      "description": "Create a folder without replacing an existing entry.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete the resource. Folder deletion is recursive.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a file by relative path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.files.list",
+      "shortPath": "files.list",
+      "description": "List files and folders in the account root.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.files.listFolder",
+      "shortPath": "files.listFolder",
+      "description": "List a folder and its immediate children.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.files.move",
+      "shortPath": "files.move",
+      "description": "Move an item without overwriting its destination.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.files.replace",
+      "shortPath": "files.replace",
+      "description": "Replace the complete resource, losing omitted data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "etag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.files.setFavorite",
+      "shortPath": "files.setFavorite",
+      "description": "Set or clear a favorite.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "favorite",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.files.stat",
+      "shortPath": "files.stat",
+      "description": "Read properties and ETag of a file or folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "xml",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ href: string, name?: string, status?: string, properties: { status: string, prop?: \"\" | { getetag?: string | null, displayname?: string | null, calendar-data?: string | null, address-data?: string | null } }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Create a new resource without overwriting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Create a note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Delete the note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.deleteAttachment",
+      "shortPath": "notes.deleteAttachment",
+      "description": "Delete an attachment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.downloadAttachment",
+      "shortPath": "notes.downloadAttachment",
+      "description": "Download an attachment by the relative path from notes.uploadAttachment or the note body.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Read a note with its ETag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.getSettings",
+      "shortPath": "notes.getSettings",
+      "description": "Read note preferences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notesPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileSuffix",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List notes and return the next chunk cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "chunkSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "chunkCursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pruneBefore",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notes",
+            "optional": false,
+            "type": "{ id: string | number, title?: string | null, content?: string | null, category?: string | null, etag?: string | null }[]"
+          },
+          {
+            "key": "chunkCursor",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModified",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.update",
+      "shortPath": "notes.update",
+      "description": "Edit supplied fields. Supply the previous ETag to prevent lost changes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "favorite",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.updateSettings",
+      "shortPath": "notes.updateSettings",
+      "description": "Edit note preferences.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileSuffix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notesPath",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "noteMode",
+            "optional": true,
+            "type": "rich | edit | preview | \"\""
+          },
+          {
+            "key": "showHidden",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "loadRecentOnStartUp",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notesPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileSuffix",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.notes.uploadAttachment",
+      "shortPath": "notes.uploadAttachment",
+      "description": "Attach a file and return its relative name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.accept",
+      "shortPath": "shares.accept",
+      "description": "Accept a federated share.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.create",
+      "shortPath": "shares.create",
+      "description": "Grant access. Type 3 creates a public link. May email the recipient or allow public uploads. Prefer permissions over legacy publicUpload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareType",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "shareWith",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sendMail",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expireDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publicUpload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null } | string | number"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.decline",
+      "shortPath": "shares.decline",
+      "description": "Decline a federated share.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.delete",
+      "shortPath": "shares.delete",
+      "description": "Revoke a share.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.deleteRemote",
+      "shortPath": "shares.deleteRemote",
+      "description": "Remove a federated share.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.get",
+      "shortPath": "shares.get",
+      "description": "Read a share.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null } | { id: string | number, path?: string | null, share_type?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.getRemote",
+      "shortPath": "shares.getRemote",
+      "description": "Read a federated share.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null } | { id: string | number, path?: string | null, share_type?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.list",
+      "shortPath": "shares.list",
+      "description": "List local shares.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "shared_with_me",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reshares",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subfiles",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.listPending",
+      "shortPath": "shares.listPending",
+      "description": "List pending federated shares.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.listRemote",
+      "shortPath": "shares.listRemote",
+      "description": "List accepted federated shares.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.sendEmail",
+      "shortPath": "shares.sendEmail",
+      "description": "Email the share recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | never[] | true | \"\" | {}"
+      }
+    },
+    {
+      "path": "nextcloud.api.shares.update",
+      "shortPath": "shares.update",
+      "description": "Change access, expiration or upload permissions. Prefer permissions over legacy publicUpload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expireDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "publicUpload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, path?: string | null, share_type?: string | number | null } | null | never[] | true | \"\" | {}"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

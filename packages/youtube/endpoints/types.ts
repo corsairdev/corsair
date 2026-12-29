@@ -1,3 +1,4 @@
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
 // ── Shared Primitives ─────────────────────────────────────────────────────────
@@ -413,33 +414,40 @@ const VideoFileSchema = z.object({
 	content_length: z.number().optional(),
 });
 
-const VideosUploadInputSchema = z.object({
-	title: z.string().describe('Video title'),
-	categoryId: z.string().describe('Video category ID'),
-	description: z.string().describe('Video description'),
+const UploadFileSchema = FileInputSchema.optional().describe(
+	'The video, up to 100 MB: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one. On Corsair, a fileId (fil_…) works too.',
+);
+
+const uploadDetails = {
+	title: z.string().describe('Video title, up to 100 characters'),
+	description: z.string().optional().describe('Video description'),
 	privacyStatus: z
 		.enum(['public', 'private', 'unlisted'])
-		.describe('Privacy status'),
-	tags: z.array(z.string()).describe('Video tags'),
-	videoFilePath: VideoFileSchema.describe('Video file reference'),
+		.describe('Who can watch it'),
+	categoryId: z
+		.string()
+		.optional()
+		.describe('Video category ID. Defaults to 22 (People & Blogs).'),
+	tags: z.array(z.string()).optional().describe('Video tags'),
+};
+
+const VideosUploadInputSchema = z.object({
+	...uploadDetails,
+	file: UploadFileSchema,
+	videoFilePath: VideoFileSchema.optional().describe(
+		'Older form of file: its s3_url is the link to the video. Use file.',
+	),
 });
 
-const VideosUploadResponseSchema = z
-	.object({
-		// Upload response structure varies by resumable upload state and YouTube API version
-		response_data: z.unknown().optional(),
-	})
-	.loose();
+// The video as YouTube made it; it may still be processing.
+const VideosUploadResponseSchema = VideoResourceSchema;
 
 const VideosUploadMultipartInputSchema = z.object({
-	title: z.string().describe('Video title'),
-	videoFile: VideoFileSchema.describe('Video file reference'),
-	categoryId: z.string().describe('Video category ID'),
-	description: z.string().describe('Video description'),
-	privacyStatus: z
-		.enum(['public', 'private', 'unlisted'])
-		.describe('Privacy status'),
-	tags: z.array(z.string()).optional().describe('Video tags'),
+	...uploadDetails,
+	file: UploadFileSchema,
+	videoFile: VideoFileSchema.optional().describe(
+		'Older form of file: its s3_url is the link to the video. Use file.',
+	),
 });
 
 const VideosUploadMultipartResponseSchema = z
@@ -512,13 +520,36 @@ const ChannelResourceSchema = z
 	})
 	.loose();
 
+export const AUDIT_DETAILS_REFUSED =
+	'auditDetails needs the youtubepartner-channel-audit scope, which this plugin does not request';
+
+/** Whether a channels `part` list asks for auditDetails. */
+export function requestsAuditDetails(part: string | undefined): boolean {
+	return (
+		part
+			?.split(',')
+			.map((p) => p.trim())
+			.includes('auditDetails') ?? false
+	);
+}
+
 const ChannelsGetStatisticsInputSchema = z.object({
 	id: z.string().optional().describe('Channel ID(s), comma-separated'),
 	mine: z
 		.boolean()
 		.optional()
 		.describe("Get statistics for the authenticated user's channel"),
-	part: z.string().optional(),
+	// auditDetails needs youtubepartner-channel-audit, a partner scope Corsair
+	// doesn't request, so asking for it is refused before it reaches YouTube.
+	part: z
+		.string()
+		.optional()
+		.describe(
+			'Comma-separated channel parts, e.g. snippet,statistics,contentDetails. auditDetails is not supported.',
+		)
+		.refine((part) => !requestsAuditDetails(part), {
+			message: AUDIT_DETAILS_REFUSED,
+		}),
 	forHandle: z
 		.string()
 		.optional()

@@ -1,0 +1,1068 @@
+---
+title: "Commas webhooks"
+sidebarTitle: "Webhooks"
+description: "Commas incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Commas plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/commas/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `dispute`
+  - `created` (`dispute.created`)
+  - `updated` (`dispute.updated`)
+- `payment`
+  - `canceled` (`payment.canceled`)
+  - `expired` (`payment.expired`)
+  - `failed` (`payment.failed`)
+  - `succeeded` (`payment.succeeded`)
+- `product`
+  - `purchased` (`product.purchased`)
+- `refund`
+  - `created` (`refund.created`)
+- `subscription`
+  - `canceled` (`subscription.canceled`)
+  - `completed` (`subscription.completed`)
+  - `created` (`subscription.created`)
+  - `pastDue` (`subscription.pastDue`)
+  - `recovered` (`subscription.recovered`)
+  - `renewed` (`subscription.renewed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Dispute
+
+### Created
+
+`dispute.created`
+
+A buyer disputed a payment at their bank. Evidence is due by dueBy.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `dispute.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        dispute: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`dispute.updated`
+
+The status of a dispute changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `dispute.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        dispute: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Payment
+
+### Canceled
+
+`payment.canceled`
+
+A payment was canceled by the buyer or the processor.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `payment.canceled` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        payment: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Expired
+
+`payment.expired`
+
+A checkout ran out before the buyer paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `payment.expired` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        payment: {
+            expired: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`payment.failed`
+
+A payment was declined. Each automatic retry of a renewal sends it again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `payment.failed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        payment: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`payment.succeeded`
+
+A payment went through: a purchase, a first payment or a renewal.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `payment.succeeded` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        payment: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Product
+
+### Purchased
+
+`product.purchased`
+
+A one-time product was bought. payment.succeeded comes for the same payment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `product.purchased` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        product: {
+            purchased: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Refund
+
+### Created
+
+`refund.created`
+
+A payment was refunded, in full or in part.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `refund.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        refund: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Canceled
+
+`subscription.canceled`
+
+A subscription was cancelled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.canceled` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        subscription: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`subscription.completed`
+
+A subscription ran through all its payments.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.completed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        subscription: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscription.created`
+
+A customer started a subscription.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        subscription: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Past Due
+
+`subscription.pastDue`
+
+A renewal failed and Commas will try again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.past_due` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        subscription: {
+            pastDue: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Recovered
+
+`subscription.recovered`
+
+A subscription that was past due was paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.recovered` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        subscription: {
+            recovered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Renewed
+
+`subscription.renewed`
+
+A subscription was paid for another period.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `subscription.renewed` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `paymentId` | `string` | No | — |
+| `checkoutSessionId` | `string` | No | — |
+| `buyerId` | `string` | No | — |
+| `productId` | `string` | No | — |
+| `subscriptionId` | `string` | No | — |
+| `refundId` | `string` | No | — |
+| `transactionId` | `string` | No | — |
+| `disputeId` | `string` | No | — |
+| `status` | `string` | No | — |
+| `failureReason` | `string` | No | — |
+| `dueBy` | `string` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment.succeeded | payment.failed | payment.expired | payment.canceled | product.purchased | subscription.created | subscription.renewed | subscription.completed | subscription.canceled | subscription.past_due | subscription.recovered | refund.created | dispute.created | dispute.updated,
+  eventId: string,
+  createdAt: string,
+  paymentId?: string,
+  checkoutSessionId?: string,
+  buyerId?: string,
+  productId?: string,
+  subscriptionId?: string,
+  refundId?: string,
+  transactionId?: string,
+  disputeId?: string,
+  status?: string,
+  failureReason?: string,
+  dueBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+commas({
+    webhookHooks: {
+        subscription: {
+            renewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

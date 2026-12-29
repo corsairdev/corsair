@@ -1,0 +1,166 @@
+---
+title: "Salesloft plugin"
+sidebarTitle: "Overview"
+description: "Work with Salesloft people, accounts, cadences, cadence memberships, calls, emails, tasks, notes, meetings, conversations and webhooks through the REST API v2 (206 operations)."
+---
+
+Use **Salesloft** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Salesloft takes an API key or an OAuth 2.0 access token, both sent as a Bearer token. An API key (Settings, API, API Keys) belongs to one user and is meant for that customer's own scripts; an app that connects other teams uses OAuth: register it on Salesloft's developer portal with its redirect URI and the scopes it needs (Salesloft keeps scopes on the app, not in the sign-in link). Access tokens last 2 hours; each refresh returns a new refresh token and revokes the old one, so core stores the newest pair after every refresh.
+
+Every answer is wrapped in `data`; lists add `metadata` with the page (`per_page` up to 100, `page`, `next_page`) and, with `include_paging_counts: true`, `total_count` and `total_pages`. A few routes (webhook subscriptions, conversations, transcriptions) may answer without the wrapper; the plugin wraps those the same way, so every answer reads `data`. A route that answers with no body (deletes, a few actions) returns `{success: true}` instead. List filters are Rails query parameters, written by the plugin: a list goes out as `ids[]=1&ids[]=2`, a range as `updated_at: {gt: "2026-01-01T00:00:00Z"}`, and a filter that documents partial matching or exclusion takes `{_starts_with: "Hea"}` or `{_not_in: [123]}`.
+
+Salesloft charges each team 600 cost points a minute; a request for a page number above 100 costs more (3 points for pages 101-150, 8 up to 250, 10 up to 500, 30 above), so read long lists with an `updated_at` range instead of deep pages. Salesloft reports a request's cost and the points left in the `x-ratelimit-endpoint-cost` and `x-ratelimit-remaining-minute` headers; answers don't carry them, and a 429's error has the points left as `rateLimitRemaining`. Salesloft does not document a `Retry-After`, so a 429 is retried after 1, 2 and 4 seconds (or after a `Retry-After` of at most a minute, in seconds, an HTTP date or an epoch time), and a call stops retrying once its waits would pass a minute in total. Deletes cannot be undone without Salesloft support. Adding people to a cadence (`cadenceMemberships.create`, `cadenceMemberships.bulkCreate`), activating a cadence, completing a cadence action (also by logging a call with `action_id`) and editing a template a cadence step uses start or change automated emails, and the email exports, an audit report with `email_notification` and a Live Feed item send messages, so each needs approval. Creating or updating a person or account needs approval too, since `do_not_contact: false` or a shorter `contact_restrictions` list lifts an opt-out.
+
+Webhooks: Salesloft signs a delivery with `x-salesloft-signature`, the hex HMAC-SHA1 of the body keyed with the subscription's `callback_token`, and names the event in `x-salesloft-event`. Store a webhook secret for the tenant (`webhook_signature`); `webhookSubscriptions.create` sends it as the `callback_token`, so the secret never passes through the agent and answers never hand it back. The payload is the record alone, so each tenant's subscription URL carries its own `?tenantId=<tenant>`: `webhookSubscriptions.create` adds it for a tenant other than the default and refuses a URL naming another tenant. `link_swap` is left out of `event_type`: Salesloft waits for the answer to that event to replace the links in an email, and a Corsair webhook answers without links.
+
+**What you get:**
+
+- 206 typed API operations
+- 36 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/salesloft better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/salesloft better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/salesloft better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/salesloft better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { salesloft } from '@corsair-dev/salesloft';
+
+export const corsair = createCorsair({
+	plugins: [
+		salesloft(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Salesloft API key before the first call: `pnpm corsair setup --plugin=salesloft --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+salesloft()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Salesloft OAuth app.
+
+```ts
+salesloft({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'salesloft',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List people by email address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.salesloft.api.people.list({
+	email_addresses: ['pat.johnson@acme.example'],
+	per_page: 25,
+});
+```
+
+
+**Create a person on an account**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.salesloft.api.people.create({
+	email_address: 'pat.johnson@acme.example',
+	first_name: 'Pat',
+	last_name: 'Johnson',
+	account_id: 1,
+});
+```
+
+
+See the full list on the [API](/plugins/salesloft/api) page.
+
+## Webhooks
+
+This plugin registers **36** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/salesloft/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/salesloft/api">
+    Every `salesloft.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/salesloft/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

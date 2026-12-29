@@ -1,0 +1,341 @@
+---
+title: "Icons8 API reference"
+sidebarTitle: "API"
+description: "API reference for the Icons8 plugin in Corsair: every `icons8.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Catalog
+
+### categories
+
+`catalog.categories`
+
+Browse localized icon categories and subcategories.
+
+**Risk:** `read`
+
+```ts
+await corsair.icons8.api.catalog.categories({ limit: 10, offset: 0, language: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `success` | `true` | Yes | — |
+| `docs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  apiCode: string,
+  name: string,
+  iconsCount?: number,
+  subcategories?: {
+    apiCode: string,
+    name: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### platforms
+
+`catalog.platforms`
+
+List available icon styles and their API codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.icons8.api.catalog.platforms({ limit: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `success` | `true` | Yes | — |
+| `docs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  apiCode: string,
+  title: string,
+  fullTitle?: string | null,
+  iconsCount?: number,
+  size?: number | null,
+  isColor?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Icons
+
+### list
+
+`icons.list`
+
+Browse a page of icons by category and platform.
+
+**Risk:** `read`
+
+```ts
+await corsair.icons8.api.icons.list({
+	category: 'shopping',
+	platform: 'ios7',
+	isAnimated: false,
+	page: 2,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `language` | `string` | No | — |
+| `category` | `string` | No | — |
+| `platform` | `string` | No | — |
+| `isAnimated` | `boolean` | No | — |
+| `allowExplicitContent` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `success` | `true` | Yes | — |
+| `docs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  id: string,
+  name: string,
+  commonName?: string | null,
+  category?: string | null,
+  subcategory?: string | null,
+  platform?: string | null,
+  isFree?: boolean | null,
+  isAnimated?: boolean | null,
+  description?: string | null,
+  tags?: string[] | null,
+  platformName?: string | null,
+  commonId?: string | null,
+  categoryName?: string | null,
+  subcategoryName?: string | null,
+  publishedAt?: number | null,
+  needBackground?: boolean | null,
+  suggestedBackgroundColor?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### metadata
+
+`icons.metadata`
+
+Look up a localized icon by ID without downloading artwork.
+
+**Risk:** `read`
+
+```ts
+await corsair.icons8.api.icons.metadata({ id: '9671', language: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `icon` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="icon full type">
+
+```text
+{
+  id: string,
+  name: string,
+  commonName?: string | null,
+  category?: string | null,
+  subcategory?: string | null,
+  platform?: string | null,
+  isFree?: boolean | null,
+  isAnimated?: boolean | null,
+  description?: string | null,
+  tags?: string[] | null,
+  platformName?: string | null,
+  commonId?: string | null,
+  categoryName?: string | null,
+  subcategoryName?: string | null,
+  publishedAt?: number | null,
+  needBackground?: boolean | null,
+  suggestedBackgroundColor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`icons.search`
+
+Search by term with comma-separated platform and category codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.icons8.api.icons.search({
+	term: 'cart',
+	platform: 'ios7,color',
+	amount: 10,
+	offset: 0,
+	language: 'en',
+	isAnimated: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | — |
+| `amount` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `platform` | `string` | No | — |
+| `category` | `string` | No | — |
+| `language` | `string` | No | — |
+| `authorApiCode` | `string` | No | — |
+| `isAnimated` | `boolean` | No | — |
+| `isColor` | `boolean` | No | — |
+| `isFree` | `boolean` | No | — |
+| `spellcheck` | `boolean` | No | — |
+| `suggest` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `icons` | `object[]` | Yes | — |
+| `parameters` | `object` | No | — |
+| `suggestion` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="icons full type">
+
+```text
+{
+  id: string,
+  name: string,
+  commonName?: string | null,
+  category?: string | null,
+  subcategory?: string | null,
+  platform?: string | null,
+  isFree?: boolean | null,
+  isAnimated?: boolean | null,
+  authorApiCode?: string | null,
+  isColor?: boolean | null,
+  isExplicit?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  amount?: number,
+  countAll?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

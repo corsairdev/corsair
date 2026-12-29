@@ -1,0 +1,260 @@
+---
+title: "Sequenzy API: Sms"
+sidebarTitle: "Sms"
+description: "Sequenzy API reference for Sms: 5 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSmsSettings
+
+`sms.getSmsSettings`
+
+Get SMS settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sms.getSmsSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sms` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sms full type">
+
+```text
+{
+  enabled?: boolean | null,
+  planEligible?: boolean | null,
+  creditsBalance?: number | null,
+  brandPrefix?: string | null,
+  numbers?: {
+    id: string,
+    e164?: string | null,
+    label?: string | null,
+    brandPrefix?: string | null,
+    linkShorteningEnabled?: boolean | null,
+    status?: string | null
+  }[] | null,
+  readyToSend?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSmsUsage
+
+`sms.getSmsUsage`
+
+Get SMS usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sms.getSmsUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `usage` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  fromNumber: string,
+  totalSends: number,
+  delivered: number,
+  failed: number,
+  creditsCharged: number,
+  lastSentAt: string | null,
+  testSends: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releaseSmsNumber
+
+`sms.releaseSmsNumber`
+
+Remove SMS number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sms.releaseSmsNumber({ numberId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `number` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="number full type">
+
+```text
+{
+  id: string,
+  status: released
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`sms.sendTest`
+
+Send a test SMS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sms.sendTest({
+	body: { to: '+12025550120' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  text?: string,
+  imageUrls?: string[],
+  blocks?: Record<string, JsonValue>[],
+  fromNumberId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `smsSendId` | `string \| null` | No | — |
+| `toPhone` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateSmsNumberLabel
+
+`sms.updateSmsNumberLabel`
+
+Update an SMS number.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.sms.updateSmsNumberLabel({
+	numberId: 'example',
+	body: { label: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numberId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label?: string | null,
+  brandPrefix?: string | null,
+  linkShorteningEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `number` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="number full type">
+
+```text
+{
+  id: string,
+  label?: string | null,
+  brandPrefix?: string | null,
+  linkShorteningEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

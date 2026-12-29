@@ -219,6 +219,8 @@ export async function handleHubDeliveryGet(
 				plugin: payload.plugin,
 				tenantId: payload.tenantId,
 				credentials: payload.credentials,
+				account: payload.account,
+				accounts: payload.accounts,
 			});
 
 			return {
@@ -257,8 +259,11 @@ export async function handleHubDeliveryGet(
 				refreshToken: payload.refreshToken,
 				expiresIn: payload.expiresIn,
 				scope: payload.scope,
+				userAccessToken: payload.userAccessToken,
 				authType: payload.authType,
 				providerData: payload.providerData,
+				account: payload.account,
+				accounts: payload.accounts,
 			});
 		} else {
 			if (
@@ -380,7 +385,11 @@ export async function handleHubDeliveryPost(
 		return {
 			type: 'json',
 			status: ack.retryable === false ? 400 : 502,
-			body: { error: ack.error ?? 'Tunnel processing failed' },
+			body: {
+				error: ack.error ?? 'Tunnel processing failed',
+				...(ack.code ? { code: ack.code } : {}),
+				...(ack.scope ? { scope: ack.scope } : {}),
+			},
 		};
 	}
 

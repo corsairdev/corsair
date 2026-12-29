@@ -1,0 +1,123 @@
+---
+title: "RevenueCat API: Invoices"
+sidebarTitle: "Invoices"
+description: "RevenueCat API reference for Invoices: 2 `revenuecat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RevenueCat API reference](/plugins/revenuecat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`invoices.download`
+
+Download the invoice PDF for a customer. Requires customer_information:invoices:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.invoices.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `customer_id` | `string \| number` | Yes | — |
+| `invoice_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Get a list of the customer's invoices. Requires customer_information:invoices:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.revenuecat.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | — |
+| `customer_id` | `string \| number` | Yes | — |
+| `starting_after` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | number | null,
+  total_amount?: {
+    currency?: string | null,
+    gross?: number | string | null,
+    commission?: number | string | null,
+    tax?: number | string | null,
+    proceeds?: number | string | null
+  } | null,
+  line_items?: {
+    object?: string | null,
+    product_identifier?: string | number | null,
+    product_display_name?: string | null | null,
+    product_duration?: string | null | null,
+    quantity?: number | string | null,
+    unit_amount?: {
+      currency?: string | null,
+      gross?: number | string | null,
+      commission?: number | string | null,
+      tax?: number | string | null,
+      proceeds?: number | string | null
+    } | null
+  }[] | null,
+  issued_at?: number | string | null,
+  paid_at?: number | string | null | null,
+  invoice_url?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1834 @@
+{
+  "source": "https://developers.fellow.ai/reference",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "actionItems.archive",
+      "method": "POST",
+      "path": "/action_item/{action_item_id}/archive",
+      "tag": "Action Items",
+      "summary": "Archive Action Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action_item_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["action_item_id"]
+      },
+      "output": {
+        "$ref": "ActionItemResponse"
+      }
+    },
+    {
+      "id": "actionItems.get",
+      "method": "GET",
+      "path": "/action_item/{action_item_id}",
+      "tag": "Action Items",
+      "summary": "Retrieve Action Item",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action_item_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["action_item_id"]
+      },
+      "output": {
+        "$ref": "ActionItemResponse"
+      }
+    },
+    {
+      "id": "actionItems.list",
+      "method": "POST",
+      "path": "/action_items",
+      "tag": "Action Items",
+      "summary": "List Action Items",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "PaginatedRequestParams",
+                "nullable": true
+              }
+            ]
+          },
+          "include": {
+            "allOf": [
+              {
+                "$ref": "ActionItemIncludableExpensiveField",
+                "nullable": true
+              }
+            ]
+          },
+          "order_by": {
+            "allOf": [
+              {
+                "$ref": "ActionItemOrderBy",
+                "nullable": true
+              }
+            ],
+            "description": "Sort order for action items. Valid values: 'created_at_desc' (default, newest first), 'created_at_asc' (oldest first), 'updated_at_desc' (most recently updated first), 'updated_at_asc' (least recently updated first), 'due_date' (soonest due date first, items without due dates appear last)"
+          },
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "ActionItemFilters",
+                "nullable": true
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "$ref": "ActionItemsListResponse"
+      }
+    },
+    {
+      "id": "actionItems.markComplete",
+      "method": "POST",
+      "path": "/action_item/{action_item_id}/complete",
+      "tag": "Action Items",
+      "summary": "Mark Action Item Complete",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action_item_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "completed": {
+            "type": "boolean"
+          }
+        },
+        "required": ["action_item_id", "completed"]
+      },
+      "output": {
+        "$ref": "ActionItemResponse"
+      }
+    },
+    {
+      "id": "me.get",
+      "method": "GET",
+      "path": "/me",
+      "tag": "Users",
+      "summary": "Get Authenticated User",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "AuthenticatedUserResponse"
+      }
+    },
+    {
+      "id": "notes.appendToAgenda",
+      "method": "POST",
+      "path": "/note/{note_id}/agenda/append",
+      "tag": "Notes",
+      "summary": "Append To Note Agenda",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "content_fellow_markdown": {
+            "description": "Fellow Markdown to add at the end of the agenda, in the same format the note object's content_fellow_markdown field returns.",
+            "type": "string"
+          }
+        },
+        "required": ["note_id", "content_fellow_markdown"]
+      },
+      "output": {
+        "$ref": "NoteAgendaResponse"
+      }
+    },
+    {
+      "id": "notes.delete",
+      "method": "DELETE",
+      "path": "/note/{note_id}",
+      "tag": "Notes",
+      "summary": "Delete Note",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["note_id"]
+      },
+      "output": {
+        "$ref": "MessageResponse"
+      }
+    },
+    {
+      "id": "notes.findAndReplaceInAgenda",
+      "method": "POST",
+      "path": "/note/{note_id}/agenda/find-replace",
+      "tag": "Notes",
+      "summary": "Find And Replace In Note Agenda",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "find": {
+            "description": "Existing agenda text to replace. Must appear exactly once, or the request is rejected.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "content_fellow_markdown": {
+            "description": "Fellow Markdown to substitute for the matched text, in the same format the note object's content_fellow_markdown field returns. An empty string deletes the matched text.",
+            "type": "string"
+          }
+        },
+        "required": ["note_id", "find", "content_fellow_markdown"]
+      },
+      "output": {
+        "$ref": "NoteAgendaResponse"
+      }
+    },
+    {
+      "id": "notes.get",
+      "method": "GET",
+      "path": "/note/{note_id}",
+      "tag": "Notes",
+      "summary": "Retrieve Note",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["note_id"]
+      },
+      "output": {
+        "$ref": "NoteResponse"
+      }
+    },
+    {
+      "id": "notes.list",
+      "method": "POST",
+      "path": "/notes",
+      "tag": "Notes",
+      "summary": "List Notes",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "PaginatedRequestParams",
+                "nullable": true
+              }
+            ]
+          },
+          "include": {
+            "allOf": [
+              {
+                "$ref": "NoteIncludableExpensiveField",
+                "nullable": true
+              }
+            ]
+          },
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "NoteFilters",
+                "nullable": true
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "$ref": "NotesListResponse"
+      }
+    },
+    {
+      "id": "notes.prependToAgenda",
+      "method": "POST",
+      "path": "/note/{note_id}/agenda/prepend",
+      "tag": "Notes",
+      "summary": "Prepend To Note Agenda",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "content_fellow_markdown": {
+            "description": "Fellow Markdown to add at the start of the agenda, in the same format the note object's content_fellow_markdown field returns.",
+            "type": "string"
+          }
+        },
+        "required": ["note_id", "content_fellow_markdown"]
+      },
+      "output": {
+        "$ref": "NoteAgendaResponse"
+      }
+    },
+    {
+      "id": "notes.replaceAgenda",
+      "method": "POST",
+      "path": "/note/{note_id}/agenda",
+      "tag": "Notes",
+      "summary": "Replace Note Agenda",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "content_fellow_markdown": {
+            "description": "The full agenda body in Fellow Markdown, the same format the note object's content_fellow_markdown field returns. When provided, replaces the existing agenda content.",
+            "type": ["string", "null"]
+          },
+          "title": {
+            "description": "New title for the note. When provided, renames the note.",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["note_id"]
+      },
+      "output": {
+        "$ref": "NoteAgendaResponse"
+      }
+    },
+    {
+      "id": "recordings.delete",
+      "method": "DELETE",
+      "path": "/recording/{recording_id}",
+      "tag": "Recordings",
+      "summary": "Delete Recording",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["recording_id"]
+      },
+      "output": {
+        "$ref": "MessageResponse"
+      }
+    },
+    {
+      "id": "recordings.get",
+      "method": "GET",
+      "path": "/recording/{recording_id}",
+      "tag": "Recordings",
+      "summary": "Retrieve Recording",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["recording_id"]
+      },
+      "output": {
+        "$ref": "RecordingResponse"
+      }
+    },
+    {
+      "id": "recordings.list",
+      "method": "POST",
+      "path": "/recordings",
+      "tag": "Recordings",
+      "summary": "List Recordings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "PaginatedRequestParams",
+                "nullable": true
+              }
+            ]
+          },
+          "include": {
+            "allOf": [
+              {
+                "$ref": "RecordingIncludableExpensiveField",
+                "nullable": true
+              }
+            ]
+          },
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "RecordingFilters",
+                "nullable": true
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "$ref": "RecordingsListResponse"
+      }
+    },
+    {
+      "id": "recordings.upload",
+      "method": "POST",
+      "path": "/recordings/upload",
+      "tag": "Recordings",
+      "summary": "Upload Recording",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "language_code": {
+            "allOf": [
+              {
+                "$ref": "TranscriptionLanguage",
+                "nullable": true
+              }
+            ]
+          },
+          "media_auth": {
+            "nullable": true,
+            "oneOf": [
+              {
+                "$ref": "BearerTokenAuth"
+              },
+              {
+                "$ref": "BasicAuth"
+              }
+            ]
+          },
+          "channel_id": {
+            "type": ["string", "null"]
+          },
+          "event_guid": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["url", "title"]
+      },
+      "output": {
+        "$ref": "RecordingUploadSubmitResponse"
+      }
+    },
+    {
+      "id": "uploads.get",
+      "method": "GET",
+      "path": "/recordings/upload/{recording_id}",
+      "tag": "Recordings",
+      "summary": "Retrieve Upload",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "recording_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["recording_id"]
+      },
+      "output": {
+        "$ref": "RecordingUploadResponse"
+      }
+    },
+    {
+      "id": "uploads.list",
+      "method": "POST",
+      "path": "/recordings/upload/list",
+      "tag": "Recordings",
+      "summary": "List Uploads",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "PaginatedRequestParams",
+                "nullable": true
+              }
+            ]
+          },
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "UploadFilters",
+                "nullable": true
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "$ref": "RecordingUploadsListResponse"
+      }
+    },
+    {
+      "id": "webhooks.create",
+      "method": "POST",
+      "path": "/webhook",
+      "tag": "Webhooks",
+      "summary": "Create Webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "description": "The URL endpoint that will receive webhook POST requests",
+            "type": "string"
+          },
+          "enabled_events": {
+            "description": "List of event types to subscribe to. Valid values: 'ai_note.shared_to_channel', 'ai_note.generated', 'action_item.assigned', 'action_item.completed'.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ai_note.shared_to_channel",
+                "ai_note.generated",
+                "action_item.assigned",
+                "action_item.completed"
+              ]
+            },
+            "type": "array",
+            "minItems": 1
+          },
+          "description": {
+            "default": "",
+            "description": "Optional description for this webhook endpoint",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "description": "Webhook status. Valid values: 'active', 'inactive'",
+            "enum": ["active", "inactive"],
+            "type": "string"
+          },
+          "scope": {
+            "default": "user",
+            "description": "Who the webhook belongs to. 'user' is the authenticated user, the default and the existing behaviour. 'workspace' is the whole account: it receives every matching event with no per-user filter, and each event is delivered once rather than once per attendee. Creating one requires a privileged API key.",
+            "enum": ["user", "workspace"],
+            "type": "string"
+          }
+        },
+        "required": ["url", "enabled_events"]
+      },
+      "output": {
+        "$ref": "WebhookCreateResponse"
+      }
+    },
+    {
+      "id": "webhooks.delete",
+      "method": "DELETE",
+      "path": "/webhook/{webhook_id}",
+      "tag": "Webhooks",
+      "summary": "Delete Webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "$ref": "WebhookDeleteResponse"
+      }
+    },
+    {
+      "id": "webhooks.get",
+      "method": "GET",
+      "path": "/webhook/{webhook_id}",
+      "tag": "Webhooks",
+      "summary": "Retrieve Webhook",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "$ref": "WebhookResponse"
+      }
+    },
+    {
+      "id": "webhooks.list",
+      "method": "GET",
+      "path": "/webhooks",
+      "tag": "Webhooks",
+      "summary": "List Webhooks",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page_size": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Results per page (20 by default, 50 at most).",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "The cursor from the previous page.",
+            "x-corsair-in": "query"
+          },
+          "filters": {
+            "type": ["string", "null"],
+            "description": "A JSON object as text with any of `status` (`active`, `inactive`, `failed`), `created_at_start`, `created_at_end`, `updated_at_start`, `updated_at_end` (ISO 8601).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "WebhooksListResponse"
+      }
+    },
+    {
+      "id": "webhooks.update",
+      "method": "PATCH",
+      "path": "/webhook/{webhook_id}",
+      "tag": "Webhooks",
+      "summary": "Update Webhook",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "webhook_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "url": {
+            "description": "The URL endpoint that will receive webhook POST requests",
+            "type": ["string", "null"]
+          },
+          "enabled_events": {
+            "description": "List of event types to subscribe to. Valid values: 'ai_note.shared_to_channel', 'ai_note.generated', 'action_item.assigned', 'action_item.completed'.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ai_note.shared_to_channel",
+                "ai_note.generated",
+                "action_item.assigned",
+                "action_item.completed"
+              ]
+            },
+            "type": ["array", "null"]
+          },
+          "description": {
+            "description": "Optional description for this webhook endpoint",
+            "type": ["string", "null"]
+          },
+          "status": {
+            "description": "Webhook status. Valid values: 'active', 'inactive'",
+            "enum": ["active", "inactive"],
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["webhook_id"]
+      },
+      "output": {
+        "$ref": "WebhookResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "ActionItem": {
+      "description": "API model for action items. Action items are stored as NoteBlock objects with type='todo'.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "ActionItemStatus"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "due_date": {
+          "type": ["string", "null"]
+        },
+        "note_id": {
+          "type": ["string", "null"]
+        },
+        "assignees": {
+          "items": {
+            "$ref": "ActionItemAssignee"
+          },
+          "type": "array"
+        },
+        "completion_type": {
+          "enum": ["all", "any"],
+          "type": "string"
+        },
+        "ai_detected": {
+          "type": "boolean"
+        },
+        "recording_offset": {
+          "type": ["number", "null"]
+        },
+        "ai_suggestion_accepted_by_user": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ActionItemAssignee": {
+      "description": "Represents an assignee of an action item.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "full_name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "full_name", "email"],
+      "type": "object"
+    },
+    "ActionItemFilters": {
+      "properties": {
+        "created_at_start": {
+          "description": "Only return action items created at or after this date. Accepts YYYY-MM-DD or an ISO datetime, and is inclusive. A value without a time means midnight UTC, so an end bound of 2024-01-05 excludes everything later that day.",
+          "type": ["string", "null"]
+        },
+        "created_at_end": {
+          "description": "Only return action items created at or before this date. Accepts YYYY-MM-DD or an ISO datetime, and is inclusive. A value without a time means midnight UTC, so an end bound of 2024-01-05 excludes everything later that day.",
+          "type": ["string", "null"]
+        },
+        "updated_at_start": {
+          "description": "Only return action items updated at or after this date. Accepts YYYY-MM-DD or an ISO datetime, and is inclusive. A value without a time means midnight UTC, so an end bound of 2024-01-05 excludes everything later that day. Whether updated_at moves depends on where the change was made. Edits in the note itself, including its text, completion, assignees and due date, all bump updated_at. An assignee or due date changed outside the note, such as from the action items list, is written to a separate record and leaves updated_at unchanged, so this filter does not pick that item up.",
+          "type": ["string", "null"]
+        },
+        "updated_at_end": {
+          "description": "Only return action items updated at or before this date. Accepts YYYY-MM-DD or an ISO datetime, and is inclusive. A value without a time means midnight UTC, so an end bound of 2024-01-05 excludes everything later that day. Whether updated_at moves depends on where the change was made. Edits in the note itself, including its text, completion, assignees and due date, all bump updated_at. An assignee or due date changed outside the note, such as from the action items list, is written to a separate record and leaves updated_at unchanged, so this filter does not pick that item up.",
+          "type": ["string", "null"]
+        },
+        "completed": {
+          "type": ["boolean", "null"]
+        },
+        "archived": {
+          "type": ["boolean", "null"]
+        },
+        "ai_detected": {
+          "type": ["boolean", "null"]
+        },
+        "ai_suggestion_accepted_by_user": {
+          "type": ["boolean", "null"]
+        },
+        "scope": {
+          "enum": ["assigned_to_me", "assigned_to_others", "all"],
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "ActionItemIncludableExpensiveField": {
+      "properties": {},
+      "type": "object"
+    },
+    "ActionItemOrderBy": {
+      "description": "Supported ordering options for action items.",
+      "enum": [
+        "created_at_desc",
+        "created_at_asc",
+        "updated_at_desc",
+        "updated_at_asc",
+        "due_date"
+      ],
+      "type": "string"
+    },
+    "ActionItemResponse": {
+      "description": "Response containing a single action item.",
+      "properties": {
+        "action_item": {
+          "$ref": "ActionItem"
+        }
+      },
+      "required": ["action_item"],
+      "type": "object"
+    },
+    "ActionItemStatus": {
+      "enum": ["Done", "Archived", "Incomplete"],
+      "type": "string"
+    },
+    "ActionItemsListResponse": {
+      "description": "Response containing a paginated list of action items.",
+      "properties": {
+        "action_items": {
+          "$ref": "PaginatedResponse_ActionItem_"
+        }
+      },
+      "required": ["action_items"],
+      "type": "object"
+    },
+    "Attendee": {
+      "properties": {
+        "email": {
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "AuthenticatedUserResponse": {
+      "description": "Response for the /me endpoint.",
+      "properties": {
+        "user": {
+          "$ref": "UserInfo"
+        },
+        "workspace": {
+          "$ref": "WorkspaceInfo"
+        }
+      },
+      "required": ["user", "workspace"],
+      "type": "object"
+    },
+    "BasicAuth": {
+      "properties": {
+        "type": {
+          "const": "basic_auth",
+          "default": "basic_auth",
+          "type": "string"
+        },
+        "username": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "required": ["username", "password"],
+      "type": "object"
+    },
+    "BearerTokenAuth": {
+      "properties": {
+        "type": {
+          "const": "bearer_token",
+          "default": "bearer_token",
+          "type": "string"
+        },
+        "token": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["token"],
+      "type": "object"
+    },
+    "MediaUrlConfig": {
+      "description": "Configuration for media_url expiration.",
+      "properties": {
+        "expire_in": {
+          "description": "Optional expiration time in seconds (1h-24h). Defaults to 12h if not specified.",
+          "maximum": 86400,
+          "minimum": 3600,
+          "type": ["integer", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "MessageResponse": {
+      "description": "Simple message response for operations like delete.",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": ["message"],
+      "type": "object"
+    },
+    "Note": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": ["string", "null"]
+        },
+        "updated_at": {
+          "type": ["string", "null"]
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "event_guid": {
+          "type": ["string", "null"]
+        },
+        "event_start": {
+          "type": ["string", "null"]
+        },
+        "event_end": {
+          "type": ["string", "null"]
+        },
+        "event_is_all_day": {
+          "type": "boolean"
+        },
+        "recording_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "event_attendees": {
+          "items": {
+            "$ref": "Attendee"
+          },
+          "type": ["array", "null"]
+        },
+        "organizer_email": {
+          "description": "Email of the meeting organizer, as read from the calendar event linked to this note. Null when the note has no meeting, when the matching calendar event cannot be found, or when the event has no known organizer. The organizer is read from one attendee's copy of the event, chosen automatically, so it may change between requests and may differ from the organizer shown elsewhere for the same meeting.",
+          "type": ["string", "null"]
+        },
+        "content_markdown": {
+          "description": "A simplified, read-only markdown rendering of the note content, for display and export. Lossy, and not valid input for the agenda write endpoint; to edit content, use content_fellow_markdown instead.",
+          "type": ["string", "null"]
+        },
+        "content_fellow_markdown": {
+          "description": "The note content as Fellow Markdown, the editable round-trip format: what you read here is what you can write back via POST /note/{note_id}/agenda. Null when the note exceeds the serialization limits.",
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "NoteAgenda": {
+      "description": "A note's agenda content in Fellow Markdown. Fellow Markdown is the editable format: what you read can be modified and written back as-is. It is not the same format as the note object's read-only `content_markdown` field.",
+      "properties": {
+        "note_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "content_fellow_markdown": {
+          "type": "string"
+        }
+      },
+      "required": ["note_id", "title", "content_fellow_markdown"],
+      "type": "object"
+    },
+    "NoteAgendaResponse": {
+      "description": "Response containing a note's agenda as Fellow Markdown.",
+      "properties": {
+        "agenda": {
+          "$ref": "NoteAgenda"
+        }
+      },
+      "required": ["agenda"],
+      "type": "object"
+    },
+    "NoteFilters": {
+      "properties": {
+        "event_guid": {
+          "type": ["string", "null"]
+        },
+        "created_at_start": {
+          "type": ["string", "null"]
+        },
+        "created_at_end": {
+          "type": ["string", "null"]
+        },
+        "updated_at_start": {
+          "type": ["string", "null"]
+        },
+        "updated_at_end": {
+          "type": ["string", "null"]
+        },
+        "channel_id": {
+          "type": ["string", "null"]
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "event_attendees": {
+          "items": {
+            "type": "string"
+          },
+          "type": ["array", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "NoteIncludableExpensiveField": {
+      "properties": {
+        "event_attendees": {
+          "default": false,
+          "type": "boolean"
+        },
+        "organizer_email": {
+          "default": false,
+          "type": "boolean"
+        },
+        "content_markdown": {
+          "default": false,
+          "type": "boolean"
+        },
+        "content_fellow_markdown": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "NoteResponse": {
+      "description": "Response containing a single note.",
+      "properties": {
+        "note": {
+          "$ref": "Note"
+        }
+      },
+      "required": ["note"],
+      "type": "object"
+    },
+    "NotesListResponse": {
+      "description": "Response containing a paginated list of notes.",
+      "properties": {
+        "notes": {
+          "$ref": "PaginatedResponse_Note_"
+        }
+      },
+      "required": ["notes"],
+      "type": "object"
+    },
+    "PageInfo": {
+      "description": "Information about a page returned in a paginated response.",
+      "properties": {
+        "cursor": {
+          "type": ["string", "null"]
+        },
+        "page_size": {
+          "type": "integer"
+        }
+      },
+      "required": ["page_size"],
+      "type": "object"
+    },
+    "PaginatedRequestParams": {
+      "description": "Parameters sent in a request to paginate a queryset.",
+      "properties": {
+        "cursor": {
+          "type": ["string", "null"]
+        },
+        "page_size": {
+          "default": 20,
+          "exclusiveMinimum": 0,
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PaginatedResponse_ActionItem_": {
+      "properties": {
+        "page_info": {
+          "$ref": "PageInfo"
+        },
+        "data": {
+          "items": {
+            "$ref": "ActionItem"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["page_info", "data"],
+      "type": "object"
+    },
+    "PaginatedResponse_Note_": {
+      "properties": {
+        "page_info": {
+          "$ref": "PageInfo"
+        },
+        "data": {
+          "items": {
+            "$ref": "Note"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["page_info", "data"],
+      "type": "object"
+    },
+    "PaginatedResponse_RecordingUpload_": {
+      "properties": {
+        "page_info": {
+          "$ref": "PageInfo"
+        },
+        "data": {
+          "items": {
+            "$ref": "RecordingUpload"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["page_info", "data"],
+      "type": "object"
+    },
+    "PaginatedResponse_Recording_": {
+      "properties": {
+        "page_info": {
+          "$ref": "PageInfo"
+        },
+        "data": {
+          "items": {
+            "$ref": "Recording"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["page_info", "data"],
+      "type": "object"
+    },
+    "PaginatedResponse_Webhook_": {
+      "properties": {
+        "page_info": {
+          "$ref": "PageInfo"
+        },
+        "data": {
+          "items": {
+            "$ref": "Webhook"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["page_info", "data"],
+      "type": "object"
+    },
+    "Recap": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "is_active": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "template_creator": {
+          "type": "string"
+        },
+        "sections": {
+          "items": {
+            "$ref": "RecapTemplateSection"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["id", "is_active", "title", "template_creator", "sections"],
+      "type": "object"
+    },
+    "RecapActionItem": {
+      "properties": {
+        "timestamp": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "id": {
+          "type": ["string", "null"]
+        },
+        "assignees": {
+          "items": {
+            "$ref": "ActionItemAssignee"
+          },
+          "type": "array"
+        },
+        "completion_type": {
+          "enum": ["all", "any"],
+          "type": ["string", "null"]
+        },
+        "due_date": {
+          "type": ["string", "null"]
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "ActionItemStatus"
+        }
+      },
+      "required": [
+        "timestamp",
+        "text",
+        "assignees",
+        "completion_type",
+        "accepted",
+        "status"
+      ],
+      "type": "object"
+    },
+    "RecapBulletPoint": {
+      "properties": {
+        "timestamp": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["timestamp", "text"],
+      "type": "object"
+    },
+    "RecapDecision": {
+      "properties": {
+        "timestamp": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["timestamp", "text"],
+      "type": "object"
+    },
+    "RecapKeyMoment": {
+      "properties": {
+        "timestamp": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["timestamp", "text"],
+      "type": "object"
+    },
+    "RecapTemplateSection": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "RecapTemplateSectionType"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "RecapKeyMoment"
+              },
+              "type": "array"
+            },
+            {
+              "items": {
+                "$ref": "RecapTopic"
+              },
+              "type": "array"
+            },
+            {
+              "items": {
+                "$ref": "RecapActionItem"
+              },
+              "type": "array"
+            },
+            {
+              "items": {
+                "$ref": "RecapDecision"
+              },
+              "type": "array"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": ["title", "type", "content"],
+      "type": "object"
+    },
+    "RecapTemplateSectionType": {
+      "enum": ["STANDARD", "CUSTOM"],
+      "type": "string"
+    },
+    "RecapTopic": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "bullet_points": {
+          "items": {
+            "$ref": "RecapBulletPoint"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["title", "bullet_points"],
+      "type": "object"
+    },
+    "Recording": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "created_at": {
+          "type": ["string", "null"]
+        },
+        "updated_at": {
+          "type": ["string", "null"]
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "ended_at": {
+          "type": ["string", "null"]
+        },
+        "event_call_url": {
+          "type": ["string", "null"]
+        },
+        "event_guid": {
+          "type": ["string", "null"]
+        },
+        "note_id": {
+          "type": ["string", "null"]
+        },
+        "user_has_calendar_event": {
+          "type": ["boolean", "null"]
+        },
+        "transcript": {
+          "allOf": [
+            {
+              "$ref": "Transcript",
+              "nullable": true
+            }
+          ]
+        },
+        "ai_notes": {
+          "items": {
+            "$ref": "Recap"
+          },
+          "type": ["array", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "RecordingFilters": {
+      "properties": {
+        "event_guid": {
+          "type": ["string", "null"]
+        },
+        "created_at_start": {
+          "type": ["string", "null"]
+        },
+        "created_at_end": {
+          "type": ["string", "null"]
+        },
+        "updated_at_start": {
+          "type": ["string", "null"]
+        },
+        "updated_at_end": {
+          "type": ["string", "null"]
+        },
+        "channel_id": {
+          "type": ["string", "null"]
+        },
+        "title": {
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "RecordingIncludableExpensiveField": {
+      "properties": {
+        "transcript": {
+          "default": false,
+          "type": "boolean"
+        },
+        "ai_notes": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "RecordingResponse": {
+      "description": "Response containing a single recording.",
+      "properties": {
+        "recording": {
+          "$ref": "Recording"
+        }
+      },
+      "required": ["recording"],
+      "type": "object"
+    },
+    "RecordingUpload": {
+      "description": "The upload_api response: a recording's API-import identity and status, nothing else. Deliberately omits the full Recording payload (transcript, recaps, media URL, calendar metadata) — this surface only reports what an API-upload client needs to poll an import to completion. The recording's id is exposed as `recording_id` to match the submit endpoint (POST /recordings/upload), which returns the same key.",
+      "properties": {
+        "recording_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "created_at": {
+          "type": ["string", "null"]
+        },
+        "updated_at": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "allOf": [
+            {
+              "$ref": "Status",
+              "nullable": true
+            }
+          ]
+        },
+        "failure_reason": {
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "RecordingUploadResponse": {
+      "description": "Response containing a single API-uploaded recording with its import status.",
+      "properties": {
+        "upload": {
+          "$ref": "RecordingUpload"
+        }
+      },
+      "required": ["upload"],
+      "type": "object"
+    },
+    "RecordingUploadSubmitResponse": {
+      "description": "Response for POST /recordings/upload — the 201 confirming a recording was queued for import.",
+      "properties": {
+        "recording_id": {
+          "type": "string"
+        }
+      },
+      "required": ["recording_id"],
+      "type": "object"
+    },
+    "RecordingUploadsListResponse": {
+      "description": "Response containing a paginated list of API-uploaded recordings with import status.",
+      "properties": {
+        "uploads": {
+          "$ref": "PaginatedResponse_RecordingUpload_"
+        }
+      },
+      "required": ["uploads"],
+      "type": "object"
+    },
+    "RecordingsListResponse": {
+      "description": "Response containing a paginated list of recordings.",
+      "properties": {
+        "recordings": {
+          "$ref": "PaginatedResponse_Recording_"
+        }
+      },
+      "required": ["recordings"],
+      "type": "object"
+    },
+    "Status": {
+      "enum": ["FAILED", "PENDING", "SUCCESS"],
+      "type": "string"
+    },
+    "Transcript": {
+      "properties": {
+        "speech_segments": {
+          "items": {
+            "$ref": "TranscriptSegment"
+          },
+          "type": "array"
+        },
+        "language_code": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["speech_segments"],
+      "type": "object"
+    },
+    "TranscriptSegment": {
+      "properties": {
+        "start": {
+          "type": "number"
+        },
+        "end": {
+          "type": "number"
+        },
+        "speaker": {
+          "type": ["string", "null"]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": ["start", "end", "speaker", "text"],
+      "type": "object"
+    },
+    "TranscriptionLanguage": {
+      "enum": [
+        "en",
+        "en_au",
+        "en_uk",
+        "en_us",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "nl",
+        "hi",
+        "ja",
+        "zh",
+        "fi",
+        "ko",
+        "pl",
+        "ru",
+        "tr",
+        "uk",
+        "vi",
+        "af",
+        "sq",
+        "am",
+        "ar",
+        "hy",
+        "as",
+        "az",
+        "ba",
+        "eu",
+        "be",
+        "bn",
+        "bs",
+        "br",
+        "bg",
+        "my",
+        "ca",
+        "hr",
+        "cs",
+        "da",
+        "et",
+        "fo",
+        "gl",
+        "ka",
+        "el",
+        "gu",
+        "ht",
+        "ha",
+        "haw",
+        "he",
+        "hu",
+        "is",
+        "id",
+        "jw",
+        "kn",
+        "kk",
+        "km",
+        "lo",
+        "la",
+        "lv",
+        "ln",
+        "lt",
+        "lb",
+        "mk",
+        "mg",
+        "ms",
+        "ml",
+        "mt",
+        "mi",
+        "mr",
+        "mn",
+        "ne",
+        "no",
+        "nn",
+        "oc",
+        "pa",
+        "ps",
+        "fa",
+        "ro",
+        "sa",
+        "sr",
+        "sn",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "so",
+        "su",
+        "sw",
+        "sv",
+        "de_ch",
+        "tl",
+        "tg",
+        "ta",
+        "tt",
+        "te",
+        "th",
+        "bo",
+        "tk",
+        "ur",
+        "uz",
+        "cy",
+        "yi",
+        "yo"
+      ],
+      "type": "string"
+    },
+    "UploadFilters": {
+      "properties": {
+        "event_guid": {
+          "type": ["string", "null"]
+        },
+        "created_at_start": {
+          "type": ["string", "null"]
+        },
+        "created_at_end": {
+          "type": ["string", "null"]
+        },
+        "updated_at_start": {
+          "type": ["string", "null"]
+        },
+        "updated_at_end": {
+          "type": ["string", "null"]
+        },
+        "channel_id": {
+          "type": ["string", "null"]
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "UserInfo": {
+      "description": "User information in API responses.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "full_name": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "email", "full_name"],
+      "type": "object"
+    },
+    "Webhook": {
+      "description": "API model for webhook representation in the developer API.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "enabled_events": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "type": ["string", "null"]
+        },
+        "updated_at": {
+          "type": ["string", "null"]
+        }
+      },
+      "type": "object"
+    },
+    "WebhookCreateResponse": {
+      "description": "Response for webhook creation, includes the secret (only returned once).",
+      "properties": {
+        "webhook": {
+          "$ref": "WebhookWithSecret"
+        }
+      },
+      "required": ["webhook"],
+      "type": "object"
+    },
+    "WebhookDeleteResponse": {
+      "description": "Response for webhook deletion.",
+      "properties": {
+        "webhook_id": {
+          "type": "string"
+        },
+        "deleted": {
+          "type": "boolean"
+        }
+      },
+      "required": ["webhook_id", "deleted"],
+      "type": "object"
+    },
+    "WebhookResponse": {
+      "description": "Response containing a single webhook.",
+      "properties": {
+        "webhook": {
+          "$ref": "Webhook"
+        }
+      },
+      "required": ["webhook"],
+      "type": "object"
+    },
+    "WebhookWithSecret": {
+      "description": "Webhook response that includes the secret, only returned on creation.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "enabled_events": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "type": ["string", "null"]
+        },
+        "updated_at": {
+          "type": ["string", "null"]
+        },
+        "secret": {
+          "type": "string"
+        }
+      },
+      "required": ["secret"],
+      "type": "object"
+    },
+    "WebhooksListResponse": {
+      "description": "Response containing a paginated list of webhooks.",
+      "properties": {
+        "webhooks": {
+          "$ref": "PaginatedResponse_Webhook_"
+        }
+      },
+      "required": ["webhooks"],
+      "type": "object"
+    },
+    "WorkspaceInfo": {
+      "description": "Workspace information in API responses.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "subdomain": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "subdomain"],
+      "type": "object"
+    }
+  }
+}

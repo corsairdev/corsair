@@ -1,0 +1,856 @@
+---
+title: "Tenable API reference"
+sidebarTitle: "API"
+description: "API reference for the Tenable plugin in Corsair: every `tenable.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### affected
+
+`assets.affected`
+
+List assets with finding counts
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.assets.affected({ date_range: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `total_asset_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: string,
+  last_seen?: string | null,
+  has_agent?: boolean | null,
+  name?: string | null,
+  total?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`assets.get`
+
+Read asset status
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.assets.get({ assetId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `last_seen` | `string \| null` | No | — |
+| `has_agent` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`assets.list`
+
+List assets in inventory
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.assets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: string,
+  last_seen?: string | null,
+  has_agent?: boolean | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recent
+
+`assets.recent`
+
+List recently observed assets
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.assets.recent({ date_range: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: string,
+  last_seen?: string | null,
+  has_agent?: boolean | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tags
+
+`assets.tags`
+
+List tags assigned to an asset
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.assets.tags({ assetId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  value_uuid: string,
+  category_name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Findings
+
+### assetRemediation
+
+`findings.assetRemediation`
+
+Read recommended remediation for one asset finding
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.findings.assetRemediation({ assetId: '12345678-1234-4123-8123-123456789012', pluginId: 42, date_range: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `number` | No | — |
+| `assetId` | `string` | Yes | — |
+| `pluginId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  count?: number | null,
+  severity?: number | null,
+  synopsis?: string | null,
+  solution?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### byAsset
+
+`findings.byAsset`
+
+List findings for an asset
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.findings.byAsset({ assetId: '12345678-1234-4123-8123-123456789012', date_range: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `number` | No | — |
+| `assetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vulnerabilities` | `object[]` | Yes | — |
+| `total_vulnerability_count` | `number \| null` | No | — |
+| `total_asset_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vulnerabilities full type">
+
+```text
+{
+  plugin_id: number,
+  plugin_name?: string | null,
+  severity?: number | null,
+  count?: number | null,
+  vpr_score?: number | null,
+  vulnerability_state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`findings.list`
+
+List recorded vulnerabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.findings.list({ date_range: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vulnerabilities` | `object[]` | Yes | — |
+| `total_vulnerability_count` | `number \| null` | No | — |
+| `total_asset_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vulnerabilities full type">
+
+```text
+{
+  plugin_id: number,
+  plugin_name?: string | null,
+  severity?: number | null,
+  count?: number | null,
+  vpr_score?: number | null,
+  vulnerability_state?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remediation
+
+`findings.remediation`
+
+Read recommended remediation for a plugin
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.findings.remediation({ pluginId: 42, date_range: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `number` | No | — |
+| `pluginId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  count?: number | null,
+  severity?: number | null,
+  synopsis?: string | null,
+  solution?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Folders
+
+### list
+
+`folders.list`
+
+List folders
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.folders.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="folders full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Networks
+
+### list
+
+`networks.list`
+
+List networks
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.networks.list({ limit: 3, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networks` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="networks full type">
+
+```text
+{
+  uuid: string,
+  name: string,
+  is_default?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Policies
+
+### list
+
+`policies.list`
+
+List policies
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.policies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="policies full type">
+
+```text
+{
+  id: number,
+  name: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scans
+
+### details
+
+`scans.details`
+
+Read current or historical scan findings
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.scans.details({ scanId: 5, history_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `number` | Yes | — |
+| `history_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `object` | Yes | — |
+| `vulnerabilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  name: string,
+  status?: string | null,
+  is_archived?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="vulnerabilities full type">
+
+```text
+{
+  plugin_id: number,
+  plugin_name?: string | null,
+  severity?: number | null,
+  count?: number | null,
+  vpr_score?: number | null,
+  vulnerability_state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### history
+
+`scans.history`
+
+List previous scan runs
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.scans.history({ scanId: 5, exclude_rollover: false, limit: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `scanId` | `number` | Yes | — |
+| `exclude_rollover` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  id: number,
+  status: string,
+  is_archived?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`scans.list`
+
+List configured scans
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.scans.list({ folder_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `number` | No | — |
+| `last_modification_date` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scans` | `object[]` | Yes | — |
+| `timestamp` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scans full type">
+
+```text
+{
+  id: number,
+  name: string,
+  status?: string | null,
+  enabled?: boolean | null,
+  last_modification_date?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### status
+
+`scans.status`
+
+Check latest scan status
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.scans.status({ scanId: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scanId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## Tags
+
+### categories
+
+`tags.categories`
+
+List tags categories
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.tags.categories({ limit: 3, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  uuid: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### values
+
+`tags.values`
+
+List tags values
+
+**Risk:** `read`
+
+```ts
+await corsair.tenable.api.tags.values({ limit: 3, offset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  uuid: string,
+  value: string,
+  category_uuid?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

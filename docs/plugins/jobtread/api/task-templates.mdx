@@ -1,0 +1,339 @@
+---
+title: "JobTread API: Task Templates"
+sidebarTitle: "Task Templates"
+description: "JobTread API reference for Task Templates: 7 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyToTarget
+
+`taskTemplates.copyToTarget`
+
+Copies the tasks of a template to a job, customer or organization without notifying anyone. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.taskTemplates.copyToTarget({ targetId: '22NStarge9q', targetType: 'organization', taskTemplateId: '22NStaskT9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetId` | `string` | Yes | The record this action should affect or where the action should occur |
+| `targetType` | `organization \| job \| account \| taskTemplate` | Yes | — |
+| `startDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `taskTemplateId` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## copyToTargetAndNotify
+
+`taskTemplates.copyToTargetAndNotify`
+
+Copies the tasks of a template to a job, customer or organization and notifies the people assigned. grantAccess also lets them see it. Automations set up in JobTread can run and may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.taskTemplates.copyToTargetAndNotify({ targetId: '22NStarge9q', targetType: 'organization', taskTemplateId: '22NStaskT9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grantAccess` | `boolean` | No | Give task assignees access when added. Only applicable to jobs and accounts. |
+| `targetId` | `string` | Yes | The record this action should affect or where the action should occur |
+| `targetType` | `organization \| job \| account \| taskTemplate` | Yes | — |
+| `startDate` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `taskTemplateId` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`taskTemplates.create`
+
+Creates a schedule or to-do template, empty or copied from a job or another template.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.taskTemplates.create({ name: 'Smith Residence', organizationId: '22NSorgan9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | A JobTread id |
+| `copyTasksFromJobId` | `string \| null` | No | Copy the tasks from a job into this task template. |
+| `copyFrom` | `object \| null` | No | — |
+| `isToDo` | `boolean` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="copyFrom full type">
+
+```text
+{
+  _type: taskTemplate,
+  id: string
+} | {
+  _type: job,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskTemplates.delete`
+
+Deletes a task template. This cannot be undone here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.taskTemplates.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`taskTemplates.get`
+
+Returns a task template by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.taskTemplates.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taskTemplates.list`
+
+Lists task templates of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.taskTemplates.list({ organizationId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  createdAt?: string | null,
+  isToDo?: boolean | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskTemplates.update`
+
+Updates a task template. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.taskTemplates.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endTaskId` | `string \| null` | No | A JobTread id |
+| `id` | `string` | Yes | A JobTread id |
+| `name` | `string` | No | — |
+| `startTaskId` | `string \| null` | No | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `isToDo` | `boolean \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

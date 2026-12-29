@@ -1,0 +1,143 @@
+---
+title: "DocsAutomator plugin"
+sidebarTitle: "Overview"
+description: "Manage DocsAutomator automations, generate documents, and track signing sessions."
+---
+
+Use **DocsAutomator** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a workspace API key. For self-hosted webhooks, store webhook_workspace_id and webhook_secret for the account. Add those values to the vendor callback as x-corsair-docsautomator-workspace and x-corsair-docsautomator-secret, respectively. Run documents.create with async enabled to get a job ID for documents.getJob. Live automations can consume document quota or send signing invitations.
+
+**What you get:**
+
+- 17 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/docsautomator better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/docsautomator better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/docsautomator better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/docsautomator better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { docsautomator } from '@corsair-dev/docsautomator';
+
+export const corsair = createCorsair({
+	plugins: [
+		docsautomator(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the DocsAutomator API key before the first call: `pnpm corsair setup --plugin=docsautomator --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+docsautomator()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'docsautomator',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List workspace automations**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.docsautomator.api.automations.list({});
+```
+
+
+**Queue a document from a saved automation**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.docsautomator.api.documents.create({
+	automationId: 'automation-example',
+	data: { customer_name: 'Example Company' },
+	async: true,
+});
+```
+
+
+See the full list on the [API](/plugins/docsautomator/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/docsautomator/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/docsautomator/api">
+    Every `docsautomator.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/docsautomator/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

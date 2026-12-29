@@ -1,0 +1,316 @@
+---
+title: "Chatbase API: Actions"
+sidebarTitle: "Actions"
+description: "Chatbase API reference for Actions: 4 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`actions.get`
+
+Read one action with the fields it collects and its channels.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.actions.get({ agentId: '5QHA6VB-DIAbBhxwqxfdi', actionId: '3f1c2a9e-8b7d-4c1e-9f0a-2d6b7e8c9a10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `actionId` | `string` | Yes | Action ID, from actions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `procedureOnly` | `boolean \| null` | No | — |
+| `whenToUse` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `channels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    source?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    required?: boolean | null,
+    array?: boolean | null,
+    default?: string | null
+  } | {
+    source?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    required?: boolean | null
+  } | {
+    source?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    required?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  channel?: string | null,
+  connected?: boolean | null,
+  setup?: boolean | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+List an agent's actions, such as collecting leads or calling your own service.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.actions.list({ agentId: '5QHA6VB-DIAbBhxwqxfdi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of items per page (1 to 100, default 20) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  procedureOnly?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean,
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`actions.remove`
+
+Delete an action from the live agent. Remove it from procedures first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.actions.remove({ agentId: '5QHA6VB-DIAbBhxwqxfdi', actionId: '3f1c2a9e-8b7d-4c1e-9f0a-2d6b7e8c9a10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `actionId` | `string` | Yes | Action ID, from actions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`actions.update`
+
+Change an action of the live agent, or turn it on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chatbase.api.actions.update({
+	agentId: '5QHA6VB-DIAbBhxwqxfdi',
+	actionId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+	status: 'enabled',
+	channels: [{ channel: 'slack', enabled: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | Agent ID, from agents.list |
+| `actionId` | `string` | Yes | Action ID, from actions.list |
+| `name` | `string` | No | New name: 3 to 64 letters, digits, _ or -, unique within the agent. Most types need a leading letter or _. Spaces become _. Sending the current name leaves it unchanged, including names those rules would reject. |
+| `status` | `enabled \| disabled` | No | Turns the action on or off |
+| `whenToUse` | `string \| null` | No | Tells the agent when to call the action. Send null or "" to clear it. An enabled action that is not procedure-only must keep one. |
+| `procedureOnly` | `boolean` | No | When true, only procedures can call the action |
+| `channels` | `object[]` | No | Switches the action on or off per channel. Channels you leave out keep their setting. Only channels listed in the action's channels are accepted. |
+| `fields` | `object[]` | No | Replaces the input list, so send every field to keep. The GET list round-trips unchanged. |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  channel: chat_widget | help_page | center_stage | side_panel | slack | msteams | whatsapp | messenger | instagram | salesforce | zendesk | zendesk_messaging | api | email | android_sdk | ios_sdk | phone | sms | search,
+  enabled: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    source: input,
+    name: string,
+    type: string,
+    description: string,
+    required: boolean,
+    array: boolean,
+    default?: string | null
+  } | {
+    source: form,
+    name: string,
+    type: string,
+    description: string,
+    required: boolean
+  } | {
+    source: widget,
+    name: string,
+    type: string,
+    description: string,
+    required: boolean
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `procedureOnly` | `boolean \| null` | No | — |
+| `whenToUse` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `channels` | `object[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+(
+  {
+    source?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    required?: boolean | null,
+    array?: boolean | null,
+    default?: string | null
+  } | {
+    source?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    required?: boolean | null
+  } | {
+    source?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null,
+    required?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  channel?: string | null,
+  connected?: boolean | null,
+  setup?: boolean | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

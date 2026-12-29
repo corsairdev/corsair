@@ -1,0 +1,494 @@
+---
+title: "Lark API: Rooms"
+sidebarTitle: "Rooms"
+description: "Lark API reference for Rooms: 7 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rooms.create`
+
+Create meeting room. This API is used to create meeting room. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.rooms.create({
+	name: 'TestRoom',
+	capacity: 10,
+	description: 'Test Description',
+	custom_room_id: '1234',
+	room_level_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293',
+	room_status: {
+		status: true,
+		schedule_status: true,
+		disable_start_time: '1652356050',
+		disable_end_time: '1652442450',
+		disable_reason: 'TestReason',
+		contact_ids: ['ou_3ec3f6a28a0d08c45d895276e8e5e19b'],
+		disable_notice: true,
+		resume_notice: true,
+	},
+	device: [{ name: '电话' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `name` | `string` | Yes | Room name |
+| `capacity` | `number` | Yes | Room capacity |
+| `description` | `string` | No | Room description |
+| `custom_room_id` | `string` | No | Custom room ID |
+| `room_level_id` | `string` | Yes | Parent room level ID |
+| `room_status` | `object` | No | Room status |
+| `device` | `object[]` | No | device information |
+
+<AccordionGroup>
+<Accordion title="room_status full type">
+
+```text
+{
+  status: boolean,
+  schedule_status?: boolean,
+  disable_start_time?: string,
+  disable_end_time?: string,
+  disable_reason?: string,
+  contact_ids?: string[],
+  disable_notice?: boolean,
+  resume_notice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | Meeting room details |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  room_id?: string | null,
+  name?: string | null,
+  capacity?: number | null,
+  description?: string | null,
+  display_id?: string | null,
+  custom_room_id?: string | null,
+  room_level_id?: string | null,
+  path?: string[] | null,
+  room_status?: {
+    status?: boolean | null,
+    schedule_status?: boolean | null,
+    disable_start_time?: string | null,
+    disable_end_time?: string | null,
+    disable_reason?: string | null,
+    contact_ids?: string[] | null,
+    disable_notice?: boolean | null,
+    resume_notice?: boolean | null
+  } | null,
+  device?: {
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rooms.delete`
+
+Delete meeting room. This API is used to delete a specified meeting room. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.rooms.delete({ room_id: 'omm_4de32cf10a4358788ff4e09e37ebbf9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | Room ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`rooms.get`
+
+Query meeting room details. This API is used to query a specified meeting room details by room ID. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.rooms.get({ room_id: 'omm_4de32cf10a4358788ff4e09e37ebbf9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `room_id` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | Meeting room details |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  room_id?: string | null,
+  name?: string | null,
+  capacity?: number | null,
+  description?: string | null,
+  display_id?: string | null,
+  custom_room_id?: string | null,
+  room_level_id?: string | null,
+  path?: string[] | null,
+  room_status?: {
+    status?: boolean | null,
+    schedule_status?: boolean | null,
+    disable_start_time?: string | null,
+    disable_end_time?: string | null,
+    disable_reason?: string | null,
+    contact_ids?: string[] | null,
+    disable_notice?: boolean | null,
+    resume_notice?: boolean | null
+  } | null,
+  device?: {
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`rooms.getMany`
+
+Batch query meeting room details. This API is used to query multi specified meeting room details by room IDs. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.rooms.getMany({
+	room_ids: ['omm_4de32cf10a4358788ff4e09e37ebbf9b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `room_ids` | `string[]` | Yes | Room IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Room details |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  room_id?: string | null,
+  name?: string | null,
+  capacity?: number | null,
+  description?: string | null,
+  display_id?: string | null,
+  custom_room_id?: string | null,
+  room_level_id?: string | null,
+  path?: string[] | null,
+  room_status?: {
+    status?: boolean | null,
+    schedule_status?: boolean | null,
+    disable_start_time?: string | null,
+    disable_end_time?: string | null,
+    disable_reason?: string | null,
+    contact_ids?: string[] | null,
+    disable_notice?: boolean | null,
+    resume_notice?: boolean | null
+  } | null,
+  device?: {
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rooms.list`
+
+Query meeting room list. This API is used to query meeting room list at a specified meeting room level. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.rooms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `room_level_id` | `string` | No | Queries the ID of specifed meeting room level. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | Returned meeting room list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  room_id?: string | null,
+  name?: string | null,
+  capacity?: number | null,
+  description?: string | null,
+  display_id?: string | null,
+  custom_room_id?: string | null,
+  room_level_id?: string | null,
+  path?: string[] | null,
+  room_status?: {
+    status?: boolean | null,
+    schedule_status?: boolean | null,
+    disable_start_time?: string | null,
+    disable_end_time?: string | null,
+    disable_reason?: string | null,
+    contact_ids?: string[] | null,
+    disable_notice?: boolean | null,
+    resume_notice?: boolean | null
+  } | null,
+  device?: {
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`rooms.search`
+
+Search meeting room. This API is used to search meeting room. Support keyword or custom room ID to search. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:room`, `vc:room:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.rooms.search({
+	custom_room_ids: ['10001'],
+	keyword: 'TestRoom',
+	room_level_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293',
+	search_level_name: true,
+	page_size: 10,
+	page_token: '0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `custom_room_ids` | `string[]` | No | Custom room ID |
+| `keyword` | `string` | No | Search keyword(Used when custom room ID is empty) |
+| `room_level_id` | `string` | No | Search room at this room level(Used when custom room ID is empty) |
+| `search_level_name` | `boolean` | No | Search room that include room level name(Used when custom room ID is empty) |
+| `page_size` | `number` | No | Page size(Used when custom room ID is empty) |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | Returned meeting room list |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  room_id?: string | null,
+  name?: string | null,
+  capacity?: number | null,
+  description?: string | null,
+  display_id?: string | null,
+  custom_room_id?: string | null,
+  room_level_id?: string | null,
+  path?: string[] | null,
+  room_status?: {
+    status?: boolean | null,
+    schedule_status?: boolean | null,
+    disable_start_time?: string | null,
+    disable_end_time?: string | null,
+    disable_reason?: string | null,
+    contact_ids?: string[] | null,
+    disable_notice?: boolean | null,
+    resume_notice?: boolean | null
+  } | null,
+  device?: {
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rooms.update`
+
+Update meeting room. This API is used to update a specified meeting room details. Scopes (any one): `vc:room`. Rate limit: 20 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.rooms.update({
+	room_id: 'omm_4de32cf10a4358788ff4e09e37ebbf9b',
+	name: 'TestRoom',
+	capacity: 10,
+	description: 'Test Description',
+	custom_room_id: '1234',
+	room_level_id: 'omb_4ad1a2c7a2fbc5fc9570f38456931293',
+	room_status: {
+		status: true,
+		schedule_status: true,
+		disable_start_time: '1652356050',
+		disable_end_time: '1652442450',
+		disable_reason: 'TestReason',
+		contact_ids: ['ou_3ec3f6a28a0d08c45d895276e8e5e19b'],
+		disable_notice: true,
+		resume_notice: true,
+	},
+	device: [{ name: '电话' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `room_id` | `string` | Yes | Room ID |
+| `name` | `string` | No | Room name |
+| `capacity` | `number` | No | Room capacity |
+| `description` | `string` | No | Room description |
+| `custom_room_id` | `string` | No | Custom room ID |
+| `room_level_id` | `string` | No | Parent room level ID |
+| `room_status` | `object` | No | Room status |
+| `device` | `object[]` | No | device information |
+
+<AccordionGroup>
+<Accordion title="room_status full type">
+
+```text
+{
+  status: boolean,
+  schedule_status?: boolean,
+  disable_start_time?: string,
+  disable_end_time?: string,
+  disable_reason?: string,
+  contact_ids?: string[],
+  disable_notice?: boolean,
+  resume_notice?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

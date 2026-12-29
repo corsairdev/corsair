@@ -1,0 +1,152 @@
+---
+title: "Databuddy plugin"
+sidebarTitle: "Overview"
+description: "Cookieless product analytics on Databuddy: analytics reports and read-only SQL, custom events and identities, session replays, websites, feature flags and target groups, funnels, goals, annotations, short links, uptime monitors, alarms, status pages and incidents, and visitor-data export and deletion (133 operations)."
+---
+
+Use **Databuddy** through Corsair: one client, typed API calls.
+
+Create an organization API key in Databuddy under Organization settings &gt; API keys and pick its scopes: read:data for analytics, SQL and replays, track:events for events.*, read:links and write:links, read:monitors and write:monitors, read:status_pages and write:status_pages, read:flags, manage:flags, manage:websites, delete:visitor_data. Where Databuddy's spec names the scope a route needs, the operation's description repeats it; the others only name the permission Databuddy checks. apiKeys.self shows the key's scopes and organization.
+
+- **Reports.** analytics.listWebsites gives website IDs; analytics.query runs one report or a batch of up to 25 with a date preset or range, filters, granularity and page/limit paging. The top-level success only means the request was valid: check each parameter's success too.
+- **Events** go to the Basket API (basket.databuddy.cc) with the same key. events.track takes a list; events that fail validation come back in rejected while the others are stored.
+- **Not in the plugin:** managing other API keys (Databuddy refuses that for API keys), the signed-in person's feedback and email preferences, and the tracker-only Basket routes (/vitals, /errors).
+- **Risk.** Deletes, transfers, revoking the key, publishing a website's analytics (websites.togglePublic), status page incidents and alarms.test (it notifies every destination) are `destructive`.
+
+**What you get:**
+
+- 133 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/databuddy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/databuddy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/databuddy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/databuddy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { databuddy } from '@corsair-dev/databuddy';
+
+export const corsair = createCorsair({
+	plugins: [
+		databuddy({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Databuddy API key before the first call: `pnpm corsair setup --plugin=databuddy --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+databuddy({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'databuddy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Last week's traffic**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.databuddy.api.analytics.query({
+	scope: { website_id: 'web_123', timezone: 'UTC' },
+	report: {
+		parameters: ['summary_metrics', 'top_pages'],
+		preset: 'last_7d',
+		limit: 10,
+	},
+});
+```
+
+
+**Record a purchase**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.databuddy.api.events.track({
+	events: [{
+		name: 'purchase',
+		properties: { value: 99.99, currency: 'USD' },
+		anonymousId: 'anon_123',
+		websiteId: 'web_123',
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/databuddy/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/databuddy/api">
+    Every `databuddy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

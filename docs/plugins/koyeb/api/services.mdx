@@ -1,0 +1,1066 @@
+---
+title: "Koyeb API: Services"
+sidebarTitle: "Services"
+description: "Koyeb API reference for Services: 13 `koyeb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Koyeb API reference](/plugins/koyeb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`services.create`
+
+Provision and deploy a service. Running instances can incur charges. Use provisioning_only_service_account with service_account_id to limit credentials to the init container.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.create({
+	body: {
+		app_id: 'example',
+		definition: {
+			name: 'web',
+			type: 'WEB',
+			docker: { image: 'nginx:alpine' },
+			regions: ['fra'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `dry_run` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  app_id?: string | number,
+  definition?: {
+    name?: string | null,
+    type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE | null,
+    strategy?: {
+      type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE | null
+    } | null,
+    routes?: {
+      port?: number | null,
+      path?: string | null,
+      security_policies?: {
+        basic_auths?: JsonValue | null,
+        api_keys?: JsonValue | null
+      } | null
+    }[] | null,
+    ports?: {
+      port?: number | null,
+      protocol?: string | null
+    }[] | null,
+    proxy_ports?: {
+      port?: number | null,
+      protocol?: tcp | null
+    }[] | null,
+    env?: {
+      scopes?: string[] | null,
+      key?: string | null,
+      value?: string | null,
+      secret?: string | null
+    }[] | null,
+    regions?: string[] | null,
+    scalings?: {
+      scopes?: string[] | null,
+      min?: number | null,
+      max?: number | null,
+      targets?: JsonValue[] | null
+    }[] | null,
+    instance_types?: {
+      scopes?: string[] | null,
+      type?: string | null
+    }[] | null,
+    health_checks?: {
+      grace_period?: number | null,
+      interval?: number | null,
+      restart_limit?: number | string | null,
+      timeout?: number | null,
+      tcp?: {
+        port?: number | null
+      } | null,
+      http?: {
+        port?: number | null,
+        path?: string | null,
+        method?: string | null,
+        headers?: JsonValue | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null
+    }[] | null,
+    volumes?: {
+      id?: string | number | null,
+      path?: string | null,
+      replica_index?: number | null,
+      scopes?: string[] | null
+    }[] | null,
+    config_files?: {
+      path?: string | null,
+      permissions?: string | null,
+      content?: string | null
+    }[] | null,
+    skip_cache?: boolean | null,
+    mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED | null,
+    network_policy?: {
+      egress?: {
+        mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL | null,
+        allow_list?: JsonValue[] | null
+      } | null,
+      mesh?: {
+        scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM | null,
+        name?: string | null
+      } | null
+    } | null,
+    kill_timeout_secs?: number | null,
+    container_runtime?: string | null,
+    image_volumes?: {
+      image?: string | null,
+      path?: string | null
+    }[] | null,
+    docker?: {
+      image?: string | null,
+      command?: string | null,
+      args?: string[] | null,
+      image_registry_secret?: string | null,
+      entrypoint?: string[] | null,
+      privileged?: boolean | null
+    } | null,
+    git?: {
+      repository?: string | null,
+      branch?: string | null,
+      tag?: string | null,
+      sha?: string | null,
+      build_command?: string | null,
+      run_command?: string | null,
+      no_deploy_on_push?: boolean | null,
+      workdir?: string | null,
+      buildpack?: {
+        build_command?: string | null,
+        run_command?: string | null,
+        privileged?: boolean | null
+      } | null,
+      docker?: {
+        dockerfile?: string | null,
+        entrypoint?: string[] | null,
+        command?: string | null,
+        args?: string[] | null,
+        target?: string | null,
+        privileged?: boolean | null
+      } | null,
+      credential_source?: string | null,
+      skip_submodules?: boolean | null
+    } | null,
+    database?: {
+      neon_postgres?: {
+        pg_version?: number | null,
+        region?: string | null,
+        instance_type?: string | null,
+        roles?: JsonValue[] | null,
+        databases?: JsonValue[] | null
+      } | null
+    } | null,
+    archive?: {
+      id?: string | number | null,
+      buildpack?: {
+        build_command?: string | null,
+        run_command?: string | null,
+        privileged?: boolean | null
+      } | null,
+      docker?: {
+        dockerfile?: string | null,
+        entrypoint?: string[] | null,
+        command?: string | null,
+        args?: string[] | null,
+        target?: string | null,
+        privileged?: boolean | null
+      } | null
+    } | null,
+    model?: {
+      model?: string | null,
+      version?: string | null,
+      flavor?: string | null
+    } | null
+  } | null,
+  life_cycle?: {
+    delete_after_sleep?: number,
+    delete_after_create?: number
+  },
+  instance_snapshot_id?: string | number,
+  name?: string,
+  provisioning_only_service_account?: boolean,
+  service_account_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  paused_at?: string | null,
+  resumed_at?: string | null,
+  terminated_at?: string | null,
+  name?: string | null,
+  type?: string | null,
+  organization_id?: string | number | null,
+  project_id?: string | number | null,
+  app_id?: string | number | null,
+  status?: string | null,
+  messages?: string[] | null,
+  version?: string | null,
+  active_deployment_id?: string | number | null,
+  latest_deployment_id?: string | number | null,
+  last_provisioned_deployment_id?: string | number | null,
+  state?: {
+  } | null,
+  life_cycle?: {
+  } | null,
+  service_account_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`services.delete`
+
+Service deletion is allowed for all status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.delete({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## deleteScaling
+
+`services.deleteScaling`
+
+Delete the manual scaling override and restore the service scaling policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.deleteScaling({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## get
+
+`services.get`
+
+Get Service.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.services.get({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  paused_at?: string | null,
+  resumed_at?: string | null,
+  terminated_at?: string | null,
+  name?: string | null,
+  type?: string | null,
+  organization_id?: string | number | null,
+  project_id?: string | number | null,
+  app_id?: string | number | null,
+  status?: string | null,
+  messages?: string[] | null,
+  version?: string | null,
+  active_deployment_id?: string | number | null,
+  latest_deployment_id?: string | number | null,
+  last_provisioned_deployment_id?: string | number | null,
+  state?: {
+  } | null,
+  life_cycle?: {
+  } | null,
+  service_account_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScaling
+
+`services.getScaling`
+
+Returns the current scaling configuration for a service.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.services.getScaling({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scalings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scalings full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`services.list`
+
+List Services.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.services.list({ limit: '1', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | No | — |
+| `limit` | `number \| string` | No | — |
+| `offset` | `number \| string` | No | — |
+| `name` | `string` | No | — |
+| `types` | `(INVALID_TYPE \| WEB \| WORKER \| DATABASE \| SANDBOX \| INFERENCE)[]` | No | — |
+| `statuses` | `(STARTING \| HEALTHY \| DEGRADED \| UNHEALTHY \| DELETING \| DELETED \| PAUSING \| PAUSED \| RESUMING)[]` | No | — |
+| `regions` | `string[]` | No | — |
+| `ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `has_next` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  created_at?: string | null,
+  status?: string | null,
+  state?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`services.pause`
+
+Pause Service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.pause({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## redeploy
+
+`services.redeploy`
+
+Redeploy the current service. Running instances can incur charges. Check deployments.get for progress.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.redeploy({
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  deployment_group?: string,
+  sha?: string,
+  use_cache?: boolean,
+  skip_build?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  allocated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  terminated_at?: string | null,
+  organization_id?: string | number | null,
+  project_id?: string | number | null,
+  app_id?: string | number | null,
+  service_id?: string | number | null,
+  parent_id?: string | number | null,
+  child_id?: string | number | null,
+  status?: string | null,
+  metadata?: {
+  } | null,
+  definition?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  messages?: string[] | null,
+  provisioning_info?: {
+  } | null,
+  database_info?: {
+  } | null,
+  skip_build?: boolean | null,
+  role?: string | null,
+  version?: string | null,
+  deployment_group?: string | null,
+  instance_snapshot_id?: string | number | null,
+  created_by?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`services.resume`
+
+Resume Service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.resume({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `skip_build` | `boolean` | No | — |
+| `use_cache` | `boolean` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setEnv
+
+`services.setEnv`
+
+Merge variables and redeploy with the latest definition. Omit scopes to keep the existing scopes for a unique key. Specify scopes for repeated keys. Do not run setEnv and setImage concurrently because one edit can overwrite the other.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.setEnv({
+	id: 'example',
+	body: {
+		env: [{ key: 'APP_KEY', secret: 'APP_KEY' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  env: {
+    key: string,
+    scopes?: string[],
+    value?: string,
+    secret?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id: string | number,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setImage
+
+`services.setImage`
+
+Change the Docker image and redeploy. This resends the latest definition. Do not run setImage and setEnv concurrently because one edit can overwrite the other. Check services.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.setImage({
+	id: 'example',
+	body: { image: 'nginx:alpine' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  image: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id: string | number,
+  status?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`services.update`
+
+Redeploy with the supplied definition. The SDK restores unambiguous hidden values. Supply all API keys on routes with several keys or when changing the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.update({
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		definition: {
+			name: 'web',
+			type: 'WEB',
+			docker: { image: 'nginx:alpine' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+| `update_mask` | `string` | No | — |
+| `dry_run` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  definition?: {
+    name?: string | null,
+    type?: INVALID | WEB | WORKER | DATABASE | SANDBOX | INFERENCE | null,
+    strategy?: {
+      type?: DEPLOYMENT_STRATEGY_TYPE_INVALID | DEPLOYMENT_STRATEGY_TYPE_DEFAULT | DEPLOYMENT_STRATEGY_TYPE_CANARY | DEPLOYMENT_STRATEGY_TYPE_ROLLING | DEPLOYMENT_STRATEGY_TYPE_BLUE_GREEN | DEPLOYMENT_STRATEGY_TYPE_IMMEDIATE | null
+    } | null,
+    routes?: {
+      port?: number | null,
+      path?: string | null,
+      security_policies?: {
+        basic_auths?: JsonValue | null,
+        api_keys?: JsonValue | null
+      } | null
+    }[] | null,
+    ports?: {
+      port?: number | null,
+      protocol?: string | null
+    }[] | null,
+    proxy_ports?: {
+      port?: number | null,
+      protocol?: tcp | null
+    }[] | null,
+    env?: {
+      scopes?: string[] | null,
+      key?: string | null,
+      value?: string | null,
+      secret?: string | null
+    }[] | null,
+    regions?: string[] | null,
+    scalings?: {
+      scopes?: string[] | null,
+      min?: number | null,
+      max?: number | null,
+      targets?: JsonValue[] | null
+    }[] | null,
+    instance_types?: {
+      scopes?: string[] | null,
+      type?: string | null
+    }[] | null,
+    health_checks?: {
+      grace_period?: number | null,
+      interval?: number | null,
+      restart_limit?: number | string | null,
+      timeout?: number | null,
+      tcp?: {
+        port?: number | null
+      } | null,
+      http?: {
+        port?: number | null,
+        path?: string | null,
+        method?: string | null,
+        headers?: JsonValue | null
+      } | null,
+      grpc?: {
+        port?: number | null,
+        service?: string | null
+      } | null
+    }[] | null,
+    volumes?: {
+      id?: string | number | null,
+      path?: string | null,
+      replica_index?: number | null,
+      scopes?: string[] | null
+    }[] | null,
+    config_files?: {
+      path?: string | null,
+      permissions?: string | null,
+      content?: string | null
+    }[] | null,
+    skip_cache?: boolean | null,
+    mesh?: DEPLOYMENT_MESH_AUTO | DEPLOYMENT_MESH_ENABLED | DEPLOYMENT_MESH_DISABLED | null,
+    network_policy?: {
+      egress?: {
+        mode?: EGRESS_POLICY_MODE_DEFAULT | EGRESS_POLICY_MODE_DENY_ALL | null,
+        allow_list?: JsonValue[] | null
+      } | null,
+      mesh?: {
+        scope?: MESH_SCOPE_UNSPECIFIED | MESH_SCOPE_ORGANIZATION | MESH_SCOPE_WORKSPACE | MESH_SCOPE_APP | MESH_SCOPE_CUSTOM | null,
+        name?: string | null
+      } | null
+    } | null,
+    kill_timeout_secs?: number | null,
+    container_runtime?: string | null,
+    image_volumes?: {
+      image?: string | null,
+      path?: string | null
+    }[] | null,
+    docker?: {
+      image?: string | null,
+      command?: string | null,
+      args?: string[] | null,
+      image_registry_secret?: string | null,
+      entrypoint?: string[] | null,
+      privileged?: boolean | null
+    } | null,
+    git?: {
+      repository?: string | null,
+      branch?: string | null,
+      tag?: string | null,
+      sha?: string | null,
+      build_command?: string | null,
+      run_command?: string | null,
+      no_deploy_on_push?: boolean | null,
+      workdir?: string | null,
+      buildpack?: {
+        build_command?: string | null,
+        run_command?: string | null,
+        privileged?: boolean | null
+      } | null,
+      docker?: {
+        dockerfile?: string | null,
+        entrypoint?: string[] | null,
+        command?: string | null,
+        args?: string[] | null,
+        target?: string | null,
+        privileged?: boolean | null
+      } | null,
+      credential_source?: string | null,
+      skip_submodules?: boolean | null
+    } | null,
+    database?: {
+      neon_postgres?: {
+        pg_version?: number | null,
+        region?: string | null,
+        instance_type?: string | null,
+        roles?: JsonValue[] | null,
+        databases?: JsonValue[] | null
+      } | null
+    } | null,
+    archive?: {
+      id?: string | number | null,
+      buildpack?: {
+        build_command?: string | null,
+        run_command?: string | null,
+        privileged?: boolean | null
+      } | null,
+      docker?: {
+        dockerfile?: string | null,
+        entrypoint?: string[] | null,
+        command?: string | null,
+        args?: string[] | null,
+        target?: string | null,
+        privileged?: boolean | null
+      } | null
+    } | null,
+    model?: {
+      model?: string | null,
+      version?: string | null,
+      flavor?: string | null
+    } | null
+  } | null,
+  metadata?: {
+    trigger?: {
+      type?: UNKNOWN_TYPE | GIT | RESUME | DATABASE_SYNC,
+      actor?: UNKNOWN_ACTOR | USER | SYSTEM,
+      git?: {
+        provider?: UNKNOWN | GITHUB,
+        repository?: string,
+        branch?: string,
+        sha?: string,
+        message?: string,
+        sender_username?: string,
+        sender_avatar_url?: string,
+        sender_profile_url?: string
+      }
+    },
+    database?: {
+      neon_postgres?: {
+        reset_role_passwords?: string[]
+      }
+    },
+    git?: {
+      last_provisioned_deployment_id?: string | number,
+      git_env?: {
+        sha?: string,
+        commit_author?: string,
+        commit_message?: string
+      }
+    },
+    archive?: {
+      last_provisioned_deployment_id?: string | number
+    },
+    proxy_ports?: {
+      host?: string,
+      public_port?: number,
+      port?: number,
+      protocol?: tcp
+    }[],
+    sandbox?: {
+      public_url?: string,
+      routing_key?: string,
+      internal_url?: string
+    },
+    docker?: {
+      resolved_digest?: string,
+      resolved_entrypoint?: string[],
+      resolved_cmd?: string[]
+    }
+  },
+  skip_build?: boolean,
+  save_only?: boolean,
+  life_cycle?: {
+    delete_after_sleep?: number,
+    delete_after_create?: number
+  },
+  instance_snapshot_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="service full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  paused_at?: string | null,
+  resumed_at?: string | null,
+  terminated_at?: string | null,
+  name?: string | null,
+  type?: string | null,
+  organization_id?: string | number | null,
+  project_id?: string | number | null,
+  app_id?: string | number | null,
+  status?: string | null,
+  messages?: string[] | null,
+  version?: string | null,
+  active_deployment_id?: string | number | null,
+  latest_deployment_id?: string | number | null,
+  last_provisioned_deployment_id?: string | number | null,
+  state?: {
+  } | null,
+  life_cycle?: {
+  } | null,
+  service_account_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateScaling
+
+`services.updateScaling`
+
+Stores or updates the scaling configuration for a service to use manual scaling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.services.updateScaling({
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		scalings: [{ instances: 2 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scalings?: {
+    scopes?: string[],
+    instances?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

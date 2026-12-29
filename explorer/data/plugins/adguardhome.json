@@ -1,0 +1,3387 @@
+{
+  "id": "adguardhome",
+  "displayName": "AdGuard Home",
+  "description": "Look after the DNS filter of your own network: see what was blocked and for whom, pause protection for a while, write your own rules, subscribe to blocklists, block services such as TikTok, give devices settings of their own, and manage DNS rewrites, upstream servers and DHCP.",
+  "npmPackageName": "@corsair-dev/adguardhome",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 61,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://adguard.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "Username",
+        "placeholder": "The one you sign in with"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Password",
+        "placeholder": "The password of this user"
+      }
+    },
+    "check": {
+      "op": "server.getStatus"
+    }
+  },
+  "api": [
+    {
+      "path": "adguardhome.api.access.getSettings",
+      "shortPath": "access.getSettings",
+      "description": "Reads which clients may use the DNS server, which may not, and which names nobody may ask for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blocked_hosts",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "allowed_clients",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "disallowed_clients",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.access.updateSettings",
+      "shortPath": "access.updateSettings",
+      "description": "Changes which clients may use the DNS server and which names nobody may ask for. As soon as allowed_clients holds one, ALL OTHERS ARE SHUT OUT. Emptied, EVERYBODY who reaches the server may use it, except disallowed_clients. A list replaces the present one, and fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_clients",
+            "optional": true,
+            "type": "string[]",
+            "description": "The only clients that may use the DNS server: IP addresses, subnets or ClientIDs. As soon as there is one, ALL OTHERS ARE SHUT OUT, so the first one needs shut_out_others. With an empty list, EVERYBODY who reaches the server may use it, except disallowed_clients"
+          },
+          {
+            "key": "disallowed_clients",
+            "optional": true,
+            "type": "string[]",
+            "description": "Clients that may not use the DNS server. A subnet with the server itself, or with most of the devices it has seen, is refused. The server may not know all of your network, so look with clients.listSeen first. It does not count while allowed_clients holds any"
+          },
+          {
+            "key": "blocked_hosts",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names that nobody may ask for, as a name or a rule. Such queries get no answer and no entry in the query log"
+          },
+          {
+            "key": "shut_out_others",
+            "optional": true,
+            "type": "true",
+            "description": "true says that all other clients may be shut out. Needed for the first entry in allowed_clients"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "allowed_clients",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "disallowed_clients",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_hosts",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.clients.add",
+      "shortPath": "clients.add",
+      "description": "Gives a device a name, and settings of its own if you want: filtering, safe search, blocked services or upstream servers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "How AdGuard Home knows the device: IP address, subnet such as 192.168.1.0/28, MAC address, or the ClientID it sends with encrypted DNS. A MAC address only works while the DHCP server of AdGuard Home is on"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(device_audio | device_camera | device_gameconsole | device_laptop | device_nas | device_other | device_pc | device_phone | device_printer | device_securityalarm | device_tablet | device_tv | os_android | os_ios | os_linux | os_macos | os_other | os_windows | user_admin | user_child | user_regular)[]",
+            "description": "Kinds of device or user, for rules with $ctag="
+          },
+          {
+            "key": "use_global_settings",
+            "optional": true,
+            "type": "boolean",
+            "description": "true uses the settings of the whole network, false its own from the next four fields. true if left out"
+          },
+          {
+            "key": "filtering_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether lists and rules work for it. NOTHING of them does with false"
+          },
+          {
+            "key": "safebrowsing_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether malware and phishing sites are blocked for it"
+          },
+          {
+            "key": "parental_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether adult sites are blocked for it"
+          },
+          {
+            "key": "safe_search",
+            "optional": true,
+            "type": "{ enabled?: boolean, bing?: boolean, duckduckgo?: boolean, ecosia?: boolean, google?: boolean, pixabay?: boolean, yandex?: boolean, youtube?: boolean }",
+            "description": "Safe search for it: enabled, and true or false for single search engines"
+          },
+          {
+            "key": "use_global_blocked_services",
+            "optional": true,
+            "type": "boolean",
+            "description": "true blocks the services of the whole network, false its own from the next two fields. true if left out"
+          },
+          {
+            "key": "blocked_services",
+            "optional": true,
+            "type": "string[]",
+            "description": "Services that are blocked for it, from services.list. They replace the present ones"
+          },
+          {
+            "key": "blocked_services_schedule",
+            "optional": true,
+            "type": "{ time_zone: string, open: { day: mon | tue | wed | thu | fri | sat | sun, start: string, end: string }[] }",
+            "description": "Times at which its blocked services are open. They replace the present ones"
+          },
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Upstream servers for it alone, in the place of the usual ones. An empty list goes back to those"
+          },
+          {
+            "key": "upstreams_cache_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether answers of its own upstream servers are cached"
+          },
+          {
+            "key": "upstreams_cache_size",
+            "optional": true,
+            "type": "number",
+            "description": "Size of that cache in bytes"
+          },
+          {
+            "key": "ignore_querylog",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps its queries out of the query log"
+          },
+          {
+            "key": "ignore_statistics",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps its queries out of the statistics"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "safe_search",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, bing?: boolean | number | string | null, duckduckgo?: boolean | number | string | null, ecosia?: boolean | number | string | null, google?: boolean | number | string | null, pixabay?: boolean | number | string | null, yandex?: boolean | number | string | null, youtube?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "filtering_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "parental_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "safebrowsing_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_global_blocked_services",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_global_settings",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignore_querylog",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignore_statistics",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "upstreams_cache_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "upstreams_cache_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blocked_services",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_services_schedule",
+            "optional": true,
+            "type": "{ time_zone?: string | number | null, open?: { day?: string | number | null, start?: string | number | null, end?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.clients.delete",
+      "shortPath": "clients.delete",
+      "description": "Forgets a client with its name and settings. The settings of the whole network then hold for it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name as clients.list shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.clients.find",
+      "shortPath": "clients.find",
+      "description": "Looks up clients by IP address, subnet, MAC address or ClientID, with their settings and whether they are shut out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "What to look up"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clients",
+            "optional": true,
+            "type": "{ asked?: string | number | null, has_settings?: boolean | number | string | null, disallowed?: boolean | number | string | null, safe_search?: { enabled?: boolean | number | string | null, bing?: boolean | number | string | null, duckduckgo?: boolean | number | string | null, ecosia?: boolean | number | string | null, google?: boolean | number | string | null, pixabay?: boolean | number | string | null, yandex?: boolean | number | string | null, youtube?: boolean | number | string | null } | null, name?: string | number | null, ids?: (string | number)[] | null, tags?: (string | number)[] | null, filtering_enabled?: boolean | number | string | null, parental_enabled?: boolean | number | string | null, safebrowsing_enabled?: boolean | number | string | null, use_global_blocked_services?: boolean | number | string | null, use_global_settings?: boolean | number | string | null, ignore_querylog?: boolean | number | string | null, ignore_statistics?: boolean | number | string | null, upstreams_cache_size?: number | string | null, upstreams_cache_enabled?: boolean | number | string | null, blocked_services?: JsonValue[] | null, blocked_services_schedule?: { time_zone?: string | number | null, open?: JsonValue[] | null } | null, upstreams?: JsonValue[] | null }[] | null"
+          },
+          {
+            "key": "unreadable",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "Lists the clients that have a name and settings of their own.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name, an id or a tag"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most clients to give, 100 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "clients",
+            "optional": false,
+            "type": "{ safe_search?: { enabled?: boolean | number | string | null, bing?: boolean | number | string | null, duckduckgo?: boolean | number | string | null, ecosia?: boolean | number | string | null, google?: boolean | number | string | null, pixabay?: boolean | number | string | null, yandex?: boolean | number | string | null, youtube?: boolean | number | string | null } | null, name?: string | number | null, ids?: (string | number)[] | null, tags?: (string | number)[] | null, filtering_enabled?: boolean | number | string | null, parental_enabled?: boolean | number | string | null, safebrowsing_enabled?: boolean | number | string | null, use_global_blocked_services?: boolean | number | string | null, use_global_settings?: boolean | number | string | null, ignore_querylog?: boolean | number | string | null, ignore_statistics?: boolean | number | string | null, upstreams_cache_size?: number | string | null, upstreams_cache_enabled?: boolean | number | string | null, blocked_services?: (string | number)[] | null, blocked_services_schedule?: { time_zone?: string | number | null, open?: { day?: string | number | null, start?: string | number | null, end?: string | number | null }[] | null } | null, upstreams?: (string | number)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.clients.listSeen",
+      "shortPath": "clients.listSeen",
+      "description": "Lists other devices that AdGuard Home knows from their queries, from DHCP or from the network, without settings of their own. They are personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name, address or source"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most clients to give, 100 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "clients",
+            "optional": false,
+            "type": "{ ip?: string | number | null, name?: string | number | null, source?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.clients.update",
+      "shortPath": "clients.update",
+      "description": "Changes the name, addresses, tags or settings of a client. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name as clients.list shows it"
+          },
+          {
+            "key": "new_name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "How AdGuard Home knows the device: IP address, subnet such as 192.168.1.0/28, MAC address, or the ClientID it sends with encrypted DNS. A MAC address only works while the DHCP server of AdGuard Home is on. They replace the present ones"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(device_audio | device_camera | device_gameconsole | device_laptop | device_nas | device_other | device_pc | device_phone | device_printer | device_securityalarm | device_tablet | device_tv | os_android | os_ios | os_linux | os_macos | os_other | os_windows | user_admin | user_child | user_regular)[]",
+            "description": "Kinds of device or user, for rules with $ctag=. They replace the present ones"
+          },
+          {
+            "key": "use_global_settings",
+            "optional": true,
+            "type": "boolean",
+            "description": "true uses the settings of the whole network, false its own from the next four fields"
+          },
+          {
+            "key": "filtering_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether lists and rules work for it. NOTHING of them does with false"
+          },
+          {
+            "key": "safebrowsing_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether malware and phishing sites are blocked for it"
+          },
+          {
+            "key": "parental_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether adult sites are blocked for it"
+          },
+          {
+            "key": "safe_search",
+            "optional": true,
+            "type": "{ enabled?: boolean, bing?: boolean, duckduckgo?: boolean, ecosia?: boolean, google?: boolean, pixabay?: boolean, yandex?: boolean, youtube?: boolean }",
+            "description": "Safe search for it: enabled, and true or false for single search engines"
+          },
+          {
+            "key": "use_global_blocked_services",
+            "optional": true,
+            "type": "boolean",
+            "description": "true blocks the services of the whole network, false its own from the next two fields"
+          },
+          {
+            "key": "blocked_services",
+            "optional": true,
+            "type": "string[]",
+            "description": "Services that are blocked for it, from services.list. They replace the present ones"
+          },
+          {
+            "key": "blocked_services_schedule",
+            "optional": true,
+            "type": "{ time_zone: string, open: { day: mon | tue | wed | thu | fri | sat | sun, start: string, end: string }[] }",
+            "description": "Times at which its blocked services are open. They replace the present ones"
+          },
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Upstream servers for it alone, in the place of the usual ones. An empty list goes back to those"
+          },
+          {
+            "key": "upstreams_cache_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether answers of its own upstream servers are cached"
+          },
+          {
+            "key": "upstreams_cache_size",
+            "optional": true,
+            "type": "number",
+            "description": "Size of that cache in bytes"
+          },
+          {
+            "key": "ignore_querylog",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps its queries out of the query log"
+          },
+          {
+            "key": "ignore_statistics",
+            "optional": true,
+            "type": "boolean",
+            "description": "true keeps its queries out of the statistics"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "safe_search",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, bing?: boolean | number | string | null, duckduckgo?: boolean | number | string | null, ecosia?: boolean | number | string | null, google?: boolean | number | string | null, pixabay?: boolean | number | string | null, yandex?: boolean | number | string | null, youtube?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "filtering_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "parental_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "safebrowsing_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_global_blocked_services",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_global_settings",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignore_querylog",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignore_statistics",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "upstreams_cache_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "upstreams_cache_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blocked_services",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocked_services_schedule",
+            "optional": true,
+            "type": "{ time_zone?: string | number | null, open?: { day?: string | number | null, start?: string | number | null, end?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.addStaticLease",
+      "shortPath": "dhcp.addStaticLease",
+      "description": "Ties a MAC address to a fixed IP address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mac",
+            "optional": false,
+            "type": "string",
+            "description": "MAC address of the device"
+          },
+          {
+            "key": "ip",
+            "optional": false,
+            "type": "string",
+            "description": "Address it always gets, in the network of the DHCP server"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string",
+            "description": "Name it gets"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mac",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.deleteAllLeases",
+      "shortPath": "dhcp.deleteAllLeases",
+      "description": "Forgets every address that was given out, and ALL FIXED ONES too. Devices keep theirs until they ask again, so two can end up with the same one.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.findServers",
+      "shortPath": "dhcp.findServers",
+      "description": "Searches the network of an interface for another DHCP server, by asking for an address. It takes some seconds and changes no setting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interface_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the interface, from dhcp.listInterfaces"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "v4",
+            "optional": false,
+            "type": "{ other_server?: { found?: string | number | null } | null, static_ip?: { static?: string | number | null, error?: string | number | null } | null }"
+          },
+          {
+            "key": "v6",
+            "optional": true,
+            "type": "{ other_server?: { found?: string | number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.getStatus",
+      "shortPath": "dhcp.getStatus",
+      "description": "Reads the settings of the DHCP server, the addresses it has given out and the fixed ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interface_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "leases",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "static_leases",
+            "optional": true,
+            "type": "{ mac?: string | number | null, ip?: string | number | null, hostname?: string | number | null }[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "v4",
+            "optional": true,
+            "type": "{ gateway_ip?: string | number | null, range_start?: string | number | null, range_end?: string | number | null, subnet_mask?: string | number | null, lease_duration?: number | string | null } | null"
+          },
+          {
+            "key": "v6",
+            "optional": true,
+            "type": "{ lease_duration?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.listInterfaces",
+      "shortPath": "dhcp.listInterfaces",
+      "description": "Lists the network interfaces of the server with their addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interfaces",
+            "optional": false,
+            "type": "{ name?: string | number | null, hardware_address?: string | number | null, flags?: string | number | null, gateway_ip?: string | number | null, ipv4_addresses?: (string | number)[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.removeStaticLease",
+      "shortPath": "dhcp.removeStaticLease",
+      "description": "Removes a fixed address. The device gets one from the range at its next lease.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mac",
+            "optional": false,
+            "type": "string",
+            "description": "MAC address of the device"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.updateSettings",
+      "shortPath": "dhcp.updateSettings",
+      "description": "Switches the DHCP server on or off, or changes its interface, range or lease time. Fields left out stay, but fixed addresses that are not in a new network are LOST FOR GOOD, which needs drop_static_leases true. When the server cannot start, the plugin tries to put the settings from before back, and says whether that worked. Switched off, devices lose their network when no other DHCP server runs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true makes AdGuard Home hand out addresses. Two DHCP servers in one network disturb each other, so it is refused while another one answers. Switching it on can also give the server itself a fixed address. false stops it, and devices lose their network as their addresses run out, if no other DHCP server runs"
+          },
+          {
+            "key": "interface_name",
+            "optional": true,
+            "type": "string",
+            "description": "Interface it works on, from dhcp.listInterfaces"
+          },
+          {
+            "key": "v4",
+            "optional": true,
+            "type": "{ gateway_ip?: string, subnet_mask?: string, range_start?: string, range_end?: string, lease_duration?: number }",
+            "description": "IPv4: gateway_ip, subnet_mask, range_start, range_end and lease_duration. What is left out stays"
+          },
+          {
+            "key": "v6",
+            "optional": true,
+            "type": "{ range_start?: string, lease_duration?: number }",
+            "description": "IPv6: range_start and lease_duration. What is left out stays"
+          },
+          {
+            "key": "skip_check",
+            "optional": true,
+            "type": "boolean",
+            "description": "true switches it on without looking for another DHCP server"
+          },
+          {
+            "key": "drop_static_leases",
+            "optional": true,
+            "type": "true",
+            "description": "true lets go of the fixed addresses that are not in the new network, for good. Without it such a change is refused and names them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interface_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "leases",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "static_leases",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "v4",
+            "optional": true,
+            "type": "{ gateway_ip?: string | number | null, range_start?: string | number | null, range_end?: string | number | null, subnet_mask?: string | number | null, lease_duration?: number | string | null } | null"
+          },
+          {
+            "key": "v6",
+            "optional": true,
+            "type": "{ lease_duration?: number | string | null, range_start?: string | number | null } | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dhcp.updateStaticLease",
+      "shortPath": "dhcp.updateStaticLease",
+      "description": "Changes the IP address or the name of a fixed address. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mac",
+            "optional": false,
+            "type": "string",
+            "description": "MAC address of the device"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "Address it always gets, in the network of the DHCP server"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mac",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dns.clearCache",
+      "shortPath": "dns.clearCache",
+      "description": "Empties the DNS cache, so that every name is asked again upstream.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.dns.getSettings",
+      "shortPath": "dns.getSettings",
+      "description": "Reads the DNS settings: upstream servers, blocking mode, cache, rate limit, DNSSEC and more. Logins, paths and secrets in the address of an upstream are hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstream_dns",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "bootstrap_dns",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "fallback_dns",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "protection_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ratelimit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratelimit_subnet_len_ipv4",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratelimit_subnet_len_ipv6",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "upstream_timeout",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratelimit_whitelist",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocking_mode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "edns_cs_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "edns_cs_use_custom",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dnssec_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "disable_ipv6",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "upstream_mode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blocked_response_ttl",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_ttl_min",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_ttl_max",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cache_optimistic",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "resolve_clients",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_private_ptr_resolvers",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "local_ptr_upstreams",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "blocking_ipv4",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blocking_ipv6",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_local_ptr_upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "edns_cs_custom_ip",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dns.testUpstreams",
+      "shortPath": "dns.testUpstreams",
+      "description": "Sends a test query from the server to upstream DNS servers and tells which answer. It changes no setting. One that is silent takes up to the timeout of the settings, and other calls wait meanwhile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstream_dns",
+            "optional": false,
+            "type": "string[]",
+            "description": "Servers to try, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query"
+          },
+          {
+            "key": "bootstrap_dns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers, by IP address, that find the ones with a name. The saved ones if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ address?: string | number | null, answers?: boolean | number | string | null, problem?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.dns.updateSettings",
+      "shortPath": "dns.updateSettings",
+      "description": "Changes the DNS settings for the whole network. Fields left out stay, a list replaces the present one. New upstream servers are tried first, and one that does not answer is refused. So is AdGuard Home itself, and a server that asks it, such as a router that uses it: names would go round in a circle and NOBODY COULD OPEN ANYTHING. The new ones are tried again afterwards. When they do not answer, the plugin tries to put the settings from before back, and says whether that worked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstream_dns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. AdGuard Home itself, or a router that asks it, makes a circle and is refused. It is known by its addresses and by server_name of encryption.getStatus, not by other names or in an sdns:// stamp, and a server only for some domains is not asked whether it makes a circle. They replace the present ones"
+          },
+          {
+            "key": "fallback_dns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers to ask when none of the others answers. They replace the present ones"
+          },
+          {
+            "key": "bootstrap_dns",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers, by IP address, that find the address of upstream servers with a name. They replace the present ones"
+          },
+          {
+            "key": "upstream_mode",
+            "optional": true,
+            "type": "load_balance | parallel | fastest_addr",
+            "description": "load_balance prefers the fastest server, parallel asks all at once, fastest_addr tries all addresses of a name and gives the fastest"
+          },
+          {
+            "key": "upstream_timeout",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds to wait for an upstream server"
+          },
+          {
+            "key": "blocking_mode",
+            "optional": true,
+            "type": "default | null_ip | nxdomain | refused | custom_ip",
+            "description": "What a blocked query gets: default is 0.0.0.0 and ::, or the address in a hosts rule, null_ip always 0.0.0.0 and ::, nxdomain says that there is no such name, refused refuses, custom_ip gives your own addresses"
+          },
+          {
+            "key": "blocking_ipv4",
+            "optional": true,
+            "type": "string",
+            "description": "Address for blocked names with custom_ip"
+          },
+          {
+            "key": "blocking_ipv6",
+            "optional": true,
+            "type": "string",
+            "description": "IPv6 address for blocked names with custom_ip"
+          },
+          {
+            "key": "blocked_response_ttl",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds that devices keep the answer to a blocked query"
+          },
+          {
+            "key": "ratelimit",
+            "optional": true,
+            "type": "number",
+            "description": "Queries a second before more are dropped, 20 at least. All clients in the same subnet of ratelimit_subnet_len_ipv4 SHARE it, usually the whole home, so a low number breaks web pages for everyone. 0 is no limit"
+          },
+          {
+            "key": "ratelimit_subnet_len_ipv4",
+            "optional": true,
+            "type": "number",
+            "description": "Clients in the same subnet of this length share the limit. 32 counts each address alone"
+          },
+          {
+            "key": "ratelimit_subnet_len_ipv6",
+            "optional": true,
+            "type": "number",
+            "description": "The same for IPv6"
+          },
+          {
+            "key": "ratelimit_whitelist",
+            "optional": true,
+            "type": "(string | string)[]",
+            "description": "Addresses without a limit. They replace the present ones"
+          },
+          {
+            "key": "edns_cs_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true tells upstream servers the network of the client, for closer answers and with less privacy"
+          },
+          {
+            "key": "edns_cs_use_custom",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends edns_cs_custom_ip in the place of the real network"
+          },
+          {
+            "key": "edns_cs_custom_ip",
+            "optional": true,
+            "type": "string | string",
+            "description": "Address to send for all clients"
+          },
+          {
+            "key": "disable_ipv6",
+            "optional": true,
+            "type": "boolean",
+            "description": "true drops all answers with IPv6 addresses"
+          },
+          {
+            "key": "dnssec_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true asks upstream servers to check signatures"
+          },
+          {
+            "key": "cache_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches the cache off"
+          },
+          {
+            "key": "cache_size",
+            "optional": true,
+            "type": "number",
+            "description": "Size of the cache in bytes"
+          },
+          {
+            "key": "cache_ttl_min",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds that an answer stays in the cache at least. 0 takes what the answer says"
+          },
+          {
+            "key": "cache_ttl_max",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds that an answer stays in the cache at most. 0 takes what the answer says"
+          },
+          {
+            "key": "cache_optimistic",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives old answers at once and renews them after that"
+          },
+          {
+            "key": "use_private_ptr_resolvers",
+            "optional": true,
+            "type": "boolean",
+            "description": "true finds the names of devices in your network with local_ptr_upstreams, or with the resolver of the server"
+          },
+          {
+            "key": "local_ptr_upstreams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Servers that know the names of devices in your network, often the router. They replace the present ones"
+          },
+          {
+            "key": "resolve_clients",
+            "optional": true,
+            "type": "boolean",
+            "description": "true looks up the names of clients"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upstream_dns",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "bootstrap_dns",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "fallback_dns",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "protection_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ratelimit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratelimit_subnet_len_ipv4",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratelimit_subnet_len_ipv6",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "upstream_timeout",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratelimit_whitelist",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "blocking_mode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "edns_cs_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "edns_cs_use_custom",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dnssec_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "disable_ipv6",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "upstream_mode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blocked_response_ttl",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_ttl_min",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_ttl_max",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cache_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cache_optimistic",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "resolve_clients",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "use_private_ptr_resolvers",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "local_ptr_upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "default_local_ptr_upstreams",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "blocking_ipv4",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "blocking_ipv6",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "edns_cs_custom_ip",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.encryption.getAppleProfile",
+      "shortPath": "encryption.getAppleProfile",
+      "description": "Gives a profile that makes an iPhone, iPad or Mac use this DNS server encrypted wherever it is. Open the file on the device to install it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "doh | dot",
+            "description": "doh is DNS over HTTPS, which passes most networks. dot is DNS over TLS"
+          },
+          {
+            "key": "host",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the server for encrypted DNS, the server_name of encryption.getStatus. It has to be reachable from where the device is, with a good certificate"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string",
+            "description": "ClientID that the device sends, to give it settings of its own with clients.add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.encryption.getStatus",
+      "shortPath": "encryption.getStatus",
+      "description": "Reads whether encrypted DNS and HTTPS are on, their ports, and whether the certificate is good and until when. The key stays on the server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid_cert",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "valid_chain",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "valid_key",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "valid_pair",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "port_dnscrypt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "port_dns_over_quic",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "port_dns_over_tls",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "port_https",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "force_https",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "private_key_saved",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "serve_plain_dns",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "server_name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.filtering.checkDomain",
+      "shortPath": "filtering.checkDomain",
+      "description": "Tells what AdGuard Home would do with a domain, for the whole network or for one client, and which rule, list or service decides it. It answers as if protection and filtering were on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Domain to check"
+          },
+          {
+            "key": "client",
+            "optional": true,
+            "type": "string",
+            "description": "Answer for this client: its name, IP address or ClientID"
+          },
+          {
+            "key": "qtype",
+            "optional": true,
+            "type": "string",
+            "description": "Type of the query, A if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ text?: string | number | null, filter_list_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "service_name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.filtering.getSettings",
+      "shortPath": "filtering.getSettings",
+      "description": "Reads whether filtering by lists and rules is on, how often lists are updated, and how many lists and rules there are.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "blocklists",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "allowlists",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.filtering.updateSettings",
+      "shortPath": "filtering.updateSettings",
+      "description": "Switches filtering by lists and rules on or off for the whole network, or changes how often lists are updated. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false makes all lists and rules stop working for the whole network. protection.disable does that for a while"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Hours between two updates of the lists. 0 never updates them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.lists.add",
+      "shortPath": "lists.add",
+      "description": "Subscribes to a blocklist or an allowlist. The server reads it at once, and it works for the whole network from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "block | allow",
+            "description": "block for a blocklist. What an allowlist names is never blocked, by any list or rule"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the list. The server of AdGuard Home reads it itself"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name. Left out, it is the title in the list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rules_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Unsubscribes from a list. Its rules stop working at once. lists.update with enabled false only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the list, from lists.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "Lists the subscribed blocklists and allowlists, with how many rules each has and when it was last updated. Logins and secrets in an address are hidden, but not a secret in its path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "block | allow",
+            "description": "Only blocklists or only allowlists"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "{ list_id?: number | string | null, type?: string | number | null, name?: string | number | null, url?: string | number | null, enabled?: boolean | number | string | null, rules_count?: number | string | null, last_updated?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.lists.refresh",
+      "shortPath": "lists.refresh",
+      "description": "Reads all lists of one kind that are on again, without waiting for their time. Many big lists can take minutes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "block | allow",
+            "description": "Which lists"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updated",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.lists.update",
+      "shortPath": "lists.update",
+      "description": "Switches a list on or off, renames it or gives it another address. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the list, from lists.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "New address. While the list is off, nobody checks whether there are rules at it"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches it off and keeps it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rules_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.parental.getStatus",
+      "shortPath": "parental.getStatus",
+      "description": "Reads whether adult sites are blocked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.parental.setEnabled",
+      "shortPath": "parental.setEnabled",
+      "description": "Switches the block of adult sites on or off for the whole network.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true blocks adult sites"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.protection.disable",
+      "shortPath": "protection.disable",
+      "description": "Switches protection off for the whole network, for a number of seconds or until it is switched on again. Meanwhile no list, rule, blocked service, safe browsing or parental control works.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seconds",
+            "optional": false,
+            "type": "number | null",
+            "description": "How long. Protection then comes back by itself. null switches it off until protection.enable"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protection_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "protection_returns_in_seconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.protection.enable",
+      "shortPath": "protection.enable",
+      "description": "Switches protection on for the whole network and ends a pause.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "protection_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.queries.deleteAll",
+      "shortPath": "queries.deleteAll",
+      "description": "Deletes the whole query log.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.queries.getSettings",
+      "shortPath": "queries.getSettings",
+      "description": "Reads whether queries are logged, for how long, and which names are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignored_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "anonymize_client_ip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.queries.list",
+      "shortPath": "queries.list",
+      "description": "Lists DNS queries, newest first: who asked for which name, when, and what was done with it. It shows which sites each person on the network visits, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only queries with this text in the name, or in the address, name or ClientID of the client. In \"double quotes\" it has to be the whole of it"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "(NotFilteredNotFound | NotFilteredWhiteList | NotFilteredError | FilteredBlackList | FilteredSafeBrowsing | FilteredParental | FilteredInvalid | FilteredSafeSearch | FilteredBlockedService | Rewrite | RewriteEtcHosts | RewriteRule)[]",
+            "description": "Only queries that ended this way: FilteredBlackList is blocked by a list or a rule, FilteredBlockedService a blocked service, NotFilteredWhiteList allowed by a rule, NotFilteredNotFound let through"
+          },
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "string",
+            "description": "Only queries before that. For the next page, the older_than of the reply"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most queries to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": false,
+            "type": "{ answer?: { type?: string | number | null, value?: string | number | null, ttl?: number | string | null }[] | null, answer_dnssec?: boolean | number | string | null, cached?: boolean | number | string | null, client?: string | number | null, reason?: string | number | null, status?: string | number | null, time?: string | number | null, name?: string | number | null, type?: string | number | null, elapsed_ms?: number | string | null, upstream?: string | number | null, client_name?: string | number | null, rules?: { filter_list_id?: number | string | null, text?: string | number | null }[] | null, service_name?: string | number | null }[]"
+          },
+          {
+            "key": "older_than",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.queries.updateSettings",
+      "shortPath": "queries.updateSettings",
+      "description": "Changes whether queries are logged, for how long, and which names are left out. Fields left out stay. A SHORTER TIME DELETES older queries.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false stops logging and keeps what is there"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Hours to keep them, such as 24, 720 or 2160. Queries older than that are DELETED"
+          },
+          {
+            "key": "anonymize_client_ip",
+            "optional": true,
+            "type": "boolean",
+            "description": "true hides the last part of the address of each client in the log and in the statistics"
+          },
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names that are not logged, as a rule: example.org is this name alone, .example.org all below it. They replace the present ones, and only count with ignored_enabled true"
+          },
+          {
+            "key": "ignored_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether ignored counts"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignored_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "anonymize_client_ip",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rewrites.add",
+      "shortPath": "rewrites.add",
+      "description": "Adds a DNS rewrite, so that a name leads to an address or follows another name, for the whole network.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Name. .home.example stands for all names below home.example"
+          },
+          {
+            "key": "answer",
+            "optional": false,
+            "type": "string",
+            "description": "IP address, or a name to follow. A or AAAA keeps the real addresses of that kind. The name itself makes an exception from a rewrite with"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false saves it switched off"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rewrites.delete",
+      "shortPath": "rewrites.delete",
+      "description": "Deletes a DNS rewrite. rewrites.update with enabled false only switches it off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Name as rewrites.list shows it"
+          },
+          {
+            "key": "answer",
+            "optional": false,
+            "type": "string",
+            "description": "Answer as rewrites.list shows it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.rewrites.list",
+      "shortPath": "rewrites.list",
+      "description": "Lists the DNS rewrites, which are your own answers for names in your network, and whether they are on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the name or the answer"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most rewrites to give, 100 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rewrites",
+            "optional": false,
+            "type": "{ domain?: string | number | null, answer?: string | number | null, enabled?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rewrites.setEnabled",
+      "shortPath": "rewrites.setEnabled",
+      "description": "Switches all DNS rewrites on or off at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "false makes all rewrites stop working and keeps them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rewrites.update",
+      "shortPath": "rewrites.update",
+      "description": "Changes the name or the answer of a DNS rewrite, or switches it on or off. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Name as rewrites.list shows it"
+          },
+          {
+            "key": "answer",
+            "optional": false,
+            "type": "string",
+            "description": "Answer as rewrites.list shows it"
+          },
+          {
+            "key": "new_domain",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "new_answer",
+            "optional": true,
+            "type": "string",
+            "description": "New IP address or name"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false switches it off and keeps it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rules.add",
+      "shortPath": "rules.add",
+      "description": "Adds filter rules of your own, to block or allow domains. They work within a second for the whole network, or for the clients they name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "string[]",
+            "description": "Rules in the syntax of AdGuard. ||example.org^ blocks a name and all below it, @@||example.org^ allows it, |example.org^ is this name alone, /regex/ a regular expression, and a line that starts with ! a comment. $client=192.168.1.20 at the end keeps a rule to one device, $important lets it win over others. A wide rule can block or open everything, so show it to the person first. One that is sure to fit every name is refused, but the check does not find each of them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rules.list",
+      "shortPath": "rules.list",
+      "description": "Lists your own filter rules, in their order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in them"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most rules to give, 100 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.rules.remove",
+      "shortPath": "rules.remove",
+      "description": "Removes filter rules of your own. They stop working within a second.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": false,
+            "type": "string[]",
+            "description": "The rules, letter by letter as rules.list shows them"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.safeBrowsing.getStatus",
+      "shortPath": "safeBrowsing.getStatus",
+      "description": "Reads whether known malware and phishing sites are blocked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.safeBrowsing.setEnabled",
+      "shortPath": "safeBrowsing.setEnabled",
+      "description": "Switches the block of known malware and phishing sites on or off for the whole network.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "false lets known malware and phishing sites through, for the whole network"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.safeSearch.getSettings",
+      "shortPath": "safeSearch.getSettings",
+      "description": "Reads for which search engines safe search is enforced.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bing",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "duckduckgo",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ecosia",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "google",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pixabay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "yandex",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "youtube",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.safeSearch.updateSettings",
+      "shortPath": "safeSearch.updateSettings",
+      "description": "Switches safe search on or off for the whole network, or for single search engines. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether safe search is enforced at all"
+          },
+          {
+            "key": "google",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for Google"
+          },
+          {
+            "key": "bing",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for Bing"
+          },
+          {
+            "key": "duckduckgo",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for DuckDuckGo"
+          },
+          {
+            "key": "ecosia",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for Ecosia"
+          },
+          {
+            "key": "pixabay",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for Pixabay"
+          },
+          {
+            "key": "yandex",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for Yandex"
+          },
+          {
+            "key": "youtube",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it holds for YouTube"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "bing",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "duckduckgo",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ecosia",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "google",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "pixabay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "yandex",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "youtube",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.server.checkForUpdate",
+      "shortPath": "server.checkForUpdate",
+      "description": "Asks AdGuard whether there is a newer version. Where updates are done from outside, as in Docker, it only says so.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updates_from_outside",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.server.getStatus",
+      "shortPath": "server.getStatus",
+      "description": "Reads whether AdGuard Home is running and protecting, how long a pause still lasts, its version, addresses and ports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dns_addresses",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "dns_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "http_port",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "protection_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dhcp_available",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "running",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.services.block",
+      "shortPath": "services.block",
+      "description": "Blocks services for the whole network, next to those that are blocked already.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": false,
+            "type": "string[]",
+            "description": "Services to block. services.list shows the ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ time_zone?: string | number | null, open?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.services.getBlocked",
+      "shortPath": "services.getBlocked",
+      "description": "Reads which services are blocked for the whole network, and the times at which they are open.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ time_zone?: string | number | null, open?: { day?: string | number | null, start?: string | number | null, end?: string | number | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.services.list",
+      "shortPath": "services.list",
+      "description": "Lists the services that can be blocked with one switch, such as TikTok, YouTube or Steam, and whether each is blocked now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this text in the id, name or group"
+          },
+          {
+            "key": "blocked",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only blocked or only open ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "services",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, group?: string | number | null, blocked?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.services.setSchedule",
+      "shortPath": "services.setSchedule",
+      "description": "Sets the times at which blocked services are open, in the place of the present ones. Outside of these times they stay blocked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "{ time_zone: string, open: { day: mon | tue | wed | thu | fri | sat | sun, start: string, end: string }[] } | null",
+            "description": "When blocked services are open: a time zone, and at most one time for each day. null takes all times away, so that they are always blocked"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ time_zone?: string | number | null, open?: { day?: string | number | null, start?: string | number | null, end?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.services.unblock",
+      "shortPath": "services.unblock",
+      "description": "Opens blocked services again for the whole network.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": false,
+            "type": "string[]",
+            "description": "Services to open. services.list shows the ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ time_zone?: string | number | null, open?: { day?: string | number | null, start?: string | number | null, end?: string | number | null }[] | null } | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.stats.deleteAll",
+      "shortPath": "stats.deleteAll",
+      "description": "Deletes all statistics.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "adguardhome.api.stats.get",
+      "shortPath": "stats.get",
+      "description": "Counts queries and blocked queries, and ranks the names, clients and upstream servers with the most. It shows what the network does, so treat it as personal data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recent_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Only the last hours, at most as many as are kept (24 unless it was changed). All of them if left out"
+          },
+          {
+            "key": "top",
+            "optional": true,
+            "type": "number",
+            "description": "How many places of each ranking to give, 10 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_units",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "top_queried_domains",
+            "optional": true,
+            "type": "{ name?: string | number | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "top_clients",
+            "optional": true,
+            "type": "{ name?: string | number | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "top_blocked_domains",
+            "optional": true,
+            "type": "{ name?: string | number | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "top_upstreams_responses",
+            "optional": true,
+            "type": "{ name?: string | number | null, count?: number | string | null }[] | null"
+          },
+          {
+            "key": "dns_queries",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "blocked_filtering",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "replaced_safebrowsing",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "replaced_parental",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "num_dns_queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "num_blocked_filtering",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "num_replaced_safebrowsing",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "num_replaced_safesearch",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "num_replaced_parental",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "avg_processing_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "top_upstreams_avg_time",
+            "optional": true,
+            "type": "{ name?: string | number | null, seconds?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.stats.getSettings",
+      "shortPath": "stats.getSettings",
+      "description": "Reads whether statistics are kept, for how long, and which names are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignored_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "adguardhome.api.stats.updateSettings",
+      "shortPath": "stats.updateSettings",
+      "description": "Changes whether statistics are kept, for how long, and which names are left out. Fields left out stay. A SHORTER TIME DELETES older statistics.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "false stops counting. The present numbers are then no longer shown"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number",
+            "description": "Hours to keep them, such as 24, 720 or 2160. Numbers older than that are DELETED"
+          },
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names that are not counted, as a rule: example.org is this name alone, .example.org all below it. They replace the present ones, and only count with ignored_enabled true"
+          },
+          {
+            "key": "ignored_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether ignored counts"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ignored",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "ignored_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "interval_hours",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,492 @@
+{
+  "id": "expensify",
+  "displayName": "Expensify",
+  "description": "Export Expensify reports and manage policies, reimbursements and expense records.",
+  "npmPackageName": "@corsair-dev/expensify",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 15,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Partner credentials (JSON)",
+        "example": "{\"partnerUserID\":\"aa_ada\",\"partnerUserSecret\":\"0a1b2c3d\"}"
+      }
+    },
+    "check": {
+      "op": "policies.list"
+    }
+  },
+  "api": [
+    {
+      "path": "expensify.api.cards.listDomain",
+      "shortPath": "cards.listDomain",
+      "description": "List the cards assigned to a domain. The credential holder must be authorized to access that domain.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ domain: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.employees.update",
+      "shortPath": "employees.update",
+      "description": "Apply an employee feed directly from the request. Use dry-run to preview updates and pass isPartialData for a subset of employees.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ employeeEmail: string, employeeID: string, managerEmail: string, approvesTo?: string, policyID: string, role?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest, additionalPolicyIDs?: string[], additionalPolicyIDsRole?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest, crossPolicyApproversRole?: user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest, isTerminated?: boolean, firstName?: string, lastName?: string, customField1?: string, customField2?: string, workerStatus?: string, domainGroupID?: string, approvalLimit?: number, overLimitApprover?: string, limitApprover?: string, shouldRemoveFromUnassignedPolicies?: boolean, defaultTags?: string[] }[]"
+          },
+          {
+            "key": "dry-run",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "isPartialData",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "setEmployeePrimaryPolicy",
+            "optional": true,
+            "type": "none | new_employees | all_employees"
+          },
+          {
+            "key": "shouldFixApprovalChains",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "shouldSkipNotificationEmail",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fixFirstLevelManagersOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "defaultAdditionalPolicyIDRole",
+            "optional": true,
+            "type": "user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest"
+          },
+          {
+            "key": "defaultCrossPolicyApproverRole",
+            "optional": true,
+            "type": "user | auditor | admin | cardAdmin | paymentsAdmin | peopleAdmin | approveOnly | guest"
+          },
+          {
+            "key": "onFinish",
+            "optional": true,
+            "type": "{ actionName: email | markAsExported, recipients?: string, label?: string, message?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.expenses.create",
+      "shortPath": "expenses.create",
+      "description": "Create expenses for the account or an approved employee. Amounts are minor currency units.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ employeeEmail?: string, transactionList: { merchant: string, currency: string, amount: number, comment?: string, category?: string, tag?: string, billable?: boolean, reimbursable?: boolean, tax?: {}, reportID?: string, created: string, externalID?: string, policyID?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.exports.createReconciliation",
+      "shortPath": "exports.createReconciliation",
+      "description": "Create a reconciliation report for corporate card transactions in a date range. Requires access to the domain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ startDate: string, endDate: string, domain: string, type: Unreported | All, feed?: string }"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "outputSettings",
+            "optional": true,
+            "type": "{ fileExtension: csv | txt | json | xml }"
+          },
+          {
+            "key": "onFinish",
+            "optional": true,
+            "type": "{ actionName: email | markAsExported, recipients?: string, label?: string, message?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.exports.createReport",
+      "shortPath": "exports.createReport",
+      "description": "Generate a report file using a FreeMarker template. Optionally mark reports as exported or email recipients after generation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ filters: { reportIDList?: string, startDate?: string, endDate?: string, markedAsExported?: string, policyIDList?: string, approvedAfter?: string }, reportState?: string, limit?: string }"
+          },
+          {
+            "key": "template",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "outputSettings",
+            "optional": false,
+            "type": "{ fileExtension: csv | txt | json | xml | xlsx | pdf | xls, fileBasename?: string }"
+          },
+          {
+            "key": "onFinish",
+            "optional": true,
+            "type": "{ actionName: email | markAsExported, recipients?: string, label?: string, message?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null, filename?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.exports.download",
+      "shortPath": "exports.download",
+      "description": "Retrieve the exact contents of a report export by the file name returned by Expensify.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileSystem",
+            "optional": true,
+            "type": "reconciliation | integrationServer"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "expensify.api.policies.create",
+      "shortPath": "policies.create",
+      "description": "Create a new expense policy with an optional plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ policyName: string, plan?: team | corporate }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.policies.get",
+      "shortPath": "policies.get",
+      "description": "Retrieve specified settings for the provided policy IDs. Choose categories, report fields, tags, taxes or employees.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ policyIDList: string[], fields: (categories | reportFields | tags | tax | employees)[], userEmail?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.policies.list",
+      "shortPath": "policies.list",
+      "description": "List the policies the current credentials can read, optionally filtering by administrator role or account email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": true,
+            "type": "{ adminOnly?: boolean, userEmail?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { responseCode?: number | null, responseMessage?: string | null, policyList?: { id?: string | null, name?: string | null, owner?: string | null, outputCurrency?: string | null, role?: string | null, type?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "expensify.api.policies.update",
+      "shortPath": "policies.update",
+      "description": "Merge or replace categories, tags and report fields on one or more policies. Supply either policyID or policyIDList.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": true,
+            "type": "{ policyID?: string, policyIDList?: string[] }"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ action?: merge | replace, data: {}[] }"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ action?: merge | replace, data: {}[], source?: inline }"
+          },
+          {
+            "key": "reportFields",
+            "optional": true,
+            "type": "{ action?: merge | replace, data: {}[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.policies.updateTagApprovers",
+      "shortPath": "policies.updateTagApprovers",
+      "description": "Update approvers for named policy tags. Send an empty approver value to clear its assignment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ policyID: string }"
+          },
+          {
+            "key": "tagApprovers",
+            "optional": false,
+            "type": "{ name: string, approver: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.reports.create",
+      "shortPath": "reports.create",
+      "description": "Create a report with itemized expenses on behalf of an authorized employee. Domain and policy permissions apply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ employeeEmail: string, policyID: string, report: { title: string, fields?: {} }, expenses: { merchant: string, currency: string, amount: number, comment?: string, category?: string, tag?: string, billable?: boolean, reimbursable?: boolean, tax?: {}, reportID?: string, date: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.reports.markReimbursed",
+      "shortPath": "reports.markReimbursed",
+      "description": "Mark the selected approved reports as reimbursed. This operation records a reimbursement status and can partially succeed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ paymentSource?: string, filters: { reportIDList: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null, reportIDs?: string[] | null, skippedReports?: { reportID?: string | null, reason?: string | null }[] | null, failedReports?: { reportID?: string | null, reason?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "expensify.api.rules.create",
+      "shortPath": "rules.create",
+      "description": "Create a rule for an employee on an expense policy, including its default tag or billable setting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ policyID: string, employeeEmail: string, actions: { tag?: string, defaultBillable?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    },
+    {
+      "path": "expensify.api.rules.update",
+      "shortPath": "rules.update",
+      "description": "Update a rule for an employee on an expense policy, including its default tag or billable setting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inputSettings",
+            "optional": false,
+            "type": "{ policyID: string, employeeEmail: string, actions: { tag?: string, defaultBillable?: boolean }, ruleID: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: any } | { responseCode?: number | null, responseMessage?: string | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

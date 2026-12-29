@@ -1,0 +1,1246 @@
+---
+title: "Kandji API reference"
+sidebarTitle: "API"
+description: "API reference for the Kandji plugin in Corsair: every `kandji.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Blueprints
+
+### get
+
+`blueprints.get`
+
+Read blueprint name and identifier
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.blueprints.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`blueprints.list`
+
+List blueprints
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.blueprints.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Devices
+
+### apps
+
+`devices.apps`
+
+List installed applications
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.apps({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `apps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  display_name?: string | null,
+  package_name?: string | null,
+  version_name?: string | null,
+  name?: string | null,
+  version?: string | null,
+  bundle_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### details
+
+`devices.details`
+
+Read general device details
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.details({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `general` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="general full type">
+
+```text
+{
+  device_id: string,
+  device_name?: string | null,
+  model?: string | null,
+  platform?: string | null,
+  os_version?: string | null,
+  blueprint_id?: string | null,
+  last_check_in?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### erase
+
+`devices.erase`
+
+Permanently erase a device with an optional six-digit PIN
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kandji.api.devices.erase({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+| `PIN` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+### get
+
+`devices.get`
+
+Read device inventory
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.get({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `device_name` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `os_version` | `string \| null` | No | — |
+| `blueprint_id` | `string \| null` | No | — |
+| `last_check_in` | `string \| null` | No | — |
+
+
+
+---
+
+### library
+
+`devices.library`
+
+List library item status
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.library({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `library_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="library_items full type">
+
+```text
+{
+  name?: string | null,
+  status: string,
+  reported_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`devices.list`
+
+List managed devices
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `platform` | `string` | No | — |
+| `device_name` | `string` | No | — |
+| `serial_number` | `string` | No | — |
+| `blueprint_id` | `string` | No | — |
+| `asset_tag` | `string` | No | — |
+| `tag_name` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  device_id: string,
+  device_name?: string | null,
+  model?: string | null,
+  platform?: string | null,
+  os_version?: string | null,
+  blueprint_id?: string | null,
+  last_check_in?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### lock
+
+`devices.lock`
+
+Lock a device and discard the unlock PIN
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kandji.api.devices.lock({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+### lostMode
+
+`devices.lostMode`
+
+Check Lost Mode status
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.lostMode({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `lost_mode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lost_mode full type">
+
+```text
+{
+  lost_mode_status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### parameters
+
+`devices.parameters`
+
+List device parameter status
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.parameters({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `parameters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name?: string | null,
+  status: string,
+  reported_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restart
+
+`devices.restart`
+
+Request a device restart
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kandji.api.devices.restart({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+### shutdown
+
+`devices.shutdown`
+
+Request a device shutdown
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kandji.api.devices.shutdown({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `200` | Yes | — |
+
+
+
+---
+
+### status
+
+`devices.status`
+
+Review device compliance
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.devices.status({ deviceId: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device_id` | `string` | Yes | — |
+| `library_items` | `object[]` | Yes | — |
+| `parameters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="library_items full type">
+
+```text
+{
+  name?: string | null,
+  status: string,
+  reported_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  name?: string | null,
+  status: string,
+  reported_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Findings
+
+### detections
+
+`findings.detections`
+
+List vulnerability detections for managed devices
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.findings.detections({ size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `size` | `number` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  device_id: string,
+  cve_id: string,
+  cvss_score?: number | null,
+  cvss_severity?: string | null,
+  latest_detection_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### devices
+
+`findings.devices`
+
+Review affected devices
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.findings.devices({ cve: 'CVE-2024-12345', size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort_by` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `cve` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  device_id: string,
+  name?: string | null,
+  model?: string | null,
+  os_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`findings.get`
+
+Read a recorded vulnerability by CVE
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.findings.get({ cve: 'CVE-2024-12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cve` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cve_id` | `string` | Yes | — |
+| `severity` | `string \| null` | No | — |
+| `cvss_score` | `number \| null` | No | — |
+| `kev_score` | `number \| null` | No | — |
+| `epss_score` | `number \| null` | No | — |
+| `first_detection_date` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`findings.list`
+
+List recorded vulnerabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.findings.list({ size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort_by` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  cve_id: string,
+  severity?: string | null,
+  cvss_score?: number | null,
+  kev_score?: number | null,
+  epss_score?: number | null,
+  first_detection_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### software
+
+`findings.software`
+
+Review affected software
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.findings.software({ cve: 'CVE-2024-12345', size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `sort_by` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `cve` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    name: string,
+    bundle_id?: string | null,
+    num_devices?: number | null,
+    num_versions?: number | null
+  } | {
+    cve_id: string,
+    severity?: string | null,
+    cvss_score?: number | null,
+    kev_score?: number | null,
+    epss_score?: number | null,
+    first_detection_date?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Prism
+
+### applications
+
+`prism.applications`
+
+Review fleet apps
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.prism.applications({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device_id: string,
+  device__name?: string | null,
+  last_collected_at?: string | null,
+  name?: string | null,
+  bundle_id?: string | null,
+  short_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fileVault
+
+`prism.fileVault`
+
+Review fleet filevault
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.prism.fileVault({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device_id: string,
+  device__name?: string | null,
+  last_collected_at?: string | null,
+  status?: boolean | null,
+  key_escrowed?: boolean | null,
+  regeneration_needed?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### firewall
+
+`prism.firewall`
+
+Review fleet application firewall
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.prism.firewall({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device_id: string,
+  device__name?: string | null,
+  last_collected_at?: string | null,
+  status?: boolean | null,
+  block_all_incoming?: boolean | null,
+  stealth_mode?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### gatekeeper
+
+`prism.gatekeeper`
+
+Review fleet gatekeeper and xprotect
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.prism.gatekeeper({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device_id: string,
+  device__name?: string | null,
+  last_collected_at?: string | null,
+  gatekeeper_status?: boolean | null,
+  trusted_developers?: boolean | null,
+  xprotect_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### hardware
+
+`prism.hardware`
+
+Review fleet device information
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.prism.hardware({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  device_id: string,
+  device__name?: string | null,
+  last_collected_at?: string | null,
+  model?: string | null,
+  apple_silicon?: boolean | null,
+  device_capacity?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+List device tags
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Threats
+
+### behavioral
+
+`threats.behavioral`
+
+List behavioral detections
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.threats.behavioral({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string | number,
+  classification?: string | null,
+  threat_status?: string | null,
+  detection_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`threats.list`
+
+List threat details
+
+**Risk:** `read`
+
+```ts
+await corsair.kandji.api.threats.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  device_id: string,
+  threat_name: string,
+  status?: string | null,
+  classification?: string | null,
+  detection_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

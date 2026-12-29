@@ -1,0 +1,1444 @@
+---
+title: "OpenProject webhooks"
+sidebarTitle: "Webhooks"
+description: "OpenProject incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The OpenProject plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/openproject/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `attachment`
+  - `created` (`attachment.created`)
+- `project`
+  - `created` (`project.created`)
+  - `updated` (`project.updated`)
+- `timeEntry`
+  - `created` (`timeEntry.created`)
+- `workPackage`
+  - `created` (`workPackage.created`)
+  - `updated` (`workPackage.updated`)
+- `workPackageComment`
+  - `comment` (`workPackageComment.comment`)
+  - `internalComment` (`workPackageComment.internalComment`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Attachment
+
+### Created
+
+`attachment.created`
+
+Signed OpenProject attachment:created notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `attachment:created` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        attachment: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Project
+
+### Created
+
+`project.created`
+
+Signed OpenProject project:created notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `project:created` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        project: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`project.updated`
+
+Signed OpenProject project:updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `project:updated` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        project: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Time Entry
+
+### Created
+
+`timeEntry.created`
+
+Signed OpenProject time entry:created notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `time_entry:created` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        timeEntry: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Work Package
+
+### Created
+
+`workPackage.created`
+
+Signed OpenProject work package:created notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `work_package:created` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        workPackage: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`workPackage.updated`
+
+Signed OpenProject work package:updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `work_package:updated` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        workPackage: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Work Package Comment
+
+### Comment
+
+`workPackageComment.comment`
+
+Signed OpenProject work package comment:comment notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `work_package_comment:comment` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        workPackageComment: {
+            comment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Internal Comment
+
+`workPackageComment.internalComment`
+
+Signed OpenProject work package comment:internal comment notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `work_package_comment:internal_comment` | Yes | — |
+| `work_package` | `object \| null` | No | — |
+| `activity` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `attachment` | `object \| null` | No | — |
+| `time_entry` | `object \| null` | No | — |
+| `actor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="work_package full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activity full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachment full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_entry full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id: number | string | null,
+  _links?: {
+    workPackage?: {
+      href?: string | null
+    } | null,
+    container?: {
+      href?: string | null
+    } | null
+  } | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: work_package:created | work_package:updated | work_package_comment:comment | work_package_comment:internal_comment | time_entry:created | project:created | project:updated | attachment:created,
+  id: number | string | null,
+  lockVersion: number | string | null,
+  updatedAt?: string | null,
+  actorId: number | string | null,
+  workPackageId: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+openproject({
+    webhookHooks: {
+        workPackageComment: {
+            internalComment: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

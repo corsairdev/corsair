@@ -1,0 +1,306 @@
+---
+title: "Invoice Ninja API: Charts"
+sidebarTitle: "Charts"
+description: "Invoice Ninja API reference for Charts: 10 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAnalytics
+
+`charts.getAnalytics`
+
+Gives trends for a period, such as cash flow, aging and top clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getAnalytics({ date_range: 'this_month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | Yes | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getAnalyticsTotals
+
+`charts.getAnalyticsTotals`
+
+Gives key figures for a period, such as profit and days until payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getAnalyticsTotals({ date_range: 'this_month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | Yes | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getEntityTotals
+
+`charts.getEntityTotals`
+
+Gives the amount and number of all records of a kind, by currency id.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getEntityTotals({ entity: 'clients' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `clients \| invoices \| quotes \| credits \| payments \| recurring_invoices \| purchase_orders \| expenses \| recurring_expenses` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  amount: number | string,
+  count: number | string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFigure
+
+`charts.getFigure`
+
+Works out one figure, such as the sum of open invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getFigure({
+	date_range: 'this_month',
+	field: 'active_invoices',
+	calculation: 'sum',
+	period: 'current',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | Yes | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `field` | `active_invoices \| outstanding_invoices \| completed_payments \| refunded_payments \| active_quotes \| unapproved_quotes \| logged_tasks \| invoiced_tasks \| paid_tasks \| task_estimated_duration \| task_remaining_estimated_duration \| unestimated_tasks \| tasks_over_estimate \| overdue_tasks \| tasks_due \| logged_expenses \| pending_expenses \| invoiced_expenses \| invoice_paid_expenses` | Yes | — |
+| `calculation` | `sum \| avg \| count` | Yes | The durations take sum or avg. overdue_tasks, tasks_due, unestimated_tasks and tasks_over_estimate take count |
+| `period` | `current \| previous \| total` | Yes | — |
+| `format` | `time \| money` | No | Hours or money, for logged_tasks, invoiced_tasks, paid_tasks. The durations need time |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getForecast
+
+`charts.getForecast`
+
+Forecasts the cash flow from open and recurring invoices and expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getForecast({ date_range: 'this_month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | Yes | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `bucket_type` | `daily \| weekly \| monthly` | No | monthly without it |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getPaymentHabits
+
+`charts.getPaymentHabits`
+
+Shows how fast each client pays.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getPaymentHabits({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getProject
+
+`charts.getProject`
+
+Gives the hours, budget and billing of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getProject({ project: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Id |
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | No | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `include_drafts` | `boolean` | No | Count drafts too |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getProjectBurnup
+
+`charts.getProjectBurnup`
+
+Gives the hours of a project over time against its budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getProjectBurnup({ project: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string \| number` | Yes | Id |
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | No | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `bucket_type` | `daily \| weekly \| monthly` | No | daily without it |
+| `include_drafts` | `boolean` | No | Count drafts too |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getSummary
+
+`charts.getSummary`
+
+Gives invoices, payments, open amounts and expenses per day for a period, by currency id.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getSummary({ date_range: 'this_month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | Yes | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `include_drafts` | `boolean` | No | Count drafts too |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getTotals
+
+`charts.getTotals`
+
+Adds up revenue, invoices, open invoices and expenses for a period, by currency id. 999 is all currencies in that of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.charts.getTotals({ date_range: 'this_month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_range` | `last7_days \| last30_days \| last365_days \| this_month \| last_month \| this_quarter \| last_quarter \| this_year \| last_year \| all_time \| custom` | Yes | custom needs start_date and end_date |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `include_drafts` | `boolean` | No | Count drafts too |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

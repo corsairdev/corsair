@@ -1,0 +1,279 @@
+[
+  {
+    "id": "account.get",
+    "args": {},
+    "method": "GET",
+    "path": "/v1/account",
+    "body": null,
+    "response": {
+      "credits": 123,
+      "email": "private@example.com"
+    },
+    "expected": {
+      "credits": 123
+    },
+    "risk": "read"
+  },
+  {
+    "id": "account.transactions",
+    "args": {
+      "limit": 10,
+      "offset": 10
+    },
+    "method": "GET",
+    "path": "/v1/account/transactions?offset=10&limit=10",
+    "body": null,
+    "response": {
+      "transactions": [
+        {
+          "transaction_ref": "order",
+          "transaction_type": "PURCHASE",
+          "credits": -5,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "limit": 10,
+      "offset": 10,
+      "total": 11
+    },
+    "expected": {
+      "transactions": [
+        {
+          "transaction_ref": "order",
+          "transaction_type": "PURCHASE",
+          "credits": -5,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "limit": 10,
+      "offset": 10,
+      "total": 11
+    },
+    "risk": "read"
+  },
+  {
+    "id": "templates.list",
+    "args": {},
+    "method": "GET",
+    "path": "/v1/templates",
+    "body": null,
+    "response": {
+      "templates": [
+        {
+          "id": "HMQywVpZxqAM",
+          "name": "Invoice"
+        }
+      ]
+    },
+    "expected": {
+      "templates": [
+        {
+          "id": "HMQywVpZxqAM",
+          "name": "Invoice"
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "templates.fields",
+    "args": {
+      "template_id": "HMQywVpZxqAM"
+    },
+    "method": "GET",
+    "path": "/v1/templates/HMQywVpZxqAM/fields",
+    "body": null,
+    "response": [
+      {
+        "key": "order",
+        "label": "Order",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "expected": [
+      {
+        "key": "order",
+        "label": "Order",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "risk": "read"
+  },
+  {
+    "id": "templates.versions",
+    "args": {
+      "template_id": "HMQywVpZxqAM"
+    },
+    "method": "GET",
+    "path": "/v1/templates/HMQywVpZxqAM/versions",
+    "body": null,
+    "response": {
+      "versions": [
+        {
+          "id": "v1",
+          "tag": null,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "versions": [
+        {
+          "id": "v1",
+          "tag": null,
+          "created_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    "risk": "read"
+  },
+  {
+    "id": "jobs.list",
+    "args": {
+      "limit": 5,
+      "status": "pending"
+    },
+    "method": "GET",
+    "path": "/v1/pdf/jobs?limit=5&status=pending",
+    "body": null,
+    "response": {
+      "jobs": [],
+      "total": 0
+    },
+    "expected": {
+      "jobs": [],
+      "total": 0
+    },
+    "risk": "read"
+  },
+  {
+    "id": "pdf.create",
+    "args": {
+      "template_id": "HMQywVpZxqAM",
+      "data": {
+        "order": "INV-17",
+        "note": ""
+      }
+    },
+    "method": "POST",
+    "path": "/v1/pdf/create",
+    "body": {
+      "template_id": "HMQywVpZxqAM",
+      "data": {
+        "order": "INV-17",
+        "note": ""
+      },
+      "export_type": "binary"
+    },
+    "response": "pdf",
+    "expected": {
+      "contentType": "application/pdf",
+      "base64": "JVBERi0xLjc="
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "images.create",
+    "args": {
+      "template_id": "HMQywVpZxqAM",
+      "format": "png",
+      "width": 500
+    },
+    "method": "POST",
+    "path": "/v1/image/create",
+    "body": {
+      "template_id": "HMQywVpZxqAM",
+      "format": "png",
+      "width": 500,
+      "export_type": "binary"
+    },
+    "response": "image",
+    "expected": {
+      "contentType": "image/png",
+      "base64": "iVBORw0KGgo="
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "pdf.merge",
+    "args": {
+      "pdfs": [
+        {
+          "pdf_url": "https://example.com/report.pdf"
+        },
+        {
+          "pdf_url": "https://example.com/end.pdf"
+        }
+      ]
+    },
+    "method": "POST",
+    "path": "/v1/pdf-tools/merge",
+    "body": {
+      "pdfs": [
+        {
+          "pdf_url": "https://example.com/report.pdf"
+        },
+        {
+          "pdf_url": "https://example.com/end.pdf"
+        }
+      ],
+      "export_type": "binary"
+    },
+    "response": "pdf",
+    "expected": {
+      "contentType": "application/pdf",
+      "base64": "JVBERi0xLjc="
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "pdf.extractPages",
+    "args": {
+      "source": {
+        "pdf_url": "https://example.com/report.pdf"
+      },
+      "pages": "1-3, 5"
+    },
+    "method": "POST",
+    "path": "/v1/pdf-tools/extract-pages",
+    "body": {
+      "pdf_url": "https://example.com/report.pdf",
+      "pages": "1-3, 5",
+      "export_type": "binary"
+    },
+    "response": "pdf",
+    "expected": {
+      "contentType": "application/pdf",
+      "base64": "JVBERi0xLjc="
+    },
+    "risk": "destructive"
+  },
+  {
+    "id": "pdf.rotate",
+    "args": {
+      "source": {
+        "pdf_url": "https://example.com/report.pdf"
+      },
+      "angles": {
+        "1": 90
+      }
+    },
+    "method": "POST",
+    "path": "/v1/pdf-tools/rotate",
+    "body": {
+      "pdf_url": "https://example.com/report.pdf",
+      "page_rotations": {
+        "1": 90
+      },
+      "export_type": "binary"
+    },
+    "response": "pdf",
+    "expected": {
+      "contentType": "application/pdf",
+      "base64": "JVBERi0xLjc="
+    },
+    "risk": "destructive"
+  }
+]

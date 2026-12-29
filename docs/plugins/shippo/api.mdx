@@ -1,0 +1,180 @@
+---
+title: "Shippo API reference"
+sidebarTitle: "API"
+description: "API reference for the Shippo plugin in Corsair: every `shippo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Shippo has 57 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Addresses
+
+Reference: [Addresses](/plugins/shippo/api/addresses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`addresses.create`](/plugins/shippo/api/addresses#create) | `write` | Create a reusable address. |
+| [`addresses.get`](/plugins/shippo/api/addresses#get) | `read` | Read one saved address by `object_id` |
+| [`addresses.list`](/plugins/shippo/api/addresses#list) | `read` | List the account’s saved addresses, most recent first |
+| [`addresses.validate`](/plugins/shippo/api/addresses#validate) | `read` | Re-run validation on a saved address and read `validation_results`: whether it is valid, and what was corrected or could not be matched |
+
+## Batches
+
+Reference: [Batches](/plugins/shippo/api/batches)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`batches.addShipments`](/plugins/shippo/api/batches#addshipments) | `write` | Add shipments to a batch that is still validating or valid |
+| [`batches.create`](/plugins/shippo/api/batches#create) | `write` | Create a batch of shipments to buy labels for together. |
+| [`batches.get`](/plugins/shippo/api/batches#get) | `read` | Read a batch: its status, per-shipment results and the merged label URLs once purchased |
+| [`batches.purchase`](/plugins/shippo/api/batches#purchase) | `write` | Buy every label in a batch: spends money per shipment and answers 202, so the labels arrive through `batches.get` |
+| [`batches.removeShipments`](/plugins/shippo/api/batches#removeshipments) | `write` | Remove shipments from a batch before it is purchased |
+
+## Carrier Accounts
+
+Reference: [Carrier Accounts](/plugins/shippo/api/carrier-accounts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`carrierAccounts.create`](/plugins/shippo/api/carrier-accounts#create) | `write` | Connect the caller’s own carrier account, with that carrier’s credential set |
+| [`carrierAccounts.get`](/plugins/shippo/api/carrier-accounts#get) | `read` | Read one carrier account |
+| [`carrierAccounts.list`](/plugins/shippo/api/carrier-accounts#list) | `read` | List the carrier accounts on the account. |
+| [`carrierAccounts.register`](/plugins/shippo/api/carrier-accounts#register) | `write` | Enrol a Shippo-supplied carrier account rather than the caller’s own |
+| [`carrierAccounts.registrationStatus`](/plugins/shippo/api/carrier-accounts#registrationstatus) | `read` | Check whether a carrier has approved the account for live rates |
+| [`carrierAccounts.update`](/plugins/shippo/api/carrier-accounts#update) | `write` | Change a carrier account’s credentials or switch it on or off |
+
+## Customs Declarations
+
+Reference: [Customs Declarations](/plugins/shippo/api/customs-declarations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customsDeclarations.create`](/plugins/shippo/api/customs-declarations#create) | `write` | Create a customs declaration for an international shipment, certifying its contents and naming what to do if it cannot be delivered |
+| [`customsDeclarations.get`](/plugins/shippo/api/customs-declarations#get) | `read` | Read one customs declaration |
+| [`customsDeclarations.list`](/plugins/shippo/api/customs-declarations#list) | `read` | List customs declarations |
+
+## Customs Items
+
+Reference: [Customs Items](/plugins/shippo/api/customs-items)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customsItems.create`](/plugins/shippo/api/customs-items#create) | `write` | Create a customs item: what it is, how many, its weight and declared value |
+| [`customsItems.get`](/plugins/shippo/api/customs-items#get) | `read` | Read one customs item |
+| [`customsItems.list`](/plugins/shippo/api/customs-items#list) | `read` | List customs items used in international declarations |
+
+## Manifests
+
+Reference: [Manifests](/plugins/shippo/api/manifests)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`manifests.create`](/plugins/shippo/api/manifests#create) | `write` | Close out a carrier’s day with a manifest covering transactions not yet manifested |
+| [`manifests.get`](/plugins/shippo/api/manifests#get) | `read` | Read one manifest and its document URLs |
+| [`manifests.list`](/plugins/shippo/api/manifests#list) | `read` | List manifests, the end-of-day paperwork a carrier requires |
+
+## Orders
+
+Reference: [Orders](/plugins/shippo/api/orders)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`orders.create`](/plugins/shippo/api/orders#create) | `write` | Create an order so Shippo can group the labels bought to fulfil it |
+| [`orders.get`](/plugins/shippo/api/orders#get) | `read` | Read one order with its line items and buyer address |
+| [`orders.list`](/plugins/shippo/api/orders#list) | `read` | List orders, filterable by status, shop app or when they were placed |
+
+## Parcels
+
+Reference: [Parcels](/plugins/shippo/api/parcels)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`parcels.create`](/plugins/shippo/api/parcels#create) | `write` | Create a reusable parcel with its dimensions and weight, both as decimal strings |
+| [`parcels.get`](/plugins/shippo/api/parcels#get) | `read` | Read one saved parcel by `object_id` |
+| [`parcels.list`](/plugins/shippo/api/parcels#list) | `read` | List the account’s saved parcels |
+
+## Parcel Templates
+
+Reference: [Parcel Templates](/plugins/shippo/api/parcel-templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`parcelTemplates.create`](/plugins/shippo/api/parcel-templates#create) | `write` | Save a reusable parcel template, optionally based on a carrier template token |
+| [`parcelTemplates.delete`](/plugins/shippo/api/parcel-templates#delete) | `destructive` · irreversible | Delete one of the account’s parcel templates. |
+| [`parcelTemplates.get`](/plugins/shippo/api/parcel-templates#get) | `read` | Read one of the account’s parcel templates |
+| [`parcelTemplates.getCarrier`](/plugins/shippo/api/parcel-templates#getcarrier) | `read` | Read one carrier parcel template by its token |
+| [`parcelTemplates.list`](/plugins/shippo/api/parcel-templates#list) | `read` | List the account’s own parcel templates |
+| [`parcelTemplates.listCarrier`](/plugins/shippo/api/parcel-templates#listcarrier) | `read` | List the carrier’s predefined parcel templates, whose tokens can be reused instead of dimensions |
+| [`parcelTemplates.update`](/plugins/shippo/api/parcel-templates#update) | `write` | Change one of the account’s parcel templates |
+
+## Pickups
+
+Reference: [Pickups](/plugins/shippo/api/pickups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`pickups.create`](/plugins/shippo/api/pickups#create) | `write` | Ask a carrier to collect parcels, naming the transactions it covers and a pickup window |
+
+## Rates
+
+Reference: [Rates](/plugins/shippo/api/rates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rates.get`](/plugins/shippo/api/rates#get) | `read` | Read one rate by `object_id`. |
+
+## Refunds
+
+Reference: [Refunds](/plugins/shippo/api/refunds)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`refunds.create`](/plugins/shippo/api/refunds#create) | `write` | Ask the carrier to void a bought label and refund it. |
+| [`refunds.get`](/plugins/shippo/api/refunds#get) | `read` | Read one refund request |
+| [`refunds.list`](/plugins/shippo/api/refunds#list) | `read` | List refund requests and their outcomes |
+
+## Shipments
+
+Reference: [Shipments](/plugins/shippo/api/shipments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`shipments.create`](/plugins/shippo/api/shipments#create) | `write` | Create a shipment from an origin, destination and one or more parcels; Shippo starts computing carrier rates. |
+| [`shipments.get`](/plugins/shippo/api/shipments#get) | `read` | Read one shipment, including any rates already computed |
+| [`shipments.list`](/plugins/shippo/api/shipments#list) | `read` | List shipments, optionally limited to a creation-date window |
+| [`shipments.rates`](/plugins/shippo/api/shipments#rates) | `read` | List the rates computed for a shipment. |
+| [`shipments.ratesInCurrency`](/plugins/shippo/api/shipments#ratesincurrency) | `read` | List a shipment’s rates expressed in a chosen currency |
+
+## Tracks
+
+Reference: [Tracks](/plugins/shippo/api/tracks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tracks.get`](/plugins/shippo/api/tracks#get) | `read` | Read a tracking status and history for a carrier and tracking number |
+| [`tracks.register`](/plugins/shippo/api/tracks#register) | `write` | Register a tracking number Shippo has not seen, usually from a label bought elsewhere. |
+
+## Transactions
+
+Reference: [Transactions](/plugins/shippo/api/transactions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`transactions.create`](/plugins/shippo/api/transactions#create) | `write` | Buy a label from a rate: spends money on the account’s carrier and cannot be undone except by a refund |
+| [`transactions.get`](/plugins/shippo/api/transactions#get) | `read` | Read one bought label. |
+| [`transactions.list`](/plugins/shippo/api/transactions#list) | `read` | List bought labels, filterable by rate, object status or tracking status |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/shippo/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/shippo/api/webhooks#create) | `write` | Subscribe one URL to tracking, transaction or batch events, or to all of them |
+| [`webhooks.delete`](/plugins/shippo/api/webhooks#delete) | `destructive` · irreversible | Delete a webhook subscription. |
+| [`webhooks.get`](/plugins/shippo/api/webhooks#get) | `read` | Read one webhook subscription |
+| [`webhooks.list`](/plugins/shippo/api/webhooks#list) | `read` | List the webhook subscriptions on the account |
+| [`webhooks.update`](/plugins/shippo/api/webhooks#update) | `write` | Change a subscription’s URL or event, or switch it on or off |

@@ -1,0 +1,294 @@
+---
+title: "Social Fetch API: Google"
+sidebarTitle: "Google"
+description: "Social Fetch API reference for Google: 3 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAdLibraryAd
+
+`google.getAdLibraryAd`
+
+Get a single Google Ad Transparency creative by public Ad Transparency URL. Cost: 3 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.google.getAdLibraryAd({ url: 'https://adstransparency.google.com/advertiser/AR01614014350098432001/creative/CR07443539616616939521' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public Google Ad Transparency URL for the creative. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  ad?: {
+    advertiserId?: string | null,
+    creativeId?: string | null,
+    url?: string | null,
+    format?: string | null,
+    firstShown?: string | null,
+    lastShown?: string | null,
+    overallImpressions?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    creativeRegions?: {
+      regionCode?: string | null,
+      regionName?: string | null
+    }[] | null,
+    regionStats?: {
+      regionCode?: string | null,
+      regionName?: string | null,
+      firstShown?: string | null,
+      lastShown?: string | null,
+      impressions?: {
+        min?: number | null,
+        max?: number | null
+      } | null,
+      platformImpressions?: {
+        platform?: string | null,
+        impressions?: {
+          min?: number | null,
+          max?: number | null
+        } | null
+      }[] | null
+    }[] | null,
+    targeting?: {
+      age?: {
+        included?: string[] | null,
+        excluded?: string[] | null
+      } | null,
+      gender?: {
+        included?: string[] | null,
+        excluded?: string[] | null
+      } | null,
+      location?: {
+        included?: {
+          criterionId?: string | null,
+          name?: string | null,
+          fullName?: string | null,
+          countryCodes?: string[] | null
+        }[] | null,
+        excluded?: {
+          criterionId?: string | null,
+          name?: string | null,
+          fullName?: string | null,
+          countryCodes?: string[] | null
+        }[] | null
+      } | null
+    } | null,
+    variations?: {
+      destinationUrl?: string | null,
+      headline?: string | null,
+      description?: string | null,
+      allText?: string | null,
+      imageUrl?: string | null,
+      images?: string[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyAds
+
+`google.listCompanyAds`
+
+List ads a company or advertiser is running in Google Ad Transparency. Cost: 25 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.google.listCompanyAds({ domain: 'lululemon.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | Company domain when you do not have an advertiser id. |
+| `advertiserId` | `string \| number` | No | Google Ad Transparency advertiser id when you have it instead of a domain. |
+| `topic` | `all \| political` | No | Optional topic filter. When `political`, `region` is required. |
+| `region` | `string` | No | Optional region filter as a two-letter country code. |
+| `startDate` | `string` | No | Optional start date filter in YYYY-MM-DD format. |
+| `endDate` | `string` | No | Optional end date filter in YYYY-MM-DD format. |
+| `platform` | `google_maps \| google_play \| google_search \| google_shopping \| youtube` | No | Optional Google surface filter. |
+| `format` | `text \| image \| video` | No | Optional creative format filter. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  ads?: {
+    advertiserId?: string | null,
+    creativeId?: string | null,
+    format?: string | null,
+    adUrl?: string | null,
+    advertiserName?: string | null,
+    domain?: string | null,
+    imageUrl?: string | null,
+    firstShown?: string | null,
+    lastShown?: string | null,
+    overallImpressions?: {
+      min?: number | null,
+      max?: number | null
+    } | null,
+    creativeRegions?: {
+      regionCode?: string | null,
+      regionName?: string | null
+    }[] | null,
+    variations?: {
+      destinationUrl?: string | null,
+      headline?: string | null,
+      description?: string | null,
+      allText?: string | null,
+      imageUrl?: string | null,
+      images?: string[] | null,
+      visibleUrl?: string | null,
+      youtubeUrl?: string | null
+    }[] | null
+  }[] | null,
+  adsEstimate?: number | null,
+  page?: {
+    nextCursor?: string | null,
+    hasMore?: boolean | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchAdLibraryAdvertisers
+
+`google.searchAdLibraryAdvertisers`
+
+Search Google Ad Transparency advertisers by name. Cost: 3 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.google.searchAdLibraryAdvertisers({ query: 'lululemon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query text for Google Ad Transparency advertisers. |
+| `region` | `string` | No | Two-letter country code to search in. Default: `US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  query?: string | null,
+  advertisers?: {
+    name?: string | null,
+    advertiserId?: string | null,
+    region?: string | null,
+    adsEstimate?: number | null
+  }[] | null,
+  websites?: {
+    domain?: string | null
+  }[] | null,
+  totalAdvertisers?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

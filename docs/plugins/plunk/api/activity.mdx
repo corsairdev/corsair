@@ -1,0 +1,179 @@
+---
+title: "Plunk API: Activity"
+sidebarTitle: "Activity"
+description: "Plunk API reference for Activity: 4 `plunk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Plunk API reference](/plugins/plunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countRecent
+
+`activity.countRecent`
+
+Count what happened in the last minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.activity.countRecent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `minutes` | `number` | No | 5 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `minutes` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getStats
+
+`activity.getStats`
+
+Count emails, opens, clicks, events and workflow starts. The answer can be five minutes old.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.activity.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | From this time. |
+| `endDate` | `string` | No | Up to this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalEvents` | `number \| string \| null` | No | — |
+| `totalEmailsSent` | `number \| string \| null` | No | — |
+| `totalEmailsOpened` | `number \| string \| null` | No | — |
+| `totalEmailsClicked` | `number \| string \| null` | No | — |
+| `totalWorkflowsStarted` | `number \| string \| null` | No | — |
+| `openRate` | `number \| string \| null` | No | — |
+| `clickRate` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`activity.list`
+
+List what happened lately: emails sent, opened, clicked or bounced, events and workflow runs. The last 30 days without startDate, contactId or cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.activity.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 50 without it. |
+| `cursor` | `string` | No | cursor of the last reply, for the next page. |
+| `types` | `(event.triggered \| email.sent \| email.delivered \| email.received \| email.opened \| email.clicked \| email.bounced \| email.complaint \| contact.subscribed \| contact.unsubscribed \| campaign.scheduled \| workflow.started \| workflow.completed \| workflow.email.scheduled \| transactional.scheduled)[]` | No | Only these kinds. |
+| `contactId` | `string \| number` | No | Only this contact. |
+| `startDate` | `string` | No | From this time. |
+| `endDate` | `string` | No | Up to this time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  timestamp?: string | number | null,
+  contactEmail?: string | number | null,
+  contactId?: string | number | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpcoming
+
+`activity.listUpcoming`
+
+List the emails and campaigns that will go out in the next days.
+
+**Risk:** `read`
+
+```ts
+await corsair.plunk.api.activity.listUpcoming({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 50 without it. |
+| `daysAhead` | `number` | No | 30 without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  timestamp?: string | number | null,
+  contactEmail?: string | number | null,
+  contactId?: string | number | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,821 @@
+---
+title: "FieldPulse API: Maintenance Agreements"
+sidebarTitle: "Maintenance Agreements"
+description: "FieldPulse API reference for Maintenance Agreements: 11 `fieldpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [FieldPulse API reference](/plugins/fieldpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectInvoice
+
+`maintenanceAgreements.connectInvoice`
+
+Links an existing invoice to a billing date of a maintenance agreement.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.connectInvoice({
+	body: { billing_occurrence_id: 1201, invoice_id: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_occurrence_id: string | number,
+  invoice_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## connectJob
+
+`maintenanceAgreements.connectJob`
+
+Links an existing job to a service date of a maintenance agreement.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.connectJob({
+	body: { service_occurrence_id: 1201, job_id: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  service_occurrence_id: string | number,
+  job_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## create
+
+`maintenanceAgreements.create`
+
+Creates a maintenance agreement. Its routines can create jobs and invoices on a schedule from then on. It adds no automatic messages to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.create({
+	body: { title: 'Spring tune-up', status_id: 4, customer_id: 456 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  title: string,
+  status_id: string | number,
+  status_workflow_id?: string | number | null,
+  customer_contact_id?: string | number | null,
+  parent_invoice_id?: string | number | null,
+  timezone?: string | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  job_location?: string | null,
+  agreement_notes?: string | null,
+  job_notes?: string | null,
+  is_template?: boolean | null,
+  asset_ids?: (string | number)[] | null,
+  settings?: any[] | null,
+  tags?: number[] | null,
+  assignments?: {
+    team_id: string | number
+  }[] | null,
+  location_id?: string | number | null,
+  parent_job_id?: string | number | null,
+  services_routines?: {
+    id?: string | number | null,
+    title: string,
+    rrule?: string | null,
+    type: scheduled | on-demand,
+    asset_ids?: (string | number)[] | null,
+    schedule_generation_method?: {
+      creation_method?: manual | automatic | null,
+      automatic_creation_method?: automatic | find-availability | fixed,
+      generation_window_in_month?: 1 | 2 | 3 | 6 | 12 | 13 | 18 | 24,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null,
+      fixed_method_rrule?: string | null,
+      scheduled_details?: any[] | null
+    },
+    on_demand_generation_method?: {
+      generation_window_in_month?: number,
+      amount_of_services?: number,
+      unused_services_policy?: expire | rollover,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null
+    },
+    initial_occurrence_job_id?: string | number | null
+  }[],
+  services_routine_overlaps?: {
+    id?: string | number | null,
+    first_routine_index: number,
+    second_routine_index: number,
+    generation_method: {
+      creation_method?: manual | automatic | null,
+      automatic_creation_method: automatic | find-availability | fixed,
+      generation_window_in_month: 1 | 2 | 3 | 6 | 12 | 13 | 18 | 24,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null,
+      fixed_method_rrule?: string | null,
+      scheduled_details?: any[] | null
+    }
+  }[],
+  billing_routines?: {
+    id?: string | number | null,
+    title: string,
+    creation_method: manual | recurring-billing,
+    rrule?: string | null,
+    recurring_billing_id?: string | number | null,
+    price_per_bill: number,
+    generation_window_in_month: number,
+    initial_occurrence_estimate_id?: string | number | null,
+    initial_occurrence_invoice_id?: string | number | null
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value?: string | null
+  }[] | null,
+  template_id?: string | number | null,
+  engage_call_to_records?: {
+    engage_call_id: string | number,
+    is_primary_call?: boolean | null,
+    lead_source_id?: string | number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  customer_contact_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_invoice_id?: string | number | boolean | any[] | Record<string, any> | null,
+  timezone?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  job_location?: string | number | boolean | any[] | Record<string, any> | null,
+  agreement_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  job_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`maintenanceAgreements.delete`
+
+Deletes a maintenance agreement. recurring_delete_mode says whether its jobs go too, and by default they stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.delete({ id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_delete_mode` | `string` | No | optional string acceptable_values: - only_maintenance_agreement, - only_jobs, - all description: query parameter. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## deleteServiceRoutine
+
+`maintenanceAgreements.deleteServiceRoutine`
+
+Deletes a service routine of a maintenance agreement. recurring_delete_mode says whether its jobs go too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.deleteServiceRoutine({ id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_delete_mode` | `string` | No | acceptable_values: only_maintenance_agreement_routine,all |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## disconnectInvoice
+
+`maintenanceAgreements.disconnectInvoice`
+
+Unlinks an invoice from a billing date of a maintenance agreement. The invoice stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.disconnectInvoice({
+	body: { billing_occurrence_id: 1201, invoice_id: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  billing_occurrence_id: string | number,
+  invoice_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## disconnectJob
+
+`maintenanceAgreements.disconnectJob`
+
+Unlinks a job from a service date of a maintenance agreement. The job stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.disconnectJob({
+	body: { service_occurrence_id: 1201, job_id: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  service_occurrence_id: string | number,
+  job_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `any` | Yes | — |
+
+
+
+---
+
+## get
+
+`maintenanceAgreements.get`
+
+Returns a maintenance agreement by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.get({ id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withCustomfieldsAndRelatedData` | `boolean` | No | honored only when it is filled and equal to true. |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  customer_contact_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_invoice_id?: string | number | boolean | any[] | Record<string, any> | null,
+  timezone?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  job_location?: string | number | boolean | any[] | Record<string, any> | null,
+  agreement_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  job_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`maintenanceAgreements.list`
+
+Lists maintenance agreements.
+
+**Risk:** `read`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.list({ view: 'list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Starts at 1. |
+| `limit` | `number` | No | Defaults to 20 items per page, maximum 100 items allowed. Starts at 1. |
+| `search` | `string` | No | Optional text search. |
+| `calculate_count` | `boolean` | No | Optional. Read with boolean(), which accepts true, false, 1, 0, and the strings true, false, on, off, yes, no, 1, and 0. |
+| `view` | `list \| search` | Yes | Required. Chooses the column set and the response resource. search and list are the only values. |
+| `next_service_date_from` | `string` | No | Optional unix timestamp. |
+| `next_service_date_to` | `string` | No | Optional unix timestamp, the end of the service-occurrence window. |
+| `next_billing_date_from` | `string` | No | Optional unix timestamp. |
+| `next_billing_date_to` | `string` | No | Optional unix timestamp, the end of the billing-occurrence window. |
+| `withInvoiceTotal` | `boolean` | No | when true, appends the parent invoice total. |
+| `withServiceRoutineCount` | `boolean` | No | when true, appends the service routine count. |
+| `is_active_status` | `boolean` | No | optional. true keeps draft, active, and any statuses. false keeps canceled and completed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+| `response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id: number | string,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  customer_contact_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_invoice_id?: string | number | boolean | any[] | Record<string, any> | null,
+  timezone?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  job_location?: string | number | boolean | any[] | Record<string, any> | null,
+  agreement_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  job_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceMessages
+
+`maintenanceAgreements.replaceMessages`
+
+Replaces the automatic emails and texts of a maintenance agreement, such as reminders before a visit. Messages you leave out are deleted. FieldPulse asks for customer_id and the current routines too, so read the agreement first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.replaceMessages({
+	id: '1201',
+	body: {
+		title: 'Spring tune-up',
+		status_id: 1201,
+		communication: [{
+			send_type: 'email',
+			target_routine_mode: 'all',
+			notify_before_date_in_days: 3,
+			body: 'Tile arrives Tuesday',
+			send_to_users: false,
+			send_to_customer: false,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  title: string,
+  status_id: string | number,
+  status_workflow_id?: string | number | null,
+  is_template?: boolean | null,
+  services_routines?: {
+    id?: string | number | null,
+    title: string,
+    rrule?: string | null,
+    type: scheduled | on-demand,
+    asset_ids?: (string | number)[] | null,
+    schedule_generation_method?: {
+      creation_method?: manual | automatic | null,
+      automatic_creation_method?: automatic | find-availability | fixed,
+      generation_window_in_month?: 1 | 2 | 3 | 6 | 12 | 13 | 18 | 24,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null,
+      fixed_method_rrule?: string | null,
+      scheduled_details?: any[] | null
+    },
+    on_demand_generation_method?: {
+      generation_window_in_month?: number,
+      amount_of_services?: number,
+      unused_services_policy?: expire | rollover,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null
+    }
+  }[],
+  communication: {
+    id?: string | number | null,
+    send_type: email | sms,
+    target_routine_mode: all | multiple | single,
+    type?: reminder | renewal | null,
+    routine_indexes?: any[] | null,
+    notify_before_date_in_days: number,
+    scheduled_statuses?: any[] | null,
+    user_to_send?: number[] | null,
+    email_subject?: string | null,
+    body: string,
+    send_to_users: boolean,
+    send_to_customer: boolean
+  }[],
+  billing_routines?: {
+    id?: string | number | null,
+    title: string,
+    creation_method: manual | recurring-billing,
+    rrule?: string | null,
+    recurring_billing_id?: string | number | null,
+    price_per_bill: number,
+    generation_window_in_month: number,
+    initial_occurrence_estimate_id?: string | number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  customer_contact_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_invoice_id?: string | number | boolean | any[] | Record<string, any> | null,
+  timezone?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  job_location?: string | number | boolean | any[] | Record<string, any> | null,
+  agreement_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  job_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`maintenanceAgreements.update`
+
+Updates a maintenance agreement. services_routines is the full list, so a routine you leave out goes, and changed routines create jobs and invoices on the new schedule. Read the agreement first. This call takes no automatic messages. maintenanceAgreements.replaceMessages does.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fieldpulse.api.maintenanceAgreements.update({
+	id: '1201',
+	body: { title: 'Spring tune-up', status_id: 4, customer_id: 456 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id?: string | number | null,
+  title: string,
+  status_id: string | number,
+  status_workflow_id?: string | number | null,
+  customer_contact_id?: string | number | null,
+  parent_invoice_id?: string | number | null,
+  timezone?: string | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  job_location?: string | null,
+  agreement_notes?: string | null,
+  job_notes?: string | null,
+  is_template?: boolean | null,
+  recurring_update_mode?: only_future | all | only_past | null,
+  asset_ids?: (string | number)[] | null,
+  settings?: any[] | null,
+  tags?: number[] | null,
+  assignments?: {
+    team_id: string | number
+  }[] | null,
+  location_id?: string | number | null,
+  parent_job_id?: string | number | null,
+  services_routines?: {
+    id?: string | number | null,
+    title: string,
+    rrule?: string | null,
+    type: scheduled | on-demand,
+    asset_ids?: (string | number)[] | null,
+    schedule_generation_method?: {
+      creation_method?: manual | automatic | null,
+      automatic_creation_method?: automatic | find-availability | fixed,
+      generation_window_in_month?: 1 | 2 | 3 | 6 | 12 | 13 | 18 | 24,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null,
+      fixed_method_rrule?: string | null,
+      scheduled_details?: any[] | null
+    },
+    on_demand_generation_method?: {
+      generation_window_in_month?: number,
+      amount_of_services?: number,
+      unused_services_policy?: expire | rollover,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null
+    }
+  }[],
+  services_routine_overlaps?: {
+    id?: string | number | null,
+    first_routine_index: number,
+    second_routine_index: number,
+    generation_method: {
+      creation_method?: manual | automatic | null,
+      automatic_creation_method: automatic | find-availability | fixed,
+      generation_window_in_month: 1 | 2 | 3 | 6 | 12 | 13 | 18 | 24,
+      set_job_template?: boolean | null,
+      job_template_id?: string | number | null,
+      fixed_method_rrule?: string | null,
+      scheduled_details?: any[] | null
+    }
+  }[],
+  billing_routines?: {
+    id?: string | number | null,
+    title: string,
+    creation_method: manual | recurring-billing,
+    rrule?: string | null,
+    recurring_billing_id?: string | number | null,
+    price_per_bill: number,
+    generation_window_in_month: number,
+    initial_occurrence_estimate_id?: string | number | null
+  }[],
+  customfields?: {
+    id?: string | number | null,
+    field_instance_id?: string | number | null,
+    value?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: string | number | boolean | any[] | Record<string, any> | null,
+  title?: string | number | boolean | any[] | Record<string, any> | null,
+  status_id?: string | number | boolean | any[] | Record<string, any> | null,
+  status_workflow_id?: string | number | boolean | any[] | Record<string, any> | null,
+  customer_contact_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_invoice_id?: string | number | boolean | any[] | Record<string, any> | null,
+  timezone?: string | number | boolean | any[] | Record<string, any> | null,
+  start_time?: string | number | boolean | any[] | Record<string, any> | null,
+  end_time?: string | number | boolean | any[] | Record<string, any> | null,
+  job_location?: string | number | boolean | any[] | Record<string, any> | null,
+  agreement_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  job_notes?: string | number | boolean | any[] | Record<string, any> | null,
+  is_template?: string | number | boolean | any[] | Record<string, any> | null,
+  location_id?: string | number | boolean | any[] | Record<string, any> | null,
+  parent_job_id?: string | number | boolean | any[] | Record<string, any> | null,
+  template_id?: string | number | boolean | any[] | Record<string, any> | null,
+  updated_at?: string | number | boolean | any[] | Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

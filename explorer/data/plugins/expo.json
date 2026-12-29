@@ -1,0 +1,723 @@
+{
+  "id": "expo",
+  "displayName": "Expo",
+  "description": "Dispatch Expo workflows, manage simulator sessions, inspect EAS builds, send push notifications and receive signed Build and Submit events.",
+  "npmPackageName": "@corsair-dev/expo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Access token (Expo account settings, Access Tokens)",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.current",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "expo.api.account.current",
+      "shortPath": "account.current",
+      "description": "Read the current actor and the account names to use with projects.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ meActor: { id: string, __typename: string, accounts?: { id: string, name: string }[] } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.builds.cancel",
+      "shortPath": "builds.cancel",
+      "description": "Cancel a running build.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buildId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ build: { cancelBuild: { id: string } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.builds.get",
+      "shortPath": "builds.get",
+      "description": "Read the state of a build. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buildId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ builds: { byId: { error?: { errorCode?: string | null, message?: string | null, docsUrl?: string | null } | null, buildProfile?: string | null, appVersion?: string | null, gitCommitHash?: string | null, id: string, status: string, platform: string, createdAt?: string | null, completedAt?: string | null } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.builds.list",
+      "shortPath": "builds.list",
+      "description": "List builds by project with a zero-based offset. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app: { byId: { id: string, builds: { error?: { errorCode?: string | null, message?: string | null, docsUrl?: string | null } | null, buildProfile?: string | null, appVersion?: string | null, gitCommitHash?: string | null, id: string, status: string, platform: string, createdAt?: string | null, completedAt?: string | null }[] } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List recent update channels for a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app: { byId: { id: string, updateChannels: { id: string, name: string, isPaused?: boolean, isProtected?: boolean }[] } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read a project by EAS project ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app: { byId: { id: string, slug: string } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Find project IDs using the account name, offset and limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ account: { byName: { id: string, name: string, apps: { id: string, slug: string }[] } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.push.receipts",
+      "shortPath": "push.receipts",
+      "description": "Check receipt status for up to 1,000 ticket IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ids: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, { status: error, details?: { error?: string | null } | null } | { status: ok }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.push.send",
+      "shortPath": "push.send",
+      "description": "Send up to 100 push notifications, counting each recipient. Check each ticket for delivery errors.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ to: string | string[], title?: string, body?: string, subtitle?: string, categoryId?: string, expiration?: number, collapseId?: string, _contentAvailable?: boolean, mutableContent?: boolean, interruptionLevel?: active | critical | passive | time-sensitive, richContent?: { image: string }, sound?: string | null, contentAvailable?: boolean, tag?: string, threadId?: string, icon?: string, targetContentId?: string, relevanceScore?: number, filterCriteria?: string, badge?: number, channelId?: string, ttl?: number, priority?: default | normal | high, data?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ status: error, details?: { error?: string | null } | null } | { status: ok, id: string })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.simulators.create",
+      "shortPath": "simulators.create",
+      "description": "Create a metered simulator session. For iOS only, network capture can record sensitive request data. Open the returned url with /preview appended.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appId: string | number, platform: android | ios, name?: string, tags?: string[], type?: agent-device | appium | argent | web-preview-only, packageVersion?: string, deviceIdentifier?: string, maxDurationMinutes?: number, maxIdleTimeMinutes?: number, buildId?: string | number, buildFingerprint?: string, applicationArchiveUrl?: string, expoGo?: boolean, sdkVersion?: string, launchArgs?: string[], openUrl?: string, frameAncestors?: string[], corsOrigins?: string[], networkCapture?: boolean, networkCaptureRecording?: boolean, networkCaptureFields?: (header | query | request-body | response-body)[], android?: { logSources: string[] }, publicPreview?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, appId?: string | null, status?: string | null, platform?: android | ios | null, jobRunId?: string | null, name?: string | null, type?: string | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null, finishedAt?: string | null, artifacts?: { id: string, name?: string | null, filename?: string | null, kind?: string | null, fileSizeBytes?: number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.simulators.get",
+      "shortPath": "simulators.get",
+      "description": "Inspect a session without remote connection credentials.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, appId?: string | null, status?: string | null, platform?: android | ios | null, jobRunId?: string | null, name?: string | null, type?: string | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null, finishedAt?: string | null, artifacts?: { id: string, name?: string | null, filename?: string | null, kind?: string | null, fileSizeBytes?: number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.simulators.list",
+      "shortPath": "simulators.list",
+      "description": "List sessions for one project. Pass data.nextCursor as cursor on the next request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "(android | ios)[]"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ sessions: { id: string, appId?: string | null, status?: string | null, platform?: android | ios | null, jobRunId?: string | null, name?: string | null, type?: string | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null, finishedAt?: string | null, artifacts?: { id: string, name?: string | null, filename?: string | null, kind?: string | null, fileSizeBytes?: number | null }[] | null }[], nextCursor?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.simulators.stop",
+      "shortPath": "simulators.stop",
+      "description": "Stop a simulator session.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, appId?: string | null, status?: string | null, platform?: android | ios | null, jobRunId?: string | null, name?: string | null, type?: string | null, tags?: string[] | null, createdAt?: string | null, updatedAt?: string | null, finishedAt?: string | null, artifacts?: { id: string, name?: string | null, filename?: string | null, kind?: string | null, fileSizeBytes?: number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.submissions.list",
+      "shortPath": "submissions.list",
+      "description": "List recent submissions for a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app: { byId: { id: string, submissions: { id: string, status: string, platform: string }[] } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.workflows.cancel",
+      "shortPath": "workflows.cancel",
+      "description": "Cancel a running workflow run.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflowRunId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ workflowRun: { cancelWorkflowRun: { id: string } } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.workflows.dispatch",
+      "shortPath": "workflows.dispatch",
+      "description": "Dispatch a workflow at a Git ref.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ appId: string | number, gitRef: string, fileName: string, inputs?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data: { id: string, url?: string | null } } | { status: accepted }"
+      }
+    },
+    {
+      "path": "expo.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Check the status and jobs of one workflow run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, url?: string | null, status?: string | null, gitCommitHash?: string | null, requestedGitRef?: string | null, createdAt?: string | null, updatedAt?: string | null, jobs?: { id: string, status?: string | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "expo.api.workflows.listRuns",
+      "shortPath": "workflows.listRuns",
+      "description": "List workflow runs. If pageInfo.hasNextPage is true, pass pageInfo.endCursor as after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ app: { byId: { id: string, runs: { pageInfo: { hasNextPage: boolean, endCursor?: string | null }, edges: { node: { id: string, status: string } }[] } } } }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "expo.webhooks.build.completed",
+      "shortPath": "build.completed",
+      "description": "Signed Expo build.completed event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentBuildId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentSubmissionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "turtleBuildId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "android | ios"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "errored | finished | canceled"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ buildProfile: string, appVersion: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ errorCode?: string, message?: string } | null"
+          },
+          {
+            "key": "submissionInfo",
+            "optional": false,
+            "type": "{ error: { errorCode?: string, message?: string } | null }"
+          },
+          {
+            "key": "buildDetailsPageUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "submissionDetailsPageUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ kind: build | submit, appId: string, parentBuildId: string, parentSubmissionId: string, turtleBuildId: string, buildProfile?: string | null, appVersion?: string | null, error?: { errorCode?: string, message?: string } | null, id: string, platform: android | ios, status: errored | finished | canceled }",
+      "usageExample": "expo({\n    webhookHooks: {\n        build: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "expo.webhooks.submission.completed",
+      "shortPath": "submission.completed",
+      "description": "Signed Expo submission.completed event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentBuildId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parentSubmissionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "turtleBuildId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "android | ios"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "errored | finished | canceled"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ buildProfile: string, appVersion: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "{ errorCode?: string, message?: string } | null"
+          },
+          {
+            "key": "submissionInfo",
+            "optional": false,
+            "type": "{ error: { errorCode?: string, message?: string } | null }"
+          },
+          {
+            "key": "buildDetailsPageUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "submissionDetailsPageUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ kind: build | submit, appId: string, parentBuildId: string, parentSubmissionId: string, turtleBuildId: string, buildProfile?: string | null, appVersion?: string | null, error?: { errorCode?: string, message?: string } | null, id: string, platform: android | ios, status: errored | finished | canceled }",
+      "usageExample": "expo({\n    webhookHooks: {\n        submission: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,571 @@
+{
+  "source": "https://www.builder.io/c/docs/api-intro",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "assets.deleteByUrl",
+      "method": "DELETE",
+      "path": "/api/v1/assets/by-url",
+      "tag": "Other",
+      "summary": "Delete an asset by URL",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "assets.upload",
+      "method": "POST",
+      "path": "/api/v1/upload",
+      "tag": "Other",
+      "summary": "Upload an asset",
+      "request": "binary",
+      "response": "json",
+      "bodyField": "file",
+      "bodyMediaType": "application/octet-stream",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "altText": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "folder": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "x-corsair-in": "rawBody",
+            "description": "The file to upload."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "entries.create",
+      "method": "POST",
+      "path": "/api/v1/write/{model}",
+      "tag": "Other",
+      "summary": "Create content",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "triggerWebhooks": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string",
+            "enum": ["draft", "published", "archived"]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "value": {}
+              },
+              "required": ["property", "operator", "value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["model"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "entries.delete",
+      "method": "DELETE",
+      "path": "/api/v1/write/{model}/{entryId}",
+      "tag": "Other",
+      "summary": "Delete content",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "entryId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "triggerWebhooks": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["model", "entryId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "entries.list",
+      "method": "GET",
+      "path": "/api/v3/content/{model}",
+      "tag": "Other",
+      "summary": "List content entries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "query": {
+            "type": "object",
+            "additionalProperties": {},
+            "x-corsair-in": "query"
+          },
+          "userAttributes": {
+            "type": "object",
+            "additionalProperties": {},
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "enum": [-1, 1]
+            },
+            "x-corsair-in": "query"
+          },
+          "enrich": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "includeMediaTypes": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "omitHiddenLayers": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "noTargeting": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "includeRefs": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "excludeExpired": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "excludeScheduled": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "includeUnpublished": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "cachebust": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "noTraverse": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "cacheSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "staleCacheSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "omit": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "locale": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["model"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "published": {
+                  "type": "string"
+                },
+                "modelId": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "object",
+                  "additionalProperties": {}
+                },
+                "query": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "entries.replace",
+      "method": "PUT",
+      "path": "/api/v1/write/{model}/{entryId}",
+      "tag": "Other",
+      "summary": "Replace content",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "entryId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "triggerWebhooks": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string",
+            "enum": ["draft", "published", "archived"]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "value": {}
+              },
+              "required": ["property", "operator", "value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["model", "entryId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "entries.update",
+      "method": "PATCH",
+      "path": "/api/v1/write/{model}/{entryId}",
+      "tag": "Other",
+      "summary": "Update content",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "entryId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "x-corsair-in": "path"
+          },
+          "triggerWebhooks": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string",
+            "enum": ["draft", "published", "archived"]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property": {
+                  "type": "string"
+                },
+                "operator": {
+                  "type": "string"
+                },
+                "value": {}
+              },
+              "required": ["property", "operator", "value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["model", "entryId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "published": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "definitions": {}
+}

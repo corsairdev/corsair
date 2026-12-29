@@ -1,0 +1,2270 @@
+---
+title: "LlamaCloud webhooks"
+sidebarTitle: "Webhooks"
+description: "LlamaCloud incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The LlamaCloud plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/llamacloud/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `batch`
+  - `error` (`batch.error`)
+  - `pending` (`batch.pending`)
+  - `running` (`batch.running`)
+  - `success` (`batch.success`)
+- `classify`
+  - `cancelled` (`classify.cancelled`)
+  - `error` (`classify.error`)
+  - `partialSuccess` (`classify.partialSuccess`)
+  - `pending` (`classify.pending`)
+  - `running` (`classify.running`)
+  - `success` (`classify.success`)
+- `extract`
+  - `cancelled` (`extract.cancelled`)
+  - `error` (`extract.error`)
+  - `partialSuccess` (`extract.partialSuccess`)
+  - `pending` (`extract.pending`)
+  - `running` (`extract.running`)
+  - `success` (`extract.success`)
+- `parse`
+  - `cancelled` (`parse.cancelled`)
+  - `error` (`parse.error`)
+  - `partialSuccess` (`parse.partialSuccess`)
+  - `pending` (`parse.pending`)
+  - `running` (`parse.running`)
+  - `success` (`parse.success`)
+- `split`
+  - `cancelled` (`split.cancelled`)
+  - `error` (`split.error`)
+  - `pending` (`split.pending`)
+  - `processing` (`split.processing`)
+  - `success` (`split.success`)
+- `verify`
+  - `cancelled` (`verify.cancelled`)
+  - `error` (`verify.error`)
+  - `pending` (`verify.pending`)
+  - `running` (`verify.running`)
+  - `success` (`verify.success`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Batch
+
+### Error
+
+`batch.error`
+
+LlamaCloud batch.error event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `batch.error` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: batch.error,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        batch: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`batch.pending`
+
+LlamaCloud batch.pending event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `batch.pending` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: batch.pending,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        batch: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Running
+
+`batch.running`
+
+LlamaCloud batch.running event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `batch.running` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: batch.running,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        batch: {
+            running: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Success
+
+`batch.success`
+
+LlamaCloud batch.success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `batch.success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: batch.success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        batch: {
+            success: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Classify
+
+### Cancelled
+
+`classify.cancelled`
+
+LlamaCloud classify.cancelled event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `classify.cancelled` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: classify.cancelled,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        classify: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`classify.error`
+
+LlamaCloud classify.error event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `classify.error` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: classify.error,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        classify: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Partial Success
+
+`classify.partialSuccess`
+
+LlamaCloud classify.partial_success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `classify.partial_success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: classify.partial_success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        classify: {
+            partialSuccess: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`classify.pending`
+
+LlamaCloud classify.pending event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `classify.pending` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: classify.pending,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        classify: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Running
+
+`classify.running`
+
+LlamaCloud classify.running event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `classify.running` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: classify.running,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        classify: {
+            running: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Success
+
+`classify.success`
+
+LlamaCloud classify.success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `classify.success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: classify.success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        classify: {
+            success: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Extract
+
+### Cancelled
+
+`extract.cancelled`
+
+LlamaCloud extract.cancelled event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `extract.cancelled` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: extract.cancelled,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        extract: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`extract.error`
+
+LlamaCloud extract.error event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `extract.error` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: extract.error,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        extract: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Partial Success
+
+`extract.partialSuccess`
+
+LlamaCloud extract.partial_success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `extract.partial_success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: extract.partial_success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        extract: {
+            partialSuccess: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`extract.pending`
+
+LlamaCloud extract.pending event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `extract.pending` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: extract.pending,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        extract: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Running
+
+`extract.running`
+
+LlamaCloud extract.running event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `extract.running` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: extract.running,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        extract: {
+            running: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Success
+
+`extract.success`
+
+LlamaCloud extract.success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `extract.success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: extract.success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        extract: {
+            success: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Parse
+
+### Cancelled
+
+`parse.cancelled`
+
+LlamaCloud parse.cancelled event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `parse.cancelled` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: parse.cancelled,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        parse: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`parse.error`
+
+LlamaCloud parse.error event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `parse.error` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: parse.error,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        parse: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Partial Success
+
+`parse.partialSuccess`
+
+LlamaCloud parse.partial_success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `parse.partial_success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: parse.partial_success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        parse: {
+            partialSuccess: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`parse.pending`
+
+LlamaCloud parse.pending event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `parse.pending` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: parse.pending,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        parse: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Running
+
+`parse.running`
+
+LlamaCloud parse.running event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `parse.running` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: parse.running,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        parse: {
+            running: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Success
+
+`parse.success`
+
+LlamaCloud parse.success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `parse.success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: parse.success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        parse: {
+            success: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Split
+
+### Cancelled
+
+`split.cancelled`
+
+LlamaCloud split.cancelled event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `split.cancelled` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: split.cancelled,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        split: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`split.error`
+
+LlamaCloud split.error event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `split.error` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: split.error,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        split: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`split.pending`
+
+LlamaCloud split.pending event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `split.pending` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: split.pending,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        split: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Processing
+
+`split.processing`
+
+LlamaCloud split.processing event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `split.processing` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: split.processing,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        split: {
+            processing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Success
+
+`split.success`
+
+LlamaCloud split.success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `split.success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: split.success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        split: {
+            success: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Verify
+
+### Cancelled
+
+`verify.cancelled`
+
+LlamaCloud verify.cancelled event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `verify.cancelled` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: verify.cancelled,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        verify: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Error
+
+`verify.error`
+
+LlamaCloud verify.error event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `verify.error` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: verify.error,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        verify: {
+            error: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Pending
+
+`verify.pending`
+
+LlamaCloud verify.pending event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `verify.pending` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: verify.pending,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        verify: {
+            pending: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Running
+
+`verify.running`
+
+LlamaCloud verify.running event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `verify.running` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: verify.running,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        verify: {
+            running: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Success
+
+`verify.success`
+
+LlamaCloud verify.success event identifiers.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `event_type` | `verify.success` | Yes | — |
+| `timestamp` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  job_id?: string,
+  batch_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  event_type: verify.success,
+  timestamp: number,
+  data: {
+    id?: string,
+    job_id?: string,
+    batch_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+llamacloud({
+    webhookHooks: {
+        verify: {
+            success: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

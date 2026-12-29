@@ -1,0 +1,119 @@
+---
+title: "Skio plugin"
+sidebarTitle: "Overview"
+description: "Read Skio orders, subscriptions and products, change subscriptions and export paginated store data."
+---
+
+Use **Skio** through Corsair: one client, typed API calls.
+
+Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use a server-side API key from the Skio dashboard. The exports group calls https://code.skio.com/rest-api/ operations. GraphQL reads use fixed selections and support variables for filtering and pagination. Check the returned ok flag before treating a mutation as complete.
+
+**What you get:**
+
+- 51 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/skio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/skio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/skio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/skio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { skio } from '@corsair-dev/skio';
+
+export const corsair = createCorsair({
+	plugins: [
+		skio(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `skio({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'skio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Export products with pagination and filtering**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.skio.api.exports.products({ first: 1 });
+```
+
+
+**Run updateSubscriptionShippingAddress in Skio**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.skio.api.mutations.updateSubscriptionShippingAddress({
+	input: { subscriptionId: 'sample' },
+});
+```
+
+
+See the full list on the [API](/plugins/skio/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/skio/api">
+    Every `skio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

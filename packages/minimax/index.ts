@@ -77,6 +77,7 @@ const minimaxEndpointsNested = {
 	},
 	speech: {
 		t2a: Speech.t2a,
+		transcribe: Speech.transcribe,
 		createAsyncTask: Speech.createAsyncTask,
 		queryAsyncTask: Speech.queryAsyncTask,
 	},
@@ -93,6 +94,9 @@ const minimaxEndpointsNested = {
 	},
 	image: {
 		generate: Image.generate,
+		generateH3: Image.generateH3,
+		edit: Image.edit,
+		contextIr: Image.contextIr,
 	},
 	video: {
 		generate: Video.generate,
@@ -108,6 +112,8 @@ const minimaxEndpointsNested = {
 	},
 	files: {
 		list: Files.list,
+		upload: Files.upload,
+		download: Files.download,
 		retrieve: Files.retrieve,
 		delete: Files.delete,
 	},
@@ -135,6 +141,10 @@ export const minimaxEndpointSchemas = {
 	'speech.t2a': {
 		input: MinimaxEndpointInputSchemas.speechT2a,
 		output: MinimaxEndpointOutputSchemas.speechT2a,
+	},
+	'speech.transcribe': {
+		input: MinimaxEndpointInputSchemas.speechTranscribe,
+		output: MinimaxEndpointOutputSchemas.speechTranscribe,
 	},
 	'speech.createAsyncTask': {
 		input: MinimaxEndpointInputSchemas.speechCreateAsyncTask,
@@ -175,6 +185,18 @@ export const minimaxEndpointSchemas = {
 	'image.generate': {
 		input: MinimaxEndpointInputSchemas.imageGenerate,
 		output: MinimaxEndpointOutputSchemas.imageGenerate,
+	},
+	'image.generateH3': {
+		input: MinimaxEndpointInputSchemas.imageGenerateH3,
+		output: MinimaxEndpointOutputSchemas.imageGenerateH3,
+	},
+	'image.edit': {
+		input: MinimaxEndpointInputSchemas.imageEdit,
+		output: MinimaxEndpointOutputSchemas.imageEdit,
+	},
+	'image.contextIr': {
+		input: MinimaxEndpointInputSchemas.imageContextIr,
+		output: MinimaxEndpointOutputSchemas.imageContextIr,
 	},
 	'video.generate': {
 		input: MinimaxEndpointInputSchemas.videoGenerate,
@@ -220,6 +242,14 @@ export const minimaxEndpointSchemas = {
 		input: MinimaxEndpointInputSchemas.filesList,
 		output: MinimaxEndpointOutputSchemas.filesList,
 	},
+	'files.upload': {
+		input: MinimaxEndpointInputSchemas.filesUpload,
+		output: MinimaxEndpointOutputSchemas.filesUpload,
+	},
+	'files.download': {
+		input: MinimaxEndpointInputSchemas.filesDownload,
+		output: MinimaxEndpointOutputSchemas.filesDownload,
+	},
 	'files.retrieve': {
 		input: MinimaxEndpointInputSchemas.filesRetrieve,
 		output: MinimaxEndpointOutputSchemas.filesRetrieve,
@@ -250,6 +280,60 @@ export const minimaxEndpointSchemas = {
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+// Speech, video and template tasks run after the call that starts them
+// returns. Status values are the output schemas' (endpoints/types.ts);
+// jobs.test.ts keeps them in step. Hailuo and template tasks are Preparing,
+// Queueing or Processing while running; H3 (v2) tasks are queued or running.
+const VIDEO_JOB = {
+	idPath: 'task_id',
+	status: {
+		op: 'video.query',
+		idArg: 'task_id',
+		statusPath: 'status',
+		done: ['Success'],
+		failed: ['Fail'],
+	},
+} as const;
+
+// H3 generation, Context-IR and regeneration tasks share one v2 read. Its
+// DELETE is not declared as the cancel: it cancels only a queued task,
+// refuses a running one and deletes the record of a finished one, so a late
+// cancel would erase the result.
+const VIDEO_V2_JOB = {
+	idPath: 'task_id',
+	status: {
+		op: 'video.queryV2',
+		idArg: 'task_id',
+		statusPath: 'task.status',
+		done: ['succeeded'],
+		failed: ['failed', 'cancelled'],
+	},
+} as const;
+
+const TEMPLATE_JOB = {
+	idPath: 'task_id',
+	status: {
+		op: 'video.templateQuery',
+		idArg: 'task_id',
+		statusPath: 'status',
+		done: ['Success'],
+		failed: ['Fail'],
+	},
+} as const;
+
+// The docs give the async speech statuses in both cases, so the schema
+// accepts both and each list names both. An expired task ended without audio.
+const SPEECH_JOB = {
+	idPath: 'task_id',
+	status: {
+		op: 'speech.queryAsyncTask',
+		idArg: 'task_id',
+		statusPath: 'status',
+		done: ['success', 'Success'],
+		failed: ['failed', 'Failed', 'expired', 'Expired'],
+	},
+} as const;
+
 const minimaxEndpointMeta = {
 	'chat.completion': {
 		riskLevel: 'read',
@@ -267,9 +351,15 @@ const minimaxEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Synthesize speech from text (synchronous T2A)',
 	},
+	'speech.transcribe': {
+		riskLevel: 'read',
+		description:
+			'Turn a recording into text, with speakers and times or as subtitles',
+	},
 	'speech.createAsyncTask': {
 		riskLevel: 'write',
 		description: 'Create an asynchronous long-text speech synthesis task',
+		job: SPEECH_JOB,
 	},
 	'speech.queryAsyncTask': {
 		riskLevel: 'read',
@@ -309,12 +399,28 @@ const minimaxEndpointMeta = {
 	'image.generate': {
 		riskLevel: 'write',
 		description:
-			'Generate images from a prompt, optionally with a subject reference',
+			'Generate images with the older image-01 models, optionally with a subject reference. Use image.generateH3 for the current model',
+	},
+	'image.generateH3': {
+		riskLevel: 'destructive',
+		description:
+			'Generate up to 10 images from a prompt with MiniMax-H3-Image, up to 4K. Billed per image, and sending it again bills again',
+	},
+	'image.edit': {
+		riskLevel: 'destructive',
+		description:
+			'Edit or combine 1 to 16 images with a prompt and MiniMax-H3-Image. Billed per image, and sending it again bills again',
+	},
+	'image.contextIr': {
+		riskLevel: 'write',
+		description:
+			'Rewrite a prompt the way MiniMax-H3-Image does before it draws, without making an image',
 	},
 	'video.generate': {
 		riskLevel: 'write',
 		description:
 			'Create a Hailuo video generation task (text, image, first/last frame or subject reference)',
+		job: VIDEO_JOB,
 	},
 	'video.query': {
 		riskLevel: 'read',
@@ -323,6 +429,7 @@ const minimaxEndpointMeta = {
 	'video.generateV2': {
 		riskLevel: 'write',
 		description: 'Create an H3 multimodal video generation task',
+		job: VIDEO_V2_JOB,
 	},
 	'video.queryV2': {
 		riskLevel: 'read',
@@ -341,14 +448,17 @@ const minimaxEndpointMeta = {
 	'video.contextIr': {
 		riskLevel: 'write',
 		description: 'Create an H3-Context-IR task that enriches a video prompt',
+		job: VIDEO_V2_JOB,
 	},
 	'video.regenerate': {
 		riskLevel: 'write',
 		description: 'Create a 2K video regeneration task',
+		job: VIDEO_V2_JOB,
 	},
 	'video.templateGenerate': {
 		riskLevel: 'write',
 		description: 'Create a Video Agent task from a template',
+		job: TEMPLATE_JOB,
 	},
 	'video.templateQuery': {
 		riskLevel: 'read',
@@ -357,6 +467,16 @@ const minimaxEndpointMeta = {
 	'files.list': {
 		riskLevel: 'read',
 		description: 'List uploaded files for a purpose',
+	},
+	'files.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload a file for a voice, speech, image or video action and get its file_id',
+	},
+	'files.download': {
+		riskLevel: 'read',
+		description:
+			'Download a file that MiniMax generated, such as speech or video, by its file_id. MiniMax does not return files you uploaded',
 	},
 	'files.retrieve': {
 		riskLevel: 'read',

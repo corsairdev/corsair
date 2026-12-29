@@ -17,6 +17,7 @@ import type {
 	IntegrationAuthType,
 	IntegrationCatalogEntry,
 } from '@/lib/integrations-catalog.types';
+import { nameApprovalMode } from '@/lib/link-modes';
 
 function humanizeToken(value: string): string {
 	return value
@@ -52,7 +53,9 @@ function groupEndpoints(
 		const action: IntegrationCapabilityAction = {
 			id: endpoint.shortPath,
 			label: endpoint.name,
-			description: endpoint.description ?? undefined,
+			description: endpoint.description
+				? nameApprovalMode(endpoint.description)
+				: undefined,
 			riskLevel: parseRiskLevel(endpoint.riskLevel),
 			popular: popularIds.has(endpoint.shortPath),
 		};
@@ -175,6 +178,14 @@ export async function fetchCatalogIntegrationById(
 		displayName: integration.displayName,
 		blurb: integration.description,
 		description: integration.description,
+		// Default first: some rows list a default that's missing from auth_types
+		// (Telegram defaults to bot_token), and some list no auth types at all.
+		authTypes: [
+			...new Set([
+				parseAuthType(integration.defaultAuthType ?? integration.authTypes[0]),
+				...integration.authTypes.map(parseAuthType),
+			]),
+		],
 		popularOperationIds: [],
 		faqs: faqRows,
 		counts,

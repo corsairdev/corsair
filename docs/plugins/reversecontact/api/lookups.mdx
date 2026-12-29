@@ -1,0 +1,141 @@
+---
+title: "Reverse Contact API: Lookups"
+sidebarTitle: "Lookups"
+description: "Reverse Contact API reference for Lookups: 1 `reversecontact.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Reverse Contact API reference](/plugins/reversecontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getResult
+
+`lookups.getResult`
+
+Returns the status and result of an async task created by the live or contact endpoints. When status is succeeded, data.result contains the task result. With wait=N (0 to 20), the request is held up to N seconds while the task is running and answers as soon as the result is ready; it may also answer earlier with the task still in progress. While the task is not finished, the response carries Retry-After: 2; poll again no sooner than that. Credits: 0 (free). Does not increment per-minute rate limit counters. Free, and not counted in the per-minute rate limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.reversecontact.api.lookups.getResult({ webhookId: '0195be44-1a0d-718a-967b-042c9d17ffd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Task identifier returned as webhookId |
+| `wait` | `number` | No | Long-poll: seconds to hold the request while the task is still running (0 to 20). Absent or 0 answers immediately. Out of range or not an integer: 422 VALIDATION_ERROR. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `error` | `null \| null` | No | — |
+| `quotas` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+any & {
+  webhookId?: string | null,
+  status?: string | null,
+  eventType?: string | null,
+  errorCode?: string | null | null,
+  deliveryStatus?: string | null | null,
+  createdAt?: string | null,
+  result?: any | null,
+  creditsConsumed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quotas full type">
+
+```text
+{
+  creditsConsumed?: number | null,
+  workspace?: {
+    id?: string | null,
+    credits?: {
+      total?: number | null,
+      used?: number | null,
+      left?: number | null
+    } | null,
+    hasUnlimitedCredits?: boolean | null,
+    allowDailyOvercost?: boolean | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    bulkShare?: number | null | null
+  } | null,
+  key?: {
+    id?: string | null,
+    dailyLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null | null,
+    minuteRateLimit?: {
+      limit?: number | null,
+      used?: number | null,
+      left?: number | null,
+      nextReset?: string | null
+    } | null,
+    creditLimits?: {
+      daily?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      monthly?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null,
+      total?: {
+        limit?: number | null,
+        used?: number | null,
+        left?: number | null,
+        nextReset?: string | null | null
+      } | null | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  requestId?: string | null,
+  executionTimeMs?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

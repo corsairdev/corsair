@@ -1,2 +1,11 @@
 displayName: Bright Data
 description: Web data platform for proxies, scraping, and collecting public internet datasets.
+connect:
+  check:
+    op: listDatasets
+overviewNote: |
+  Create an API key in the Bright Data control panel (Account settings, API keys) and pass it as `key`. It is sent as a Bearer token. With your own key, `webUnlocker` and `serpSearch` need `zone`: the name of a Web Unlocker or SERP API zone on your account (`listWebUnlockerZones` lists them).
+
+  With `authType: 'managed_pricing'`, `webUnlocker` and `serpSearch` run on Corsair's Bright Data key and are billed in Corsair credits, a flat price per successful request. Do not pass `key` with managed pricing, and leave `zone` out: managed requests always go through Corsair's own Web Unlocker zone (`corsair_unlocker`) or SERP API zone (`corsair_serp`), and a `zone` you pass is ignored. Premium domains are not enabled on those zones, so Bright Data refuses a premium-domain target with a 400 and nothing is charged.
+
+  The other operations are not available with managed pricing and nothing is charged: `listWebUnlockerZones` would list Corsair's zones, the proxy location lookups configure proxies on the account, `crawlApi` and `filterDataset` start collections Bright Data bills per record, `getSnapshotStatus` and `getSnapshotResults` read snapshots stored on the account, and `listDatasets` is a free catalog read with nothing to bill. Use your own key for them.

@@ -1,0 +1,232 @@
+---
+title: "DarkEye API reference"
+sidebarTitle: "API"
+description: "API reference for the DarkEye plugin in Corsair: every `darkeye.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Breachhouse
+
+### search
+
+`breachhouse.search`
+
+Breach House: free-text search across ransomware victims, breaches, leads and stealer logs, answered per source with a total and results
+
+**Risk:** `read`
+
+```ts
+await corsair.darkeye.api.breachhouse.search({ query: 'example.com', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Free text matched against titles, descriptions, websites, countries and names across all four sources; a bare domain works, as vendor due diligence usually wants. |
+| `limit` | `number` | No | Maximum results per source. Breach House defaults to 25 and caps at 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ransomware` | `object \| null` | No | — |
+| `breaches` | `object \| null` | No | — |
+| `leads` | `object \| null` | No | — |
+| `stealers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ransomware full type">
+
+```text
+{
+  total?: number | null,
+  results?: {
+    id?: string | number | null,
+    victim_id?: string | null,
+    post_title?: string | null,
+    group_name?: string | null,
+    country?: string | null,
+    website?: string | null,
+    description?: string | null,
+    discovered?: string | null,
+    post_url?: string | null,
+    post_url_locked?: boolean | null,
+    t2_time?: string | null,
+    hibr_indexed?: boolean | null,
+    is_indexed?: boolean | null,
+    indexed?: string | null,
+    leak_status?: string | null,
+    download_available?: boolean | null,
+    download_locked?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="breaches full type">
+
+```text
+{
+  total?: number | null,
+  results?: {
+    id?: string | number | null,
+    victim_id?: string | null,
+    post_title?: string | null,
+    group_name?: string | null,
+    country?: string | null,
+    website?: string | null,
+    description?: string | null,
+    discovered?: string | null,
+    post_url?: string | null,
+    post_url_locked?: boolean | null,
+    t2_time?: string | null,
+    hibr_indexed?: boolean | null,
+    is_indexed?: boolean | null,
+    indexed?: string | null,
+    leak_status?: string | null,
+    download_available?: boolean | null,
+    download_locked?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="leads full type">
+
+```text
+{
+  total?: number | null,
+  results?: {
+    id?: string | number | null,
+    victim_id?: string | null,
+    post_title?: string | null,
+    group_name?: string | null,
+    country?: string | null,
+    website?: string | null,
+    description?: string | null,
+    discovered?: string | null,
+    post_url?: string | null,
+    post_url_locked?: boolean | null,
+    t2_time?: string | null,
+    hibr_indexed?: boolean | null,
+    is_indexed?: boolean | null,
+    indexed?: string | null,
+    leak_status?: string | null,
+    download_available?: boolean | null,
+    download_locked?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stealers full type">
+
+```text
+{
+  total?: number | null,
+  results?: {
+    id?: string | number | null,
+    victim_id?: string | null,
+    post_title?: string | null,
+    group_name?: string | null,
+    country?: string | null,
+    website?: string | null,
+    description?: string | null,
+    discovered?: string | null,
+    post_url?: string | null,
+    post_url_locked?: boolean | null,
+    t2_time?: string | null,
+    hibr_indexed?: boolean | null,
+    is_indexed?: boolean | null,
+    indexed?: string | null,
+    leak_status?: string | null,
+    download_available?: boolean | null,
+    download_locked?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Haveibeenransom
+
+### domainLookup
+
+`haveibeenransom.domainLookup`
+
+HaveIBeenRansom: list the ransomware leaks and data breaches that cite a domain, one page (20 sources) at a time, optionally limited to one dataset
+
+**Risk:** `read`
+
+```ts
+await corsair.darkeye.api.haveibeenransom.domainLookup({ domain: 'example.com', dataset: 'ransomware' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `page` | `number` | No | 1-based page of results, 20 per page. Defaults to 1; stop when `pagination.has_next` is false. |
+| `dataset` | `ransomware \| breach` | No | Limit the sources to ransomware leaks (`ransomware`) or traditional breaches (`breach`). Omit it to search every dataset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `dataset` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  id_source?: string | number | null,
+  group_name?: string | null,
+  post_title?: string | null,
+  post_url?: string | null,
+  post_url_locked?: boolean | null,
+  website?: string | null,
+  country?: string | null,
+  description?: string | null,
+  discovered?: string | null,
+  indexed?: string | null,
+  Identities Found?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_sources?: number | null,
+  has_next?: boolean | null,
+  has_previous?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

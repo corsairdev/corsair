@@ -1,0 +1,176 @@
+---
+title: "Wix API: Multilingual"
+sidebarTitle: "Multilingual"
+description: "Wix API reference for Multilingual: 2 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteTranslationContent
+
+`multilingual.bulkDeleteTranslationContent`
+
+Tool to bulk delete translation content by IDs. Use when you need to delete multiple translation content items in a single operation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.multilingual.bulkDeleteTranslationContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `contentIds` | `string[]` | Yes | IDs of the translation content items to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdateTranslationContentByKey
+
+`multilingual.bulkUpdateTranslationContentByKey`
+
+Tool to bulk update translation content by composite key (schemaId, entityId, locale). Use when updating translatable fields for multiple content items identified by their schema, entity, and locale combination. Triggers Content Updated event on success.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.multilingual.bulkUpdateTranslationContentByKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `contents` | `object[]` | Yes | Translation content items to update |
+| `forceFieldsTimestampUpdate` | `boolean` | No | If true each field updated in fields map will also update the timestamp fields even if the field value is not changed, otherwise the timestamp fields |
+| `returnEntity` | `boolean` | No | Whether to include the created translation content items in the response |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  content: {
+    schemaId: string,
+    entityId: string,
+    locale: string,
+    fields?: Record<string, {
+      textValue?: string,
+      richContent?: {
+        nodes?: {
+        }[]
+      },
+      image?: {
+      },
+      video?: {
+      },
+      document?: {
+      },
+      published?: boolean,
+      updatedBy?: string
+    }>,
+    parentEntityId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    schemaId?: string | number | null,
+    entityId?: string | number | null,
+    locale?: string | number | null,
+    fields?: Record<string, JsonValue> | null,
+    parentEntityId?: string | number | null,
+    publishStatus?: string | number | null,
+    previewField?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

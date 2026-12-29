@@ -1,700 +1,278 @@
 ---
-title: API
-description: "API reference for Resend: every `resend.api.*` operation with input and output types."
+title: "Resend API reference"
+sidebarTitle: "API"
+description: "API reference for the Resend plugin in Corsair: every `resend.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `resend.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Resend has 141 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Api Keys
+
+Reference: [Api Keys](/plugins/resend/api/api-keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apiKeys.create`](/plugins/resend/api/api-keys#create) | `destructive` | Create an API key: full_access, or sending_access (send only, optionally from one domain_id). |
+| [`apiKeys.delete`](/plugins/resend/api/api-keys#delete) | `destructive` · irreversible | Remove an existing API key |
+| [`apiKeys.list`](/plugins/resend/api/api-keys#list) | `read` | Retrieve a list of API keys |
+| [`apiKeys.update`](/plugins/resend/api/api-keys#update) | `destructive` | Update an existing API key |
+
+## Automations
+
+Reference: [Automations](/plugins/resend/api/automations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`automations.cancelRun`](/plugins/resend/api/automations#cancelrun) | `write` | Stops a running automation run. |
+| [`automations.create`](/plugins/resend/api/automations#create) | `write` | Create an automation |
+| [`automations.delete`](/plugins/resend/api/automations#delete) | `destructive` · irreversible | Delete an automation |
+| [`automations.duplicate`](/plugins/resend/api/automations#duplicate) | `write` | Duplicate an automation |
+| [`automations.get`](/plugins/resend/api/automations#get) | `read` | Retrieve a single automation |
+| [`automations.getRun`](/plugins/resend/api/automations#getrun) | `read` | Retrieve a single automation run |
+| [`automations.list`](/plugins/resend/api/automations#list) | `read` | Retrieve a list of automations |
+| [`automations.listRuns`](/plugins/resend/api/automations#listruns) | `read` | Retrieve a list of automation runs |
+| [`automations.stop`](/plugins/resend/api/automations#stop) | `write` | Stop an automation |
+| [`automations.update`](/plugins/resend/api/automations#update) | `write` | Update an automation |
+
+## Broadcasts
+
+Reference: [Broadcasts](/plugins/resend/api/broadcasts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`broadcasts.cancel`](/plugins/resend/api/broadcasts#cancel) | `write` | Cancels a broadcast that is queued or scheduled. |
+| [`broadcasts.create`](/plugins/resend/api/broadcasts#create) | `destructive` | Create a broadcast for a segment: sender, subject, html or text, optional topic. |
+| [`broadcasts.delete`](/plugins/resend/api/broadcasts#delete) | `destructive` · irreversible | Remove an existing broadcast that is in the draft status |
+| [`broadcasts.duplicate`](/plugins/resend/api/broadcasts#duplicate) | `write` | Creates a new draft broadcast with the same segment, topic, sender, subject, reply-to, preview text, and content as the source. |
+| [`broadcasts.get`](/plugins/resend/api/broadcasts#get) | `read` | Retrieve a single broadcast |
+| [`broadcasts.list`](/plugins/resend/api/broadcasts#list) | `read` | Retrieve a list of broadcasts |
+| [`broadcasts.listClickedLinks`](/plugins/resend/api/broadcasts#listclickedlinks) | `read` | Retrieve a broadcast's clicked links |
+| [`broadcasts.listRecipients`](/plugins/resend/api/broadcasts#listrecipients) | `read` | Retrieve the recipients of a broadcast for a given event type, such as who opened, clicked, or bounced. |
+| [`broadcasts.send`](/plugins/resend/api/broadcasts#send) | `destructive` · irreversible | Send a broadcast to every contact in its segment now, or at scheduled_at. |
+| [`broadcasts.update`](/plugins/resend/api/broadcasts#update) | `write` | Update an existing broadcast |
+
+## Contact Properties
+
+Reference: [Contact Properties](/plugins/resend/api/contact-properties)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contactProperties.create`](/plugins/resend/api/contact-properties#create) | `write` | Create a new contact property |
+| [`contactProperties.delete`](/plugins/resend/api/contact-properties#delete) | `destructive` · irreversible | Remove an existing contact property |
+| [`contactProperties.get`](/plugins/resend/api/contact-properties#get) | `read` | Retrieve a single contact property |
+| [`contactProperties.list`](/plugins/resend/api/contact-properties#list) | `read` | Retrieve a list of contact properties |
+| [`contactProperties.update`](/plugins/resend/api/contact-properties#update) | `write` | Update an existing contact property |
+
 ## Contacts
 
-### create
-
-`contacts.create`
-
-Create a new contact
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.contacts.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `email` | `string` | Yes | — |
-| `first_name` | `string` | No | — |
-| `last_name` | `string` | No | — |
-| `unsubscribed` | `boolean` | No | — |
-| `properties` | `object` | No | — |
-| `segments` | `object[]` | No | — |
-| `topics` | `object[]` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
-<Accordion title="segments full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-
-<Accordion title="topics full type">
-
-```ts
-{
-  id: string,
-  subscription: opt_in | opt_out
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `id` | `string` | Yes | — |
-
-
-
----
-
-### delete
-
-`contacts.delete`
-
-Delete a contact [DESTRUCTIVE · IRREVERSIBLE]
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.resend.api.contacts.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `contact` | `string` | No | — |
-| `object` | `string` | No | — |
-| `deleted` | `boolean` | Yes | — |
-
-
-
----
-
-### get
-
-`contacts.get`
-
-Get info about a contact
-
-**Risk:** `read`
-
-```ts
-await corsair.resend.api.contacts.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `id` | `string` | Yes | — |
-| `email` | `string` | Yes | — |
-| `first_name` | `string` | No | — |
-| `last_name` | `string` | No | — |
-| `created_at` | `Date` | No | — |
-| `unsubscribed` | `boolean` | No | — |
-
-
-
----
-
-### list
-
-`contacts.list`
-
-List all contacts
-
-**Risk:** `read`
-
-```ts
-await corsair.resend.api.contacts.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `cursor` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `has_more` | `boolean` | No | — |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  object?: string,
-  id: string,
-  email: string,
-  first_name?: string | null,
-  last_name?: string | null,
-  created_at?: Date | null,
-  unsubscribed?: boolean
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### update
-
-`contacts.update`
-
-Update an existing contact
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.contacts.update({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `first_name` | `string` | No | — |
-| `last_name` | `string` | No | — |
-| `unsubscribed` | `boolean` | No | — |
-| `properties` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="properties full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `id` | `string` | Yes | — |
-
-
-
----
+Reference: [Contacts](/plugins/resend/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.addToSegment`](/plugins/resend/api/contacts#addtosegment) | `write` | Add a contact (by id or email) to a segment. |
+| [`contacts.create`](/plugins/resend/api/contacts#create) | `write` | Create a new contact |
+| [`contacts.createImport`](/plugins/resend/api/contacts#createimport) | `write` | Import contacts from a CSV file (up to 50 MB). |
+| [`contacts.delete`](/plugins/resend/api/contacts#delete) | `destructive` · irreversible | Delete a contact [DESTRUCTIVE · IRREVERSIBLE] |
+| [`contacts.get`](/plugins/resend/api/contacts#get) | `read` | Get info about a contact |
+| [`contacts.getImport`](/plugins/resend/api/contacts#getimport) | `read` | Retrieve a single contact import |
+| [`contacts.list`](/plugins/resend/api/contacts#list) | `read` | List all contacts |
+| [`contacts.listImports`](/plugins/resend/api/contacts#listimports) | `read` | Retrieve a list of contact imports |
+| [`contacts.listSegments`](/plugins/resend/api/contacts#listsegments) | `read` | Retrieve a list of segments for a contact |
+| [`contacts.listTopics`](/plugins/resend/api/contacts#listtopics) | `read` | Retrieve topics for a contact |
+| [`contacts.removeFromSegment`](/plugins/resend/api/contacts#removefromsegment) | `write` | Take a contact (by id or email) out of a segment. |
+| [`contacts.update`](/plugins/resend/api/contacts#update) | `write` | Update an existing contact |
+| [`contacts.updateTopics`](/plugins/resend/api/contacts#updatetopics) | `write` | Set a contact's subscription (opt_in or opt_out) for one or more topics. |
 
 ## Domains
 
-### create
-
-`domains.create`
-
-Add a new sending domain
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.domains.create({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `region` | `us-east-1 \| eu-west-1 \| sa-east-1` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `status` | `not_started \| validation \| scheduled \| ready \| error \| verified \| pending \| failed \| partially_verified \| partially_failed` | Yes | — |
-| `created_at` | `Date` | No | — |
-| `region` | `string` | No | — |
-
-
-
----
-
-### delete
-
-`domains.delete`
-
-Remove a sending domain [DESTRUCTIVE · IRREVERSIBLE]
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.resend.api.domains.delete({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `object` | `string` | Yes | — |
-| `deleted` | `boolean` | Yes | — |
-
-
-
----
-
-### get
-
-`domains.get`
-
-Get info about a sending domain
-
-**Risk:** `read`
-
-```ts
-await corsair.resend.api.domains.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `name` | `string` | Yes | — |
-| `status` | `not_started \| validation \| scheduled \| ready \| error \| verified \| pending \| failed \| partially_verified \| partially_failed` | Yes | — |
-| `created_at` | `Date` | No | — |
-| `region` | `string` | No | — |
-
-
-
----
-
-### list
-
-`domains.list`
-
-List all sending domains
-
-**Risk:** `read`
-
-```ts
-await corsair.resend.api.domains.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `cursor` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `has_more` | `boolean` | No | — |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: string,
-  name: string,
-  status: not_started | validation | scheduled | ready | error | verified | pending | failed | partially_verified | partially_failed,
-  created_at?: Date | null,
-  region?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### verify
-
-`domains.verify`
-
-Trigger DNS verification for a domain
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.domains.verify({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `id` | `string` | No | — |
-| `records` | `object[]` | No | — |
-| `status` | `not_started \| validation \| scheduled \| ready \| error \| verified \| pending` | No | — |
-| `created_at` | `Date` | No | — |
-| `region` | `string` | No | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```ts
-{
-  record: string,
-  name: string,
-  type: string,
-  value: string,
-  status: not_started | validation | scheduled | ready | error | verified | pending,
-  ttl?: string,
-  priority?: number
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
+Reference: [Domains](/plugins/resend/api/domains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`domains.create`](/plugins/resend/api/domains#create) | `write` | Add a new sending domain |
+| [`domains.createClaim`](/plugins/resend/api/domains#createclaim) | `destructive` | Start a claim for a domain that another Resend account has already verified. |
+| [`domains.delete`](/plugins/resend/api/domains#delete) | `destructive` · irreversible | Remove a sending domain [DESTRUCTIVE · IRREVERSIBLE] |
+| [`domains.enableForge`](/plugins/resend/api/domains#enableforge) | `destructive` | Start moving a domain onto Resend Forge. |
+| [`domains.get`](/plugins/resend/api/domains#get) | `read` | Get info about a sending domain |
+| [`domains.getClaim`](/plugins/resend/api/domains#getclaim) | `read` | Retrieve the latest claim for the placeholder domain created by the claim. |
+| [`domains.getConnectLink`](/plugins/resend/api/domains#getconnectlink) | `read` | Returns a Domain Connect link for a domain. |
+| [`domains.list`](/plugins/resend/api/domains#list) | `read` | List all sending domains |
+| [`domains.update`](/plugins/resend/api/domains#update) | `write` | Update an existing domain |
+| [`domains.verify`](/plugins/resend/api/domains#verify) | `write` | Trigger DNS verification for a domain |
+| [`domains.verifyClaim`](/plugins/resend/api/domains#verifyclaim) | `destructive` | Trigger asynchronous DNS verification and ownership transfer for a domain claim. |
 
 ## Emails
 
-### batch
-
-`emails.batch`
-
-Send up to 100 emails in a single API call
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.emails.batch({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `emails` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="emails full type">
-
-```ts
-{
-  from: string,
-  to: string | string[],
-  subject: string,
-  html?: string,
-  text?: string,
-  cc?: string | string[],
-  bcc?: string | string[],
-  reply_to?: string | string[],
-  scheduled_at?: string,
-  tags?: {
-    name: string,
-    value: string
-  }[],
-  headers?: {
-  }
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### cancel
-
-`emails.cancel`
-
-Cancel a scheduled email
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.emails.cancel({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `object` | `string` | No | — |
-| `cancelled` | `boolean` | No | — |
-
-
-
----
-
-### get
-
-`emails.get`
-
-Get info about a sent email
-
-**Risk:** `read`
-
-```ts
-await corsair.resend.api.emails.get({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-| `from` | `string` | Yes | — |
-| `to` | `string[]` | Yes | — |
-| `created_at` | `Date` | No | — |
-| `subject` | `string` | No | — |
-
-
-
----
-
-### list
-
-`emails.list`
-
-List sent emails
-
-**Risk:** `read`
-
-```ts
-await corsair.resend.api.emails.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `cursor` | `string` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `object` | `string` | No | — |
-| `has_more` | `boolean` | No | — |
-| `data` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```ts
-{
-  id: string,
-  from: string,
-  to: string[],
-  created_at?: Date | null,
-  subject?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### send
-
-`emails.send`
-
-Send an email to one or more recipients
-
-**Risk:** `write`
-
-```ts
-await corsair.resend.api.emails.send({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `string` | Yes | — |
-| `to` | `string \| string[]` | Yes | — |
-| `subject` | `string` | Yes | — |
-| `html` | `string` | No | — |
-| `text` | `string` | No | — |
-| `cc` | `string \| string[]` | No | — |
-| `bcc` | `string \| string[]` | No | — |
-| `reply_to` | `string \| string[]` | No | — |
-| `scheduled_at` | `string` | No | — |
-| `attachments` | `object[]` | No | — |
-| `tags` | `object[]` | No | — |
-| `headers` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="attachments full type">
-
-```ts
-{
-  filename: string,
-  content: string | custom,
-  path?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="tags full type">
-
-```ts
-{
-  name: string,
-  value: string
-}[]
-```
-</Accordion>
-
-<Accordion title="headers full type">
-
-```ts
-{
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string` | Yes | — |
-
-
-
----
-
+Reference: [Emails](/plugins/resend/api/emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emails.batch`](/plugins/resend/api/emails#batch) | `destructive` | Send up to 100 emails in a single API call |
+| [`emails.cancel`](/plugins/resend/api/emails#cancel) | `write` | Cancel a scheduled email |
+| [`emails.get`](/plugins/resend/api/emails#get) | `read` | Get info about a sent email |
+| [`emails.getAttachment`](/plugins/resend/api/emails#getattachment) | `read` | One attachment of a sent email, with a signed download_url. |
+| [`emails.list`](/plugins/resend/api/emails#list) | `read` | List sent emails |
+| [`emails.listAttachments`](/plugins/resend/api/emails#listattachments) | `read` | The attachments of a sent email, each with a signed download_url. |
+| [`emails.metrics`](/plugins/resend/api/emails#metrics) | `read` | Account-level email metrics over a date range, optionally broken down by period, domain, email or broadcast. |
+| [`emails.send`](/plugins/resend/api/emails#send) | `destructive` | Send an email to one or more recipients |
+| [`emails.share`](/plugins/resend/api/emails#share) | `destructive` | Create a link to a sent or received email that anyone holding it can open, for expires_in (default and most 48 hours). |
+| [`emails.update`](/plugins/resend/api/emails#update) | `write` | Change when a scheduled email goes out (scheduled_at, ISO 8601). |
+
+## Events
+
+Reference: [Events](/plugins/resend/api/events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`events.create`](/plugins/resend/api/events#create) | `write` | Create an event |
+| [`events.delete`](/plugins/resend/api/events#delete) | `destructive` · irreversible | Delete an event |
+| [`events.get`](/plugins/resend/api/events#get) | `read` | Retrieve a single event |
+| [`events.list`](/plugins/resend/api/events#list) | `read` | Retrieve a list of events |
+| [`events.send`](/plugins/resend/api/events#send) | `destructive` | Send an event for a contact (by email or contact id) to start the automations listening for it. |
+| [`events.update`](/plugins/resend/api/events#update) | `write` | Update an event |
+
+## Inboxes
+
+Reference: [Inboxes](/plugins/resend/api/inboxes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`inboxes.addThreadLabels`](/plugins/resend/api/inboxes#addthreadlabels) | `write` | Applies one or more labels to the thread. |
+| [`inboxes.create`](/plugins/resend/api/inboxes#create) | `write` | Creates an inbox that sends and receives email at an address on one of your domains. |
+| [`inboxes.createDraft`](/plugins/resend/api/inboxes#createdraft) | `write` | Creates an unsent draft on the inbox. |
+| [`inboxes.createLabel`](/plugins/resend/api/inboxes#createlabel) | `write` | A label is a named, colored tag that belongs to one inbox. |
+| [`inboxes.delete`](/plugins/resend/api/inboxes#delete) | `destructive` · irreversible | Removes the inbox. |
+| [`inboxes.deleteDraft`](/plugins/resend/api/inboxes#deletedraft) | `destructive` · irreversible | Discards an unsent draft. |
+| [`inboxes.deleteLabel`](/plugins/resend/api/inboxes#deletelabel) | `destructive` · irreversible | Deletes the label and removes it from every thread that carries it. |
+| [`inboxes.forwardThreadEmail`](/plugins/resend/api/inboxes#forwardthreademail) | `destructive` | Forward an email from an inbox thread to new recipients, sent right away (no draft). |
+| [`inboxes.get`](/plugins/resend/api/inboxes#get) | `read` | Retrieve a single inbox by ID or email address |
+| [`inboxes.getAgent`](/plugins/resend/api/inboxes#getagent) | `read` | Returns the agent settings of the inbox. |
+| [`inboxes.getDraft`](/plugins/resend/api/inboxes#getdraft) | `read` | Retrieve a single draft |
+| [`inboxes.getThread`](/plugins/resend/api/inboxes#getthread) | `read` | Returns the thread summary. |
+| [`inboxes.getThreadEmail`](/plugins/resend/api/inboxes#getthreademail) | `read` | Retrieve a single thread email |
+| [`inboxes.list`](/plugins/resend/api/inboxes#list) | `read` | Returns the inboxes of the team, newest first. |
+| [`inboxes.listDrafts`](/plugins/resend/api/inboxes#listdrafts) | `read` | Returns the unsent drafts on the inbox, most recently updated first. |
+| [`inboxes.listLabels`](/plugins/resend/api/inboxes#listlabels) | `read` | Returns every label on the inbox, oldest first. |
+| [`inboxes.listThreadEmails`](/plugins/resend/api/inboxes#listthreademails) | `read` | Returns the messages of a thread, oldest first. |
+| [`inboxes.listThreads`](/plugins/resend/api/inboxes#listthreads) | `read` | Returns the threads in an inbox, most recently active first. |
+| [`inboxes.removeThreadLabel`](/plugins/resend/api/inboxes#removethreadlabel) | `write` | Takes one label off the thread. |
+| [`inboxes.replyToThreadEmail`](/plugins/resend/api/inboxes#replytothreademail) | `destructive` | Reply to an email in an inbox thread, sent from the inbox address right away (no draft). |
+| [`inboxes.searchThreads`](/plugins/resend/api/inboxes#searchthreads) | `read` | Finds threads by the text of their emails, who sent or received them, whether they have attachments, and their dates. |
+| [`inboxes.sendDraft`](/plugins/resend/api/inboxes#senddraft) | `destructive` | Send a draft from its inbox address. |
+| [`inboxes.setThreadLabels`](/plugins/resend/api/inboxes#setthreadlabels) | `write` | Replaces every label on the thread with the given labels, in one atomic change. |
+| [`inboxes.trashThread`](/plugins/resend/api/inboxes#trashthread) | `write` | Move an inbox thread to trash. |
+| [`inboxes.update`](/plugins/resend/api/inboxes#update) | `write` | Updates the internal name of the inbox or the name recipients see when mail is sent from it. |
+| [`inboxes.updateAgent`](/plugins/resend/api/inboxes#updateagent) | `write` | Updates the agent settings of the inbox. |
+| [`inboxes.updateDraft`](/plugins/resend/api/inboxes#updatedraft) | `write` | Updates the content of an unsent draft. |
+| [`inboxes.updateLabel`](/plugins/resend/api/inboxes#updatelabel) | `write` | Renames or recolors a label. |
+| [`inboxes.updateThread`](/plugins/resend/api/inboxes#updatethread) | `write` | Marks a thread read or unread, or moves it to a folder. |
+
+## Logs
+
+Reference: [Logs](/plugins/resend/api/logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`logs.get`](/plugins/resend/api/logs#get) | `read` | Retrieve a single log |
+| [`logs.list`](/plugins/resend/api/logs#list) | `read` | Retrieve a list of logs |
+
+## Oauth Grants
+
+Reference: [Oauth Grants](/plugins/resend/api/oauth-grants)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`oauthGrants.list`](/plugins/resend/api/oauth-grants#list) | `read` | Retrieve a list of OAuth grants |
+| [`oauthGrants.revoke`](/plugins/resend/api/oauth-grants#revoke) | `destructive` · irreversible | Revoke an OAuth grant |
+
+## Received Emails
+
+Reference: [Received Emails](/plugins/resend/api/received-emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`receivedEmails.get`](/plugins/resend/api/received-emails#get) | `read` | Retrieve a single received email |
+| [`receivedEmails.getAttachment`](/plugins/resend/api/received-emails#getattachment) | `read` | One attachment of a received email, with a signed download_url. |
+| [`receivedEmails.list`](/plugins/resend/api/received-emails#list) | `read` | Emails Resend received on your receiving domains. |
+| [`receivedEmails.listAttachments`](/plugins/resend/api/received-emails#listattachments) | `read` | The attachments of a received email, each with a signed download_url. |
+
+## Segments
+
+Reference: [Segments](/plugins/resend/api/segments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`segments.create`](/plugins/resend/api/segments#create) | `write` | Create a new segment |
+| [`segments.delete`](/plugins/resend/api/segments#delete) | `destructive` · irreversible | Remove an existing segment |
+| [`segments.get`](/plugins/resend/api/segments#get) | `read` | Retrieve a single segment |
+| [`segments.list`](/plugins/resend/api/segments#list) | `read` | Retrieve a list of segments |
+| [`segments.listContacts`](/plugins/resend/api/segments#listcontacts) | `read` | Retrieve a list of contacts in a segment |
+| [`segments.update`](/plugins/resend/api/segments#update) | `write` | Update an existing segment |
+
+## Suppressions
+
+Reference: [Suppressions](/plugins/resend/api/suppressions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`suppressions.add`](/plugins/resend/api/suppressions#add) | `write` | Stop all email from this account to an address. |
+| [`suppressions.batchAdd`](/plugins/resend/api/suppressions#batchadd) | `write` | Add up to 100 suppressions at once |
+| [`suppressions.batchRemove`](/plugins/resend/api/suppressions#batchremove) | `destructive` | Allow email again to up to 100 suppressed addresses. |
+| [`suppressions.get`](/plugins/resend/api/suppressions#get) | `read` | Retrieve a single suppression by ID or email |
+| [`suppressions.list`](/plugins/resend/api/suppressions#list) | `read` | Retrieve a list of suppressions |
+| [`suppressions.remove`](/plugins/resend/api/suppressions#remove) | `destructive` | Allow email to a suppressed address again (by id or email). |
+
+## Templates
+
+Reference: [Templates](/plugins/resend/api/templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`templates.create`](/plugins/resend/api/templates#create) | `write` | Create a template |
+| [`templates.delete`](/plugins/resend/api/templates#delete) | `destructive` · irreversible | Remove an existing template |
+| [`templates.duplicate`](/plugins/resend/api/templates#duplicate) | `write` | Duplicate a template |
+| [`templates.get`](/plugins/resend/api/templates#get) | `read` | Retrieve a single template |
+| [`templates.list`](/plugins/resend/api/templates#list) | `read` | Retrieve a list of templates |
+| [`templates.publish`](/plugins/resend/api/templates#publish) | `write` | Publish a template |
+| [`templates.update`](/plugins/resend/api/templates#update) | `write` | Update an existing template |
+
+## Topics
+
+Reference: [Topics](/plugins/resend/api/topics)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`topics.create`](/plugins/resend/api/topics#create) | `write` | Create a new topic |
+| [`topics.delete`](/plugins/resend/api/topics#delete) | `destructive` · irreversible | Remove an existing topic |
+| [`topics.get`](/plugins/resend/api/topics#get) | `read` | Retrieve a single topic |
+| [`topics.list`](/plugins/resend/api/topics#list) | `read` | Retrieve a list of topics |
+| [`topics.update`](/plugins/resend/api/topics#update) | `write` | Update an existing topic |
+
+## Usage
+
+Reference: [Usage](/plugins/resend/api/usage)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`usage.get`](/plugins/resend/api/usage#get) | `read` | Retrieve your account's current usage and plan limits. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/resend/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.create`](/plugins/resend/api/webhooks#create) | `write` | Register an endpoint for Resend events (email.sent, email.delivered, ...). |
+| [`webhooks.delete`](/plugins/resend/api/webhooks#delete) | `destructive` · irreversible | Remove an existing webhook |
+| [`webhooks.get`](/plugins/resend/api/webhooks#get) | `read` | Retrieve a single webhook |
+| [`webhooks.getEvent`](/plugins/resend/api/webhooks#getevent) | `read` | Retrieve a single webhook event |
+| [`webhooks.list`](/plugins/resend/api/webhooks#list) | `read` | Retrieve a list of webhooks |
+| [`webhooks.listEventAttempts`](/plugins/resend/api/webhooks#listeventattempts) | `read` | Retrieve a list of webhook event attempts |
+| [`webhooks.listEvents`](/plugins/resend/api/webhooks#listevents) | `read` | Retrieve a list of webhook events |
+| [`webhooks.replayEvent`](/plugins/resend/api/webhooks#replayevent) | `write` | Queues one more delivery of the event to the webhook. |
+| [`webhooks.rotateSigningSecret`](/plugins/resend/api/webhooks#rotatesigningsecret) | `destructive` · irreversible | Make a new signing secret for a webhook and return it. |
+| [`webhooks.update`](/plugins/resend/api/webhooks#update) | `write` | Update an existing webhook |

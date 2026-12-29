@@ -1,0 +1,239 @@
+---
+title: "Axonaut API: Documents"
+sidebarTitle: "Documents"
+description: "Axonaut API reference for Documents: 5 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Add a document to a company as a link. The API takes no files.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.documents.create({
+	body: { company_id: 33, name: 'Contrat.pdf', external_url: 'https://mywebsite.com/documents/contract.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: string | number,
+  name: string,
+  external_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_url` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Download a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.documents.download({ documentId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Get the name and address of one document.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.documents.get({ documentId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_url` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List the documents of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.documents.list({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  name?: string | null,
+  external_url?: string | null,
+  customer_portal_url?: string | null,
+  creation_date?: string | null,
+  send_date?: string | null,
+  date_customer_answer?: string | null,
+  electronic_signature_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`documents.update`
+
+Rename a document or change its link.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.documents.update({
+	documentId: 55,
+	body: { name: 'Contrat.pdf', external_url: 'https://mywebsite.com/documents/contract.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  external_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `external_url` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+
+
+
+---
+

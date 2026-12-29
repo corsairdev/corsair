@@ -1,0 +1,161 @@
+---
+title: "Mediastack API reference"
+sidebarTitle: "API"
+description: "API reference for the Mediastack plugin in Corsair: every `mediastack.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## News
+
+### list
+
+`news.list`
+
+Find articles for a named period, a date or an inclusive date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.mediastack.api.news.list({
+	keywords: 'solar power',
+	date: 'last7days',
+	countries: 'us,-gb',
+	limit: 5,
+	offset: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string` | No | — |
+| `countries` | `string` | No | — |
+| `languages` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sources` | `string` | No | — |
+| `keywords` | `string` | No | — |
+| `date` | `string` | No | — |
+| `sort` | `published_desc \| published_asc \| popularity` | No | — |
+| `only_with_image` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  count: number,
+  total: number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  country?: string | null,
+  language?: string | null,
+  title: string,
+  url: string,
+  published_at: string,
+  description?: string | null,
+  image?: string | null,
+  author?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sources
+
+### search
+
+`sources.search`
+
+Search news outlets by name and use a source identifier to filter articles.
+
+**Risk:** `read`
+
+```ts
+await corsair.mediastack.api.sources.search({
+	search: 'example',
+	languages: 'en',
+	limit: 5,
+	offset: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string` | No | — |
+| `countries` | `string` | No | — |
+| `languages` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit: number,
+  offset: number,
+  count: number,
+  total: number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  country?: string | null,
+  language?: string | null,
+  id?: string,
+  code?: string,
+  name: string,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

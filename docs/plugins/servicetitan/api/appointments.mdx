@@ -1,0 +1,204 @@
+---
+title: "ServiceTitan API: Appointments"
+sidebarTitle: "Appointments"
+description: "ServiceTitan API reference for Appointments: 3 `servicetitan.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ServiceTitan API reference](/plugins/servicetitan/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointments.create`
+
+Create an appointment. Requires tn.jpm.appointments:w.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.servicetitan.api.appointments.create({
+	target: { accountId: 'acme-service', tenantId: '123456', environment: 'production' },
+	body: { jobId: 123, start: '2030-05-10T12:00:00Z', end: '2030-05-10T14:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  accountId: string,
+  tenantId: string,
+  environment: production | integration
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  jobId: number,
+  start: string,
+  end: string,
+  arrivalWindowStart?: string,
+  arrivalWindowEnd?: string,
+  technicianIds?: number[],
+  specialInstructions?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `appointmentNumber` | `string \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `arrivalWindowStart` | `string \| null` | No | — |
+| `arrivalWindowEnd` | `string \| null` | No | — |
+| `specialInstructions` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `isConfirmed` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`appointments.get`
+
+Get one appointment by ID. Requires tn.jpm.appointments:r.
+
+**Risk:** `read`
+
+```ts
+await corsair.servicetitan.api.appointments.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `appointmentNumber` | `string \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `arrivalWindowStart` | `string \| null` | No | — |
+| `arrivalWindowEnd` | `string \| null` | No | — |
+| `specialInstructions` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `createdById` | `number \| string \| null` | No | — |
+| `isConfirmed` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List appointments. Requires tn.jpm.appointments:r.
+
+**Risk:** `read`
+
+```ts
+await corsair.servicetitan.api.appointments.list({ page: 1, pageSize: 10, includeTotal: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+| `includeTotal` | `boolean` | No | — |
+| `ids` | `string` | No | — |
+| `active` | `True \| Any \| False` | No | — |
+| `jobId` | `number` | No | — |
+| `projectId` | `number` | No | — |
+| `number` | `string` | No | — |
+| `status` | `Scheduled \| Dispatched \| Working \| Hold \| Done \| Canceled` | No | — |
+| `startsOnOrAfter` | `string` | No | — |
+| `startsBefore` | `string` | No | — |
+| `technicianId` | `number` | No | — |
+| `customerId` | `number` | No | — |
+| `unused` | `boolean` | No | — |
+| `modifiedBefore` | `string` | No | — |
+| `modifiedOnOrAfter` | `string` | No | — |
+| `createdOnOrAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `number \| string` | Yes | — |
+| `pageSize` | `number \| string` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  jobId?: number | string | null,
+  appointmentNumber?: string | null,
+  start?: string | null,
+  end?: string | null,
+  arrivalWindowStart?: string | null,
+  arrivalWindowEnd?: string | null,
+  specialInstructions?: string | null,
+  createdOn?: string | null,
+  modifiedOn?: string | null,
+  customerId?: number | string | null,
+  createdById?: number | string | null,
+  isConfirmed?: boolean | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

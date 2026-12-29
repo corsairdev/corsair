@@ -1,0 +1,400 @@
+---
+title: "Wix API: System"
+sidebarTitle: "System"
+description: "Wix API reference for System: 8 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDeleteReportsByFilter
+
+`system.bulkDeleteReportsByFilter`
+
+Tool to bulk delete reports from the dashboard by filter criteria. Use when you need to remove multiple reports matching specific conditions. Triggers a Report Deleted event for each removed report.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.system.bulkDeleteReportsByFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteSecret
+
+`system.deleteSecret`
+
+Tool to delete a secret from Wix Secrets Vault. Use when you need to permanently remove a secret by its GUID identifier.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.system.deleteSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteUserFavorite
+
+`system.deleteUserFavorite`
+
+Tool to remove a dashboard page from the current user's list of favorite pages. Use when you need to delete a specific favorite from the user's dashboard. The API exhibits idempotent behavior - returns success even if the favorite doesn't exist.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.system.deleteUserFavorite({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `favoriteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `favoriteList` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="favoriteList full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  favorites?: {
+    id?: string | number | null,
+    pageId?: string | number | null,
+    relativeUrl?: string | number | null,
+    title?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAppInstance
+
+`system.getAppInstance`
+
+Tool to retrieve the current app instance details and associated site information. Use when you need to fetch app configuration, permissions, or site details.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.system.getAppInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | No | — |
+| `appId` | `string` | No | — |
+| `siteId` | `string` | No | — |
+
+
+
+---
+
+## getPurchaseHistory
+
+`system.getPurchaseHistory`
+
+Tool to retrieve purchase history for your app on a site. Use when you need to view past purchases and verify upgrades. Note: The response does not include cancellation details. Site context is automatically derived from authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.system.getPurchaseHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purchases` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="purchases full type">
+
+```text
+{
+  productId?: string | number | null,
+  price?: string | number | null,
+  currency?: string | number | null,
+  billingCycle?: string | number | null,
+  dateCreated?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppPermissions
+
+`system.listAppPermissions`
+
+Tool to retrieve all permissions for a specified Wix app. Use when you need to list the permissions your app requests when users install it on a site.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.system.listAppPermissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `appId` | `string` | Yes | App GUID. You can find the app GUID on the Home page in the app's dashboard |
+| `consistent` | `boolean` | No | Whether to retrieve the most recent permissions information |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appPermissions` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appPermissions full type">
+
+```text
+{
+  appId?: string | number | null,
+  permission?: {
+    permissionId?: string | number | null
+  } | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppPlansByAppId
+
+`system.listAppPlansByAppId`
+
+Tool to retrieve app plans by application ID, including pricing, tax settings, and currency details. Use when you need to fetch pricing plans for a specific Wix app. Note: Only returns activated plans; externally managed plans are excluded. For yearly plans, returns monthly payment amount (multiply by 12 for total).
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.system.listAppPlansByAppId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `appIds` | `string` | Yes | One app ID. Wix refuses several in this call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxSettings` | `object \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `currencySymbol` | `string \| number \| null` | No | — |
+| `appPlans` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxSettings full type">
+
+```text
+{
+  showPriceWithTax?: boolean | null,
+  percentage?: string | number | null,
+  taxType?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appPlans full type">
+
+```text
+{
+  id?: string | number | null,
+  plans?: {
+    id?: string | number | null,
+    vendorId?: string | number | null,
+    name?: string | number | null,
+    benefits?: (string | number)[] | null,
+    prices?: JsonValue[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOperationGroupTagsByFilter
+
+`system.updateOperationGroupTagsByFilter`
+
+Tool to bulk update tags on operation groups using filter criteria. Use when you need to add or remove tags from multiple operation groups matching specific conditions. If a tag appears in both assign and unassign, it will be assigned.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.system.updateOperationGroupTagsByFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  tags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  tags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+

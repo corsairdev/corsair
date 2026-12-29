@@ -1,0 +1,162 @@
+---
+title: "Plaid plugin"
+sidebarTitle: "Overview"
+description: "Connect to Plaid to manage Items, retrieve financial data, and use Plaid products in the configured API environment."
+---
+
+Use **Plaid** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect the client ID and secret for the same Plaid environment. Sandbox is the default. Production requires approval. Plaid decommissioned Development. For signed webhooks, connect the appropriate Plaid environment and either register a tenant-owned plaidCallback value on the webhook URL or link the provider IDs for an unscoped callback. The callback ID must contain 32 to 128 URL-safe characters (letters, digits, hyphens, and underscores). Register it with the tenant, then append it as plaidCallback in the Plaid webhook URL.
+
+```ts
+import { randomBytes } from 'node:crypto';
+import { setWebhookTenantLink } from 'corsair';
+
+const callbackId = randomBytes(32).toString('base64url');
+await setWebhookTenantLink({
+  database,
+  kek,
+  pluginId: 'plaid',
+  tenantId: 'acme',
+  link: { linkType: 'plaid_callback_id', externalId: callbackId },
+});
+```
+
+**What you get:**
+
+- 188 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/plaid better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/plaid better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/plaid better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/plaid better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { plaid } from '@corsair-dev/plaid';
+
+export const corsair = createCorsair({
+	plugins: [
+		plaid(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Plaid API key before the first call: `pnpm corsair setup --plugin=plaid --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+Store environment with each connected account. Use the same Plaid environment for the account secret, Item tokens and webhook verification. The default tenant can pass environment and the matching key directly to the plugin. For a named Production account, run `pnpm corsair setup --plugin=plaid --tenant=acme api_key='<client_id>:<secret>' environment=production`.
+
+```ts
+plaid()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'plaid',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List supported institutions**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.plaid.api.institutions.list({
+	count: 10,
+	offset: 0,
+	country_codes: ['US'],
+});
+```
+
+
+**Create a Sandbox public token**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.plaid.api.sandbox.publicToken.create({
+	institution_id: 'ins_109508',
+	initial_products: ['transactions'],
+});
+```
+
+
+See the full list on the [API](/plugins/plaid/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/plaid/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/plaid/api">
+    Every `plaid.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/plaid/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

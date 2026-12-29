@@ -25,21 +25,21 @@ function apiError(
 }
 
 describe('Wix error handlers', () => {
-	it('matches 429 as RATE_LIMIT_ERROR with retries and retry-after', async () => {
+	it('leaves a 429 to the three tries of the client, and passes retry-after on', async () => {
 		const error = apiError(429, 2000);
 
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 		const result = await errorHandlers.RATE_LIMIT_ERROR.handler(error);
-		expect(result.maxRetries).toBe(5);
+		expect(result.maxRetries).toBe(0);
 		expect(result.headersRetryAfterMs).toBe(2000);
 	});
 
-	it('matches 429 without retry-after and still retries', async () => {
+	it('matches 429 without retry-after', async () => {
 		const error = apiError(429);
 
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 		const result = await errorHandlers.RATE_LIMIT_ERROR.handler(error);
-		expect(result.maxRetries).toBe(5);
+		expect(result.maxRetries).toBe(0);
 		expect(result.headersRetryAfterMs).toBeUndefined();
 	});
 
@@ -50,7 +50,7 @@ describe('Wix error handlers', () => {
 
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(wrapped)).toBe(true);
 		const result = await errorHandlers.RATE_LIMIT_ERROR.handler(wrapped);
-		expect(result.maxRetries).toBe(5);
+		expect(result.maxRetries).toBe(0);
 		expect(result.headersRetryAfterMs).toBe(500);
 	});
 
@@ -94,6 +94,17 @@ describe('Wix error handlers', () => {
 		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
 		const result = await errorHandlers.RATE_LIMIT_ERROR.handler(error);
 		expect(result.maxRetries).toBe(0);
+	});
+
+	it.each([
+		[429, 'RATE_LIMIT_ERROR'],
+		[503, 'SERVER_ERROR'],
+	] as const)('does not retry a delete after %i', async (status, name) => {
+		const error = new WixAPIError('failed', {
+			cause: apiError(status, undefined, 'DELETE'),
+		});
+		expect(errorHandlers[name].match(error)).toBe(true);
+		expect((await errorHandlers[name].handler(error)).maxRetries).toBe(0);
 	});
 
 	it('matches 5xx as SERVER_ERROR with retries', async () => {

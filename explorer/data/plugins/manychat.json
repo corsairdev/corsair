@@ -1,0 +1,864 @@
+{
+  "id": "manychat",
+  "displayName": "Manychat",
+  "description": "Find and update subscribers, manage tags and custom fields, inspect automations and send flows or messages.",
+  "npmPackageName": "@corsair-dev/manychat",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 30,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Manychat API token"
+      }
+    },
+    "check": {
+      "op": "page.getInfo"
+    }
+  },
+  "api": [
+    {
+      "path": "manychat.api.page.createBotField",
+      "shortPath": "page.createBotField",
+      "description": "Create a bot field. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: text | number | date | datetime | boolean, description?: string, value?: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ field: { id: number, name: string, type: text | number | date | datetime | boolean, description: string, value: JsonValue } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.createCustomField",
+      "shortPath": "page.createCustomField",
+      "description": "Create a custom subscriber field. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ caption: string, type: text | number | date | datetime | boolean | array, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ field: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.createTag",
+      "shortPath": "page.createTag",
+      "description": "Create a subscriber tag. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ tag: { id: number, name: string } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getBotFields",
+      "shortPath": "page.getBotFields",
+      "description": "List bot fields and their current values. Limit of 100 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: number, name: string, type: text | number | date | datetime | boolean, description: string, value: JsonValue }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getCustomFields",
+      "shortPath": "page.getCustomFields",
+      "description": "List custom subscriber fields. Limit of 100 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: number, name: string, type: text | number | date | datetime | boolean | array, description: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getFlows",
+      "shortPath": "page.getFlows",
+      "description": "List flows and their folders. Limit of 10 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ flows: { ns: string, name: string, folder_id: number }[], folders: { id: number, name: string, parent_id: number }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getGrowthTools",
+      "shortPath": "page.getGrowthTools",
+      "description": "List growth tools for the page. Limit of 100 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: number, name: string, type: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getInfo",
+      "shortPath": "page.getInfo",
+      "description": "Read the connected page and its plan. Limit of 100 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: number, name: string, category: string, avatar_link: string, username: string, about: string, description: string, is_pro: boolean, timezone: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getOtnTopics",
+      "shortPath": "page.getOtnTopics",
+      "description": "List one-time notification topics. Limit of 100 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: number, name: string, description: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.getTags",
+      "shortPath": "page.getTags",
+      "description": "List page tags. Limit of 100 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: number, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.removeTag",
+      "shortPath": "page.removeTag",
+      "description": "Permanently delete a tag from the page and all subscribers. Limit of 10 requests per second.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.removeTagByName",
+      "shortPath": "page.removeTagByName",
+      "description": "Permanently delete a tag by name from the page and all subscribers. Limit of 10 requests per second.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.setBotField",
+      "shortPath": "page.setBotField",
+      "description": "Set a bot field by ID. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ field_id: number, field_value: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.setBotFieldByName",
+      "shortPath": "page.setBotFieldByName",
+      "description": "Set a bot field by name. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ field_name: string, field_value: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.page.setBotFields",
+      "shortPath": "page.setBotFields",
+      "description": "Update up to 20 bot fields by ID or name. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ fields: { field_id?: number, field_name?: string, field_value: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.sending.sendContent",
+      "shortPath": "sending.sendContent",
+      "description": "Send message content to a subscriber.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, data: { version: v2, content: { messages: { type: string }[] } }, message_tag?: string, otn_topic_name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.sending.sendFlow",
+      "shortPath": "sending.sendFlow",
+      "description": "Start a flow for a subscriber.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, flow_ns: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.addTag",
+      "shortPath": "subscriber.addTag",
+      "description": "Assign a tag by ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, tag_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.addTagByName",
+      "shortPath": "subscriber.addTagByName",
+      "description": "Assign a tag by name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, tag_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.createSubscriber",
+      "shortPath": "subscriber.createSubscriber",
+      "description": "Create a subscriber with channel consent details.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ first_name?: string, last_name?: string, phone?: string, whatsapp_phone?: string, email?: string, gender?: string, has_opt_in_sms?: boolean, has_opt_in_email?: boolean, consent_phrase?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: string, page_id: string, user_refs: { user_ref: string, opted_in: string }[], first_name: string, last_name: string, name: string, gender: string, profile_pic: string, locale: string, language: string, timezone: string, live_chat_url: string, last_input_text: string, optin_phone: boolean, phone: string, optin_email: boolean, email: string, subscribed: string, last_interaction: string | null, last_seen: string, is_followup_enabled: boolean, ig_username: string, ig_id: number, whatsapp_phone: string, whatsapp_bsuid: string | null, whatsapp_username: string | null, optin_whatsapp: boolean, custom_fields: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string, value: JsonValue }[], tags: { id: number, name: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.findByCustomField",
+      "shortPath": "subscriber.findByCustomField",
+      "description": "Find subscribers by a custom field value. Limit of 10 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "field_value",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: string, page_id: string, user_refs: { user_ref: string, opted_in: string }[], first_name: string, last_name: string, name: string, gender: string, profile_pic: string, locale: string, language: string, timezone: string, live_chat_url: string, last_input_text: string, optin_phone: boolean, phone: string, optin_email: boolean, email: string, subscribed: string, last_interaction: string | null, last_seen: string, is_followup_enabled: boolean, ig_username: string, ig_id: number, whatsapp_phone: string, whatsapp_bsuid: string | null, whatsapp_username: string | null, optin_whatsapp: boolean, custom_fields: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string, value: JsonValue }[], tags: { id: number, name: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.findByName",
+      "shortPath": "subscriber.findByName",
+      "description": "Find subscribers by name. Limit of 10 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: string, page_id: string, user_refs: { user_ref: string, opted_in: string }[], first_name: string, last_name: string, name: string, gender: string, profile_pic: string, locale: string, language: string, timezone: string, live_chat_url: string, last_input_text: string, optin_phone: boolean, phone: string, optin_email: boolean, email: string, subscribed: string, last_interaction: string | null, last_seen: string, is_followup_enabled: boolean, ig_username: string, ig_id: number, whatsapp_phone: string, whatsapp_bsuid: string | null, whatsapp_username: string | null, optin_whatsapp: boolean, custom_fields: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string, value: JsonValue }[], tags: { id: number, name: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.findBySystemField",
+      "shortPath": "subscriber.findBySystemField",
+      "description": "Find a subscriber using either an email address or a phone number. Limit of 50 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: string, page_id: string, user_refs: { user_ref: string, opted_in: string }[], first_name: string, last_name: string, name: string, gender: string, profile_pic: string, locale: string, language: string, timezone: string, live_chat_url: string, last_input_text: string, optin_phone: boolean, phone: string, optin_email: boolean, email: string, subscribed: string, last_interaction: string | null, last_seen: string, is_followup_enabled: boolean, ig_username: string, ig_id: number, whatsapp_phone: string, whatsapp_bsuid: string | null, whatsapp_username: string | null, optin_whatsapp: boolean, custom_fields: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string, value: JsonValue }[], tags: { id: number, name: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.getInfo",
+      "shortPath": "subscriber.getInfo",
+      "description": "Get a subscriber by ID. Limit of 10 requests per second.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: string, page_id: string, user_refs: { user_ref: string, opted_in: string }[], first_name: string, last_name: string, name: string, gender: string, profile_pic: string, locale: string, language: string, timezone: string, live_chat_url: string, last_input_text: string, optin_phone: boolean, phone: string, optin_email: boolean, email: string, subscribed: string, last_interaction: string | null, last_seen: string, is_followup_enabled: boolean, ig_username: string, ig_id: number, whatsapp_phone: string, whatsapp_bsuid: string | null, whatsapp_username: string | null, optin_whatsapp: boolean, custom_fields: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string, value: JsonValue }[], tags: { id: number, name: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.removeTag",
+      "shortPath": "subscriber.removeTag",
+      "description": "Remove a tag from a subscriber by ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, tag_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.removeTagByName",
+      "shortPath": "subscriber.removeTagByName",
+      "description": "Remove a tag from a subscriber by name.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, tag_name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.setCustomField",
+      "shortPath": "subscriber.setCustomField",
+      "description": "Set one custom field by ID. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, field_id: number, field_value: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.setCustomFieldByName",
+      "shortPath": "subscriber.setCustomFieldByName",
+      "description": "Set one custom field by name. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, field_name: string, field_value: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.setCustomFields",
+      "shortPath": "subscriber.setCustomFields",
+      "description": "Update up to 20 custom fields for a subscriber by ID or name. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, fields: { field_id?: number, field_name?: string, field_value: JsonValue }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          }
+        ]
+      }
+    },
+    {
+      "path": "manychat.api.subscriber.updateSubscriber",
+      "shortPath": "subscriber.updateSubscriber",
+      "description": "Update a subscriber profile. Limit of 10 requests per second.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subscriber_id: number, first_name?: string, last_name?: string, phone?: string, email?: string, gender?: string, has_opt_in_sms?: boolean, has_opt_in_email?: boolean, consent_phrase?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id: string, page_id: string, user_refs: { user_ref: string, opted_in: string }[], first_name: string, last_name: string, name: string, gender: string, profile_pic: string, locale: string, language: string, timezone: string, live_chat_url: string, last_input_text: string, optin_phone: boolean, phone: string, optin_email: boolean, email: string, subscribed: string, last_interaction: string | null, last_seen: string, is_followup_enabled: boolean, ig_username: string, ig_id: number, whatsapp_phone: string, whatsapp_bsuid: string | null, whatsapp_username: string | null, optin_whatsapp: boolean, custom_fields: { id: number, name: string, type: text | number | date | datetime | boolean | array, description: string, value: JsonValue }[], tags: { id: number, name: string }[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,731 @@
+---
+title: "Open-Meteo API reference"
+sidebarTitle: "API"
+description: "API reference for the Open-Meteo plugin in Corsair: every `openmeteo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Air Quality
+
+### forecast
+
+`airQuality.forecast`
+
+Get current and hourly pollutant concentrations, pollen and air quality indexes.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.airQuality.forecast({
+	latitude: 52.52,
+	longitude: 13.41,
+	forecast_days: 1,
+	hourly: ['pm10', 'pm2_5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `timezone` | `string` | No | — |
+| `cell_selection` | `land \| sea \| nearest` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `past_days` | `number` | No | — |
+| `forecast_days` | `number` | No | — |
+| `past_hours` | `number` | No | — |
+| `forecast_hours` | `number` | No | — |
+| `current` | `string[]` | No | — |
+| `hourly` | `string[]` | No | — |
+| `domains` | `auto \| cams_europe \| cams_global` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `current` | `object` | No | — |
+| `current_units` | `Record<string, string>` | No | — |
+| `hourly` | `object` | No | — |
+| `hourly_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="current full type">
+
+```text
+{
+  time: string | number,
+  interval?: number
+}
+```
+</Accordion>
+
+<Accordion title="hourly full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Climate
+
+### projections
+
+`climate.projections`
+
+Compare daily climate projections from CMIP6 models on a Professional or Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.climate.projections({
+	latitude: 52.52,
+	longitude: 13.41,
+	start_date: '2040-01-01',
+	end_date: '2040-01-02',
+	daily: ['temperature_2m_mean'],
+	models: ['CMCC_CM2_VHR4'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `temperature_unit` | `celsius \| fahrenheit` | No | — |
+| `wind_speed_unit` | `kmh \| ms \| mph \| kn` | No | — |
+| `precipitation_unit` | `mm \| inch` | No | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `daily` | `string[]` | Yes | — |
+| `models` | `string[]` | Yes | — |
+| `disable_bias_correction` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `daily` | `object` | Yes | — |
+| `daily_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="daily full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Elevation
+
+### get
+
+`elevation.get`
+
+Get terrain elevation in meters for up to 100 paired coordinates.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.elevation.get({
+	latitude: [52.52],
+	longitude: [13.41],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number[]` | Yes | — |
+| `longitude` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elevation` | `(number \| null)[]` | Yes | — |
+
+
+
+---
+
+## Floods
+
+### discharge
+
+`floods.discharge`
+
+Read daily river discharge estimates and GloFAS flood forecasts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.floods.discharge({
+	latitude: 48.85,
+	longitude: 2.35,
+	forecast_days: 2,
+	daily: ['river_discharge'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `timezone` | `string` | No | — |
+| `cell_selection` | `land \| sea \| nearest` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `past_days` | `number` | No | — |
+| `forecast_days` | `number` | No | — |
+| `daily` | `string[]` | Yes | — |
+| `ensemble` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `daily` | `object` | Yes | — |
+| `daily_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="daily full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Marine
+
+### forecast
+
+`marine.forecast`
+
+Read current sea conditions, hourly waves and daily marine forecasts.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.marine.forecast({
+	latitude: 54.5,
+	longitude: 10.9,
+	forecast_days: 1,
+	hourly: ['wave_height'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `timezone` | `string` | No | — |
+| `cell_selection` | `land \| sea \| nearest` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `past_days` | `number` | No | — |
+| `forecast_days` | `number` | No | — |
+| `past_hours` | `number` | No | — |
+| `forecast_hours` | `number` | No | — |
+| `current` | `string[]` | No | — |
+| `hourly` | `string[]` | No | — |
+| `daily` | `string[]` | No | — |
+| `length_unit` | `metric \| imperial` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `hourly` | `object` | No | — |
+| `hourly_units` | `Record<string, string>` | No | — |
+| `daily` | `object` | No | — |
+| `daily_units` | `Record<string, string>` | No | — |
+| `current` | `object` | No | — |
+| `current_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="hourly full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  time: string | number,
+  interval?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Places
+
+### get
+
+`places.get`
+
+Look up a GeoNames location or administrative area by numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.places.get({ id: 2950159 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `language` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `elevation` | `number \| null` | No | — |
+| `feature_code` | `string` | No | — |
+| `country_code` | `string` | No | — |
+| `country` | `string` | No | — |
+| `country_id` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `population` | `number` | No | — |
+| `postcodes` | `string[]` | No | — |
+| `admin1` | `string` | No | — |
+| `admin2` | `string` | No | — |
+| `admin3` | `string` | No | — |
+| `admin4` | `string` | No | — |
+| `admin1_id` | `number` | No | — |
+| `admin2_id` | `number` | No | — |
+| `admin3_id` | `number` | No | — |
+| `admin4_id` | `number` | No | — |
+
+
+
+---
+
+### search
+
+`places.search`
+
+Find places by name or postcode with optional country and language filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.places.search({
+	name: 'Berlin',
+	count: 1,
+	language: 'de',
+	countryCode: 'DE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `language` | `string` | No | — |
+| `countryCode` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | No | — |
+| `generationtime_ms` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number,
+  name: string,
+  latitude: number,
+  longitude: number,
+  elevation?: number | null,
+  feature_code?: string,
+  country_code?: string,
+  country?: string,
+  country_id?: number,
+  timezone?: string,
+  population?: number,
+  postcodes?: string[],
+  admin1?: string,
+  admin2?: string,
+  admin3?: string,
+  admin4?: string,
+  admin1_id?: number,
+  admin2_id?: number,
+  admin3_id?: number,
+  admin4_id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Weather
+
+### ensemble
+
+`weather.ensemble`
+
+Read ensemble forecasts by model and member on a Professional or Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.weather.ensemble({
+	latitude: 52.52,
+	longitude: 13.41,
+	forecast_days: 1,
+	hourly: ['temperature_2m'],
+	models: ['icon_seamless'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `timezone` | `string` | No | — |
+| `cell_selection` | `land \| sea \| nearest` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `past_days` | `number` | No | — |
+| `forecast_days` | `number` | No | — |
+| `temperature_unit` | `celsius \| fahrenheit` | No | — |
+| `wind_speed_unit` | `kmh \| ms \| mph \| kn` | No | — |
+| `precipitation_unit` | `mm \| inch` | No | — |
+| `hourly` | `string[]` | Yes | — |
+| `models` | `string[]` | Yes | — |
+| `elevation` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `hourly` | `object` | Yes | — |
+| `hourly_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="hourly full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### forecast
+
+`weather.forecast`
+
+Get current weather, 15-minute intervals, hourly forecasts and daily aggregates with selectable units.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.weather.forecast({
+	latitude: 52.52,
+	longitude: 13.41,
+	forecast_days: 1,
+	current: ['temperature_2m', 'wind_speed_10m'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `timezone` | `string` | No | — |
+| `cell_selection` | `land \| sea \| nearest` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `past_days` | `number` | No | — |
+| `forecast_days` | `number` | No | — |
+| `past_hours` | `number` | No | — |
+| `forecast_hours` | `number` | No | — |
+| `temperature_unit` | `celsius \| fahrenheit` | No | — |
+| `wind_speed_unit` | `kmh \| ms \| mph \| kn` | No | — |
+| `precipitation_unit` | `mm \| inch` | No | — |
+| `current` | `string[]` | No | — |
+| `hourly` | `string[]` | No | — |
+| `daily` | `string[]` | No | — |
+| `minutely_15` | `string[]` | No | — |
+| `models` | `string[]` | No | — |
+| `elevation` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `hourly` | `object` | No | — |
+| `hourly_units` | `Record<string, string>` | No | — |
+| `daily` | `object` | No | — |
+| `daily_units` | `Record<string, string>` | No | — |
+| `current` | `object` | No | — |
+| `current_units` | `Record<string, string>` | No | — |
+| `minutely_15` | `object` | No | — |
+| `minutely_15_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="hourly full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  time: string | number,
+  interval?: number
+}
+```
+</Accordion>
+
+<Accordion title="minutely_15 full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### historical
+
+`weather.historical`
+
+Read historical reanalysis for a date range on a Professional or Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.openmeteo.api.weather.historical({
+	latitude: 52.52,
+	longitude: 13.41,
+	start_date: '2024-06-01',
+	end_date: '2024-06-02',
+	daily: ['temperature_2m_max'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `timeformat` | `iso8601 \| unixtime` | No | — |
+| `timezone` | `string` | No | — |
+| `cell_selection` | `land \| sea \| nearest` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `temperature_unit` | `celsius \| fahrenheit` | No | — |
+| `wind_speed_unit` | `kmh \| ms \| mph \| kn` | No | — |
+| `precipitation_unit` | `mm \| inch` | No | — |
+| `hourly` | `string[]` | No | — |
+| `daily` | `string[]` | No | — |
+| `models` | `string[]` | No | — |
+| `elevation` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | — |
+| `longitude` | `number` | Yes | — |
+| `generationtime_ms` | `number` | No | — |
+| `utc_offset_seconds` | `number` | No | — |
+| `timezone` | `string` | No | — |
+| `timezone_abbreviation` | `string` | No | — |
+| `elevation` | `number \| null` | No | — |
+| `hourly` | `object` | No | — |
+| `hourly_units` | `Record<string, string>` | No | — |
+| `daily` | `object` | No | — |
+| `daily_units` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="hourly full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  time: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

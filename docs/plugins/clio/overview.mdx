@@ -1,0 +1,165 @@
+---
+title: "Clio plugin"
+sidebarTitle: "Overview"
+description: "Read and manage a Clio Manage law firm account: matters, contacts, activities and time entries, bills and payments, trust and bank accounts, calendars, tasks, documents, communications, custom fields and webhooks (334 operations)."
+---
+
+Use **Clio** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Clio Manage API v4 (docs.developers.clio.com), built from Clio's published OpenAPI spec.
+
+- **OAuth 2 (`oauth_2`, default):** a Clio developer application (`client_id`/`client_secret` on the integration). Clio runs a separate developer account and application per region, so the plugin's `region` option (`us`, `eu`, `ca` or `au`) sets the host for every tenant: app.clio.com, eu.app.clio.com, ca.app.clio.com or au.app.clio.com (sign-in, token exchange, refresh and API calls). The application's permissions are chosen in Clio's developer portal; the sign-in link asks for no scopes.
+- **Access token (`api_key`):** an OAuth access token obtained elsewhere, stored as the account's key with the account's `region`.
+
+Clio returns only `id` and `etag` for each record unless `fields` names more (a comma-separated list; nested records as `matter{id,display_number}`); each operation's description lists the fields it can return. Lists return up to 200 records; follow `meta.paging.next` with `page_token`, or use `offset` for custom orders (10,000 records at most). Updates take `if_match` with a record's `etag` and answer 412 when the record changed.
+
+Rate limits: 50 requests a minute per token at peak hours (more off-peak); a 429 carries `Retry-After`, which the plugin waits out (a minute in all at most) before retrying.
+
+Webhooks: Clio sends a handshake with an `X-Hook-Secret` header, then signs each delivery with `X-Hook-Signature`, the HMAC-SHA256 of the body keyed by the webhook's shared secret. `webhooks.create` reads the new webhook's `shared_secret`, adds it to the account's `webhook_signature` (one secret per line) and activates the webhook, so the secret never passes through the agent; `webhooks.*` answers mask it. A webhook expires after 3 days unless `expires_at` sets up to 31. Clio's deliveries name no account, so a multi-tenant app passes the tenant id to `processWebhook` (one webhook URL per tenant).
+
+**What you get:**
+
+- 334 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/clio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/clio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/clio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/clio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { clio } from '@corsair-dev/clio';
+
+export const corsair = createCorsair({
+	plugins: [
+		clio({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Clio API key before the first call: `pnpm corsair setup --plugin=clio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+clio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Clio OAuth app.
+
+```ts
+clio()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'clio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List open matters**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clio.api.matters.list({ status: 'open', fields: 'id,display_number,description,status', limit: 50 });
+```
+
+
+**Create a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clio.api.contacts.create({
+	data: { name: 'Contact A', type: 'Person' },
+});
+```
+
+
+See the full list on the [API](/plugins/clio/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/clio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/clio/api">
+    Every `clio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/clio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

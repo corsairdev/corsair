@@ -1,9 +1,5 @@
-/**
- * Error classification across both error types this plugin can throw:
- * `CircleCIAPIError` (REST, any of the three REST bases) and
- * `CircleCIGraphQLError` (a 200 carrying `errors[]`).
- */
-import { CircleCIAPIError, CircleCIGraphQLError } from './client';
+/** Error classification for `CircleCIAPIError`, which every transport throws. */
+import { CircleCIAPIError } from './client';
 import { errorHandlers } from './error-handlers';
 
 function classify(error: Error): string {
@@ -21,32 +17,9 @@ describe('CircleCI error handlers', () => {
 			);
 		});
 
-		it('retries', async () => {
-			const result = await errorHandlers.RATE_LIMIT_ERROR.handler(
-				new CircleCIAPIError('rate limited', 429),
-			);
-			expect(result.maxRetries).toBeGreaterThan(0);
-		});
-
-		it('honours the server-sent Retry-After instead of a blind backoff', async () => {
-			const result = await errorHandlers.RATE_LIMIT_ERROR.handler(
-				new CircleCIAPIError('rate limited', 429, undefined, 45_000),
-			);
-			expect(result.headersRetryAfterMs).toBe(45_000);
-		});
-
-		it('leaves headersRetryAfterMs undefined when CircleCI sent no Retry-After', async () => {
-			const result = await errorHandlers.RATE_LIMIT_ERROR.handler(
-				new CircleCIAPIError('rate limited', 429),
-			);
-			expect(result.headersRetryAfterMs).toBeUndefined();
-		});
-
-		it('leaves headersRetryAfterMs undefined for a non-CircleCIAPIError rate-limit signal', async () => {
-			const result = await errorHandlers.RATE_LIMIT_ERROR.handler(
-				new Error('429 too many requests'),
-			);
-			expect(result.headersRetryAfterMs).toBeUndefined();
+		it('does not retry again: the shared request helper already retried it three times', async () => {
+			const result = await errorHandlers.RATE_LIMIT_ERROR.handler();
+			expect(result).toEqual({ maxRetries: 0 });
 		});
 	});
 
@@ -70,13 +43,6 @@ describe('CircleCI error handlers', () => {
 			);
 		});
 
-		it('classifies a GraphQL "Permission denied" the same way', () => {
-			const error = new CircleCIGraphQLError('Permission denied', [
-				{ message: 'Permission denied' },
-			]);
-			expect(classify(error)).toBe('PERMISSION_ERROR');
-		});
-
 		it('never retries - confirmed live this covers "does not exist" as well as "no access"', async () => {
 			const result = await errorHandlers.PERMISSION_ERROR.handler();
 			expect(result.maxRetries).toBe(0);
@@ -91,35 +57,6 @@ describe('CircleCI error handlers', () => {
 		});
 	});
 
-	describe('other GraphQL failures', () => {
-		it('classifies a GraphQL error that is not a permission failure', () => {
-			const error = new CircleCIGraphQLError('bad input', [
-				{
-					message:
-						"For argument 'input', no value provided for non-nullable key",
-				},
-			]);
-			expect(classify(error)).toBe('GRAPHQL_ERROR');
-		});
-
-		it('never retries a GraphQL validation failure', async () => {
-			const result = await errorHandlers.GRAPHQL_ERROR.handler();
-			expect(result.maxRetries).toBe(0);
-		});
-	});
-
-	describe('classification order', () => {
-		it('a 403 GraphQL error matches PERMISSION_ERROR before falling through to GRAPHQL_ERROR', () => {
-			const error = new CircleCIGraphQLError('Permission denied', [
-				{ message: 'Permission denied' },
-			]);
-			// PERMISSION_ERROR is declared before GRAPHQL_ERROR in the handler
-			// object - this pins that ordering rather than assuming it.
-			expect(classify(error)).toBe('PERMISSION_ERROR');
-			expect(classify(error)).not.toBe('GRAPHQL_ERROR');
-		});
-	});
-
 	describe('everything else', () => {
 		it('falls through to DEFAULT without retrying', async () => {
 			expect(classify(new CircleCIAPIError('teapot', 418))).toBe('DEFAULT');
@@ -127,7 +64,7 @@ describe('CircleCI error handlers', () => {
 			expect(result.maxRetries).toBe(0);
 		});
 
-		it('does not misclassify an ordinary error as rate-limited or GraphQL', () => {
+		it('does not misclassify an ordinary error as rate-limited', () => {
 			expect(classify(new Error('something unrelated'))).toBe('DEFAULT');
 		});
 	});

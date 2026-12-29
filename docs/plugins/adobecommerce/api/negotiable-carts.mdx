@@ -1,0 +1,654 @@
+---
+title: "Adobe Commerce API: Negotiable Carts"
+sidebarTitle: "Negotiable Carts"
+description: "Adobe Commerce API reference for Negotiable Carts: 8 `adobecommerce.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyCoupon
+
+`negotiableCarts.applyCoupon`
+
+Adds a coupon by code to a specified cart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.applyCoupon({ cartId: 1, couponCode: 'storefront' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+| `couponCode` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## estimateShippingMethods
+
+`negotiableCarts.estimateShippingMethods`
+
+Estimate shipping by address and return list of available shipping methods.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.estimateShippingMethods({
+	cartId: '123456789',
+	body: {
+		address: {
+			region: 'Washington',
+			region_id: 1,
+			region_code: 'WA',
+			country_id: 'US',
+			street: ['123 Pine Street'],
+			telephone: '2065550100',
+			postcode: '98101',
+			city: 'Seattle',
+			firstname: 'Alex',
+			lastname: 'Smith',
+			email: 'customer@example.org',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    id?: number | string,
+    region: string,
+    region_id: number | string,
+    region_code: string,
+    country_id: string | number,
+    street: string[],
+    company?: string,
+    telephone: string,
+    fax?: string,
+    postcode: string,
+    city: string,
+    firstname: string,
+    lastname: string,
+    middlename?: string,
+    prefix?: string,
+    suffix?: string,
+    vat_id?: string | number,
+    customer_id?: number | string,
+    email: string,
+    same_as_billing?: number,
+    customer_address_id?: number | string,
+    save_in_address_book?: number,
+    extension_attributes?: {
+      discounts?: Record<string, JsonValue>[],
+      gift_registry_id?: number | string,
+      pickup_location_code?: string
+    },
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrier_code?: string | null,
+  method_code?: string | null,
+  carrier_title?: string | null,
+  method_title?: string | null,
+  amount?: string | number | null,
+  base_amount?: string | number | null,
+  available?: boolean | null,
+  extension_attributes?: Record<string, JsonValue> | null,
+  error_message?: string | null,
+  price_excl_tax?: string | number | null,
+  price_incl_tax?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## estimateShippingMethodsByAddress
+
+`negotiableCarts.estimateShippingMethodsByAddress`
+
+Estimate shipping.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.estimateShippingMethodsByAddress({
+	cartId: 1,
+	body: { addressId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addressId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrier_code?: string | null,
+  method_code?: string | null,
+  carrier_title?: string | null,
+  method_title?: string | null,
+  amount?: string | number | null,
+  base_amount?: string | number | null,
+  available?: boolean | null,
+  extension_attributes?: Record<string, JsonValue> | null,
+  error_message?: string | null,
+  price_excl_tax?: string | number | null,
+  price_incl_tax?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingAddress
+
+`negotiableCarts.getBillingAddress`
+
+Returns the billing address for a specified quote.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.getBillingAddress({ cartId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `region_id` | `string \| number \| null` | No | — |
+| `region_code` | `string \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `street` | `string[] \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `telephone` | `string \| null` | No | — |
+| `fax` | `string \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `middlename` | `string \| null` | No | — |
+| `prefix` | `string \| null` | No | — |
+| `suffix` | `string \| null` | No | — |
+| `vat_id` | `string \| number \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `same_as_billing` | `string \| number \| null` | No | — |
+| `customer_address_id` | `string \| number \| null` | No | — |
+| `save_in_address_book` | `string \| number \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+| `custom_attributes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  discounts?: Record<string, JsonValue>[] | null,
+  gift_registry_id?: string | number | null,
+  pickup_location_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  attribute_code?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`negotiableCarts.getTotals`
+
+Returns quote totals data for a specified cart.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.getTotals({ cartId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grand_total` | `string \| number \| null` | No | — |
+| `base_grand_total` | `string \| number \| null` | No | — |
+| `subtotal` | `string \| number \| null` | No | — |
+| `base_subtotal` | `string \| number \| null` | No | — |
+| `discount_amount` | `string \| number \| null` | No | — |
+| `base_discount_amount` | `string \| number \| null` | No | — |
+| `subtotal_with_discount` | `string \| number \| null` | No | — |
+| `base_subtotal_with_discount` | `string \| number \| null` | No | — |
+| `shipping_amount` | `string \| number \| null` | No | — |
+| `base_shipping_amount` | `string \| number \| null` | No | — |
+| `shipping_discount_amount` | `string \| number \| null` | No | — |
+| `base_shipping_discount_amount` | `string \| number \| null` | No | — |
+| `tax_amount` | `string \| number \| null` | No | — |
+| `base_tax_amount` | `string \| number \| null` | No | — |
+| `weee_tax_applied_amount` | `string \| number \| null` | No | — |
+| `shipping_tax_amount` | `string \| number \| null` | No | — |
+| `base_shipping_tax_amount` | `string \| number \| null` | No | — |
+| `subtotal_incl_tax` | `string \| number \| null` | No | — |
+| `base_subtotal_incl_tax` | `string \| number \| null` | No | — |
+| `shipping_incl_tax` | `string \| number \| null` | No | — |
+| `base_shipping_incl_tax` | `string \| number \| null` | No | — |
+| `base_currency_code` | `string \| null` | No | — |
+| `quote_currency_code` | `string \| null` | No | — |
+| `coupon_code` | `string \| null` | No | — |
+| `items_qty` | `string \| number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `total_segments` | `object[] \| null` | No | — |
+| `extension_attributes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total_segments full type">
+
+```text
+{
+  title?: string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extension_attributes full type">
+
+```text
+{
+  coupon_label?: string | null,
+  negotiable_quote_totals?: {
+    created_at?: string | null
+  } | null,
+  base_customer_balance_amount?: string | number | null,
+  customer_balance_amount?: string | number | null,
+  coupon_codes?: string[] | null,
+  coupons_labels?: string[] | null,
+  reward_points_balance?: string | number | null,
+  reward_currency_amount?: string | number | null,
+  base_reward_currency_amount?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCoupon
+
+`negotiableCarts.removeCoupon`
+
+Deletes a coupon from a specified cart.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.removeCoupon({ cartId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## setBillingAddress
+
+`negotiableCarts.setBillingAddress`
+
+Assigns a specified billing address to a specified cart.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.setBillingAddress({
+	cartId: 1,
+	body: {
+		address: {
+			region: 'Washington',
+			region_id: 1,
+			region_code: 'WA',
+			country_id: 'US',
+			street: ['123 Pine Street'],
+			telephone: '2065550100',
+			postcode: '98101',
+			city: 'Seattle',
+			firstname: 'Alex',
+			lastname: 'Smith',
+			email: 'customer@example.org',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  address: {
+    id?: number | string,
+    region: string,
+    region_id: number | string,
+    region_code: string,
+    country_id: string | number,
+    street: string[],
+    company?: string,
+    telephone: string,
+    fax?: string,
+    postcode: string,
+    city: string,
+    firstname: string,
+    lastname: string,
+    middlename?: string,
+    prefix?: string,
+    suffix?: string,
+    vat_id?: string | number,
+    customer_id?: number | string,
+    email: string,
+    same_as_billing?: number,
+    customer_address_id?: number | string,
+    save_in_address_book?: number,
+    extension_attributes?: {
+      discounts?: Record<string, JsonValue>[],
+      gift_registry_id?: number | string,
+      pickup_location_code?: string
+    },
+    custom_attributes?: Record<string, JsonValue>[]
+  },
+  useForShipping?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## setShippingInformation
+
+`negotiableCarts.setShippingInformation`
+
+Set the shipping address, carrier and delivery method for a cart.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobecommerce.api.negotiableCarts.setShippingInformation({
+	cartId: 1,
+	body: {
+		addressInformation: {
+			shipping_address: {
+				region: 'Washington',
+				region_id: 1,
+				region_code: 'WA',
+				country_id: 'US',
+				street: ['123 Pine Street'],
+				telephone: '2065550100',
+				postcode: '98101',
+				city: 'Seattle',
+				firstname: 'Alex',
+				lastname: 'Smith',
+				email: 'customer@example.org',
+			},
+			shipping_method_code: 'flatrate',
+			shipping_carrier_code: 'flatrate',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  addressInformation: {
+    shipping_address: {
+      id?: number | string,
+      region: string,
+      region_id: number | string,
+      region_code: string,
+      country_id: string | number,
+      street: JsonValue[],
+      company?: string,
+      telephone: string,
+      fax?: string,
+      postcode: string,
+      city: string,
+      firstname: string,
+      lastname: string,
+      middlename?: string,
+      prefix?: string,
+      suffix?: string,
+      vat_id?: string | number,
+      customer_id?: number | string,
+      email: string,
+      same_as_billing?: number,
+      customer_address_id?: number | string,
+      save_in_address_book?: number,
+      extension_attributes?: Record<string, JsonValue>,
+      custom_attributes?: Record<string, JsonValue>[]
+    },
+    billing_address?: {
+      id?: number | string,
+      region: string,
+      region_id: number | string,
+      region_code: string,
+      country_id: string | number,
+      street: JsonValue[],
+      company?: string,
+      telephone: string,
+      fax?: string,
+      postcode: string,
+      city: string,
+      firstname: string,
+      lastname: string,
+      middlename?: string,
+      prefix?: string,
+      suffix?: string,
+      vat_id?: string | number,
+      customer_id?: number | string,
+      email: string,
+      same_as_billing?: number,
+      customer_address_id?: number | string,
+      save_in_address_book?: number,
+      extension_attributes?: Record<string, JsonValue>,
+      custom_attributes?: Record<string, JsonValue>[]
+    },
+    shipping_method_code: string,
+    shipping_carrier_code: string,
+    extension_attributes?: Record<string, JsonValue>,
+    custom_attributes?: Record<string, JsonValue>[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_methods` | `object[] \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_methods full type">
+
+```text
+{
+  title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  grand_total?: string | number | null,
+  base_grand_total?: string | number | null,
+  subtotal?: string | number | null,
+  base_subtotal?: string | number | null,
+  discount_amount?: string | number | null,
+  base_discount_amount?: string | number | null,
+  subtotal_with_discount?: string | number | null,
+  base_subtotal_with_discount?: string | number | null,
+  shipping_amount?: string | number | null,
+  base_shipping_amount?: string | number | null,
+  shipping_discount_amount?: string | number | null,
+  base_shipping_discount_amount?: string | number | null,
+  tax_amount?: string | number | null,
+  base_tax_amount?: string | number | null,
+  weee_tax_applied_amount?: string | number | null,
+  shipping_tax_amount?: string | number | null,
+  base_shipping_tax_amount?: string | number | null,
+  subtotal_incl_tax?: string | number | null,
+  base_subtotal_incl_tax?: string | number | null,
+  shipping_incl_tax?: string | number | null,
+  base_shipping_incl_tax?: string | number | null,
+  base_currency_code?: string | null,
+  quote_currency_code?: string | null,
+  coupon_code?: string | null,
+  items_qty?: string | number | null,
+  items?: Record<string, JsonValue>[] | null,
+  total_segments?: Record<string, JsonValue>[] | null,
+  extension_attributes?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

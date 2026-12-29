@@ -1,0 +1,616 @@
+---
+title: "Contentful API: Entries"
+sidebarTitle: "Entries"
+description: "Contentful API reference for Entries: 9 `contentful.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Contentful API reference](/plugins/contentful/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`entries.archive`
+
+Archive a entry at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.entries.archive({
+	spaceId: 'demo',
+	environmentId: 'master',
+	entryId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`entries.create`
+
+Create a draft entry with an automatically generated ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentful.api.entries.create({
+	spaceId: 'demo',
+	environmentId: 'master',
+	body: {
+		fields: {
+			title: { 'en-US': 'Field guide' },
+		},
+	},
+	contentType: 'article',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `contentType` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields: Record<string, Record<string, JsonValue>>,
+  metadata?: {
+    tags?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: Tag
+      }
+    }[],
+    concepts?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: TaxonomyConcept
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: Entry,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`entries.delete`
+
+Permanently delete the entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.entries.delete({
+	spaceId: 'demo',
+	environmentId: 'master',
+	entryId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`entries.get`
+
+Get a management entry by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentful.api.entries.get({ spaceId: 'demo', environmentId: 'master', entryId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: Entry,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`entries.list`
+
+List entries in the management environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentful.api.entries.list({
+	spaceId: 'demo',
+	environmentId: 'master',
+	limit: 10,
+	skip: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `query` | `string` | No | — |
+| `order` | `string` | No | — |
+| `content_type` | `string` | No | — |
+| `filters` | `Record<string, string \| boolean \| number>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `limit` | `number \| string` | Yes | — |
+| `skip` | `number \| string` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+| `includes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sys: {
+    id: string,
+    type: Entry,
+    version?: number | string | null,
+    updatedAt?: string | null,
+    publishedVersion?: number | string | null
+  },
+  fields: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  Entry?: {
+    sys: {
+      id: string,
+      type: Entry,
+      version?: number | string | null,
+      updatedAt?: string | null,
+      publishedVersion?: number | string | null
+    },
+    fields: Record<string, any>
+  }[],
+  Asset?: {
+    sys: {
+      id: string,
+      type: Asset,
+      version?: number | string | null,
+      updatedAt?: string | null,
+      publishedVersion?: number | string | null
+    },
+    fields: Record<string, any>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`entries.publish`
+
+Publish a entry at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.entries.publish({
+	spaceId: 'demo',
+	environmentId: 'master',
+	entryId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`entries.unarchive`
+
+Unarchive a entry at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.entries.unarchive({
+	spaceId: 'demo',
+	environmentId: 'master',
+	entryId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`entries.unpublish`
+
+Unpublish a entry at the specified version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.entries.unpublish({
+	spaceId: 'demo',
+	environmentId: 'master',
+	entryId: 'sample',
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `Record<string, any>` | Yes | — |
+| `metadata` | `object` | No | — |
+| `sys` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  tags?: any[] | null
+}
+```
+</Accordion>
+
+<Accordion title="sys full type">
+
+```text
+{
+  id?: string,
+  type?: string,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`entries.update`
+
+Replace a entry using its current sys.version. Include all fields and locales.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentful.api.entries.update({
+	spaceId: 'demo',
+	environmentId: 'master',
+	entryId: 'sample',
+	body: {
+		fields: {
+			title: { 'en-US': 'Field guide' },
+		},
+	},
+	version: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `environmentId` | `string` | Yes | — |
+| `entryId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `version` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields: Record<string, Record<string, JsonValue>>,
+  metadata?: {
+    tags?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: Tag
+      }
+    }[],
+    concepts?: {
+      sys: {
+        id: string,
+        type: Link,
+        linkType: TaxonomyConcept
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sys` | `object` | Yes | — |
+| `fields` | `Record<string, any>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sys full type">
+
+```text
+{
+  id: string,
+  type: Entry,
+  version?: number | string | null,
+  updatedAt?: string | null,
+  publishedVersion?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

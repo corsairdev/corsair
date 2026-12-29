@@ -11,7 +11,6 @@ export const get: TrelloEndpoints['membersGet'] = async (ctx, input) => {
 			method: 'GET',
 			query: { fields: input.fields },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.members) {
@@ -41,7 +40,6 @@ export const list: TrelloEndpoints['membersList'] = async (ctx, input) => {
 			method: 'GET',
 			query: { filter: input.filter },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.members) {

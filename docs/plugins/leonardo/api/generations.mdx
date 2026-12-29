@@ -1,0 +1,602 @@
+---
+title: "Leonardo.Ai API: Generations"
+sidebarTitle: "Generations"
+description: "Leonardo.Ai API reference for Generations: 6 `leonardo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leonardo.Ai API reference](/plugins/leonardo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`generations.create`
+
+Generate images from a prompt and charge the account for the requested settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leonardo.api.generations.create({
+	body: { prompt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alchemy?: boolean | null,
+  contrastRatio?: number | null,
+  contrast?: number | null,
+  controlnets?: {
+    initImageId?: string,
+    initImageType?: GENERATED | UPLOADED,
+    preprocessorId?: number,
+    weight?: number | null,
+    strengthType?: Low | Mid | High | Ultra | Max | null
+  }[] | null,
+  elements?: {
+    akUUID: string,
+    weight?: number | null
+  }[] | null,
+  userElements?: {
+    userLoraId?: number | null,
+    weight?: number | null
+  }[] | null,
+  expandedDomain?: boolean | null,
+  fantasyAvatar?: boolean | null,
+  guidance_scale?: number | null,
+  height?: number | null,
+  highContrast?: boolean | null,
+  highResolution?: boolean | null,
+  imagePrompts?: string[] | null,
+  imagePromptWeight?: number | null,
+  init_generation_image_id?: string | null,
+  init_image_id?: string | null,
+  init_strength?: number | null,
+  modelId?: string | null,
+  negative_prompt?: string | null,
+  num_images?: number | null,
+  num_inference_steps?: number | null,
+  photoReal?: boolean,
+  photoRealVersion?: string,
+  photoRealStrength?: number,
+  presetStyle?: ANIME | BOKEH | CINEMATIC | CINEMATIC_CLOSEUP | CREATIVE | DYNAMIC | ENVIRONMENT | FASHION | FILM | FOOD | GENERAL | HDR | ILLUSTRATION | LEONARDO | LONG_EXPOSURE | MACRO | MINIMALISTIC | MONOCHROME | MOODY | NONE | NEUTRAL | PHOTOGRAPHY | PORTRAIT | RAYTRACED | RENDER_3D | RETRO | SKETCH_BW | SKETCH_COLOR | STOCK_PHOTO | VIBRANT | UNPROCESSED,
+  prompt: string,
+  promptMagic?: boolean,
+  promptMagicStrength?: number,
+  promptMagicVersion?: string,
+  public?: boolean | null,
+  scheduler?: KLMS | EULER_ANCESTRAL_DISCRETE | EULER_DISCRETE | DDIM | DPM_SOLVER | PNDM | LEONARDO,
+  sd_version?: v1_5 | v2 | v3 | SDXL_0_8 | SDXL_0_9 | SDXL_1_0 | SDXL_LIGHTNING | PHOENIX | FLUX | FLUX_DEV | KINO_2_0,
+  seed?: number,
+  tiling?: boolean | null,
+  transparency?: disabled | foreground_only | null,
+  ultra?: boolean | null,
+  unzoom?: boolean | null,
+  unzoomAmount?: number | null,
+  upscaleRatio?: number | null,
+  width?: number | null,
+  controlNet?: boolean | null,
+  controlNetType?: POSE | CANNY | DEPTH,
+  weighting?: number | null,
+  canvasRequest?: boolean | null,
+  canvasRequestType?: INPAINT | OUTPAINT | SKETCH2IMG | IMG2IMG,
+  canvasInitId?: string | null,
+  canvasMaskId?: string | null,
+  enhancePrompt?: boolean | null,
+  enhancePromptInstruction?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sdGenerationJob` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sdGenerationJob full type">
+
+```text
+{
+  generationId?: string | null,
+  apiCreditCost?: number | string | null,
+  cost?: {
+    amount?: string | null,
+    unit?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`generations.delete`
+
+Deletes a specific generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leonardo.api.generations.delete({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delete_generations_by_pk` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="delete_generations_by_pk full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`generations.get`
+
+Get the status and images for a generation. Use downloadIndex to download one image.
+
+**Risk:** `read`
+
+```ts
+await corsair.leonardo.api.generations.get({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `downloadIndex` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generations_by_pk` | `object \| null` | Yes | — |
+| `download` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="generations_by_pk full type">
+
+```text
+{
+  createdAt?: string | null,
+  generated_images?: Record<string, any>[] | null,
+  generation_elements?: Record<string, any>[] | null,
+  guidanceScale?: number | string | null,
+  id?: string | null,
+  imageHeight?: number | string | null,
+  imageWidth?: number | string | null,
+  inferenceSteps?: number | string | null,
+  initStrength?: number | string | null,
+  modelId?: string | null,
+  negativePrompt?: string | null,
+  photoReal?: boolean | null,
+  photoRealStrength?: number | string | null,
+  presetStyle?: string | null,
+  prompt?: string | null,
+  promptMagic?: boolean | null,
+  promptMagicStrength?: number | string | null,
+  promptMagicVersion?: string | null,
+  public?: boolean | null,
+  scheduler?: string | null,
+  sdVersion?: string | null,
+  seed?: number | string | null,
+  status?: string | null,
+  ultra?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="download full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByUserId
+
+`generations.getByUserId`
+
+Returns all generations by a specific user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leonardo.api.generations.getByUserId({ offset: 1, limit: 1, userId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="generations full type">
+
+```text
+{
+  createdAt?: string | null,
+  generated_images?: Record<string, any>[] | null,
+  generation_elements?: Record<string, any>[] | null,
+  guidanceScale?: number | string | null,
+  id?: string | null,
+  imageHeight?: number | string | null,
+  imageWidth?: number | string | null,
+  inferenceSteps?: number | string | null,
+  initStrength?: number | string | null,
+  modelId?: string | null,
+  negativePrompt?: string | null,
+  photoReal?: boolean | null,
+  photoRealStrength?: number | string | null,
+  presetStyle?: string | null,
+  prompt?: string | null,
+  promptMagic?: boolean | null,
+  promptMagicStrength?: number | string | null,
+  promptMagicVersion?: string | null,
+  public?: boolean | null,
+  scheduler?: string | null,
+  sdVersion?: string | null,
+  seed?: number | string | null,
+  status?: string | null,
+  ultra?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`generations.submit`
+
+Start a paid generation with an available model such as flux-dev or pixverse/pixverse-v7. Poll generations.get with the returned ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leonardo.api.generations.submit({
+	body: {
+		model: 'flux-dev',
+		parameters: { prompt: 'Blue sky over a city' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  public?: boolean | null,
+  model: string,
+  parameters: {
+    width?: number | null,
+    height?: number | null,
+    mode?: string | null,
+    seed?: number | null,
+    prompt?: string | null,
+    controls?: any[] | null,
+    elements?: any[] | null,
+    quantity?: number | null,
+    guidances?: Record<string, any> | null,
+    style_ids?: any[] | null,
+    prompt_enhance?: string | null,
+    negative_prompt?: string | null,
+    frame_interpolation?: boolean | null,
+    start_frame?: Record<string, any> | null,
+    audio?: boolean | null,
+    duration?: number | null,
+    end_frame?: Record<string, any> | null,
+    motion_has_audio?: boolean | null,
+    user_elements?: any[] | null,
+    platform_elements?: any[] | null,
+    tiling?: boolean | null,
+    contrast?: string | null,
+    transparency?: boolean | null,
+    quality?: string | null,
+    annotation?: boolean | null,
+    complexity?: string | null,
+    output_format?: string | null,
+    search_grounding?: string | null,
+    audio_setting?: string | null,
+    resolution?: string | null,
+    omni_edit?: boolean | null,
+    format?: string | null,
+    grounding?: string | null,
+    fidelity?: string | null,
+    bit_depth?: number | null,
+    target_fps?: number | null,
+    scale_ratio?: number | null,
+    enhancement_tier?: string | null,
+    enhancement_preset?: string | null,
+    slowdown_factor?: number | null,
+    upscale_factor?: number | null,
+    colors?: any[] | null,
+    background_color?: string | null,
+    thinking_mode?: string | null,
+    character_orientation?: string | null,
+    priority?: number | null,
+    creativity?: string | null,
+    upscale_mode?: string | null,
+    roi?: string | null,
+    crop?: boolean | null,
+    size?: string | null,
+    type?: string | null,
+    scale?: string | null,
+    bg_color?: string | null,
+    channels?: string | null,
+    position?: string | null,
+    type_level?: string | null,
+    crop_margin?: string | null,
+    shadow_type?: string | null,
+    shadow_opacity?: number | null,
+    semitransparency?: boolean | null,
+    ta_pose?: boolean | null,
+    material?: string | null,
+    mesh_mode?: string | null,
+    bounding_box?: any[] | null,
+    use_original_alpha?: boolean | null,
+    topology?: string | null,
+    pose_mode?: string | null,
+    enable_pbr?: boolean | null,
+    symmetry_mode?: string | null,
+    enable_rigging?: boolean | null,
+    should_texture?: boolean | null,
+    enable_animation?: boolean | null,
+    target_polycount?: number | null,
+    animation_action_id?: number | null,
+    geometry_resolution?: string | null,
+    rigging_height_meters?: number | null,
+    orientation?: string | null,
+    texture_quality?: string | null,
+    texture_alignment?: string | null,
+    upscale?: boolean | null,
+    auto_size?: boolean | null,
+    duration_minutes?: number | null,
+    force_instrumental?: boolean | null,
+    loop?: boolean | null,
+    prompt_influence?: number | null,
+    voice_id?: string | null,
+    language_code?: string | null,
+    pitch?: number | null,
+    speed?: number | null,
+    volume?: number | null,
+    sample_rate?: number | null,
+    source_language?: string | null,
+    target_language?: string | null,
+    subtitle_style?: string | null,
+    translation_language?: string | null,
+    restore_mode?: string | null,
+    light_direction?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generationId` | `string` | Yes | — |
+| `apiCreditCost` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## sync
+
+`generations.sync`
+
+Generate an image immediately and return its file or URL. This uses API credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leonardo.api.generations.sync({
+	body: {
+		model: 'remove-bg',
+		parameters: {
+			guidances: {
+				image_reference: [{
+					image: { type: 'UPLOADED', id: 'f22fb456-a0ff-4d67-9d31-eb35bfd2beb5' },
+				}],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  model: remove-bg,
+  public?: boolean,
+  parameters: {
+    roi?: string,
+    crop?: boolean,
+    size?: auto | preview | full | 50MP,
+    type?: auto | person | product | car | animal | graphic | transportation | other,
+    scale?: string,
+    format?: png | jpg | webp,
+    bg_color?: string,
+    channels?: rgba | alpha,
+    position?: string,
+    quantity?: number,
+    guidances: {
+      image_reference: {
+        image: {
+          type: GENERATED | UPLOADED | VARIATION,
+          id: string
+        } | {
+          type: URL,
+          url: string
+        } | {
+          type: BASE64,
+          data: string
+        },
+        order?: number
+      }[],
+      background_image_reference?: {
+        image: {
+          type: GENERATED | UPLOADED | VARIATION,
+          id: string
+        } | {
+          type: URL,
+          url: string
+        } | {
+          type: BASE64,
+          data: string
+        }
+      }[]
+    },
+    type_level?: 1 | 2 | none | latest,
+    crop_margin?: string,
+    shadow_type?: none | drop | 3d | car,
+    shadow_opacity?: number,
+    semitransparency?: boolean
+  },
+  ephemeral?: boolean,
+  base64?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `cost` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `blockedCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  amount: string,
+  unit: string
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  contentType?: string | null,
+  file?: {
+    contentBase64?: string,
+    text?: string,
+    contentType: string,
+    byteLength: number,
+    filename?: string,
+    contentOmitted?: not_requested | over_limit,
+    fileId?: string,
+    sourceUrl?: string,
+    sourceUrlExpiresAt?: string
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

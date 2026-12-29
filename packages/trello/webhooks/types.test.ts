@@ -4,7 +4,7 @@ import { verifyTrelloWebhookSignature } from './types';
 
 describe('verifyTrelloWebhookSignature', () => {
 	const secret = 'my-trello-secret';
-	const rawBody = '{"action":{"type":"commentCard"}}';
+
 	const callbackURL = 'https://example.com/trello/webhook';
 	const payload = {
 		webhook: {
@@ -12,6 +12,7 @@ describe('verifyTrelloWebhookSignature', () => {
 		},
 	};
 
+	const rawBody = JSON.stringify(payload);
 	const sign = (key: string, content: string = rawBody + callbackURL): string =>
 		crypto.createHmac('sha1', key).update(content).digest('base64');
 
@@ -95,25 +96,34 @@ describe('verifyTrelloWebhookSignature', () => {
 		expect(result).toEqual({ valid: true });
 	});
 
-	it('should sign rawBody alone when callbackURL is missing', () => {
-		const result = verifyTrelloWebhookSignature(
-			requestWith(
-				{ 'x-trello-webhook': sign(secret, rawBody) },
-				{ payload: {} },
-			),
-			secret,
+	it('rejects a body-only signature when the callback URL is missing', () => {
+		const request = requestWith(
+			{ 'x-trello-webhook': sign(secret, '{}') },
+			{ payload: {}, rawBody: '{}' },
 		);
-		expect(result).toEqual({ valid: true });
+		expect(verifyTrelloWebhookSignature(request, secret).valid).toBe(false);
 	});
 
-	it('should reject a concatenated signature when callbackURL is missing', () => {
-		const result = verifyTrelloWebhookSignature(
-			requestWith({ 'x-trello-webhook': sign(secret) }, { payload: {} }),
-			secret,
-		);
-		expect(result).toEqual({
-			valid: false,
-			error: 'Invalid signature',
-		});
+	it('checks the configured URL even when the delivery claims another one', () => {
+		const request = requestWith({ 'x-trello-webhook': sign(secret) });
+		expect(
+			verifyTrelloWebhookSignature(request, secret, 'https://example.com/other')
+				.valid,
+		).toBe(false);
+	});
+
+	it('only trusts the verified Hub flag without a secret', () => {
+		expect(
+			verifyTrelloWebhookSignature(
+				requestWith({}, { hubVerified: true }),
+				undefined,
+			),
+		).toEqual({ valid: true });
+		expect(
+			verifyTrelloWebhookSignature(
+				requestWith({ 'x-corsair-signature': 'untrusted' }),
+				undefined,
+			).valid,
+		).toBe(false);
 	});
 });

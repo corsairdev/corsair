@@ -1,0 +1,651 @@
+{
+  "id": "twitterdata",
+  "displayName": "TwitterData",
+  "description": "Read public X posts, profiles, conversation threads, and analytics.",
+  "npmPackageName": "@corsair-dev/twitterdata",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 14,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.getCredits"
+    }
+  },
+  "api": [
+    {
+      "path": "twitterdata.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Returns the credits currently available to the account that owns the API key. This request costs 0 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ credit_balance?: number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.analytics.getMindshare",
+      "shortPath": "analytics.getMindshare",
+      "description": "Get mindshare time series for an X user. Category breakdown costs 5 credits per returned item (category points). Mindshare costs 100 base credits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "X username, with or without @. Provide exactly one user selector."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "X user ID. Provide exactly one user selector."
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "5m | 1h | 1d | 7d",
+            "description": "Time-series interval."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string",
+            "description": "Inclusive start time as Unix seconds or YYYY-MM-DD."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number | string",
+            "description": "Exclusive end time as Unix seconds or YYYY-MM-DD."
+          },
+          {
+            "key": "include_category_breakdown",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include per-category mindshare series."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category_breakdown",
+            "optional": true,
+            "type": "{ category?: string | null, points?: { percent?: number | null, timestamp?: number | null }[] | null, rank?: number | null, share_ratio?: number | null }[] | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ timestamp?: number | null, value?: number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, limit?: number | null, offset?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.analytics.getOverview",
+      "shortPath": "analytics.getOverview",
+      "description": "Get analytics overview for an X user. Account resolution costs 100 base credits. Follower geo costs 100 base credits. Sentiment costs 100 base credits. Smart followers costs 100 base credits plus 10 credits per returned item (smart followers).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "X username, with or without @. Provide exactly one user selector."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "X user ID. Provide exactly one user selector."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "(sentiment | follower_geo | smart_followers)[]",
+            "description": "Detail sections to include. Defaults to all sections."
+          },
+          {
+            "key": "time_range",
+            "optional": true,
+            "type": "24h | 48h | 7d | 30d | 3m | 6m | 1y",
+            "description": "Analytics time range."
+          },
+          {
+            "key": "geo_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum follower geography rows."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ follower_geo?: { locations?: { follower_count?: number | null, location?: string | null, percentage?: number | null }[] | null, total_follower_count?: number | null } | null, sentiment?: { insufficient_social_data?: boolean | null, score?: number | null | null, time_range?: string | null } | null, smart_followers?: { count?: number | null, followers?: { avatar?: string | null, category?: string | null, description?: string | null, followers_count?: number | null, name?: string | null, rank?: number | null, score?: number | null, user_id?: string | null, username?: string | null }[] | null } | null, user?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.analytics.getSentiment",
+      "shortPath": "analytics.getSentiment",
+      "description": "Get aggregate sentiment for an X user. Sentiment costs 100 base credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "X username, with or without @. Provide exactly one user selector."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "X user ID. Provide exactly one user selector."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ insufficient_social_data?: boolean | null, sentiment_score?: number | null, symbol?: string | null, user?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.analytics.listRankings",
+      "shortPath": "analytics.listRankings",
+      "description": "Rank X users by analytics signals. Ranked users costs 100 base credits plus 20 credits per returned item (ranked users). Up to 2100 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "l1 | l2 | dex | derivatives | cex | gamefi | nft | oracle | prediction | rwa | yield | data | devtool | compliance | meme",
+            "description": "Optional account category."
+          },
+          {
+            "key": "time_range",
+            "optional": true,
+            "type": "24h | 48h | 7d | 30d",
+            "description": "Ranking time range."
+          },
+          {
+            "key": "sentiment",
+            "optional": true,
+            "type": "positive | negative",
+            "description": "Optional sentiment filter."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based result offset. Offset plus limit cannot exceed 10000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ categories?: string[] | null, rank?: number | null, sentiment?: string | null, sentiment_score?: number | null, token?: { image?: string | null, name?: string | null, symbol?: string | null } | null, user?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, offset?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.posts.getMany",
+      "shortPath": "posts.getMany",
+      "description": "Get tweets by ID. Tweets costs 5 credits per requested item (tweet ids) plus 10 credits per returned item (tweets) plus 15 credit minimum. Up to 1,500 credits for 100 requested IDs if all are returned.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tweet_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Comma-separated tweet IDs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ author?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null, cover_image_url?: string | null, created_at?: number | null, lang?: string | null, media?: { type?: string | null, url?: string | null }[] | null, stats?: { likes?: number | null, replies?: number | null, reposts?: number | null, views?: number | null } | null, text?: string | null, title?: string | null, tweet_id?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, limit?: number | null, offset?: number | null, total?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.posts.listReplies",
+      "shortPath": "posts.listReplies",
+      "description": "Get replies to a tweet. Tweets costs 100 base credits plus 15 credits per returned item (tweets). Up to 1600 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tweet_id",
+            "optional": false,
+            "type": "string",
+            "description": "Tweet ID."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ author?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null, cover_image_url?: string | null, created_at?: number | null, lang?: string | null, media?: { type?: string | null, url?: string | null }[] | null, stats?: { likes?: number | null, replies?: number | null, reposts?: number | null, views?: number | null } | null, text?: string | null, title?: string | null, tweet_id?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.posts.search",
+      "shortPath": "posts.search",
+      "description": "Search tweets. Tweets costs 100 base credits. Up to 100 credits for a page of 100.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Tweet search query."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ author?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null, cover_image_url?: string | null, created_at?: number | null, lang?: string | null, media?: { type?: string | null, url?: string | null }[] | null, stats?: { likes?: number | null, replies?: number | null, reposts?: number | null, views?: number | null } | null, text?: string | null, title?: string | null, tweet_id?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get an X user profile. Profile costs 100 base credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "X username, with or without @."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar?: string | null, bio?: string | null, followers_count?: number | null, following_count?: number | null, name?: string | null, user_id?: string | null, username?: string | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.users.listFollowers",
+      "shortPath": "users.listFollowers",
+      "description": "Get followers of an X user. Users costs 100 base credits plus 3 credits per returned item (users). Up to 400 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "X username, with or without @."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar?: string | null, bio?: string | null, followers_count?: number | null, following_count?: number | null, name?: string | null, user_id?: string | null, username?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.users.listFollowing",
+      "shortPath": "users.listFollowing",
+      "description": "Get users followed by an X user. Users costs 100 base credits plus 3 credits per returned item (users). Up to 400 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "X username, with or without @."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar?: string | null, bio?: string | null, followers_count?: number | null, following_count?: number | null, name?: string | null, user_id?: string | null, username?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.users.listPosts",
+      "shortPath": "users.listPosts",
+      "description": "Get tweets published by an X user. Tweets costs 100 base credits plus 15 credits per returned item (tweets). Up to 1600 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "X username, with or without @."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "all | original",
+            "description": "Select all tweets or original tweets only."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ author?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null, cover_image_url?: string | null, created_at?: number | null, lang?: string | null, media?: { type?: string | null, url?: string | null }[] | null, stats?: { likes?: number | null, replies?: number | null, reposts?: number | null, views?: number | null } | null, text?: string | null, title?: string | null, tweet_id?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.users.listReplies",
+      "shortPath": "users.listReplies",
+      "description": "Get replies published by an X user. Tweets costs 100 base credits plus 15 credits per returned item (tweets). Up to 1600 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "X username, with or without @."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ author?: { avatar?: string | null, name?: string | null, user_id?: string | null, username?: string | null } | null, cover_image_url?: string | null, created_at?: number | null, lang?: string | null, media?: { type?: string | null, url?: string | null }[] | null, stats?: { likes?: number | null, replies?: number | null, reposts?: number | null, views?: number | null } | null, text?: string | null, title?: string | null, tweet_id?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twitterdata.api.users.search",
+      "shortPath": "users.search",
+      "description": "Search X users. Users costs 100 base credits plus 18 credits per returned item (users). Up to 1900 credits for a page of 100.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "User name or username query."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of records to return."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar?: string | null, bio?: string | null, followers_count?: number | null, following_count?: number | null, name?: string | null, user_id?: string | null, username?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ credits_used?: number | null, has_more?: boolean | null, limit?: number | null, next_cursor?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

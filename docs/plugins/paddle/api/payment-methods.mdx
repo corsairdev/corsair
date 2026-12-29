@@ -1,0 +1,190 @@
+---
+title: "Paddle API: Payment Methods"
+sidebarTitle: "Payment Methods"
+description: "Paddle API reference for Payment Methods: 3 `paddle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Paddle API reference](/plugins/paddle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteCustomer
+
+`paymentMethods.deleteCustomer`
+
+Delete a payment method for a customer
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paddle.api.paymentMethods.deleteCustomer({ customer_id: 'ctm_00000000000000000000000000', payment_method_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `payment_method_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## getCustomer
+
+`paymentMethods.getCustomer`
+
+Get a payment method for a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.paymentMethods.getCustomer({ customer_id: 'ctm_00000000000000000000000000', payment_method_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `payment_method_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  address_id: string,
+  type: alipay | apple_pay | blik | card | google_pay | kakao_pay | korea_local | south_korea_local_card | mb_way | naver_pay | payco | paypal | pix | samsung_pay | upi | wechat_pay,
+  paypal: {
+    reference: string
+  } | null,
+  underlying_details?: {
+    korea_local: {
+      type: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kakaopay | kbank | kdbbank | kookmin | kwangju | lotte | mg | naverpaycard | naverpaypoint | nh | payco | post | samsung | samsungpay | savingsbank | shinhan | shinhyup | suhyup | tossbank | unknown | woori
+    } | null
+  } | null,
+  south_korea_local_card: {
+    type?: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kbank | kdbbank | kookmin | kwangju | lotte | mg | nh | post | samsung | savingsbank | shinhan | shinhyup | suhyup | tossbank | unknown | woori
+  } | null,
+  origin: saved_during_purchase | subscription | subscription_saved_during_purchase,
+  saved_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomer
+
+`paymentMethods.listCustomer`
+
+List payment methods for a customer
+
+**Risk:** `read`
+
+```ts
+await corsair.paddle.api.paymentMethods.listCustomer({ customer_id: 'ctm_00000000000000000000000000', per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `address_id` | `string[]` | No | — |
+| `order_by` | `string` | No | — |
+| `supports_checkout` | `boolean` | No | — |
+| `Skip-Count` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  customer_id: string,
+  address_id: string,
+  type: alipay | apple_pay | blik | card | google_pay | kakao_pay | korea_local | south_korea_local_card | mb_way | naver_pay | payco | paypal | pix | samsung_pay | upi | wechat_pay,
+  paypal: {
+    reference: string
+  } | null,
+  underlying_details?: {
+    korea_local: {
+      type: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kakaopay | kbank | kdbbank | kookmin | kwangju | lotte | mg | naverpaycard | naverpaypoint | nh | payco | post | samsung | samsungpay | savingsbank | shinhan | shinhyup | suhyup | tossbank | unknown | woori
+    } | null
+  } | null,
+  south_korea_local_card: {
+    type?: bc | citi | hana | hyundai | jeju | jeonbuk | kakaobank | kbank | kdbbank | kookmin | kwangju | lotte | mg | nh | post | samsung | savingsbank | shinhan | shinhyup | suhyup | tossbank | unknown | woori
+  } | null,
+  origin: saved_during_purchase | subscription | subscription_saved_during_purchase,
+  saved_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id: string,
+  pagination: {
+    per_page: number,
+    next: string,
+    has_more: boolean,
+    estimated_total?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

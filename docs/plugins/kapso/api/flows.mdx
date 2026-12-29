@@ -1,0 +1,471 @@
+---
+title: "Kapso API: Flows"
+sidebarTitle: "Flows"
+description: "Kapso API reference for Flows: 7 `kapso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kapso API reference](/plugins/kapso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flows.create`
+
+Create a flow. Setting publish to true publishes it permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.flows.create({
+	body: { phone_number_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone_number_id: string,
+  name?: string,
+  flow_json?: Record<string, JsonValue>,
+  publish?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  meta_flow_id: string,
+  name: string,
+  status: draft | published,
+  json_version?: string | null,
+  data_api_version?: string | null,
+  business_account_id?: string | null,
+  preview_url?: string | null,
+  published_at?: string | null,
+  last_synced_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  data_endpoint_function_id?: string | null,
+  phone_number_id?: string | null,
+  data_endpoint_url?: string | null,
+  has_data_endpoint?: boolean | null,
+  flows_encryption_configured?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFlowVersion
+
+`flows.createFlowVersion`
+
+Create flow version.
+
+**Risk:** `write`
+
+```ts
+await corsair.kapso.api.flows.createFlowVersion({
+	flow_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: {
+		flow_json: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  flow_json: Record<string, JsonValue>,
+  phone_number_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  version_label: string,
+  status: draft | published,
+  flow_json_sha?: string | null,
+  published_at?: string | null,
+  validation_errors?: Record<string, JsonValue>[] | null,
+  created_at: string,
+  updated_at: string,
+  flow_json?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Get flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.flows.get({ flow_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  meta_flow_id: string,
+  name: string,
+  status: draft | published,
+  json_version?: string | null,
+  data_api_version?: string | null,
+  business_account_id?: string | null,
+  preview_url?: string | null,
+  published_at?: string | null,
+  last_synced_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  data_endpoint_function_id?: string | null,
+  phone_number_id?: string | null,
+  data_endpoint_url?: string | null,
+  has_data_endpoint?: boolean | null,
+  flows_encryption_configured?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFlowVersion
+
+`flows.getFlowVersion`
+
+Get flow version.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.flows.getFlowVersion({ flow_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', version_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | — |
+| `version_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  version_label: string,
+  status: draft | published,
+  flow_json_sha?: string | null,
+  published_at?: string | null,
+  validation_errors?: Record<string, JsonValue>[] | null,
+  created_at: string,
+  updated_at: string,
+  flow_json?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flows.list`
+
+List flows.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.flows.list({ per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `draft \| published` | No | — |
+| `business_account_id` | `string` | No | — |
+| `phone_number_id` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  meta_flow_id: string,
+  name: string,
+  status: draft | published,
+  json_version?: string | null,
+  data_api_version?: string | null,
+  business_account_id?: string | null,
+  preview_url?: string | null,
+  published_at?: string | null,
+  last_synced_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  data_endpoint_function_id?: string | null,
+  phone_number_id?: string | null,
+  data_endpoint_url?: string | null,
+  has_data_endpoint?: boolean | null,
+  flows_encryption_configured?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFlowVersions
+
+`flows.listFlowVersions`
+
+List flow versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.flows.listFlowVersions({ flow_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa', per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | — |
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  version_label: string,
+  status: draft | published,
+  flow_json_sha?: string | null,
+  published_at?: string | null,
+  validation_errors?: Record<string, JsonValue>[] | null,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`flows.publish`
+
+Publish flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.flows.publish({
+	flow_id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { phone_number_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone_number_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  meta_flow_id: string,
+  name: string,
+  status: draft | published,
+  json_version?: string | null,
+  data_api_version?: string | null,
+  business_account_id?: string | null,
+  preview_url?: string | null,
+  published_at?: string | null,
+  last_synced_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  data_endpoint_function_id?: string | null,
+  phone_number_id?: string | null,
+  data_endpoint_url?: string | null,
+  has_data_endpoint?: boolean | null,
+  flows_encryption_configured?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

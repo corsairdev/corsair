@@ -1,0 +1,509 @@
+---
+title: "Lumos API: Access Requests"
+sidebarTitle: "Access Requests"
+description: "Lumos API reference for Access Requests: 4 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`accessRequests.cancel`
+
+Cancel a pending access request. The JSON body is optional and takes a `reason`. Returns 204. A request you can't read returns 404, the same as `GET /v1/access-requests/{id}`. A request you can read but aren't allowed to cancel returns 403, and one that is no longer pending returns 409. They are checked in that order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessRequests.cancel({ id: 'a8c7993a-94c3-4aac-8032-c237050994cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The access request's ID, which `GET /v1/access-requests` returns as `id`. |
+| `payload` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`accessRequests.create`
+
+Create a request for access to an app, or to specific entitlements on it, for you or for `target_user_id`. One submission can create several requests, so the 201 response lists them in `access_requests`. Name entitlements in `entitlement_ids` by Entitlement UUID. An unknown ID returns `404 access_request.entitlement_not_found`. An entitlement you can't request on `app_id` returns `400 access_request.entitlement_not_requestable`. Answer the app's custom intake fields in `custom_fields`, keyed by `reference_key`. A missing required answer, an unknown key, an answer over 500 characters, or a dropdown answer that is not one of its options returns `400 access_request.custom_fields_invalid`, with every problem listed in `error.errors` as `custom_fields.<reference_key>`. Any other refusal returns `400 access_request.<reason>`, where the reason is one of `invalid`, `not_requestable`, `entitlement_invalid`, `access_length_invalid`, `expiration_invalid`, `itsm_ticket_id_required`, `missing_fields`, `rejected_by_webhook`, `ineligible`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessRequests.create({ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string` | Yes | The UUID of the app to request access to. |
+| `requester_user_id` | `string \| null` | No | Override the user who made the request. If omitted, use the current user. Only organization admins may send this field; any other caller is refused with a 403. |
+| `target_user_id` | `string \| null` | No | User to request access for. If omitted, request for the current user. |
+| `note` | `string \| null` | No | [Deprecated - use business_justification] Why the user needs access. |
+| `business_justification` | `string \| null` | No | Why the user needs access. |
+| `expiration_in_seconds` | `number \| null` | No | Once granted, how long the access should last, in seconds. The value must equal one of the app's time-based access options (when requesting entitlements, one that all of them offer) and be at least 30 minutes; anything else is rejected with 400. Omit it for permanent access, which works only if the app offers Unlimited. `access_length` names the same options by label and is the easier field to use; sending both returns 400. |
+| `access_length` | `string \| null` | No | Once granted, how long the access should last. Omitting it means permanent access, which works only if the app offers Unlimited. All possible values are '2 hours', '4 hours', '8 hours', '12 hours', '1 day', '2 days', '3 days', '7 days', '14 days', '30 days', '90 days', 'Unlimited', but the exact options depend on the settings of the app and entitlements. `expiration_in_seconds` names the same options in seconds; sending both returns 400. |
+| `entitlement_ids` | `string[] \| null` | No | Entitlement UUIDs to request, as `/v1/entitlements` returns them. Each must be requestable on `app_id`. Omit this to just request access to the app. |
+| `custom_fields` | `Record<string, string> \| null` | No | Answers to the app's custom intake fields, keyed by `reference_key`. `GET /v1/apps/{app_id}/appstore-settings` lists the fields with their keys, required flags and dropdown options. Every required field needs a non-blank answer, and a dropdown answer must match one of its options exactly. Problems return `400 access_request.custom_fields_invalid` with one entry per field in `errors`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  access_requests?: {
+    id?: string | null,
+    app_id?: string | null,
+    app_name?: string | null,
+    requester_user?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    target_user?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null,
+    supporter_user?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    status?: string | null,
+    notes?: Record<string, string | null> | null,
+    expires_at?: string | null | null,
+    expiration_in_seconds?: number | null | null,
+    requested_at?: string | null | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null | null
+    }[] | null,
+    tasks?: {
+      id?: string | null,
+      type?: string | null,
+      category?: string | null,
+      status?: string | null,
+      description?: string | null | null,
+      instructions?: string | null | null,
+      product_area?: string | null | null,
+      app?: {
+        id?: string | null
+      } | null | null,
+      target_user?: {
+        id?: string | null,
+        email?: string | null | null,
+        given_name?: string | null | null,
+        family_name?: string | null | null,
+        status?: string | null | null
+      } | null | null,
+      resolved_by?: {
+        id?: string | null,
+        email?: string | null | null,
+        given_name?: string | null | null,
+        family_name?: string | null | null,
+        status?: string | null | null
+      } | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      assignees?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null | null,
+        email?: string | null | null
+      }[] | null | null,
+      actions?: {
+        action_type?: string | null,
+        transitions?: {
+          transition_to?: string | null | null
+        }[] | null
+      }[] | null | null,
+      comments?: {
+        body?: string | null,
+        created_by?: {
+          id?: string | null,
+          email?: string | null | null,
+          given_name?: string | null | null,
+          family_name?: string | null | null,
+          status?: string | null | null
+        } | null | null,
+        created_at?: string | null
+      }[] | null | null,
+      access_request_id?: string | null | null,
+      entitlement_id?: string | null | null
+    }[] | null | null,
+    custom_fields?: {
+      reference_key?: string | null | null,
+      prompt?: string | null,
+      response?: string | null | null
+    }[] | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accessRequests.get`
+
+Get an access request by ID. Add `expand=tasks` for the tasks on it that you can see, or `expand=custom_fields` for the requester's answers to the app's intake fields. Unless you can read every access request in your organization, you can read only the requests you made, the ones made for you, and the ones waiting on your approval. Once a request no longer waits on you, you can't read it. Any other ID returns 404, the same as one that doesn't exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessRequests.get({ id: 'a8c7993a-94c3-4aac-8032-c237050994cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The access request's ID, which `GET /v1/access-requests` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported values: tasks, custom_fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the access request. |
+| `app_id` | `string \| null` | No | The ID of the app the request is for. |
+| `app_name` | `string \| null` | No | The name of the app the request is for. |
+| `requester_user` | `object \| null` | No | The user who requested access. It's possible for one user to request access on another's behalf. None for system-initiated requests, such as automated onboarding policies, that have no human requester. |
+| `target_user` | `object \| null` | No | — |
+| `supporter_user` | `object \| null` | No | The last approver, other than a manager, who approved or denied this request. None until such an approver acts. |
+| `status` | `string \| null` | No | The current status of the request. |
+| `notes` | `Record<string, string \| null> \| null` | No | The reason the user wrote for putting the access request into the given state, keyed by that status. |
+| `expires_at` | `string \| null \| null` | No | For time-based access, when the granted access is removed. None for permanent requests. |
+| `expiration_in_seconds` | `number \| null \| null` | No | For time-based access requests, the number of seconds after provisioning at which access should be removed. None for permanent requests. |
+| `requested_at` | `string \| null \| null` | No | When the request was made. |
+| `entitlements` | `object[] \| null` | No | The entitlements requested. |
+| `tasks` | `object[] \| null` | No | The tasks on this request that the caller can see. Only returned with `expand=tasks`. |
+| `custom_fields` | `object[] \| null` | No | The requester's answers to the app's custom intake fields. Only returned with `expand=custom_fields`. |
+
+<AccordionGroup>
+<Accordion title="requester_user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="target_user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supporter_user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="entitlements full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  category?: string | null,
+  status?: string | null,
+  description?: string | null | null,
+  instructions?: string | null | null,
+  product_area?: string | null | null,
+  app?: {
+    id?: string | null
+  } | null | null,
+  target_user?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  resolved_by?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  assignees?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null | null,
+    email?: string | null | null
+  }[] | null | null,
+  actions?: {
+    action_type?: string | null,
+    transitions?: {
+      transition_to?: string | null | null
+    }[] | null
+  }[] | null | null,
+  comments?: {
+    body?: string | null,
+    created_by?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    created_at?: string | null
+  }[] | null | null,
+  access_request_id?: string | null | null,
+  entitlement_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  reference_key?: string | null | null,
+  prompt?: string | null,
+  response?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessRequests.list`
+
+List the access requests in your organization. A `user_id`, `target_user_id`, or `requester_user_id` that matches no user in your organization returns 404. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. A `page_token` is only valid with the same filters and `order_by` as the request that returned it.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessRequests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_by` | `created_at \| created_at desc \| null` | No | Sort by when the request was made: `created_at` for oldest first (the default), `created_at desc` for newest first. |
+| `expand` | `string[] \| null` | No | Fields to expand. Supported values: tasks, custom_fields. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+| `target_user_id` | `string \| null` | No | Filters requests by the ID of the target user. |
+| `requester_user_id` | `string \| null` | No | Filters requests by the ID of the requesting user. |
+| `user_id` | `string \| null` | No | Filters requests by the ID of the user. |
+| `statuses` | `(pending \| pending-manager-approval \| manager-approved \| manager-denied \| pending-approval \| approved \| denied \| expired \| cancelled \| pending-provisioning \| pending-manual-provisioning \| denied-provisioning \| provisioned \| pending-deprovisioning \| pending-manual-deprovisioning \| time-based-expired \| completed \| reverting \| reverted \| time-based-expired-failed \| time-based-expired-cancelled)[] \| null` | No | Filters requests by their status. Possible values: 'pending', 'pending-manager-approval', 'manager-approved', 'manager-denied', 'pending-approval', 'approved', 'denied', 'expired', 'cancelled', 'pending-provisioning', 'pending-manual-provisioning', 'denied-provisioning', 'provisioned', 'pending-deprovisioning', 'pending-manual-deprovisioning', 'time-based-expired', 'completed', 'reverting', 'reverted', 'time-based-expired-failed', 'time-based-expired-cancelled' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `access_requests` | `object[] \| null` | No | Access requests returned in this page. |
+
+<AccordionGroup>
+<Accordion title="access_requests full type">
+
+```text
+{
+  id?: string | null,
+  app_id?: string | null,
+  app_name?: string | null,
+  requester_user?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  target_user?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null,
+  supporter_user?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  status?: string | null,
+  notes?: Record<string, string | null> | null,
+  expires_at?: string | null | null,
+  expiration_in_seconds?: number | null | null,
+  requested_at?: string | null | null,
+  entitlements?: {
+    id?: string | null,
+    label?: string | null | null
+  }[] | null,
+  tasks?: {
+    id?: string | null,
+    type?: string | null,
+    category?: string | null,
+    status?: string | null,
+    description?: string | null | null,
+    instructions?: string | null | null,
+    product_area?: string | null | null,
+    app?: {
+      id?: string | null
+    } | null | null,
+    target_user?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    resolved_by?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    assignees?: {
+      id?: string | null,
+      type?: string | null,
+      name?: string | null | null,
+      email?: string | null | null
+    }[] | null | null,
+    actions?: {
+      action_type?: string | null,
+      transitions?: {
+        transition_to?: string | null | null
+      }[] | null
+    }[] | null | null,
+    comments?: {
+      body?: string | null,
+      created_by?: {
+        id?: string | null,
+        email?: string | null | null,
+        given_name?: string | null | null,
+        family_name?: string | null | null,
+        status?: string | null | null
+      } | null | null,
+      created_at?: string | null
+    }[] | null | null,
+    access_request_id?: string | null | null,
+    entitlement_id?: string | null | null
+  }[] | null | null,
+  custom_fields?: {
+    reference_key?: string | null | null,
+    prompt?: string | null,
+    response?: string | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1032 @@
+---
+title: "Ringover API: Workflow"
+sidebarTitle: "Workflow"
+description: "Ringover API reference for Workflow: 16 `ringover.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ringover API reference](/plugins/ringover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWorkflowCampaign
+
+`workflow.createWorkflowCampaign`
+
+Create a workflow campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.createWorkflowCampaign({
+	body: { name: 'Example', template_uuid: 'template_uuid_1', version_uuid: 'version_uuid_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  template_uuid: string,
+  version_uuid: string,
+  objective_type?: string,
+  objective_target?: number,
+  agent_user_ids?: number[],
+  queue_order?: LIFO | FIFO,
+  script_uuid?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `template_uuid` | `string` | No | — |
+| `version_uuid` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| STARTED \| PAUSED \| ARCHIVED \| DONE` | No | — |
+| `objective_type` | `string` | No | — |
+| `objective_target` | `number` | No | — |
+| `queue_order` | `LIFO \| FIFO` | No | — |
+| `script_uuid` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `started_at` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+| `agents` | `object[]` | No | — |
+| `my_senders` | `Record<string, string>` | No | — |
+| `counters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  user_id?: number,
+  creation_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+{
+  total?: number,
+  in_sequence?: number,
+  by_status?: Record<string, number>,
+  by_last_outcome?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkflowTemplate
+
+`workflow.createWorkflowTemplate`
+
+Create a workflow template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.createWorkflowTemplate({
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  graph?: {
+    entry_node_id: string,
+    nodes: {
+      id: string,
+      type: CALL | SMS | PUSH_SMS | WHATSAPP | EMAIL | WAIT | END | RECYCLE,
+      config?: Record<string, JsonValue>
+    }[],
+    edges: {
+      id: string,
+      from: string,
+      to: string,
+      trigger: {
+        type: DELAY_ELAPSED | CALL_ANSWERED | CALL_NO_ANSWER | SMS_REPLIED | WHATSAPP_REPLIED | EMAIL_REPLIED | MANUAL_ACTION,
+        action_uuid?: string
+      },
+      delay_seconds?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| ARCHIVED` | No | — |
+| `draft_version_uuid` | `string` | No | — |
+| `published_version_uuid` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+
+
+
+---
+
+## deleteWorkflowCampaign
+
+`workflow.deleteWorkflowCampaign`
+
+Delete a workflow campaign that never ran
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.deleteWorkflowCampaign({ campaign_uuid: 'campaign_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## editWorkflowTemplateDraft
+
+`workflow.editWorkflowTemplateDraft`
+
+Replace the draft graph of a workflow template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.editWorkflowTemplateDraft({
+	template_uuid: 'template_uuid_1',
+	body: {
+		graph: {
+			entry_node_id: 'entry_node_1',
+			nodes: [{ id: 'example_1', type: 'CALL' }],
+			edges: [{
+				id: 'example_1',
+				from: '+12025550123',
+				to: '+12025550123',
+				trigger: { type: 'DELAY_ELAPSED' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  graph: {
+    entry_node_id: string,
+    nodes: {
+      id: string,
+      type: CALL | SMS | PUSH_SMS | WHATSAPP | EMAIL | WAIT | END | RECYCLE,
+      config?: Record<string, JsonValue>
+    }[],
+    edges: {
+      id: string,
+      from: string,
+      to: string,
+      trigger: {
+        type: DELAY_ELAPSED | CALL_ANSWERED | CALL_NO_ANSWER | SMS_REPLIED | WHATSAPP_REPLIED | EMAIL_REPLIED | MANUAL_ACTION,
+        action_uuid?: string
+      },
+      delay_seconds?: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `version_number` | `number` | No | — |
+| `is_published` | `boolean` | No | — |
+| `published_at` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+
+
+
+---
+
+## getWorkflowCampaign
+
+`workflow.getWorkflowCampaign`
+
+Get a workflow campaign with its agents and counters
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.getWorkflowCampaign({ campaign_uuid: 'campaign_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `template_uuid` | `string` | No | — |
+| `version_uuid` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| STARTED \| PAUSED \| ARCHIVED \| DONE` | No | — |
+| `objective_type` | `string` | No | — |
+| `objective_target` | `number` | No | — |
+| `queue_order` | `LIFO \| FIFO` | No | — |
+| `script_uuid` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `started_at` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+| `agents` | `object[]` | No | — |
+| `my_senders` | `Record<string, string>` | No | — |
+| `counters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  user_id?: number,
+  creation_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+{
+  total?: number,
+  in_sequence?: number,
+  by_status?: Record<string, number>,
+  by_last_outcome?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkflowLead
+
+`workflow.getWorkflowLead`
+
+Get a workflow lead
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.getWorkflowLead({ lead_uuid: 'lead_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `campaign_uuid` | `string` | No | — |
+| `version_uuid` | `string` | No | — |
+| `type` | `HUMAN \| COMPANY` | No | — |
+| `phone_number` | `string` | No | — |
+| `contact_entity_uuid` | `string` | No | — |
+| `email` | `string` | No | — |
+| `external_id` | `string` | No | — |
+| `assigned_user_id` | `number` | No | — |
+| `variables` | `Record<string, string>` | No | — |
+| `status` | `PENDING \| RUNNING \| WAITING \| COMPLETED \| STOPPED \| FAILED` | No | — |
+| `current_node_id` | `string` | No | — |
+| `call_state` | `pending \| in_flight \| done` | No | — |
+| `attempts_count` | `number` | No | — |
+| `next_attempt_at` | `string` | No | — |
+| `last_outcome` | `string` | No | — |
+| `last_disposition` | `string` | No | — |
+| `last_called_by` | `number` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+
+
+
+---
+
+## getWorkflowTemplate
+
+`workflow.getWorkflowTemplate`
+
+Get a workflow template with its draft graph
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.getWorkflowTemplate({ template_uuid: 'template_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| ARCHIVED` | No | — |
+| `draft_version_uuid` | `string` | No | — |
+| `published_version_uuid` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+| `draft_graph` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="draft_graph full type">
+
+```text
+{
+  entry_node_id: string,
+  nodes: {
+    id: string,
+    type: CALL | SMS | PUSH_SMS | WHATSAPP | EMAIL | WAIT | END | RECYCLE,
+    config?: Record<string, JsonValue>
+  }[],
+  edges: {
+    id: string,
+    from: string,
+    to: string,
+    trigger: {
+      type: DELAY_ELAPSED | CALL_ANSWERED | CALL_NO_ANSWER | SMS_REPLIED | WHATSAPP_REPLIED | EMAIL_REPLIED | MANUAL_ACTION,
+      action_uuid?: string
+    },
+    delay_seconds?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importWorkflowLeads
+
+`workflow.importWorkflowLeads`
+
+Import leads into a workflow campaign (JSON)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.importWorkflowLeads({
+	campaign_uuid: 'campaign_uuid_1',
+	body: {
+		leads: [{ phone_number: '+12025550123' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leads: {
+    phone_number?: string,
+    email?: string,
+    external_id?: string,
+    variables?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object` | No | — |
+| `items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  created?: number,
+  attached?: number,
+  skipped?: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  index?: number,
+  status?: created | attached | skipped,
+  code?: string,
+  lead_uuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflowCampaigns
+
+`workflow.listWorkflowCampaigns`
+
+List workflow campaigns
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.listWorkflowCampaigns({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| STARTED \| PAUSED \| ARCHIVED \| DONE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  uuid?: string,
+  name?: string,
+  template_uuid?: string,
+  version_uuid?: string,
+  status?: DRAFT | PUBLISHED | STARTED | PAUSED | ARCHIVED | DONE,
+  objective_type?: string,
+  objective_target?: number,
+  queue_order?: LIFO | FIFO,
+  script_uuid?: string,
+  tags?: string[],
+  started_at?: string,
+  creation_date?: string,
+  update_date?: string,
+  deletion_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflowCampaignSettingChanges
+
+`workflow.listWorkflowCampaignSettingChanges`
+
+List recorded setting changes of a workflow campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.listWorkflowCampaignSettingChanges({ campaign_uuid: 'campaign_uuid_1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  uuid?: string,
+  setting?: string,
+  previous_value?: string,
+  new_value?: string,
+  changed_by?: number,
+  creation_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflowLeads
+
+`workflow.listWorkflowLeads`
+
+List the leads of a workflow campaign
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.listWorkflowLeads({ campaign_uuid: 'campaign_uuid_1', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `PENDING \| RUNNING \| WAITING \| COMPLETED \| STOPPED \| FAILED` | No | — |
+| `call_state` | `pending \| in_flight \| done` | No | — |
+| `last_outcome` | `string` | No | — |
+| `last_disposition` | `string` | No | — |
+| `assigned_to` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  uuid?: string,
+  campaign_uuid?: string,
+  version_uuid?: string,
+  type?: HUMAN | COMPANY,
+  phone_number?: string,
+  contact_entity_uuid?: string,
+  email?: string,
+  external_id?: string,
+  assigned_user_id?: number,
+  variables?: Record<string, string>,
+  status?: PENDING | RUNNING | WAITING | COMPLETED | STOPPED | FAILED,
+  current_node_id?: string,
+  call_state?: pending | in_flight | done,
+  attempts_count?: number,
+  next_attempt_at?: string,
+  last_outcome?: string,
+  last_disposition?: string,
+  last_called_by?: number,
+  creation_date?: string,
+  update_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflowTemplates
+
+`workflow.listWorkflowTemplates`
+
+List workflow templates
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.workflow.listWorkflowTemplates({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| ARCHIVED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  uuid?: string,
+  name?: string,
+  status?: DRAFT | PUBLISHED | ARCHIVED,
+  draft_version_uuid?: string,
+  published_version_uuid?: string,
+  creation_date?: string,
+  update_date?: string,
+  deletion_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchWorkflowCampaign
+
+`workflow.patchWorkflowCampaign`
+
+Update a workflow campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.patchWorkflowCampaign({
+	campaign_uuid: 'campaign_uuid_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  version_uuid?: string,
+  objective_type?: string,
+  objective_target?: number,
+  agent_user_ids?: number[],
+  archive?: boolean,
+  queue_order?: LIFO | FIFO,
+  script_uuid?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `template_uuid` | `string` | No | — |
+| `version_uuid` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| STARTED \| PAUSED \| ARCHIVED \| DONE` | No | — |
+| `objective_type` | `string` | No | — |
+| `objective_target` | `number` | No | — |
+| `queue_order` | `LIFO \| FIFO` | No | — |
+| `script_uuid` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `started_at` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+| `agents` | `object[]` | No | — |
+| `my_senders` | `Record<string, string>` | No | — |
+| `counters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  user_id?: number,
+  creation_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+{
+  total?: number,
+  in_sequence?: number,
+  by_status?: Record<string, number>,
+  by_last_outcome?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchWorkflowTemplate
+
+`workflow.patchWorkflowTemplate`
+
+Rename or archive a workflow template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.patchWorkflowTemplate({
+	template_uuid: 'template_uuid_1',
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  archive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| ARCHIVED` | No | — |
+| `draft_version_uuid` | `string` | No | — |
+| `published_version_uuid` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+
+
+
+---
+
+## publishWorkflowTemplate
+
+`workflow.publishWorkflowTemplate`
+
+Publish the draft of a workflow template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.publishWorkflowTemplate({ template_uuid: 'template_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| ARCHIVED` | No | — |
+| `draft_version_uuid` | `string` | No | — |
+| `published_version_uuid` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+
+
+
+---
+
+## setWorkflowCampaignStatus
+
+`workflow.setWorkflowCampaignStatus`
+
+Start, pause or archive a workflow campaign
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.workflow.setWorkflowCampaignStatus({
+	campaign_uuid: 'campaign_uuid_1',
+	body: { status: 'STARTED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_uuid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: STARTED | PAUSED | ARCHIVED
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | No | — |
+| `name` | `string` | No | — |
+| `template_uuid` | `string` | No | — |
+| `version_uuid` | `string` | No | — |
+| `status` | `DRAFT \| PUBLISHED \| STARTED \| PAUSED \| ARCHIVED \| DONE` | No | — |
+| `objective_type` | `string` | No | — |
+| `objective_target` | `number` | No | — |
+| `queue_order` | `LIFO \| FIFO` | No | — |
+| `script_uuid` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `started_at` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `update_date` | `string` | No | — |
+| `deletion_date` | `string` | No | — |
+| `agents` | `object[]` | No | — |
+| `my_senders` | `Record<string, string>` | No | — |
+| `counters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  user_id?: number,
+  creation_date?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="counters full type">
+
+```text
+{
+  total?: number,
+  in_sequence?: number,
+  by_status?: Record<string, number>,
+  by_last_outcome?: Record<string, number>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

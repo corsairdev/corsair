@@ -1,0 +1,216 @@
+---
+title: "Filtrat API: Emails"
+sidebarTitle: "Emails"
+description: "Filtrat API reference for Emails: 3 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`emails.find`
+
+Finds a person's work email from their name and company domain (or website URL). Also pass `company_name` and `linkedin_url` when you have them: they correct a domain that doesn't receive mail and complete a shortened last name. 20 credits when found, 25 when it needed catch-all resolution; not found is free. Answers within 175 seconds. Send an `Idempotency-Key` header to retry safely: a repeat gets the first call's answer (waiting for it while it runs) and is never charged twice. Rate limit: 200 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.emails.find({
+	first_name: 'Jane',
+	last_name: 'Doe',
+	domain: 'acme.com',
+	company_name: 'Acme',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `idempotencyKey` | `string` | No | A caller-provided key unique to the action. Reuse it to retry the same request. |
+| `full_name` | `string \| null` | No | Full name (auto-parsed into first/last). Use instead of — or alongside — first_name/last_name. |
+| `first_name` | `string \| null` | No | The person's first name. Pass it with `last_name`, or use `full_name` instead. |
+| `last_name` | `string \| null` | No | The person's last name. Pass it with `first_name`, or use `full_name` instead. |
+| `domain` | `string` | Yes | The company's domain or website URL (e.g. `stripe.com` or `https://stripe.com/about`). |
+| `company_name` | `string \| null` | No | Company name for domain correction fallback |
+| `company_country` | `string \| null` | No | Company HQ country for disambiguation (e.g. 'united states') |
+| `linkedin_url` | `string \| null` | No | LinkedIn profile URL — enables enrichment fallback when primary search fails |
+| `skip_cache` | `boolean` | No | Force fresh search, bypassing cached results |
+| `resolve_catchall` | `boolean` | No | On a catch-all domain, resolve the address to a confirmed one (+5 credits when used, 25 in all). Off: the most likely address is returned unverified (20 credits). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found_email` | `string \| null \| null` | No | The email found; null when `status` is `not_found`. |
+| `status` | `string \| null` | No | `found` or `not_found`. |
+| `confidence` | `number \| null` | No | 0 to 100, 0 when nothing was found. Highest when the mail server confirmed the address, lower for a catch-all address that couldn't be confirmed or when only part of the name was given. |
+| `pattern_used` | `string \| null \| null` | No | The naming pattern of the found address (e.g. `first.last`); null when nothing was found or the pattern isn't known. |
+| `domain` | `string \| null` | No | The domain searched. It can differ from the one you sent when that domain doesn't receive mail and a better one was found (for example from `company_name`). |
+| `domain_intelligence` | `object \| null` | No | — |
+| `diagnosis` | `string \| null \| null` | No | A short note on the result, e.g. `Email address verified`, why nothing was found, or a caveat about the address. |
+| `credits_used` | `number \| null \| null` | No | Credits charged for this search; 0 when nothing was found. |
+| `credits_list` | `number \| null \| null` | No | What this answer costs when it isn't a free re-check: equal to `credits_used` on a new search; on a re-check (`is_cached` true, `credits_used` 0), the price the same answer has as a new search. |
+| `credits_remaining` | `number \| null \| null` | No | Your credit balance after this search. |
+| `catchall_unverified` | `boolean \| null \| null` | No | `true` when the domain is catch-all and `found_email` is the most likely address, not confirmed (catch-all resolution was off or couldn't confirm it); null otherwise. |
+
+<AccordionGroup>
+<Accordion title="domain_intelligence full type">
+
+```text
+{
+  mx_provider?: string | null,
+  catch_all?: boolean | null,
+  deliverability_index?: string | null | null,
+  patterns?: {
+    pattern?: string | null,
+    example?: string | null | null,
+    percentage?: number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findByProfile
+
+`emails.findByProfile`
+
+Reads the person's name and current company from their LinkedIn profile, then finds their work email. 10 credits for the profile (free if we can't read it) plus 20 when an email is found. Rate limit: 100 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.emails.findByProfile({ linkedin_url: 'https://www.linkedin.com/in/jane-doe/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `linkedin_url` | `string` | Yes | LinkedIn profile URL |
+| `skip_cache` | `boolean` | No | Force fresh search, bypassing cached results |
+| `resolve_catchall` | `boolean` | No | On a catch-all domain, resolve the address to a confirmed one (+5 credits when used, 25 in all). Off: the most likely address is returned unverified (20 credits). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found_email` | `string \| null \| null` | No | The email found; null when `status` is `not_found`. |
+| `status` | `string \| null` | No | `found` or `not_found`. |
+| `confidence` | `number \| null` | No | 0 to 100, 0 when nothing was found. Highest when the mail server confirmed the address, lower for a catch-all address that couldn't be confirmed or when only part of the name was given. |
+| `pattern_used` | `string \| null \| null` | No | The naming pattern of the found address (e.g. `first.last`); null when nothing was found or the pattern isn't known. |
+| `domain` | `string \| null` | No | The domain searched. It can differ from the one you sent when that domain doesn't receive mail and a better one was found (for example from `company_name`). |
+| `domain_intelligence` | `object \| null` | No | — |
+| `diagnosis` | `string \| null \| null` | No | A short note on the result, e.g. `Email address verified`, why nothing was found, or a caveat about the address. |
+| `credits_used` | `number \| null \| null` | No | Credits charged for this search; 0 when nothing was found. |
+| `credits_list` | `number \| null \| null` | No | What this answer costs when it isn't a free re-check: equal to `credits_used` on a new search; on a re-check (`is_cached` true, `credits_used` 0), the price the same answer has as a new search. |
+| `credits_remaining` | `number \| null \| null` | No | Your credit balance after this search. |
+| `catchall_unverified` | `boolean \| null \| null` | No | `true` when the domain is catch-all and `found_email` is the most likely address, not confirmed (catch-all resolution was off or couldn't confirm it); null otherwise. |
+
+<AccordionGroup>
+<Accordion title="domain_intelligence full type">
+
+```text
+{
+  mx_provider?: string | null,
+  catch_all?: boolean | null,
+  deliverability_index?: string | null | null,
+  patterns?: {
+    pattern?: string | null,
+    example?: string | null | null,
+    percentage?: number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`emails.verify`
+
+Checks one address against its mail server. Returns `status` (`verified`, `invalid`, `catchall`, `risky`, `unknown`), a confidence score, and the domain's mail setup. Set `resolve_catchall` to resolve a catch-all address to deliverable or bounce (+5 credits, only when it gets a clear answer). 1 credit for a valid or invalid result; unknown is free. Re-checking an address you already checked in the last 180 days is free when we have its result, `resolve_catchall` or not (a catch-all resolved before comes back resolved, for free). Resolving a catch-all for the first time is charged; `skip_cache=true` always runs a fresh, charged check. Answers within 175 seconds. Send an `Idempotency-Key` header to retry safely: a repeat gets the first call's answer (waiting for it while it runs) and is never charged twice. Rate limit: 200 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.emails.verify({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `idempotencyKey` | `string` | No | A caller-provided key unique to the action. Reuse it to retry the same request. |
+| `email` | `string` | Yes | Email address to verify |
+| `resolve_catchall` | `boolean` | No | When true and the result is catch-all, resolve it to a definite verified or invalid status (+5 credits, only when it gets a clear answer). Re-checking an address you checked in the last 180 days is free with it too; only a catch-all never resolved before is charged. |
+| `skip_cache` | `boolean` | No | When true, bypass the result cache and perform a fresh SMTP probe. The result is billable even if the email was previously cached (no free re-check). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Normalized email address (lowercased, trimmed) |
+| `status` | `string \| null` | No | Verification result: `verified` (deliverable), `invalid` (mailbox not found), `catchall` (domain accepts all), `risky` (inconclusive), `unknown` (could not verify) |
+| `confidence` | `number \| null` | No | A fixed score for each `status` (`verified` 98, `catchall` 62, `risky` and `unknown` 25, `invalid` 0), kept for compatibility. Decide on `status`: this adds nothing to it. |
+| `syntax_valid` | `boolean \| null` | No | True if the email address has valid syntax (RFC 5321) |
+| `disposable` | `boolean \| null` | No | True if the domain is a known disposable/temporary email provider |
+| `role_account` | `boolean \| null` | No | True if the address is a role/functional alias (info@, admin@, support@, etc.) |
+| `domain_intelligence` | `object \| null` | No | — |
+| `diagnosis` | `string \| null \| null` | No | Human-readable explanation when deliverability is impaired (e.g., mail server unreachable, timeout) |
+| `catchall_resolved` | `boolean \| null \| null` | No | True when a catch-all result was resolved to verified/invalid via advanced resolution. Null when not applicable. |
+| `last_checked_at` | `string \| null \| null` | No | ISO 8601 timestamp of your last verification of this email (null on first check) |
+| `is_cached` | `boolean \| null` | No | True when the result was served from cache. Cached results are free. |
+| `cached_checked_at` | `string \| null \| null` | No | ISO 8601 timestamp of when the cached result was originally verified |
+| `credits_used` | `number \| null \| null` | No | Credits consumed by this operation (0 for cached/free results) |
+| `credits_list` | `number \| null \| null` | No | What this answer costs when it isn't a free re-check: equal to `credits_used` on a new check; on a free re-check (`is_cached` true, `credits_used` 0) the price the same answer has when checked anew. A platform reselling our answers can charge its users this. |
+| `credits_remaining` | `number \| null \| null` | No | Your total credit balance after this operation |
+
+<AccordionGroup>
+<Accordion title="domain_intelligence full type">
+
+```text
+{
+  mx_provider?: string | null,
+  gateway?: string | null | null,
+  real_provider?: string | null,
+  catch_all?: boolean | null,
+  deliverability_index?: string | null | null,
+  spf?: string | null | null,
+  dmarc?: string | null | null,
+  email_patterns?: {
+    pattern?: string | null,
+    example?: string | null | null,
+    percentage?: number | null | null
+  }[] | null | null,
+  example_emails?: string[] | null | null,
+  email_patterns_source?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

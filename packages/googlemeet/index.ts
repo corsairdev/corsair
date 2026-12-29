@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ConferenceRecordsEndpoints,
 	ParticipantSessionsEndpoints,
@@ -36,6 +37,7 @@ import { createGoogleMeetWebhookMatcher } from './webhooks/types';
 
 export const googleMeetAuthConfig = {
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type GoogleMeetContext = CorsairPluginContext<
@@ -240,7 +242,7 @@ const googleMeetEndpointMeta = {
 } satisfies RequiredPluginEndpointMeta<typeof googleMeetEndpointsNested>;
 
 export type GoogleMeetPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalGoogleMeetPlugin['hooks'];
 	webhookHooks?: InternalGoogleMeetPlugin['webhookHooks'];
@@ -315,6 +317,10 @@ export function googlemeet<const T extends GoogleMeetPluginOptions>(
 					plugin: 'googlemeet',
 					tokenUrl: 'https://oauth2.googleapis.com/token',
 				});
+			}
+
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'googlemeet');
 			}
 
 			throw new AuthMissingError('googlemeet', 'oauth_2');

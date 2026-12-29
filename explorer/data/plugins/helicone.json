@@ -1,0 +1,4117 @@
+{
+  "id": "helicone",
+  "displayName": "Helicone",
+  "description": "Inspect Helicone requests, responses, sessions and usage. Manage prompts, datasets, evaluators and feedback.",
+  "npmPackageName": "@corsair-dev/helicone",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 129,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key from Helicone organization settings"
+      },
+      "region": {
+        "optional": true,
+        "label": "Region shown in your Helicone dashboard URL (US or EU)",
+        "example": "us"
+      }
+    },
+    "check": {
+      "op": "requests.count",
+      "args": {
+        "body": {
+          "filter": "all"
+        }
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "helicone.api.analytics.download",
+      "shortPath": "analytics.download",
+      "description": "Create a CSV download link for a read-only analytics query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sql: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.analytics.getSaved",
+      "shortPath": "analytics.getSaved",
+      "description": "Get one saved query by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organization_id: string, name: string, sql: string, created_at: string, updated_at: string } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.analytics.listSaved",
+      "shortPath": "analytics.listSaved",
+      "description": "List the organization’s saved analytics queries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organization_id: string, name: string, sql: string, created_at: string, updated_at: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.analytics.query",
+      "shortPath": "analytics.query",
+      "description": "Run a read-only SELECT against the organization’s analytics tables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ sql: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ rowCount: number | string, size: number | string, elapsedMilliseconds: number | string, rows: Record<string, any>[] }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.analytics.schema",
+      "shortPath": "analytics.schema",
+      "description": "List tables and columns available to this Helicone organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ table_name: string, columns: { name: string, type: string }[] }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.credits.getBalance",
+      "shortPath": "credits.getBalance",
+      "description": "Check the organization’s remaining credit balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ totalCreditsPurchased: number | string, balance: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.credits.getDiscounts",
+      "shortPath": "credits.getDiscounts",
+      "description": "Look up the organization’s discounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ provider: string | null, model: string | null, percent: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.credits.getSpendBreakdown",
+      "shortPath": "credits.getSpendBreakdown",
+      "description": "Break down spending for the selected period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timeRange",
+            "optional": true,
+            "type": "7d | 30d | 90d | all"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ models: { model: string, provider: string, promptTokens: number | string, completionTokens: number | string, cacheReadTokens: number | string, cacheWriteTokens: number | string, pricing: { outputPer1M: number | string, inputPer1M: number | string } | null, subtotal: number | string, discountPercent: number | string, total: number | string }[], totalCost: number | string, timeRange: { end: string, start: string } }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.credits.getTotalSpend",
+      "shortPath": "credits.getTotalSpend",
+      "description": "Get total spending for the selected period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ totalSpend: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.credits.listInvoices",
+      "shortPath": "credits.listInvoices",
+      "description": "List invoices for the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, organizationId: string, stripeInvoiceId: string | null, hostedInvoiceUrl: string | null, startDate: string, endDate: string, amountCents: number | string, subtotalCents: number | string | null, notes: string | null, createdAt: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.credits.listTokenUsagePayments",
+      "shortPath": "credits.listTokenUsagePayments",
+      "description": "List charges for token usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ purchases: { id: string, createdAt: number | string, credits: number | string, referenceId: string }[], total: number | string, page: number | string, pageSize: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.customer.getUsage",
+      "shortPath": "customer.getUsage",
+      "description": "Get usage for the selected customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cost",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "prompt_tokens",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "completion_tokens",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.customer.list",
+      "shortPath": "customer.list",
+      "description": "List customers with recorded activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string }[]"
+      }
+    },
+    {
+      "path": "helicone.api.dashboard.getScoresOverTime",
+      "shortPath": "dashboard.getScoresOverTime",
+      "description": "Track evaluation scores by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, userFilter: all | Record<string, any>, dbIncrement: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at_trunc: string, score_sum: number | string, score_key: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.add",
+      "shortPath": "datasets.add",
+      "description": "Create a dataset for comparing requests.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ datasetName: string, requestIds: string[], meta?: { promptVersionId?: string, inputRecordsIds?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datasetId: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.countDatasetRows",
+      "shortPath": "datasets.countDatasetRows",
+      "description": "Count matching rows in the dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.delete",
+      "shortPath": "datasets.delete",
+      "description": "Delete a dataset and its saved rows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.mutateDataset",
+      "shortPath": "datasets.mutateDataset",
+      "description": "Change the membership of an existing dataset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ addRequests: string[], removeRequests: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.query",
+      "shortPath": "datasets.query",
+      "description": "Find datasets available to this organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ datasetIds?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at: string | null, dataset_type: string, id: string, meta: string | number | string | boolean | Record<string, any> | (string | number | string | boolean | Record<string, any> | any[])[] | null, name: string | null, organization: string, requests_count: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.queryRows",
+      "shortPath": "datasets.queryRows",
+      "description": "Find matching rows in the selected dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ limit: number, offset: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, origin_request_id: string, dataset_id: string, created_at: string, signed_url: { data: string, error: null } | { data: null, error: string } }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.datasets.updateRequest",
+      "shortPath": "datasets.updateRequest",
+      "description": "Edit a request saved in a dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasetId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ requestBody: JsonValue, responseBody: JsonValue }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evals.add",
+      "shortPath": "evals.add",
+      "description": "Record an evaluation result.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ score: number, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evals.getScores",
+      "shortPath": "evals.getScores",
+      "description": "List scores for the selected evaluations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evals.query",
+      "shortPath": "evals.query",
+      "description": "Search recorded evaluations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string }, offset?: number, limit?: number, timeZoneDifference?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, averageScore: number | string, minScore: number | string, maxScore: number | string, count: number | string, overTime: { count: number | string, date: string }[], averageOverTime: { value: number | string, date: string }[] }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evals.queryScoreDistributions",
+      "shortPath": "evals.queryScoreDistributions",
+      "description": "Compare how often each evaluation score occurs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string }, offset?: number, limit?: number, timeZoneDifference?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, distribution: { value: number | string, upper: number | string, lower: number | string }[] }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.create",
+      "shortPath": "evaluator.create",
+      "description": "Create a reusable evaluator for scoring requests.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scoring_type: string, llm_template?: any, name: string, code_template?: any, last_mile_config?: any }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, created_at: string, scoring_type: string, llm_template: any, organization_id: string, updated_at: string, name: string, code_template: any, last_mile_config: any }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.createOnlineEvaluator",
+      "shortPath": "evaluator.createOnlineEvaluator",
+      "description": "Set up automatic evaluation of matching live requests.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ config: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.delete",
+      "shortPath": "evaluator.delete",
+      "description": "Delete an evaluator and stop using it for new scores.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.deleteOnlineEvaluator",
+      "shortPath": "evaluator.deleteOnlineEvaluator",
+      "description": "Stop evaluating live requests with this configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "onlineEvaluatorId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.get",
+      "shortPath": "evaluator.get",
+      "description": "Look up an evaluator by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, created_at: string, scoring_type: string, llm_template: any, organization_id: string, updated_at: string, name: string, code_template: any, last_mile_config: any }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.getOnlineEvaluators",
+      "shortPath": "evaluator.getOnlineEvaluators",
+      "description": "List evaluators configured to score live requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ config: any, id: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.getStats",
+      "shortPath": "evaluator.getStats",
+      "description": "Get scoring statistics for this evaluator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ averageScore: number | string, totalUses: number | string, recentTrend: string, scoreDistribution: { count: number | string, range: string }[], timeSeriesData: { value: number | string, date: string }[] }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.search",
+      "shortPath": "evaluator.search",
+      "description": "Find evaluators matching the selected criteria.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, created_at: string, scoring_type: string, llm_template: any, organization_id: string, updated_at: string, name: string, code_template: any, last_mile_config: any }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.testLastMileEvaluator",
+      "shortPath": "evaluator.testLastMileEvaluator",
+      "description": "Run a test with the selected LastMile evaluator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ testInput: { promptTemplate?: string, inputs: { autoInputs?: Record<string, any>, inputs: Record<string, any> }, outputBody: string, inputBody: string }, config: { output: { _type: system-prompt } | { inputKey: string, _type: prompt-input } | { content: jsonify | message, _type: input-body } | { content: jsonify | message, _type: output-body }, input: { _type: system-prompt } | { inputKey: string, _type: prompt-input } | { content: jsonify | message, _type: input-body } | { content: jsonify | message, _type: output-body }, name: string } & ({ _type: relevance | context_relevance } | { groundTruth: { _type: system-prompt } | { inputKey: string, _type: prompt-input } | { content: jsonify | message, _type: input-body } | { content: jsonify | message, _type: output-body }, _type: faithfulness }) }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ground_truth?: string | null, output: string, input: string, score: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.testLlmEvaluator",
+      "shortPath": "evaluator.testLlmEvaluator",
+      "description": "Run a test evaluation using a language model. This can incur inference costs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ evaluatorName: string, testInput: { promptTemplate?: string, inputs: { autoInputs?: Record<string, any>, inputs: Record<string, any> }, outputBody: string, inputBody: string }, evaluatorConfig: { evaluator_code_template?: string, evaluator_llm_template?: string, evaluator_scoring_type: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ score: number | string | boolean }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.evaluator.update",
+      "shortPath": "evaluator.update",
+      "description": "Change an evaluator that may be scoring live traffic.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluatorId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scoring_type?: string, llm_template?: any, code_template?: any, name?: string, last_mile_config?: any }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, created_at: string, scoring_type: string, llm_template: any, organization_id: string, updated_at: string, name: string, code_template: any, last_mile_config: any }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getActiveUsers",
+      "shortPath": "metrics.getActiveUsers",
+      "description": "Get active users for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getAverageLatency",
+      "shortPath": "metrics.getAverageLatency",
+      "description": "Get average latency for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getAverageTimeToFirstToken",
+      "shortPath": "metrics.getAverageTimeToFirstToken",
+      "description": "Get average time to first token for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getAverageTokensPerRequest",
+      "shortPath": "metrics.getAverageTokensPerRequest",
+      "description": "Get average tokens per request for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ average_prompt_tokens_per_response: number | string, average_completion_tokens_per_response: number | string, average_total_tokens_per_response: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getCostOverTime",
+      "shortPath": "metrics.getCostOverTime",
+      "description": "Track cost by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, cost: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getCountry",
+      "shortPath": "metrics.getCountry",
+      "description": "Get country metrics for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, offset: number, limit: number, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ country: string, total_requests: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getErrorOverTime",
+      "shortPath": "metrics.getErrorOverTime",
+      "description": "Track errors by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, count: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getLatencyOverTime",
+      "shortPath": "metrics.getLatencyOverTime",
+      "description": "Track latency by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, duration: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getModels",
+      "shortPath": "metrics.getModels",
+      "description": "Get model metrics for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, offset: number, limit: number, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: string, total_requests: number | string, total_completion_tokens: number | string, total_prompt_token: number | string, total_tokens: number | string, cost: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getQuantiles",
+      "shortPath": "metrics.getQuantiles",
+      "description": "Get quantiles for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string }, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number, metric: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, p75: number | string, p90: number | string, p95: number | string, p99: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getRequestCount",
+      "shortPath": "metrics.getRequestCount",
+      "description": "Get request count for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, isCached?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getRequestOverTime",
+      "shortPath": "metrics.getRequestOverTime",
+      "description": "Track requests by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, count: number | string, status?: number | string | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getRequestStatusOverTime",
+      "shortPath": "metrics.getRequestStatusOverTime",
+      "description": "Track request status by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, count: number | string, status?: number | string | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getThreatsOverTime",
+      "shortPath": "metrics.getThreatsOverTime",
+      "description": "Track threats by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, count: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getTimeToFirstToken",
+      "shortPath": "metrics.getTimeToFirstToken",
+      "description": "Track time to first token by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, ttft: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getTokensOverTime",
+      "shortPath": "metrics.getTokensOverTime",
+      "description": "Track tokens by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, prompt_tokens: number | string, completion_tokens: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getTotalCost",
+      "shortPath": "metrics.getTotalCost",
+      "description": "Get total cost for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getTotalRequests",
+      "shortPath": "metrics.getTotalRequests",
+      "description": "Get total requests for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getTotalThreats",
+      "shortPath": "metrics.getTotalThreats",
+      "description": "Get total threats for the selected requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.metrics.getUsersOverTime",
+      "shortPath": "metrics.getUsersOverTime",
+      "description": "Track users by time interval.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, filter: all | Record<string, any>, dbIncrement?: min | hour | day | week | month | year, timeZoneDifference: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, count: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.models.getMultimodalModels",
+      "shortPath": "models.getMultimodalModels",
+      "description": "List models that support multimodal input.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, object: string, created: number | string, owned_by: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.models.list",
+      "shortPath": "models.list",
+      "description": "List models available to this organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, object: string, created: number | string, owned_by: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.compile",
+      "shortPath": "prompt.compile",
+      "description": "Render a prompt version with the supplied inputs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_defined_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter?: all | Record<string, any>, includeExperimentVersions?: boolean, inputs: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, minor_version: number | string, major_version: number | string, prompt_v2: string, model: string, prompt_compiled: any }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.create",
+      "shortPath": "prompt.create",
+      "description": "Save a new prompt for reuse.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ metadata: Record<string, any>, prompt: any, userDefinedId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, prompt_version_id: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.createSubversion",
+      "shortPath": "prompt.createSubversion",
+      "description": "Save a revision of an existing prompt version.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ newHeliconeTemplate: any, isMajorVersion?: boolean, metadata?: Record<string, any>, experimentId?: string, bumpForMajorPromptVersionId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, minor_version: number | string, major_version: number | string, prompt_v2: string, model: string, helicone_template: string, created_at: string, metadata: Record<string, any>, parent_prompt_version?: string | null, experiment_id?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.delete",
+      "shortPath": "prompt.delete",
+      "description": "Delete a saved prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helicone.api.prompt.deleteVersion",
+      "shortPath": "prompt.deleteVersion",
+      "description": "Delete one version of a saved prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.editPromptVersionLabel",
+      "shortPath": "prompt.editPromptVersionLabel",
+      "description": "Change the label for an existing prompt version.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metadata: Record<string, any> }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.editPromptVersionTemplate",
+      "shortPath": "prompt.editPromptVersionTemplate",
+      "description": "Edit the template of a saved prompt version.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ heliconeTemplate: any, experimentId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.get",
+      "shortPath": "prompt.get",
+      "description": "Read one saved prompt by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, user_defined_id: string, description: string, pretty_name: string, major_version: number | string, latest_version_id: string, latest_model_used: string, created_at: string, last_used: string, versions: string[], metadata?: Record<string, any> | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.getInputs",
+      "shortPath": "prompt.getInputs",
+      "description": "List the inputs expected by the saved prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ random?: boolean, limit: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, inputs: Record<string, any>, dataset_row_id?: string | null, source_request: string, prompt_version: string, created_at: string, response_body?: string | null, request_body?: string | null, auto_prompt_inputs: any[] }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.getTemplates",
+      "shortPath": "prompt.getTemplates",
+      "description": "Read the templates stored on a prompt version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_defined_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter?: all | Record<string, any>, includeExperimentVersions?: boolean, inputs: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, minor_version: number | string, major_version: number | string, prompt_v2: string, model: string, filled_helicone_template: any }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.getVersion",
+      "shortPath": "prompt.getVersion",
+      "description": "Read a specific prompt version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, minor_version: number | string, major_version: number | string, prompt_v2: string, model: string, helicone_template: string, created_at: string, metadata: Record<string, any>, parent_prompt_version?: string | null, experiment_id?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.getVersions",
+      "shortPath": "prompt.getVersions",
+      "description": "List versions of a saved prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter?: all | Record<string, any>, includeExperimentVersions?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, minor_version: number | string, major_version: number | string, prompt_v2: string, model: string, helicone_template: string, created_at: string, metadata: Record<string, any>, parent_prompt_version?: string | null, experiment_id?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.hasPrompts",
+      "shortPath": "prompt.hasPrompts",
+      "description": "Check whether the organization has any prompts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ hasPrompts: boolean }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.list",
+      "shortPath": "prompt.list",
+      "description": "List saved prompts for this organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, user_defined_id: string, description: string, pretty_name: string, created_at: string, major_version: number | string, metadata?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.promotePromptVersionToProduction",
+      "shortPath": "prompt.promotePromptVersionToProduction",
+      "description": "Replace the prompt currently served in production with this version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ previousProductionVersionId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, minor_version: number | string, major_version: number | string, prompt_v2: string, model: string, helicone_template: string, created_at: string, metadata: Record<string, any>, parent_prompt_version?: string | null, experiment_id?: string | null, updated_at?: string | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.prompt.updateUserDefinedId",
+      "shortPath": "prompt.updateUserDefinedId",
+      "description": "Rename the prompt identifier applications use to look up this prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userDefinedId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.createPrompt",
+      "shortPath": "promptVersions.createPrompt",
+      "description": "Create a versioned prompt with its initial content.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ promptBody: { model?: string, messages?: { tool_calls?: { type: function, function: { arguments: any, name: any }, id: string }[], tool_call_id?: string, name?: string, content: string | { image_url?: any, text?: any, type: any }[] | null, role: string }[], temperature?: number, top_p?: number, max_tokens?: number, max_completion_tokens?: number, stream?: boolean, stop?: string[] | string, tools?: { function: { strict?: boolean, parameters?: Record<string, any>, description?: string, name: string }, type: function }[], tool_choice?: { function?: { name: string, type: function }, type: string } | none | auto | required, parallel_tool_calls?: boolean, reasoning_effort?: minimal | low | medium | high, verbosity?: low | medium | high, frequency_penalty?: number, presence_penalty?: number, logit_bias?: Record<string, any>, logprobs?: boolean, top_logprobs?: number, n?: number, modalities?: string[], prediction?: any, audio?: any, response_format?: { json_schema?: any, type: string }, seed?: number, service_tier?: string, store?: boolean, stream_options?: any, metadata?: Record<string, any>, user?: string, function_call?: string | { name: string }, functions?: any[] }, tags: string[], name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, versionId: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.deletePrompt",
+      "shortPath": "promptVersions.deletePrompt",
+      "description": "Delete the prompt and its saved versions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.deleteVersion",
+      "shortPath": "promptVersions.deleteVersion",
+      "description": "Delete one saved version of a prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getBody",
+      "shortPath": "promptVersions.getBody",
+      "description": "Get the full prompt body (messages, tools, etc.) for a specific prompt version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptVersionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model?: string | null, messages?: { content: string | { type: string }[] | null, role: string }[] | null, temperature?: number | string | null, top_p?: number | string | null, max_tokens?: number | string | null, tools?: { function: { parameters: Record<string, any>, description: string, name: string }, type: string }[] | null, tool_choice?: string | { type: string } | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getCount",
+      "shortPath": "promptVersions.getCount",
+      "description": "Count versioned prompts matching the supplied filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getEnvironments",
+      "shortPath": "promptVersions.getEnvironments",
+      "description": "List environments that can serve prompt versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getEnvironmentVersion",
+      "shortPath": "promptVersions.getEnvironmentVersion",
+      "description": "Look up the version served in the selected environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ environment: string, promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, model: string, prompt_id: string, major_version: number | string, minor_version: number | string, commit_message: string, environments?: string[] | null, created_at: string, s3_url?: string | null, prompt_body?: { model?: string | null, messages?: { content: string | { type: any }[] | null, role: string }[] | null, temperature?: number | string | null, top_p?: number | string | null, max_tokens?: number | string | null, tools?: { function: { parameters: Record<string, any>, description: string, name: string }, type: string }[] | null, tool_choice?: string | { type: string } | null } | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getInputs",
+      "shortPath": "promptVersions.getInputs",
+      "description": "List input variables for this prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ request_id: string, version_id: string, inputs: Record<string, any> }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getProductionVersion",
+      "shortPath": "promptVersions.getProductionVersion",
+      "description": "Look up the version served in production.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, model: string, prompt_id: string, major_version: number | string, minor_version: number | string, commit_message: string, environments?: string[] | null, created_at: string, s3_url?: string | null, prompt_body?: { model?: string | null, messages?: { content: string | { type: any }[] | null, role: string }[] | null, temperature?: number | string | null, top_p?: number | string | null, max_tokens?: number | string | null, tools?: { function: { parameters: Record<string, any>, description: string, name: string }, type: string }[] | null, tool_choice?: string | { type: string } | null } | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getPrompt",
+      "shortPath": "promptVersions.getPrompt",
+      "description": "Read the versioned prompt identified by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, tags: string[], created_at: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getTags",
+      "shortPath": "promptVersions.getTags",
+      "description": "List available prompt tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getTotalVersions",
+      "shortPath": "promptVersions.getTotalVersions",
+      "description": "Count the saved versions of this prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ totalVersions: number | string, majorVersions: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getVersion",
+      "shortPath": "promptVersions.getVersion",
+      "description": "Get a specific version of a prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ promptVersionId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, model: string, prompt_id: string, major_version: number | string, minor_version: number | string, commit_message: string, environments?: string[] | null, created_at: string, s3_url?: string | null, prompt_body?: { model?: string | null, messages?: { content: string | { type: any }[] | null, role: string }[] | null, temperature?: number | string | null, top_p?: number | string | null, max_tokens?: number | string | null, tools?: { function: { parameters: Record<string, any>, description: string, name: string }, type: string }[] | null, tool_choice?: string | { type: string } | null } | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.getVersions",
+      "shortPath": "promptVersions.getVersions",
+      "description": "List the saved versions of this prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ majorVersion?: number, promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, model: string, prompt_id: string, major_version: number | string, minor_version: number | string, commit_message: string, environments?: string[] | null, created_at: string, s3_url?: string | null, prompt_body?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.list",
+      "shortPath": "promptVersions.list",
+      "description": "Find versioned prompts by name and tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ pageSize: number, page: number, tagsFilter: string[], search: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, name: string, tags: string[], created_at: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.removeEnvironmentFromVersion",
+      "shortPath": "promptVersions.removeEnvironmentFromVersion",
+      "description": "Stop serving this prompt version in the selected environment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ environment: string, promptVersionId: string, promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.rename",
+      "shortPath": "promptVersions.rename",
+      "description": "Change the display name of a versioned prompt.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.setVersionEnvironment",
+      "shortPath": "promptVersions.setVersionEnvironment",
+      "description": "Deploy this version to the selected environment, replacing the version served there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ environment: string, promptVersionId: string, promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.updatePrompt",
+      "shortPath": "promptVersions.updatePrompt",
+      "description": "Save a prompt version without making it live. Use setVersionEnvironment to deploy it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ promptBody: { model?: string, messages?: { tool_calls?: { type: function, function: { arguments: any, name: any }, id: string }[], tool_call_id?: string, name?: string, content: string | { image_url?: any, text?: any, type: any }[] | null, role: string }[], temperature?: number, top_p?: number, max_tokens?: number, max_completion_tokens?: number, stream?: boolean, stop?: string[] | string, tools?: { function: { strict?: boolean, parameters?: Record<string, any>, description?: string, name: string }, type: function }[], tool_choice?: { function?: { name: string, type: function }, type: string } | none | auto | required, parallel_tool_calls?: boolean, reasoning_effort?: minimal | low | medium | high, verbosity?: low | medium | high, frequency_penalty?: number, presence_penalty?: number, logit_bias?: Record<string, any>, logprobs?: boolean, top_logprobs?: number, n?: number, modalities?: string[], prediction?: any, audio?: any, response_format?: { json_schema?: any, type: string }, seed?: number, service_tier?: string, store?: boolean, stream_options?: any, metadata?: Record<string, any>, user?: string, function_call?: string | { name: string }, functions?: any[] }, commitMessage: string, newMajorVersion: boolean, promptVersionId: string, promptId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.promptVersions.updateTags",
+      "shortPath": "promptVersions.updateTags",
+      "description": "Replace the tags on this prompt with the supplied set.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promptId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tags: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.getHistory",
+      "shortPath": "property.getHistory",
+      "description": "Track custom property values over time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string }, userFilter: all | Record<string, any>, dbIncrement: min | hour | day | week | month | year, timeZoneDifference: number, propertyKey: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at_trunc: string, request_count: number | string, total_cost: number | string, property: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.getTopCosts",
+      "shortPath": "property.getTopCosts",
+      "description": "Rank property values by request cost.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ cost: number | string, value: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.getTopRequests",
+      "shortPath": "property.getTopRequests",
+      "description": "Rank property values by request volume.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ timeFilter: { end: string, start: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ count: number | string, value: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.hideProperty",
+      "shortPath": "property.hideProperty",
+      "description": "Hide a property from the list without deleting its recorded values.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ key: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ok: true }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.list",
+      "shortPath": "property.list",
+      "description": "List visible request properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ property: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.listHidden",
+      "shortPath": "property.listHidden",
+      "description": "List properties hidden from the dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ property: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.restoreProperty",
+      "shortPath": "property.restoreProperty",
+      "description": "Make a hidden property visible again.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ key: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ok: true }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.property.searchProperties",
+      "shortPath": "property.searchProperties",
+      "description": "Find matching request properties.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ searchTerm: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.count",
+      "shortPath": "requests.count",
+      "description": "Count requests matching the supplied filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, offset?: number, limit?: number, sort?: { random?: boolean, created_at?: asc | desc, cache_created_at?: asc | desc, latency?: asc | desc, last_active?: asc | desc, total_tokens?: asc | desc, completion_tokens?: asc | desc, prompt_tokens?: asc | desc, user_id?: asc | desc, body_model?: asc | desc, is_cached?: asc | desc, request_prompt?: asc | desc, response_text?: asc | desc, properties?: Record<string, any>, values?: Record<string, any>, cost?: asc | desc, time_to_first_token?: asc | desc }, isCached?: boolean, includeInputs?: boolean, isPartOfExperiment?: boolean, isScored?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.get",
+      "shortPath": "requests.get",
+      "description": "Read a request and its recorded response by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "includeBody",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ request_id: string, request_body: any, response_body: any, response_status?: number | string | null }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.getByIds",
+      "shortPath": "requests.getByIds",
+      "description": "Retrieve several recorded requests by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ requestIds: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ response_id: string | null, response_created_at: string | null, response_body?: any | null, response_status: number | string, response_model: string | null, request_id: string, request_created_at: string, request_body: any, request_path: string, request_user_id: string | null, request_properties: Record<string, any> | null, request_model: string | null, model_override: string | null, helicone_user: string | null, provider: string | string | string, delay_ms: number | string | null, time_to_first_token: number | string | null, total_tokens: number | string | null, prompt_tokens: number | string | null, prompt_cache_write_tokens: number | string | null, prompt_cache_read_tokens: number | string | null, completion_tokens: number | string | null, reasoning_tokens: number | string | null, prompt_audio_tokens: number | string | null, completion_audio_tokens: number | string | null, cost: number | string | null, prompt_id: string | null, prompt_version: string | null, feedback_created_at?: string | null, feedback_id?: string | null, feedback_rating?: boolean | null, signed_body_url?: string | null, llmSchema: { request: Record<string, any> } | null, country_code: string | null, asset_ids: string[] | null, asset_urls: Record<string, any> | null, scores: Record<string, any> | null, costUSD?: number | string | null, properties: Record<string, any>, assets: string[], target_url: string, model: string, cache_reference_id: string | null, cache_enabled: boolean, updated_at?: string | null, request_referrer?: string | null, ai_gateway_body_mapping: string | null, storage_location?: string | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.getInputs",
+      "shortPath": "requests.getInputs",
+      "description": "Get the saved prompt inputs for a request, if present.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ environment: string | null, version_id: string, prompt_id: string, inputs: Record<string, any> } | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.query",
+      "shortPath": "requests.query",
+      "description": "Find requests matching the specified filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, offset?: number, limit?: number, sort?: { random?: boolean, created_at?: asc | desc, cache_created_at?: asc | desc, latency?: asc | desc, last_active?: asc | desc, total_tokens?: asc | desc, completion_tokens?: asc | desc, prompt_tokens?: asc | desc, user_id?: asc | desc, body_model?: asc | desc, is_cached?: asc | desc, request_prompt?: asc | desc, response_text?: asc | desc, properties?: Record<string, any>, values?: Record<string, any>, cost?: asc | desc, time_to_first_token?: asc | desc }, isCached?: boolean, includeInputs?: boolean, isPartOfExperiment?: boolean, isScored?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ response_id: string | null, response_created_at: string | null, response_body?: any | null, response_status: number | string, response_model: string | null, request_id: string, request_created_at: string, request_body: any, request_path: string, request_user_id: string | null, request_properties: Record<string, any> | null, request_model: string | null, model_override: string | null, helicone_user: string | null, provider: string | string | string, delay_ms: number | string | null, time_to_first_token: number | string | null, total_tokens: number | string | null, prompt_tokens: number | string | null, prompt_cache_write_tokens: number | string | null, prompt_cache_read_tokens: number | string | null, completion_tokens: number | string | null, reasoning_tokens: number | string | null, prompt_audio_tokens: number | string | null, completion_audio_tokens: number | string | null, cost: number | string | null, prompt_id: string | null, prompt_version: string | null, feedback_created_at?: string | null, feedback_id?: string | null, feedback_rating?: boolean | null, signed_body_url?: string | null, llmSchema: { request: Record<string, any> } | null, country_code: string | null, asset_ids: string[] | null, asset_urls: Record<string, any> | null, scores: Record<string, any> | null, costUSD?: number | string | null, properties: Record<string, any>, assets: string[], target_url: string, model: string, cache_reference_id: string | null, cache_enabled: boolean, updated_at?: string | null, request_referrer?: string | null, ai_gateway_body_mapping: string | null, storage_location?: string | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.queryAnalytics",
+      "shortPath": "requests.queryAnalytics",
+      "description": "Search historical request data in the analytics store.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, offset?: number, limit?: number, sort?: { random?: boolean, created_at?: asc | desc, cache_created_at?: asc | desc, latency?: asc | desc, last_active?: asc | desc, total_tokens?: asc | desc, completion_tokens?: asc | desc, prompt_tokens?: asc | desc, user_id?: asc | desc, body_model?: asc | desc, is_cached?: asc | desc, request_prompt?: asc | desc, response_text?: asc | desc, properties?: Record<string, any>, values?: Record<string, any>, cost?: asc | desc, time_to_first_token?: asc | desc }, isCached?: boolean, includeInputs?: boolean, isPartOfExperiment?: boolean, isScored?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ response_id: string | null, response_created_at: string | null, response_body?: any | null, response_status: number | string, response_model: string | null, request_id: string, request_created_at: string, request_body: any, request_path: string, request_user_id: string | null, request_properties: Record<string, any> | null, request_model: string | null, model_override: string | null, helicone_user: string | null, provider: string | string | string, delay_ms: number | string | null, time_to_first_token: number | string | null, total_tokens: number | string | null, prompt_tokens: number | string | null, prompt_cache_write_tokens: number | string | null, prompt_cache_read_tokens: number | string | null, completion_tokens: number | string | null, reasoning_tokens: number | string | null, prompt_audio_tokens: number | string | null, completion_audio_tokens: number | string | null, cost: number | string | null, prompt_id: string | null, prompt_version: string | null, feedback_created_at?: string | null, feedback_id?: string | null, feedback_rating?: boolean | null, signed_body_url?: string | null, llmSchema: { request: Record<string, any> } | null, country_code: string | null, asset_ids: string[] | null, asset_urls: Record<string, any> | null, scores: Record<string, any> | null, costUSD?: number | string | null, properties: Record<string, any>, assets: string[], target_url: string, model: string, cache_reference_id: string | null, cache_enabled: boolean, updated_at?: string | null, request_referrer?: string | null, ai_gateway_body_mapping: string | null, storage_location?: string | null }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.setFeedback",
+      "shortPath": "requests.setFeedback",
+      "description": "Record user feedback for an individual request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rating: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.setProperty",
+      "shortPath": "requests.setProperty",
+      "description": "Set a custom property on a recorded request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ value: string, key: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.requests.setScore",
+      "shortPath": "requests.setScore",
+      "description": "Attach evaluation scores to a request.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scores: Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.count",
+      "shortPath": "sessions.count",
+      "description": "Count matching sessions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ search: string, timeFilter: { endTimeUnixMs: number, startTimeUnixMs: number }, nameEquals?: string, timezoneDifference: number, filter: all | Record<string, any>, offset?: number, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ count: number | string, total_cost: number | string, avg_cost: number | string, avg_latency: number | string, avg_requests: number | string }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.getMetrics",
+      "shortPath": "sessions.getMetrics",
+      "description": "Summarize usage for the selected sessions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ nameContains: string, timezoneDifference: number, pSize?: p50 | p75 | p95 | p99 | p99.9, useInterquartile?: boolean, timeFilter?: { startTimeUnixMs: number, endTimeUnixMs: number }, filter?: all | Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ session_count: { range_start: string, range_end: string, value: number | string }[], session_duration: { range_start: string, range_end: string, value: number | string }[], session_cost: { range_start: string, range_end: string, value: number | string }[], average: { session_cost: { average: number | string }[], session_duration: { average: number | string }[], session_count: { average: number | string }[] } }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.getNames",
+      "shortPath": "sessions.getNames",
+      "description": "List the session names in this organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ nameContains: string, timezoneDifference: number, pSize?: p50 | p75 | p95 | p99 | p99.9, useInterquartile?: boolean, timeFilter?: { startTimeUnixMs: number, endTimeUnixMs: number }, filter?: all | Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name: string, created_at: string, last_used: string, first_used: string, session_count: number | string, avg_latency: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.getTag",
+      "shortPath": "sessions.getTag",
+      "description": "Look up a session tag, returning null for an untagged session.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "List sessions matching the supplied filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ search: string, timeFilter: { endTimeUnixMs: number, startTimeUnixMs: number }, nameEquals?: string, timezoneDifference: number, filter: all | Record<string, any>, offset?: number, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at: string, latest_request_created_at: string, session_id: string, session_name: string, total_cost: number | string, total_requests: number | string, prompt_tokens: number | string, completion_tokens: number | string, total_tokens: number | string, avg_latency: number | string, user_ids: string[] }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.setFeedback",
+      "shortPath": "sessions.setFeedback",
+      "description": "Record feedback for the selected session.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ rating: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.sessions.setTag",
+      "shortPath": "sessions.setTag",
+      "description": "Assign a tag to the session.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.trace.log",
+      "shortPath": "trace.log",
+      "description": "Record a trace for later inspection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ resourceSpans: { scopeSpans: { spans: { droppedLinksCount: any, links: any, status: any, droppedEventsCount: any, events: any, droppedAttributesCount: any, attributes: any, endTimeUnixNano: any, startTimeUnixNano: any, kind: any, name: any, spanId: any, traceId: any }[], scope: { version: string, name: string } }[], resource: { droppedAttributesCount: number, attributes: { value: { arrayValue?: any, intValue?: any, stringValue?: any }, key: string }[] } }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helicone.api.trace.logCustom",
+      "shortPath": "trace.logCustom",
+      "description": "Record a custom trace with its request and response.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helicone.api.trace.logPython",
+      "shortPath": "trace.logPython",
+      "description": "Record a trace captured by the Python client.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helicone.api.trace.logTyped",
+      "shortPath": "trace.logTyped",
+      "description": "Record a typed trace. A successful write returns no content.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ providerRequest: { url: string, json: Record<string, any>, meta: Record<string, any> }, providerResponse: { json?: Record<string, any>, textBody?: string, status: number, headers: Record<string, any> }, timing?: { timeToFirstToken?: number, startTime: string, endTime: string }, provider?: OPENAI | ANTHROPIC | AZURE | LOCAL | HELICONE | AMDBARTEK | ANYSCALE | CLOUDFLARE | 2YFV | TOGETHER | LEMONFOX | FIREWORKS | PERPLEXITY | GOOGLE | OPENROUTER | WISDOMINANUTSHELL | GROQ | COHERE | MISTRAL | DEEPINFRA | QSTASH | FIRECRAWL | AWS | BEDROCK | DEEPSEEK | X | AVIAN | NEBIUS | NOVITA | OPENPIPE | CHUTES | LLAMA | NVIDIA | VERCEL | CEREBRAS | BASETEN | CANOPYWAVE | baseten | anthropic | azure | bedrock | canopywave | cerebras | chutes | deepinfra | deepseek | fireworks | google-ai-studio | groq | helicone | mistral | nebius | novita | openai | openrouter | perplexity | vertex | xai | CUSTOM }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "helicone.api.users.getMetrics",
+      "shortPath": "users.getMetrics",
+      "description": "Get usage metrics for selected users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filter: all | Record<string, any>, offset: number, limit: number, timeFilter?: { endTimeUnixSeconds: number, startTimeUnixSeconds: number }, timeZoneDifferenceMinutes?: number, sort?: { id?: asc | desc, user_id?: asc | desc, active_for?: asc | desc, first_active?: asc | desc, last_active?: asc | desc, total_requests?: asc | desc, average_requests_per_day_active?: asc | desc, average_tokens_per_request?: asc | desc, total_prompt_tokens?: asc | desc, total_completion_tokens?: asc | desc, cost?: asc | desc, rate_limited_count?: asc | desc } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ hasUsers: boolean, count: number | string, users: { id: string, user_id: string, active_for: number | string, first_active: string, last_active: string, total_requests: number | string, average_requests_per_day_active: number | string, average_tokens_per_request: number | string, total_completion_tokens: number | string, total_prompt_tokens: number | string, cost: number | string }[] }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.users.getOverview",
+      "shortPath": "users.getOverview",
+      "description": "Summarize activity across matching users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ useInterquartile: boolean, pSize: p50 | p75 | p95 | p99 | p99.9, filter: all | Record<string, any> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_cost: { range_start: string, range_end: string, value: number | string }[], request_count: { range_start: string, range_end: string, value: number | string }[] }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users whose requests Helicone has recorded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userIds?: string[], timeFilter?: { endTimeUnixSeconds: number, startTimeUnixSeconds: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ cost: number | string, user_id: string, completion_tokens: number | string, prompt_tokens: number | string, count: number | string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Register a destination for outgoing event notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ destination: string, config: Record<string, any>, includeData?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "any"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Remove a webhook and stop future deliveries to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "null"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the organization’s webhook destinations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ config: string, version: string, destination: string, created_at: string, id: string }[]"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "helicone.api.webhooks.test",
+      "shortPath": "webhooks.test",
+      "description": "Send a test event to the configured webhook destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ message: string, success: boolean }"
+          },
+          {
+            "key": "error",
+            "optional": false,
+            "type": "null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "helicone.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Signed Helicone delivery. Customer content is omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "prompt_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "responseType": "{ eventType: string, deliveryId: string | number, resourceId: string | number, sessionId: string | number, promptId: string | number }",
+      "usageExample": "helicone({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

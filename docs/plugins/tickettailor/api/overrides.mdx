@@ -1,0 +1,270 @@
+---
+title: "Ticket Tailor API: Overrides"
+sidebarTitle: "Overrides"
+description: "Ticket Tailor API reference for Overrides: 3 `tickettailor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ticket Tailor API reference](/plugins/tickettailor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`overrides.create`
+
+Set event-series prices, quantities and statuses using ticket type, group or bundle IDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.overrides.create({
+	event_series_id: 'es_123',
+	body: {
+		name: 'Garden concert',
+		override_lines: {
+			tt_123: { price: 2000, quantity: 5 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_series_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+In `override_lines`, map each ticket type, bundle or ticket group ID to the price, quantity or status to apply.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  max_sellable_tickets?: number,
+  name: string,
+  override_lines: Record<string, {
+    price?: number,
+    quantity?: number,
+    status?: ON_SALE | HIDDEN | SOLD_OUT | UNAVAILABLE | ADMIN_ONLY
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `created_at` | `object \| null` | No | — |
+| `max_sellable_tickets` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `override_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="override_lines full type">
+
+```text
+{
+  price?: number | string | null,
+  quantity?: number | string | null,
+  reference_type?: string | null,
+  reference_id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`overrides.list`
+
+List overrides for an event series.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.overrides.list({ event_series_id: 'es_123', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `event_series_id` | `string` | Yes | — |
+| `created_at` | `number` | No | — |
+| `created_at.gt` | `number` | No | — |
+| `created_at.gte` | `number` | No | — |
+| `created_at.lt` | `number` | No | — |
+| `created_at.lte` | `number` | No | — |
+| `reference_id` | `string` | No | — |
+| `reference_type` | `ticket \| ticket_group` | No | — |
+| `status` | `ON_SALE \| SOLD_OUT \| UNAVAILABLE \| HIDDEN \| ADMIN_ONLY \| LOCKED` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  created_at?: {
+    date?: string | null,
+    formatted?: string | null,
+    iso?: string | null,
+    time?: string | null,
+    timezone?: string | null,
+    unix?: number | string | null
+  } | null,
+  max_sellable_tickets?: number | string | null,
+  name?: string | null,
+  override_lines?: {
+    price?: number | string | null,
+    quantity?: number | string | null,
+    reference_type?: string | null,
+    reference_id?: string | null,
+    status?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`overrides.update`
+
+Update an override.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.overrides.update({
+	event_series_id: 'es_123',
+	override_id: 'ov_123',
+	body: { name: 'Garden concert' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_series_id` | `string` | Yes | — |
+| `override_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  max_sellable_tickets?: number,
+  name?: string,
+  override_lines?: Record<string, {
+    price?: number,
+    quantity?: number,
+    status?: ON_SALE | HIDDEN | SOLD_OUT | UNAVAILABLE | ADMIN_ONLY
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `created_at` | `object \| null` | No | — |
+| `max_sellable_tickets` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `override_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  date?: string | null,
+  formatted?: string | null,
+  iso?: string | null,
+  time?: string | null,
+  timezone?: string | null,
+  unix?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="override_lines full type">
+
+```text
+{
+  price?: number | string | null,
+  quantity?: number | string | null,
+  reference_type?: string | null,
+  reference_id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

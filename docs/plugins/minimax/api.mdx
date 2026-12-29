@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for MiniMax: every `minimax.api.*` operation with input and output types."
+title: "MiniMax API reference"
+sidebarTitle: "API"
+description: "API reference for the MiniMax plugin in Corsair: every `minimax.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `minimax.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -27,7 +26,7 @@ await corsair.minimax.api.chat.completion({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `MiniMax-M3.1-Flash-Preview \| MiniMax-M3 \| MiniMax-M2.7 \| MiniMax-M2.7-highspeed \| MiniMax-M2.5 \| MiniMax-M2.5-highspeed \| MiniMax-M2.1 \| MiniMax-M2` | Yes | — |
+| `model` | `string` | Yes | Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see |
 | `messages` | `object[]` | Yes | — |
 | `max_completion_tokens` | `number` | No | — |
 | `max_tokens` | `number` | No | — |
@@ -42,7 +41,7 @@ await corsair.minimax.api.chat.completion({});
 <AccordionGroup>
 <Accordion title="messages full type">
 
-```ts
+```text
 {
   role: system | user | assistant | tool,
   name?: string,
@@ -58,7 +57,7 @@ await corsair.minimax.api.chat.completion({});
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   type: string,
   function: {
@@ -73,7 +72,7 @@ await corsair.minimax.api.chat.completion({});
 
 <Accordion title="response_format full type">
 
-```ts
+```text
 {
   type: string
 }
@@ -98,7 +97,7 @@ await corsair.minimax.api.chat.completion({});
 <AccordionGroup>
 <Accordion title="choices full type">
 
-```ts
+```text
 {
   finish_reason?: string,
   index?: number,
@@ -118,7 +117,7 @@ await corsair.minimax.api.chat.completion({});
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
   total_tokens?: number
 }
@@ -127,7 +126,7 @@ await corsair.minimax.api.chat.completion({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -156,8 +155,8 @@ await corsair.minimax.api.chat.createResponse({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | Yes | — |
-| `input` | `object[]` | Yes | — |
+| `model` | `string` | Yes | Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see |
+| `input` | `string \| object[]` | Yes | — |
 | `instructions` | `string` | No | — |
 | `max_output_tokens` | `number` | No | — |
 | `temperature` | `number` | No | — |
@@ -165,7 +164,7 @@ await corsair.minimax.api.chat.createResponse({});
 | `service_tier` | `standard \| priority` | No | — |
 | `tools` | `object[]` | No | — |
 | `tool_choice` | `none \| auto` | No | — |
-| `metadata` | `object` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
 | `prompt_cache_key` | `string` | No | — |
 | `text` | `object` | No | — |
 | `reasoning` | `object` | No | — |
@@ -174,7 +173,7 @@ await corsair.minimax.api.chat.createResponse({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | {
   type?: message | function_call | function_call_output | reasoning,
   role?: user | assistant | system | developer | tool,
@@ -195,24 +194,16 @@ string | {
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   type: string
 }[]
 ```
 </Accordion>
 
-<Accordion title="metadata full type">
-
-```ts
-{
-}
-```
-</Accordion>
-
 <Accordion title="text full type">
 
-```ts
+```text
 {
   format?: {
   }
@@ -222,7 +213,7 @@ string | {
 
 <Accordion title="reasoning full type">
 
-```ts
+```text
 {
   effort?: string
 }
@@ -244,8 +235,8 @@ string | {
 | `output` | `object[]` | No | — |
 | `output_text` | `string` | No | — |
 | `usage` | `object` | No | — |
-| `error` | `object` | No | — |
-| `incomplete_details` | `object` | No | — |
+| `error` | `object \| null` | No | — |
+| `incomplete_details` | `object \| null` | No | — |
 | `parallel_tool_calls` | `boolean` | No | — |
 | `store` | `boolean` | No | — |
 | `truncation` | `string` | No | — |
@@ -253,7 +244,7 @@ string | {
 <AccordionGroup>
 <Accordion title="output full type">
 
-```ts
+```text
 {
   type?: string
 }[]
@@ -262,7 +253,7 @@ string | {
 
 <Accordion title="usage full type">
 
-```ts
+```text
 {
 }
 ```
@@ -270,20 +261,20 @@ string | {
 
 <Accordion title="error full type">
 
-```ts
+```text
 {
   code?: string,
   message?: string
-}
+} | null
 ```
 </Accordion>
 
 <Accordion title="incomplete_details full type">
 
-```ts
+```text
 {
   reason?: string
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -308,8 +299,8 @@ await corsair.minimax.api.chat.estimateInputTokens({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | Yes | — |
-| `input` | `object[]` | Yes | — |
+| `model` | `string` | Yes | Model ID: MiniMax-M4, MiniMax-M4-Highspeed, MiniMax-M3.1-Flash or MiniMax-M3. The M2 models are retired. models.list returns the IDs this key can see |
+| `input` | `string \| object[]` | Yes | — |
 | `instructions` | `string` | No | — |
 | `tools` | `object[]` | No | — |
 | `tool_choice` | `none \| auto` | No | — |
@@ -320,7 +311,7 @@ await corsair.minimax.api.chat.estimateInputTokens({});
 <AccordionGroup>
 <Accordion title="input full type">
 
-```ts
+```text
 string | {
   type?: message | function_call | function_call_output | reasoning,
   role?: user | assistant | system | developer | tool,
@@ -341,7 +332,7 @@ string | {
 
 <Accordion title="tools full type">
 
-```ts
+```text
 {
   type: string
 }[]
@@ -350,7 +341,7 @@ string | {
 
 <Accordion title="text full type">
 
-```ts
+```text
 {
   format?: {
   }
@@ -360,7 +351,7 @@ string | {
 
 <Accordion title="reasoning full type">
 
-```ts
+```text
 {
   effort?: string
 }
@@ -399,8 +390,8 @@ await corsair.minimax.api.files.delete({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file_id` | `number` | Yes | — |
-| `purpose` | `voice_clone \| prompt_audio \| t2a_async \| t2a_async_input \| video_generation` | Yes | — |
+| `file_id` | `number \| string` | Yes | — |
+| `purpose` | `voice_clone \| prompt_audio \| t2a_async \| t2a_async_input \| video_generation \| video_understanding \| video_generation_input \| image_generation_input` | Yes | — |
 
 
 
@@ -414,7 +405,7 @@ await corsair.minimax.api.files.delete({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -422,6 +413,44 @@ await corsair.minimax.api.files.delete({});
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### download
+
+`files.download`
+
+Download a file that MiniMax generated, such as speech or video, by its file_id. MiniMax does not return files you uploaded
+
+**Risk:** `read`
+
+```ts
+await corsair.minimax.api.files.download({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
 
 
 
@@ -443,7 +472,7 @@ await corsair.minimax.api.files.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `purpose` | `voice_clone \| prompt_audio \| t2a_async_input \| video_generation_input` | Yes | — |
+| `purpose` | `voice_clone \| prompt_audio \| t2a_async_input \| video_understanding \| video_generation_input \| image_generation_input` | Yes | — |
 
 
 
@@ -457,7 +486,7 @@ await corsair.minimax.api.files.list({});
 <AccordionGroup>
 <Accordion title="files full type">
 
-```ts
+```text
 {
   file_id?: number,
   bytes?: number,
@@ -471,7 +500,7 @@ await corsair.minimax.api.files.list({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -500,7 +529,7 @@ await corsair.minimax.api.files.retrieve({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file_id` | `number` | Yes | — |
+| `file_id` | `number \| string` | Yes | — |
 
 
 
@@ -514,7 +543,7 @@ await corsair.minimax.api.files.retrieve({});
 <AccordionGroup>
 <Accordion title="file full type">
 
-```ts
+```text
 {
   file_id?: number,
   bytes?: number,
@@ -528,7 +557,82 @@ await corsair.minimax.api.files.retrieve({});
 
 <Accordion title="base_resp full type">
 
+```text
+{
+  status_code: number,
+  status_msg?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file for a voice, speech, image or video action and get its file_id
+
+**Risk:** `write`
+
 ```ts
+await corsair.minimax.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `purpose` | `voice_clone \| prompt_audio \| t2a_async_input \| video_understanding \| video_generation_input \| image_generation_input` | Yes | What the file is for. Use mm_file://&#123;file_id&#125; in image and video actions after an upload with their purpose |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+| `base_resp` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  file_id: number,
+  bytes?: number,
+  created_at?: number,
+  filename?: string,
+  purpose?: string,
+  download_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="base_resp full type">
+
+```text
 {
   status_code: number,
   status_msg?: string
@@ -543,11 +647,159 @@ await corsair.minimax.api.files.retrieve({});
 
 ## Image
 
+### contextIr
+
+`image.contextIr`
+
+Rewrite a prompt the way MiniMax-H3-Image does before it draws, without making an image
+
+**Risk:** `write`
+
+```ts
+await corsair.minimax.api.image.contextIr({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `MiniMax-H3-Image` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `images` | `object[]` | No | — |
+| `size` | `string` | No | WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT |
+| `aspect_ratio` | `string` | No | auto, or X:Y between 1:3 and 3:1, such as 16:9 |
+| `area` | `1K \| 2K \| 4K` | No | Defaults to 4K |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  image_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number` | No | — |
+| `revised_prompt` | `string` | Yes | — |
+| `aspect_ratio` | `string` | No | — |
+| `usage` | `object` | No | — |
+| `request_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  generated_images?: number,
+  total_tokens?: number,
+  input_tokens?: number,
+  output_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### edit
+
+`image.edit`
+
+Edit or combine 1 to 16 images with a prompt and MiniMax-H3-Image. Billed per image, and sending it again bills again
+
+**Risk:** `destructive`
+
+```ts
+await corsair.minimax.api.image.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `MiniMax-H3-Image \| MiniMax-H3-Image-Highspeed` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `images` | `object[]` | Yes | — |
+| `size` | `string` | No | WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT |
+| `aspect_ratio` | `string` | No | auto, or X:Y between 1:3 and 3:1, such as 16:9 |
+| `area` | `1K \| 2K \| 4K` | No | Defaults to 4K |
+| `n` | `number` | No | Defaults to 1 |
+| `output_format` | `png \| jpeg \| jpg \| webp` | No | — |
+| `response_format` | `url \| b64_json` | No | Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K |
+| `output_compression` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  image_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `output_format` | `string` | No | — |
+| `usage` | `object` | No | — |
+| `request_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string,
+  b64_json?: string,
+  size?: string,
+  revised_prompt?: string,
+  error?: {
+    code?: string,
+    message?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  generated_images?: number,
+  total_tokens?: number,
+  input_tokens?: number,
+  output_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### generate
 
 `image.generate`
 
-Generate images from a prompt, optionally with a subject reference
+Generate images with the older image-01 models, optionally with a subject reference. Use image.generateH3 for the current model
 
 **Risk:** `write`
 
@@ -573,7 +825,7 @@ await corsair.minimax.api.image.generate({});
 <AccordionGroup>
 <Accordion title="subject_reference full type">
 
-```ts
+```text
 {
   type: character,
   image_file: string
@@ -596,7 +848,7 @@ await corsair.minimax.api.image.generate({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   image_urls?: string[],
   image_base64?: string[]
@@ -606,7 +858,7 @@ await corsair.minimax.api.image.generate({});
 
 <Accordion title="metadata full type">
 
-```ts
+```text
 {
   success_count?: number,
   failed_count?: number
@@ -616,10 +868,83 @@ await corsair.minimax.api.image.generate({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generateH3
+
+`image.generateH3`
+
+Generate up to 10 images from a prompt with MiniMax-H3-Image, up to 4K. Billed per image, and sending it again bills again
+
+**Risk:** `destructive`
+
+```ts
+await corsair.minimax.api.image.generateH3({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `MiniMax-H3-Image \| MiniMax-H3-Image-Highspeed` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `disable_prompt_enhanced` | `boolean` | No | true uses the prompt as written. Then set size to WIDTHxHEIGHT or aspect_ratio to X:Y |
+| `size` | `string` | No | WIDTHxHEIGHT, such as 2720x1536, with 655,360 to 20,000,000 pixels; or auto. Leave out aspect_ratio and area with WIDTHxHEIGHT |
+| `aspect_ratio` | `string` | No | auto, or X:Y between 1:3 and 3:1, such as 16:9 |
+| `area` | `1K \| 2K \| 4K` | No | Defaults to 4K |
+| `n` | `number` | No | Defaults to 1 |
+| `output_format` | `png \| jpeg \| jpg \| webp` | No | — |
+| `response_format` | `url \| b64_json` | No | Defaults to url. b64_json fits one png, or 4 jpeg or webp at 4K, or 10 at 2K |
+| `output_compression` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `output_format` | `string` | No | — |
+| `usage` | `object` | No | — |
+| `request_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string,
+  b64_json?: string,
+  size?: string,
+  revised_prompt?: string,
+  error?: {
+    code?: string,
+    message?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  generated_images?: number,
+  total_tokens?: number,
+  input_tokens?: number,
+  output_tokens?: number
 }
 ```
 </Accordion>
@@ -656,7 +981,7 @@ await corsair.minimax.api.models.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   object?: string,
@@ -705,7 +1030,7 @@ await corsair.minimax.api.models.listAnthropic({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   created_at?: string,
@@ -824,7 +1149,7 @@ await corsair.minimax.api.music.coverPreprocess({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -853,7 +1178,7 @@ await corsair.minimax.api.music.generate({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `music-3.0 \| music-2.6 \| music-cover \| music-3.0-free \| music-2.6-free \| music-cover-free` | Yes | — |
+| `model` | `music-3.0 \| music-2.6 \| music-cover` | Yes | MiniMax offers these only to accounts that already paid for music before |
 | `prompt` | `string` | No | — |
 | `lyrics` | `string` | No | — |
 | `output_format` | `url \| hex` | No | — |
@@ -867,7 +1192,7 @@ await corsair.minimax.api.music.generate({});
 <AccordionGroup>
 <Accordion title="audio_setting full type">
 
-```ts
+```text
 {
   sample_rate?: number,
   bitrate?: number,
@@ -889,7 +1214,7 @@ await corsair.minimax.api.music.generate({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   status?: number,
   audio?: string
@@ -899,7 +1224,7 @@ await corsair.minimax.api.music.generate({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -947,7 +1272,7 @@ await corsair.minimax.api.music.generateLyrics({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -990,7 +1315,7 @@ await corsair.minimax.api.speech.createAsyncTask({});
 <AccordionGroup>
 <Accordion title="voice_setting full type">
 
-```ts
+```text
 {
   voice_id: string,
   speed?: number,
@@ -1005,7 +1330,7 @@ await corsair.minimax.api.speech.createAsyncTask({});
 
 <Accordion title="audio_setting full type">
 
-```ts
+```text
 {
   audio_sample_rate?: number,
   bitrate?: number,
@@ -1017,7 +1342,7 @@ await corsair.minimax.api.speech.createAsyncTask({});
 
 <Accordion title="pronunciation_dict full type">
 
-```ts
+```text
 {
   tone?: string[]
 }
@@ -1026,7 +1351,7 @@ await corsair.minimax.api.speech.createAsyncTask({});
 
 <Accordion title="voice_modify full type">
 
-```ts
+```text
 {
   pitch?: number,
   intensity?: number,
@@ -1052,7 +1377,7 @@ await corsair.minimax.api.speech.createAsyncTask({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1097,7 +1422,7 @@ await corsair.minimax.api.speech.queryAsyncTask({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1142,7 +1467,7 @@ await corsair.minimax.api.speech.t2a({});
 <AccordionGroup>
 <Accordion title="voice_setting full type">
 
-```ts
+```text
 {
   voice_id: string,
   speed?: number,
@@ -1157,7 +1482,7 @@ await corsair.minimax.api.speech.t2a({});
 
 <Accordion title="audio_setting full type">
 
-```ts
+```text
 {
   sample_rate?: number,
   bitrate?: number,
@@ -1170,7 +1495,7 @@ await corsair.minimax.api.speech.t2a({});
 
 <Accordion title="pronunciation_dict full type">
 
-```ts
+```text
 {
   tone?: string[]
 }
@@ -1179,7 +1504,7 @@ await corsair.minimax.api.speech.t2a({});
 
 <Accordion title="timbre_weights full type">
 
-```ts
+```text
 {
   voice_id: string,
   weight: number
@@ -1189,7 +1514,7 @@ await corsair.minimax.api.speech.t2a({});
 
 <Accordion title="voice_modify full type">
 
-```ts
+```text
 {
   pitch?: number,
   intensity?: number,
@@ -1214,7 +1539,7 @@ await corsair.minimax.api.speech.t2a({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   audio?: string,
   status?: number,
@@ -1228,7 +1553,7 @@ await corsair.minimax.api.speech.t2a({});
 
 <Accordion title="extra_info full type">
 
-```ts
+```text
 {
   audio_length?: number,
   audio_sample_rate?: number,
@@ -1244,11 +1569,81 @@ await corsair.minimax.api.speech.t2a({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### transcribe
+
+`speech.transcribe`
+
+Turn a recording into text, with speakers and times or as subtitles
+
+**Risk:** `read`
+
+```ts
+await corsair.minimax.api.speech.transcribe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `asr-1.0` | No | Defaults to asr-1.0 |
+| `file` | `string \| object` | Yes | The recording, 500 seconds at most: a public URL, &#123;url, filename?, contentType?&#125; or &#123;base64, filename?, contentType?&#125;. wav, aiff, flac, m4a, mp3, aac, opus or ogg |
+| `response_format` | `json \| verbose_json \| srt \| vtt` | No | verbose_json adds speakers and times; srt and vtt return subtitles in text |
+| `timestamp_level` | `sentence \| word` | No | Not used with json |
+| `language` | `string` | No | Main spoken language as a BCP-47 tag, such as en, zh or ja. Leave out for mixed languages |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `duration` | `number` | No | — |
+| `n_speakers` | `number` | No | — |
+| `segments` | `object[]` | No | — |
+| `trace_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: number,
+  start?: number,
+  end?: number,
+  speaker?: string,
+  text?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -1316,7 +1711,7 @@ await corsair.minimax.api.video.contextIr({});
 <AccordionGroup>
 <Accordion title="content full type">
 
-```ts
+```text
 {
   type: text | image_url | video_url | audio_url,
   text?: string,
@@ -1377,7 +1772,7 @@ await corsair.minimax.api.video.generate({});
 <AccordionGroup>
 <Accordion title="subject_reference full type">
 
-```ts
+```text
 {
   type: character,
   image: string[]
@@ -1398,7 +1793,7 @@ await corsair.minimax.api.video.generate({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1427,18 +1822,19 @@ await corsair.minimax.api.video.generateV2({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `MiniMax-H3 \| MiniMax-H3-Max` | Yes | — |
+| `model` | `MiniMax-H3 \| MiniMax-H3-Highspeed \| MiniMax-H3-Lite \| MiniMax-H3-Max \| MiniMax-H3-Max-Turbo \| MiniMax-H3-MG \| MiniMax-H3-NC` | Yes | — |
 | `content` | `object[]` | Yes | — |
-| `resolution` | `480P \| 768P \| 2K` | Yes | — |
-| `duration` | `number` | Yes | — |
-| `ratio` | `adaptive \| 21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | — |
+| `resolution` | `480P \| 768P \| 1080P \| 2K` | Yes | 480P: all but MG. 768P: all. 1080P: only Max and Max-Turbo. 2K: only MiniMax-H3 and MG |
+| `duration` | `number` | Yes | Seconds, 4 to 15. Max and Max-Turbo start at 5 |
+| `ratio` | `adaptive \| 21:9 \| 16:9 \| 4:3 \| 1:1 \| 3:4 \| 9:16` | No | Required, and not adaptive, for a video from text alone |
+| `generate_audio` | `boolean` | No | false returns a silent video. Defaults to true |
 | `extra` | `object` | No | — |
 | `callback_url` | `string` | No | — |
 
 <AccordionGroup>
 <Accordion title="content full type">
 
-```ts
+```text
 {
   type: text | image_url | video_url | audio_url,
   text?: string,
@@ -1458,7 +1854,7 @@ await corsair.minimax.api.video.generateV2({});
 
 <Accordion title="extra full type">
 
-```ts
+```text
 {
   prompt_expansion_mode?: string
 }
@@ -1513,7 +1909,7 @@ await corsair.minimax.api.video.listV2({});
 <AccordionGroup>
 <Accordion title="items full type">
 
-```ts
+```text
 {
   id?: string,
   model?: string,
@@ -1578,7 +1974,7 @@ await corsair.minimax.api.video.query({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1620,7 +2016,7 @@ await corsair.minimax.api.video.queryV2({});
 <AccordionGroup>
 <Accordion title="task full type">
 
-```ts
+```text
 {
   id?: string,
   model?: string,
@@ -1671,13 +2067,14 @@ await corsair.minimax.api.video.regenerate({});
 | `source_task_id` | `string` | No | — |
 | `content` | `object[]` | No | — |
 | `resolution` | `2K` | Yes | — |
+| `generate_audio` | `boolean` | No | Defaults to the setting of the source task |
 | `callback_url` | `string` | No | — |
 | `aigc_watermark` | `boolean` | No | — |
 
 <AccordionGroup>
 <Accordion title="content full type">
 
-```ts
+```text
 {
   type: text | image_url | video_url | audio_url,
   text?: string,
@@ -1732,7 +2129,7 @@ await corsair.minimax.api.video.templateGenerate({});
 <AccordionGroup>
 <Accordion title="text_inputs full type">
 
-```ts
+```text
 {
   value: string
 }[]
@@ -1741,7 +2138,7 @@ await corsair.minimax.api.video.templateGenerate({});
 
 <Accordion title="media_inputs full type">
 
-```ts
+```text
 {
   value: string
 }[]
@@ -1761,7 +2158,7 @@ await corsair.minimax.api.video.templateGenerate({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1806,7 +2203,7 @@ await corsair.minimax.api.video.templateQuery({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1852,7 +2249,7 @@ await corsair.minimax.api.voice.clone({});
 <AccordionGroup>
 <Accordion title="clone_prompt full type">
 
-```ts
+```text
 {
   prompt_audio: number,
   prompt_text: string
@@ -1875,7 +2272,7 @@ await corsair.minimax.api.voice.clone({});
 <AccordionGroup>
 <Accordion title="input_sensitive full type">
 
-```ts
+```text
 {
   type?: number
 }
@@ -1884,7 +2281,7 @@ await corsair.minimax.api.voice.clone({});
 
 <Accordion title="extra_info full type">
 
-```ts
+```text
 {
 }
 ```
@@ -1892,7 +2289,7 @@ await corsair.minimax.api.voice.clone({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1937,7 +2334,7 @@ await corsair.minimax.api.voice.delete({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -1983,7 +2380,7 @@ await corsair.minimax.api.voice.design({});
 <AccordionGroup>
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string
@@ -2028,7 +2425,7 @@ await corsair.minimax.api.voice.list({});
 <AccordionGroup>
 <Accordion title="system_voice full type">
 
-```ts
+```text
 {
   voice_id: string,
   voice_name?: string,
@@ -2040,7 +2437,7 @@ await corsair.minimax.api.voice.list({});
 
 <Accordion title="voice_cloning full type">
 
-```ts
+```text
 {
   voice_id: string,
   voice_name?: string,
@@ -2052,7 +2449,7 @@ await corsair.minimax.api.voice.list({});
 
 <Accordion title="voice_generation full type">
 
-```ts
+```text
 {
   voice_id: string,
   voice_name?: string,
@@ -2064,7 +2461,7 @@ await corsair.minimax.api.voice.list({});
 
 <Accordion title="base_resp full type">
 
-```ts
+```text
 {
   status_code: number,
   status_msg?: string

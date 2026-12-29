@@ -1,0 +1,364 @@
+---
+title: "VideoAsk API: Organizations"
+sidebarTitle: "Organizations"
+description: "VideoAsk API reference for Organizations: 5 `videoask.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VideoAsk API reference](/plugins/videoask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## inviteMember
+
+`organizations.inviteMember`
+
+Email someone an invitation to join the organization with the given role and folder access. This gives them access to its videoasks and responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.organizations.inviteMember({
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+	body: {
+		email: 'hello@videoask.com',
+		role: 'member',
+		permissions: {
+			default: 'read/write',
+			folders: {},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  role: admin | member,
+  permissions: {
+    default: read | read/write | null,
+    folders?: Record<string, read | read/write>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_id` | `number \| string` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `invited_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  default?: string | null,
+  folders?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+List the organizations the signed-in user belongs to. Pass an ID as organization_id in other operations to work in that organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  organization_id?: number | string | null,
+  id?: number | string | null,
+  name?: string | null
+}[] | {
+  results: {
+    organization_id?: number | string | null,
+    id?: number | string | null,
+    name?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setWorkingHours
+
+`organizations.setWorkingHours`
+
+Replace your working hours and vacation dates. This decides when respondents can start a live call with you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.organizations.setWorkingHours({
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+	body: {
+		working_hours_enabled: true,
+		working_start_time: '09:00',
+		working_end_time: '17:00',
+		working_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+		working_timezone: 'America/New_York',
+		vacation_mode_enabled: false,
+		vacation_start_date: null,
+		vacation_end_date: null,
+		vacation_timezone: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  working_hours_enabled: boolean,
+  working_start_time: string | null,
+  working_end_time: string | null,
+  working_days: (monday | tuesday | wednesday | thursday | friday | saturday | sunday)[] | null,
+  working_timezone: string | null,
+  vacation_mode_enabled: boolean,
+  vacation_start_date: string | null,
+  vacation_end_date: string | null,
+  vacation_timezone: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `working_hours_enabled` | `boolean \| null` | No | — |
+| `working_start_time` | `string \| null` | No | — |
+| `working_end_time` | `string \| null` | No | — |
+| `working_days` | `string[] \| null` | No | — |
+| `working_timezone` | `string \| null` | No | — |
+| `vacation_mode_enabled` | `boolean \| null` | No | — |
+| `vacation_start_date` | `string \| null` | No | — |
+| `vacation_end_date` | `string \| null` | No | — |
+| `vacation_timezone` | `string \| null` | No | — |
+
+
+
+---
+
+## updateDefaults
+
+`organizations.updateDefaults`
+
+Set the brand, language, colors and font that new videoasks start with. Existing videoasks keep theirs.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.organizations.updateDefaults({
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+	body: {
+		form_settings: { primary_color: '#379CFB', locale: 'es-ES' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branding?: number | string | null,
+  custom_language?: number | string | null,
+  form_settings?: {
+    hide_branding?: boolean,
+    primary_color?: string,
+    secondary_color?: string,
+    background_color?: string,
+    square_button_radius?: number | string,
+    font_family?: string,
+    font_value?: string,
+    locale?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number \| string \| null` | No | — |
+| `form_settings` | `object \| null` | No | — |
+| `branding` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_settings full type">
+
+```text
+{
+  primary_color?: string | null,
+  secondary_color?: string | null,
+  background_color?: string | null,
+  square_button_radius?: number | string | null,
+  hide_branding?: boolean | null,
+  font_family?: string | null,
+  font_value?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branding full type">
+
+```text
+{
+  branding_id?: number | string | null,
+  id?: number | string | null,
+  organization_id?: number | string | null,
+  name?: string | null,
+  logo?: string | null,
+  logo_url?: string | null,
+  branding_url?: string | null,
+  favicon?: JsonValue | null,
+  favicon_url?: JsonValue | null,
+  custom_domain?: JsonValue | null,
+  dns_validated_at?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNotifications
+
+`organizations.updateNotifications`
+
+Choose whether you get an email when someone answers without leaving contact details.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.organizations.updateNotifications({
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+	body: {
+		form_responses: { ignore_humans: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  form_responses: {
+    ignore_humans: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_messages` | `object \| null` | No | — |
+| `form_responses` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact_messages full type">
+
+```text
+{
+  email?: string | null,
+  push_notification?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="form_responses full type">
+
+```text
+{
+  email?: boolean | null,
+  push_notification?: boolean | null,
+  ignore_humans?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

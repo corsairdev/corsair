@@ -1,0 +1,297 @@
+---
+title: "Ninox API: Runs"
+sidebarTitle: "Runs"
+description: "Ninox API reference for Runs: 4 `ninox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninox API reference](/plugins/ninox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`runs.cancel`
+
+Cancels a script run. A queued or paused run ends at once, a running one stops at its next checkpoint and then releases the tables it locked. Requires the records:write grant, and the same visibility as GET /workspace/&#123;workspaceId&#125;/runs/&#123;runId&#125;. A run that already ended is answered as it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninox.api.runs.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Run ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The run once the cancel was asked: cancelled, or still running until its next checkpoint |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  endedAt?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  id?: string | null,
+  source?: {
+    client?: api | deferred | trigger | web | string | null,
+    componentId?: string | null,
+    fieldId?: string | null,
+    formId?: string | null,
+    keyName?: string | null,
+    kind?: api | button | deferred | script | trigger | string | null,
+    moduleId?: string | null,
+    pageId?: string | null,
+    parentRunId?: string | null,
+    rowId?: number | string | null,
+    tableId?: string | null,
+    trigger?: create | delete | field | update | string | null,
+    viewId?: string | null
+  } | null,
+  status?: cancelled | failed | paused | queued | running | succeeded | string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`runs.get`
+
+A script run, with its result once it succeeded or its error once it failed or paused, where it came from and the settings it ran with. Requires the records:write grant. Only the API key that started the run can read it, whatever its grants. A run the key may not read answers 404 like one that does not exist.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.runs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Run ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `wait` | `number` | No | Seconds to wait for a queued or running run to end before answering, at most 25 so the request stays within the gateway timeout. A paused run answers at once, it waits for a person. Without it the run is answered as it is now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  endedAt?: string | null,
+  error?: {
+    code?: string | null,
+    details?: {
+    } | null,
+    message?: string | null
+  } | null,
+  id?: string | null,
+  result?: any | null,
+  settings?: {
+    backgroundAfterMs?: number | null | null,
+    lockTables?: (
+      {
+        moduleId?: string | null,
+        tableId?: string | null
+      } | null
+    )[] | null,
+    maxMs?: number | null,
+    notify?: {
+      on?: (string | null)[] | null,
+      to?: (string | null)[] | null
+    } | null,
+    oneAtATime?: string | null,
+    onError?: string | null,
+    retries?: number | null
+  } | null,
+  source?: {
+    client?: api | deferred | trigger | web | string | null,
+    componentId?: string | null,
+    fieldId?: string | null,
+    formId?: string | null,
+    keyName?: string | null,
+    kind?: api | button | deferred | script | trigger | string | null,
+    moduleId?: string | null,
+    pageId?: string | null,
+    parentRunId?: string | null,
+    rowId?: number | string | null,
+    tableId?: string | null,
+    trigger?: create | delete | field | update | string | null,
+    viewId?: string | null
+  } | null,
+  status?: cancelled | failed | paused | queued | running | succeeded | string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+Script runs, newest first, filtered by status, what started them, who started them and when. Page with `before` set to `page_info.next_before`. Requires the records:write grant. A key sees only the runs it started.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+| `before` | `string` | No | Continue after this run: pass `page_info.next_before` of the previous page |
+| `createdBy` | `string` | No | Only runs started by this user. Ignored unless the key may see every run |
+| `from` | `string` | No | Only runs created at or after this ISO 8601 time |
+| `limit` | `number` | No | Maximum number of runs to return (1-100) |
+| `source` | `api \| button \| deferred \| script \| trigger` | No | What started the run |
+| `status` | `cancelled \| failed \| paused \| queued \| running \| succeeded` | No | Only runs in this status |
+| `to` | `string` | No | Only runs created before this ISO 8601 time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    createdAt?: string | null,
+    createdBy?: string | null,
+    endedAt?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    id?: string | null,
+    source?: {
+      client?: api | deferred | trigger | web | string | null,
+      componentId?: string | null,
+      fieldId?: string | null,
+      formId?: string | null,
+      keyName?: string | null,
+      kind?: api | button | deferred | script | trigger | string | null,
+      moduleId?: string | null,
+      pageId?: string | null,
+      parentRunId?: string | null,
+      rowId?: number | string | null,
+      tableId?: string | null,
+      trigger?: create | delete | field | update | string | null,
+      viewId?: string | null
+    } | null,
+    status?: cancelled | failed | paused | queued | running | succeeded | string | null,
+    title?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_before?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`runs.listEvents`
+
+The timeline of a run, oldest first: ids, counts and durations only. Requires the records:write grant, and the same visibility as GET /workspace/&#123;workspaceId&#125;/runs/&#123;runId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninox.api.runs.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Run ID |
+| `workspaceId` | `string` | No | The Ninox workspace id (twelve lowercase letters or digits, the second id in go.ninox.com/&lt;organization id&gt;/&lt;workspace id&gt;/home). Optional: defaults to the workspace saved with the connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    at?: string | null,
+    payload?: {
+    } | null,
+    type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

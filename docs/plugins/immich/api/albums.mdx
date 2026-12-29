@@ -1,0 +1,708 @@
+---
+title: "Immich API: Albums"
+sidebarTitle: "Albums"
+description: "Immich API reference for Albums: 14 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAssets
+
+`albums.addAssets`
+
+Add items to an album. Everyone the album is shared with can see them, and so can anyone with a public link to it. Members may get a notification or an email. Each item gets its own result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.albums.addAssets({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | IDs to process |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string | number | null,
+  errorMessage?: string | number | null,
+  id?: string | number | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addAssetsToMany
+
+`albums.addAssetsToMany`
+
+Add items to several albums. Everyone those albums are shared with can see them, and so can anyone with a public link to them. Members may get a notification or an email. Albums and items you have no right to are left out without a message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.albums.addAssetsToMany({
+	albumIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumIds` | `(string \| number)[]` | Yes | Album IDs |
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `string \| number \| null` | No | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## addUsers
+
+`albums.addUsers`
+
+Share an album with other users of the server, as viewers or editors. They get a notification and, unless they turned it off, an email. A user who is a member already keeps the role they have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.albums.addUsers({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	albumUsers: [{ role: 'viewer', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `albumUsers` | `object[]` | Yes | Album users to add |
+
+<AccordionGroup>
+<Accordion title="albumUsers full type">
+
+```text
+{
+  role?: viewer | editor,
+  userId: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumName` | `string \| number \| null` | No | — |
+| `albumThumbnailAssetId` | `string \| number \| null` | No | — |
+| `albumUsers` | `object[] \| null` | No | — |
+| `assetCount` | `number \| string \| null` | No | — |
+| `contributorCounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `hasSharedLink` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isActivityEnabled` | `boolean \| number \| string \| null` | No | — |
+| `isPinned` | `boolean \| number \| string \| null` | No | — |
+| `lastModifiedAssetTimestamp` | `string \| number \| null` | No | — |
+| `order` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="albumUsers full type">
+
+```text
+{
+  role?: string | number | null,
+  user?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contributorCounts full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  userId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`albums.create`
+
+Create an album, with items if you like. Items you may not share are left out without a message, and a second album with the same name can exist. Share it with albums.addUsers.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.albums.create({ albumName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumName` | `string` | Yes | Album name |
+| `assetIds` | `(string \| number)[]` | No | Initial asset IDs |
+| `description` | `string \| null` | No | Album description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumName` | `string \| number \| null` | No | — |
+| `albumThumbnailAssetId` | `string \| number \| null` | No | — |
+| `albumUsers` | `object[] \| null` | No | — |
+| `assetCount` | `number \| string \| null` | No | — |
+| `contributorCounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `hasSharedLink` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isActivityEnabled` | `boolean \| number \| string \| null` | No | — |
+| `isPinned` | `boolean \| number \| string \| null` | No | — |
+| `lastModifiedAssetTimestamp` | `string \| number \| null` | No | — |
+| `order` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="albumUsers full type">
+
+```text
+{
+  role?: string | number | null,
+  user?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contributorCounts full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  userId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`albums.delete`
+
+Delete an album. The photos in it stay in the library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.albums.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`albums.get`
+
+Get one album with its members. search.metadata lists its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.albums.get({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumName` | `string \| number \| null` | No | — |
+| `albumThumbnailAssetId` | `string \| number \| null` | No | — |
+| `albumUsers` | `object[] \| null` | No | — |
+| `assetCount` | `number \| string \| null` | No | — |
+| `contributorCounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `hasSharedLink` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isActivityEnabled` | `boolean \| number \| string \| null` | No | — |
+| `isPinned` | `boolean \| number \| string \| null` | No | — |
+| `lastModifiedAssetTimestamp` | `string \| number \| null` | No | — |
+| `order` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="albumUsers full type">
+
+```text
+{
+  role?: string | number | null,
+  user?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contributorCounts full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  userId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`albums.getStatistics`
+
+Count your albums, by owned, shared and not shared.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.albums.getStatistics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notShared` | `number \| string \| null` | No | — |
+| `owned` | `number \| string \| null` | No | — |
+| `shared` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`albums.list`
+
+List your albums and those shared with you, with the number of items and the dates they span. search.metadata lists the items of an album.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.albums.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number` | No | Filter albums containing this asset ID (ignores other parameters) |
+| `id` | `string \| number` | No | Album ID |
+| `isOwned` | `boolean` | No | Filter by ownership: true = only owned, false = only shared-with-me, undefined = no filter |
+| `isShared` | `boolean` | No | Filter by shared status: true = only shared, false = not shared, undefined = no filter |
+| `name` | `string` | No | Album name (exact match) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  albumName?: string | number | null,
+  albumThumbnailAssetId?: string | number | null,
+  albumUsers?: {
+    role?: string | number | null,
+    user?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null
+    } | null
+  }[] | null,
+  assetCount?: number | string | null,
+  contributorCounts?: {
+    assetCount?: number | string | null,
+    userId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  description?: string | number | null,
+  endDate?: string | number | null,
+  hasSharedLink?: boolean | number | string | null,
+  id?: string | number | null,
+  isActivityEnabled?: boolean | number | string | null,
+  isPinned?: boolean | number | string | null,
+  lastModifiedAssetTimestamp?: string | number | null,
+  order?: string | number | null,
+  shared?: boolean | number | string | null,
+  startDate?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContributions
+
+`albums.listContributions`
+
+Count how many items each member added to an album. Needs Immich 4.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.albums.listContributions({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  userId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMapMarkers
+
+`albums.listMapMarkers`
+
+List the coordinates of the items in an album.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.albums.listMapMarkers({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  city?: string | number | null,
+  country?: string | number | null,
+  id?: string | number | null,
+  lat?: number | string | null,
+  lon?: number | string | null,
+  state?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAssets
+
+`albums.removeAssets`
+
+Take items out of an album. They stay in the library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.albums.removeAssets({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | IDs to process |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string | number | null,
+  errorMessage?: string | number | null,
+  id?: string | number | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeUser
+
+`albums.removeUser`
+
+Remove a member from an album. Use "me" as userId to leave it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.albums.removeUser({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Album ID |
+| `userId` | `string \| number` | Yes | Album user ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`albums.update`
+
+Change the name, description, cover, order or comment setting of an album.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.albums.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', albumName: 'Italy 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `albumName` | `string` | No | Album name |
+| `albumThumbnailAssetId` | `string \| number` | No | Album thumbnail asset ID |
+| `description` | `string \| null` | No | Album description |
+| `isActivityEnabled` | `boolean` | No | Enable activity feed |
+| `isPinned` | `boolean` | No | Is album pinned |
+| `order` | `asc \| desc` | No | Asset sort order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumName` | `string \| number \| null` | No | — |
+| `albumThumbnailAssetId` | `string \| number \| null` | No | — |
+| `albumUsers` | `object[] \| null` | No | — |
+| `assetCount` | `number \| string \| null` | No | — |
+| `contributorCounts` | `object[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `hasSharedLink` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isActivityEnabled` | `boolean \| number \| string \| null` | No | — |
+| `isPinned` | `boolean \| number \| string \| null` | No | — |
+| `lastModifiedAssetTimestamp` | `string \| number \| null` | No | — |
+| `order` | `string \| number \| null` | No | — |
+| `shared` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="albumUsers full type">
+
+```text
+{
+  role?: string | number | null,
+  user?: {
+    avatarColor?: string | number | null,
+    email?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    profileChangedAt?: string | number | null,
+    profileImagePath?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contributorCounts full type">
+
+```text
+{
+  assetCount?: number | string | null,
+  userId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUser
+
+`albums.updateUser`
+
+Make a member of an album a viewer or an editor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.albums.updateUser({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', userId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', role: 'viewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Album ID |
+| `userId` | `string \| number` | Yes | Album user ID |
+| `role` | `viewer \| editor` | Yes | viewer sees the album, editor also adds and removes items. |
+
+
+
+**Output:** `null`
+
+
+---
+

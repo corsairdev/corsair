@@ -1,0 +1,142 @@
+---
+title: "OfficeRnD Flex API: Assignments"
+sidebarTitle: "Assignments"
+description: "OfficeRnD Flex API reference for Assignments: 3 `officernd.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assignments.create`
+
+Assign a resource, such as an office, to a membership for a period. Nobody else can have it then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.officernd.api.assignments.create({ resource: '61f2736224071037dea8956c', membership: '6262b4de9d02c386771e3923', startDate: '2024-08-21T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| number` | Yes | The _id of the resource to assign. |
+| `membership` | `string \| number` | Yes | The _id of the membership to assign the resource to. |
+| `startDate` | `string` | Yes | The start date of the assignment (ISO 8601). |
+| `endDate` | `string` | No | The end date of the assignment (ISO 8601). Optional for open-ended assignments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `membership` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`assignments.delete`
+
+Delete an assignment. The resource is free again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.officernd.api.assignments.delete({ assignmentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignmentId` | `string \| number` | Yes | The _id of the assignment to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number \| null` | No | — |
+| `resource` | `string \| number \| null` | No | — |
+| `membership` | `string \| number \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`assignments.list`
+
+List which membership has which resource, and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.officernd.api.assignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource` | `string \| number` | No | Filter by resource id. |
+| `resourceIn` | `string[]` | No | One or more of these. |
+| `membership` | `string \| number` | No | Filter by membership id. |
+| `membershipIn` | `string[]` | No | One or more of these. |
+| `modifiedAtFrom` | `string` | No | At or after this. |
+| `modifiedAtBefore` | `string` | No | Before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtBefore` | `string` | No | Before this. |
+| `select` | `string` | No | Fields to return, with commas between them. |
+| `cursorNext` | `string` | No | cursorNext of the page before. |
+| `cursorPrev` | `string` | No | cursorPrev of this page, to go one page back. |
+| `limit` | `number` | No | Records per page, at most 50. Default: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rangeStart` | `number \| string \| null` | No | — |
+| `rangeEnd` | `number \| string \| null` | No | — |
+| `cursorNext` | `string \| number \| null` | No | — |
+| `cursorPrev` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | number | null,
+  resource?: string | number | null,
+  membership?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

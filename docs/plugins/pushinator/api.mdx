@@ -1,0 +1,356 @@
+---
+title: "Pushinator API reference"
+sidebarTitle: "API"
+description: "API reference for the Pushinator plugin in Corsair: every `pushinator.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Channels
+
+### create
+
+`channels.create`
+
+Create a notification channel with a name and optional description.
+
+**Risk:** `write`
+
+```ts
+await corsair.pushinator.api.channels.create({
+	body: { name: 'Test Channel', description: 'A test channel' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    acknowledgment_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  message?: string | null,
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`channels.delete`
+
+Delete the notification channel identified by its UUID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushinator.api.channels.delete({ channelId: 'a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`channels.get`
+
+Get a channel by its UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushinator.api.channels.get({ channelId: 'a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    acknowledgment_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  message?: string | null,
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`channels.list`
+
+List the channels available to the API token.
+
+**Risk:** `read`
+
+```ts
+await corsair.pushinator.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    acknowledgment_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  message?: string | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  acknowledgment_enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`channels.update`
+
+Change a channel name or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.pushinator.api.channels.update({
+	channelId: 'a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d',
+	body: { name: 'Updated Channel', description: 'New description' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    acknowledgment_enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  message?: string | null,
+  success?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Notifications
+
+### send
+
+`notifications.send`
+
+Send a push notification to the channel subscribers. Paid plans support acknowledgment and may retry delivery up to five times.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pushinator.api.notifications.send({
+	body: { channel_id: 'a1b2c3d4-e5f6-4a5b-9c8d-1e2f3a4b5c6d', content: 'Test notification content' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: string,
+  content: string,
+  acknowledgment_required?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

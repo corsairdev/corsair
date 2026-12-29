@@ -1,0 +1,1535 @@
+---
+title: "Walmart Marketplace API: Settings"
+sidebarTitle: "Settings"
+description: "Walmart Marketplace API reference for Settings: 18 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateFulfillmentCenter
+
+`settings.associateFulfillmentCenter`
+
+The Third-party fulfillment center association API allows sellers to activate or update the status of 3PL (third-party logistics) ship nodes associated with your Marketplace account.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.associateFulfillmentCenter({
+	shipNodeHeader: { version: '1.2' },
+	shipNode: [{ shipNode: '99351656957153281', status: 'ACTIVE' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipNodeHeader` | `object` | No | Header for the ship node association request. |
+| `shipNode` | `object[]` | No | Array of ship nodes to associate with the Marketplace account. |
+
+<AccordionGroup>
+<Accordion title="shipNodeHeader full type">
+
+```text
+{
+  version?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipNode full type">
+
+```text
+{
+  shipNode?: string,
+  status?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipNode?: string | null,
+  status?: string | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAccount
+
+`settings.createAccount`
+
+The Create account level settings API lets you establish account level calendar configuration for your shipping operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.createAccount({
+	calendarDayOffOverrides: { overrideDate: '2026-12-01', actionType: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierWeekendCalendar` | `object` | No | Operating Schedule for the carrier |
+| `calendarDayOffOverrides` | `object` | Yes | Calendar Day Overrides to update override dates. Format for Date is ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="carrierWeekendCalendar full type">
+
+```text
+{
+  sunday?: {
+    workingDay?: boolean
+  },
+  saturday?: {
+    workingDay?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="calendarDayOffOverrides full type">
+
+```text
+{
+  overrideDate: string,
+  actionType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrierWeekendCalendar?: {
+    sunday?: {
+      workingDay?: boolean | null
+    } | null,
+    saturday?: {
+      workingDay?: boolean | null
+    } | null
+  } | null,
+  additionalDaysOff?: string[] | null
+}[] | {
+  calendarDayConfiguration?: {
+    carrierWeekendCalendar?: {
+      sunday?: {
+        workingDay?: boolean | null
+      } | null,
+      saturday?: {
+        workingDay?: boolean | null
+      } | null
+    } | null,
+    additionalDaysOff?: string[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFulfillmentCenter
+
+`settings.createFulfillmentCenter`
+
+The Create fulfillment center API sets up new fulfillment centers (also known as ship nodes) in Walmart Marketplace Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.createFulfillmentCenter({
+	shipNodeHeader: { version: '1.2' },
+	shipNode: [{
+		shipNodeName: 'sample',
+		status: 'ACTIVE',
+		timeZone: 'PST',
+		distributorSupportedServices: ['TWO_DAY_DELIVERY'],
+		customNodeId: '92hb1234',
+		postalAddress: {
+			addressLine1: 'sample',
+			city: 'SC GABRIEL22',
+			state: 'CA',
+			country: 'USA',
+			postalCode: '90100',
+		},
+		shippingDetails: [{
+			twoDayShipping: [{ carrierMethodName: 'sample', carrierMethodType: 'GROUND' }],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipNodeHeader` | `object` | No | Header for the ship node creation request. |
+| `shipNode` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipNodeHeader full type">
+
+```text
+{
+  version?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipNode full type">
+
+```text
+{
+  shipNodeName?: string,
+  status?: string,
+  timeZone?: string,
+  distributorSupportedServices?: string[],
+  customNodeId?: string,
+  postalAddress?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    postalCode?: string
+  },
+  shippingDetails?: {
+    twoDayShipping?: {
+      carrierMethodName?: string,
+      carrierMethodType?: string
+    }[]
+  }[],
+  calendarDayConfiguration?: {
+    standardProcessingSchedule: {
+      sunday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      monday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      tuesday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      wednesday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      thursday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      friday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      saturday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      }
+    },
+    additionalDaysOff: string[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipNode?: string | null,
+  nodeType?: string | null,
+  shipNodeName?: string | null,
+  status?: string | null,
+  timeZone?: string | null,
+  distributorSupportedServices?: string[] | null,
+  customNodeId?: string | null,
+  postalAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    postalCode?: string | null
+  } | null,
+  shippingDetails?: {
+    twoDayShipping?: {
+      carrierMethodName?: string | null,
+      carrierMethodType?: string | null
+    }[] | null
+  }[] | null,
+  calendarDayConfiguration?: {
+    standardProcessingSchedule?: {
+      sunday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      monday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      tuesday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      wednesday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      thursday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      friday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      saturday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null
+    } | null,
+    additionalDaysOff?: string[] | null
+  } | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createShippingTemplate
+
+`settings.createShippingTemplate`
+
+The Create shipping templates API allows sellers to create custom shipping templates that define shipping methods, transit times, pricing logic, and geographic coverage.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.createShippingTemplate({
+	name: 'sample',
+	type: 'CUSTOM',
+	rateModelType: 'PER_SHIPMENT_PRICING',
+	status: 'ACTIVE',
+	shippingMethods: [{
+		shipMethod: 'VALUE',
+		status: 'ACTIVE',
+		configurations: [{
+			regions: [{ regionCode: 'C', regionName: 'sample' }],
+			addressTypes: ['PO_BOX'],
+			transitTime: 6,
+			perShippingCharge: {
+				unitOfMeasure: 'LB',
+				shippingAndHandling: { amount: 1, currency: 'USD' },
+				chargePerWeight: { amount: 1, currency: 'USD' },
+			},
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Shipping Template Name |
+| `type` | `string` | No | Shipping Template Type, should be CUSTOM or 3PL Specific. |
+| `rateModelType` | `string` | No | This is the shipping model type. TIERED_PRICING: This model means that you charge shipping based on the price of the item PER_SHIPMENT_PRICING: This model means that you charge shipping based on the weight of your items (per pound), or you charge shipping based on the number of items purchased in an order. |
+| `status` | `string` | No | Shipping Template Status, Can be `ACTIVE` or `INACTIVE` status. |
+| `shippingMethods` | `object[]` | No | Array of different ship methods of a shipping template. |
+| `shippingType` | `string` | No | Shipping type of template. Example - INTERNATIONAL |
+| `fulfillmentCenterIds` | `string[]` | No | List of fulfilment center ids for international template. The fulfilmentcenterIds should belong to one country. |
+
+<AccordionGroup>
+<Accordion title="shippingMethods full type">
+
+```text
+{
+  shipMethod: VALUE | STANDARD | THREE_DAY | TWO_DAY | ONE_DAY | FREIGHT,
+  status: ACTIVE | INACTIVE,
+  configurations: {
+    regions: {
+      regionCode: string,
+      regionName?: string,
+      subRegions?: {
+        subRegionCode: string,
+        subRegionName?: string,
+        states?: {
+          stateCode: string,
+          stateName?: string,
+          stateSubregions?: {
+            stateSubregionCode: string,
+            stateSubregionName?: string
+          }[]
+        }[]
+      }[]
+    }[],
+    addressTypes: (PO_BOX | MILITARY | STREET)[],
+    transitTime: number,
+    perShippingCharge?: {
+      unitOfMeasure: string,
+      shippingAndHandling?: {
+        amount: number,
+        currency: string
+      },
+      chargePerWeight?: {
+        amount: number,
+        currency: string
+      },
+      chargePerItem?: {
+        amount: number,
+        currency: string
+      }
+    },
+    tieredShippingCharges?: {
+      minLimit: number,
+      maxLimit: number,
+      shipCharge?: {
+        amount: number,
+        currency: string
+      }
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  rateModelType?: string | null,
+  status?: string | null,
+  shippingMethods?: {
+    shipMethod?: string | null,
+    status?: string | null,
+    configurations?: {
+      regions?: {
+        regionCode?: string | null,
+        regionName?: string | null,
+        subRegions?: {
+          subRegionCode?: string | null,
+          subRegionName?: string | null,
+          states?: {
+            stateCode?: string | null,
+            stateName?: string | null,
+            stateSubregions?: {
+              stateSubregionCode?: string | null,
+              stateSubregionName?: string | null
+            }[] | null
+          }[] | null
+        }[] | null
+      }[] | null,
+      addressTypes?: string[] | null,
+      transitTime?: number | string | null,
+      perShippingCharge?: {
+        unitOfMeasure?: string | null,
+        shippingAndHandling?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        chargePerWeight?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        chargePerItem?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      tieredShippingCharges?: {
+        minLimit?: number | string | null,
+        maxLimit?: number | string | null,
+        shipCharge?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  createdBy?: string | null,
+  modifiedBy?: string | null,
+  createdDate?: number | string | null,
+  modifiedDate?: number | string | null,
+  shippingType?: string | null,
+  fcDetails?: {
+    countryName?: string | null,
+    isoCountryCode?: string | null,
+    fulfillmentCenterIds?: string[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteShippingTemplate
+
+`settings.deleteShippingTemplate`
+
+The Delete shipping templates API lets you permanently remove existing shipping templates from Walmart Marketplace settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.settings.deleteShippingTemplate({ templateId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Shipping template ID of the template to be deleted. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAccount
+
+`settings.getAccount`
+
+The Get account level settings API retrieves account-level shipping settings such as calendar day configurations, weekends, and additional days off.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.getAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrierWeekendCalendar?: {
+    sunday?: {
+      workingDay?: boolean | null
+    } | null,
+    saturday?: {
+      workingDay?: boolean | null
+    } | null
+  } | null,
+  additionalDaysOff?: string[] | null
+}[] | {
+  calendarDayConfiguration?: {
+    carrierWeekendCalendar?: {
+      sunday?: {
+        workingDay?: boolean | null
+      } | null,
+      saturday?: {
+        workingDay?: boolean | null
+      } | null
+    } | null,
+    additionalDaysOff?: string[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActivationStatus
+
+`settings.getActivationStatus`
+
+The Get shipping template activation status API allows sellers to retrieve the current activation state of shipping templates at the account level.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.getActivationStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activationStatus?: string | null,
+  createdDate?: number | string | null,
+  modifiedDate?: number | string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCoverage
+
+`settings.getCoverage`
+
+The Get coverage for fulfillment centers API retrieves the geographic coverage areas associated with each fulfillment center (ship node) configured under a seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.getCoverage({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipNode?: string | null,
+  shipNodeName?: string | null,
+  coverageArea?: string[] | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPartnerConfigurations
+
+`settings.getPartnerConfigurations`
+
+The Get partner configurations API retrieves seller-level profile information and system configuration settings associated with a Marketplace partner account.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.getPartnerConfigurations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partner?: {
+    partnerId?: string | null,
+    partnerName?: string | null,
+    partnerDisplayName?: string | null,
+    partnerStoreId?: string | null,
+    businessRegNumber?: string | null,
+    countryOfIncorporation?: string | null
+  } | null,
+  configurations?: (
+    {
+      configurationName?: string | null,
+      configuration?: {
+        status?: string | null
+      } | null
+    } | {
+      configurationName?: string | null,
+      configuration?: {
+        values?: {
+          feedType?: string | null,
+          throttleConfigurations?: {
+            type?: string | null,
+            rate?: {
+              count?: number | string | null,
+              replenishTimeWindow?: {
+                value?: number | string | null,
+                unitOfMeasurement?: string | null
+              } | null
+            } | null,
+            fileSize?: {
+              value?: number | string | null,
+              unitOfMeasurement?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null
+    }
+  )[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getShippingConfigurations
+
+`settings.getShippingConfigurations`
+
+The Get shipping configurations API retrieves account-level shipping profile settings associated on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.getShippingConfigurations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  partner?: {
+    partnerId?: string | null,
+    partnerName?: string | null,
+    partnerDisplayName?: string | null,
+    partnerStoreId?: string | null,
+    businessRegNumber?: string | null,
+    countryOfIncorporation?: string | null
+  } | null,
+  configurations?: {
+    configurationName?: string | null,
+    configuration?: {
+      categories?: {
+        name?: string | null,
+        fulfillmentLagTime?: number | string | null
+      }[] | null
+    } | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getShippingTemplate
+
+`settings.getShippingTemplate`
+
+The Get shipping template details API gives you specific shipping configurations for a single shipping template.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.getShippingTemplate({ templateId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Shipping template ID of the template to be deleted. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  rateModelType?: string | null,
+  status?: string | null,
+  shippingMethods?: {
+    shipMethod?: string | null,
+    status?: string | null,
+    configurations?: {
+      regions?: {
+        regionCode?: string | null,
+        regionName?: string | null,
+        subRegions?: {
+          subRegionCode?: string | null,
+          subRegionName?: string | null,
+          states?: {
+            stateCode?: string | null,
+            stateName?: string | null,
+            stateSubregions?: {
+              stateSubregionCode?: string | null,
+              stateSubregionName?: string | null
+            }[] | null
+          }[] | null
+        }[] | null
+      }[] | null,
+      addressTypes?: string[] | null,
+      transitTime?: number | string | null,
+      perShippingCharge?: {
+        unitOfMeasure?: string | null,
+        shippingAndHandling?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        chargePerWeight?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        chargePerItem?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      tieredShippingCharges?: {
+        minLimit?: number | string | null,
+        maxLimit?: number | string | null,
+        shipCharge?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  createdBy?: string | null,
+  modifiedBy?: string | null,
+  createdDate?: number | string | null,
+  modifiedDate?: number | string | null,
+  shippingType?: string | null,
+  fcDetails?: {
+    countryName?: string | null,
+    isoCountryCode?: string | null,
+    fulfillmentCenterIds?: string[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCarrierMethods
+
+`settings.listCarrierMethods`
+
+The Get carrier methods API retrieves the list of carrier methods available for use in Marketplace shipping configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.listCarrierMethods({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrierMethodId?: string | null,
+  carrierMethodName?: string | null,
+  carrierMethodType?: string | null,
+  carrierMethodDescription?: string | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFulfillmentCenters
+
+`settings.listFulfillmentCenters`
+
+The Get all fulfillment centers API retrieves fulfillment centers (also known as ship nodes) information on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.listFulfillmentCenters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCalendarDayConfiguration` | `boolean` | No | Flag to specify if calendarDayConfiguration block will be included in the response. Allowed values are true or false. |
+
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipNode?: string | null,
+  nodeType?: string | null,
+  shipNodeName?: string | null,
+  status?: string | null,
+  timeZone?: string | null,
+  distributorSupportedServices?: string[] | null,
+  customNodeId?: string | null,
+  postalAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    postalCode?: string | null
+  } | null,
+  shippingDetails?: {
+    twoDayShipping?: {
+      carrierMethodName?: string | null,
+      carrierMethodType?: string | null
+    }[] | null
+  }[] | null,
+  calendarDayConfiguration?: {
+    standardProcessingSchedule?: {
+      sunday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      monday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      tuesday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      wednesday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      thursday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      friday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      saturday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null
+    } | null,
+    additionalDaysOff?: string[] | null,
+    carrierWeekendCalendar?: {
+      sunday?: {
+        workingDay?: boolean | null
+      } | null,
+      saturday?: {
+        workingDay?: boolean | null
+      } | null
+    } | null
+  } | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listProviders
+
+`settings.listProviders`
+
+The Get all third-party fulfillment providers API retrieves all third-party fulfillment providers (3PLs) available on the Walmart marketplace.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.listProviders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipNode?: string | null,
+  shipNodeName?: string | null
+}[] | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShippingTemplates
+
+`settings.listShippingTemplates`
+
+The Get all shipping templates API retrieves a list of all shipping templates configured on your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.settings.listShippingTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shippingTemplates?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    rateModelType?: string | null,
+    createdBy?: string | null,
+    modifiedBy?: string | null,
+    createdDate?: number | string | null,
+    modifiedDate?: number | string | null,
+    shippingType?: string | null
+  }[] | null,
+  totalRecords?: number | string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAccount
+
+`settings.updateAccount`
+
+The Update account level settings API allows you to configure account-level calendar settings that impact shipping calculations and delivery promise logic.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.updateAccount({
+	calendarDayOffOverrides: { overrideDate: '2026-12-01', actionType: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrierWeekendCalendar` | `object` | No | Operating Schedule for the carrier |
+| `calendarDayOffOverrides` | `object` | Yes | Calendar Day Overrides to update override dates. Format for Date is ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="carrierWeekendCalendar full type">
+
+```text
+{
+  sunday?: {
+    workingDay?: boolean
+  },
+  saturday?: {
+    workingDay?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="calendarDayOffOverrides full type">
+
+```text
+{
+  overrideDate: string,
+  actionType: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  carrierWeekendCalendar?: {
+    sunday?: {
+      workingDay?: boolean | null
+    } | null,
+    saturday?: {
+      workingDay?: boolean | null
+    } | null
+  } | null,
+  additionalDaysOff?: string[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateFulfillmentCenter
+
+`settings.updateFulfillmentCenter`
+
+The Update fulfillment center API helps you update your existing fulfillment centers (also known as a ship nodes) configuration in Marketplace Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.updateFulfillmentCenter({
+	shipNodeHeader: { version: '1.2' },
+	shipNode: {
+		shipNode: '84955660770217985',
+		shipNodeName: 'sample',
+		status: 'ACTIVE',
+		timeZone: 'PST',
+		distributorSupportedServices: ['TWO_DAY_DELIVERY'],
+		customNodeId: '91ab1234',
+		postalAddress: {
+			addressLine1: 'sample',
+			city: 'SC GABRIEL',
+			state: 'CA',
+			country: 'USA',
+			postalCode: '90706',
+		},
+		shippingDetails: [{
+			twoDayShipping: [{ carrierMethodName: 'sample', carrierMethodType: 'GROUND' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shipNodeHeader` | `object` | No | Header for the ship node update request. |
+| `shipNode` | `object` | No | Object containing the details of the fulfillment center to be updated. |
+
+<AccordionGroup>
+<Accordion title="shipNodeHeader full type">
+
+```text
+{
+  version?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipNode full type">
+
+```text
+{
+  shipNode?: string,
+  shipNodeName?: string,
+  status?: string,
+  timeZone?: string,
+  distributorSupportedServices?: string[],
+  customNodeId?: string,
+  postalAddress?: {
+    addressLine1?: string,
+    addressLine2?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    postalCode?: string
+  },
+  shippingDetails?: {
+    twoDayShipping?: {
+      carrierMethodName?: string,
+      carrierMethodType?: string
+    }[]
+  }[],
+  calendarDayConfiguration?: {
+    standardProcessingSchedule: {
+      sunday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      monday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      tuesday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      wednesday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      thursday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      friday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      },
+      saturday: {
+        isWorkingDay: boolean,
+        cutOffTime?: string
+      }
+    },
+    additionalDaysOff: string[],
+    carrierWeekendCalendar?: {
+      sunday?: {
+        workingDay?: boolean
+      },
+      saturday?: {
+        workingDay?: boolean
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  shipNode?: string | null,
+  nodeType?: string | null,
+  shipNodeName?: string | null,
+  status?: string | null,
+  timeZone?: string | null,
+  distributorSupportedServices?: string[] | null,
+  customNodeId?: string | null,
+  postalAddress?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    postalCode?: string | null
+  } | null,
+  shippingDetails?: {
+    twoDayShipping?: {
+      carrierMethodName?: string | null,
+      carrierMethodType?: string | null
+    }[] | null
+  }[] | null,
+  calendarDayConfiguration?: {
+    standardProcessingSchedule?: {
+      sunday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      monday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      tuesday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      wednesday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      thursday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      friday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null,
+      saturday?: {
+        isWorkingDay?: boolean | null,
+        cutOffTime?: string | null
+      } | null
+    } | null,
+    additionalDaysOff?: string[] | null,
+    carrierWeekendCalendar?: {
+      sunday?: {
+        workingDay?: boolean | null
+      } | null,
+      saturday?: {
+        workingDay?: boolean | null
+      } | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateShippingTemplate
+
+`settings.updateShippingTemplate`
+
+The Update shipping templates API lets you modify configurations on an existing shipping template, such as shipping methods, regions, transit times, and pricing rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.settings.updateShippingTemplate({
+	templateId: 'sample',
+	name: 'sample',
+	type: 'DEFAULT',
+	rateModelType: 'TIERED_PRICING',
+	status: 'ACTIVE',
+	shippingMethods: [{
+		shipMethod: 'VALUE',
+		status: 'ACTIVE',
+		configurations: [{
+			regions: [{ regionCode: 'C', regionName: 'sample' }],
+			addressTypes: ['PO_BOX'],
+			transitTime: 6,
+			perShippingCharge: {
+				unitOfMeasure: 'LB',
+				shippingAndHandling: { amount: 1, currency: 'USD' },
+				chargePerWeight: { amount: 1, currency: 'USD' },
+			},
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string` | Yes | Shipping Template ID of the template to be deleted. |
+| `name` | `string` | Yes | Shipping Template Name |
+| `type` | `DEFAULT \| CUSTOM \| DELIVERR` | Yes | Shipping Template Type, should be CUSTOM or 3PL Specific |
+| `rateModelType` | `TIERED_PRICING \| PER_SHIPMENT_PRICING` | Yes | This is the shipping model type. TIERED_PRICING: This model means that you charge shipping based on the price of the item PER_SHIPMENT_PRICING: This model means that you charge shipping based on the weight of your items (per pound), or you charge shipping based on the number of items purchased in an order |
+| `status` | `ACTIVE \| INACTIVE` | Yes | Shipping Template Status, Can be ACTIVE or INACTIVE status |
+| `shippingMethods` | `object[]` | Yes | Array of different ship methods of a Shipping Template |
+| `shippingType` | `string` | No | Shipping type of template. Example - INTERNATIONAL |
+| `fulfillmentCenterIds` | `string[]` | No | List of fulfilment center ids for international template. The fulfilmentcenterIds should belong to one country. |
+
+<AccordionGroup>
+<Accordion title="shippingMethods full type">
+
+```text
+{
+  shipMethod: VALUE | STANDARD | THREE_DAY | TWO_DAY | ONE_DAY | FREIGHT,
+  status: ACTIVE | INACTIVE,
+  configurations: {
+    regions: {
+      regionCode: string,
+      regionName?: string,
+      subRegions?: {
+        subRegionCode: string,
+        subRegionName?: string,
+        states?: {
+          stateCode: string,
+          stateName?: string,
+          stateSubregions?: {
+            stateSubregionCode: string,
+            stateSubregionName?: string
+          }[]
+        }[]
+      }[]
+    }[],
+    addressTypes: (PO_BOX | MILITARY | STREET)[],
+    transitTime: number,
+    perShippingCharge?: {
+      unitOfMeasure: string,
+      shippingAndHandling?: {
+        amount: number,
+        currency: string
+      },
+      chargePerWeight?: {
+        amount: number,
+        currency: string
+      },
+      chargePerItem?: {
+        amount: number,
+        currency: string
+      }
+    },
+    tieredShippingCharges?: {
+      minLimit: number,
+      maxLimit: number,
+      shipCharge?: {
+        amount: number,
+        currency: string
+      }
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  rateModelType?: string | null,
+  status?: string | null,
+  shippingMethods?: {
+    shipMethod?: string | null,
+    status?: string | null,
+    configurations?: {
+      regions?: {
+        regionCode?: string | null,
+        regionName?: string | null,
+        subRegions?: {
+          subRegionCode?: string | null,
+          subRegionName?: string | null,
+          states?: {
+            stateCode?: string | null,
+            stateName?: string | null,
+            stateSubregions?: {
+              stateSubregionCode?: string | null,
+              stateSubregionName?: string | null
+            }[] | null
+          }[] | null
+        }[] | null
+      }[] | null,
+      addressTypes?: string[] | null,
+      transitTime?: number | string | null,
+      perShippingCharge?: {
+        unitOfMeasure?: string | null,
+        shippingAndHandling?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        chargePerWeight?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null,
+        chargePerItem?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      } | null,
+      tieredShippingCharges?: {
+        minLimit?: number | string | null,
+        maxLimit?: number | string | null,
+        shipCharge?: {
+          amount?: number | string | null,
+          currency?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  createdBy?: string | null,
+  modifiedBy?: string | null,
+  createdDate?: number | string | null,
+  modifiedDate?: number | string | null,
+  shippingType?: string | null,
+  fcDetails?: {
+    countryName?: string | null,
+    isoCountryCode?: string | null,
+    fulfillmentCenterIds?: string[] | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

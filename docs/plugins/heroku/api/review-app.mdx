@@ -1,0 +1,428 @@
+---
+title: "Heroku API: Review App"
+sidebarTitle: "Review App"
+description: "Heroku API reference for Review App: 6 `heroku.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heroku API reference](/plugins/heroku/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reviewApp.create`
+
+Deploy a review app from a branch and source tarball. Resources may incur charges. Check reviewApp.get and remove it with reviewApp.remove.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heroku.api.reviewApp.create({
+	body: {
+		branch: 'preview',
+		pipeline: '01234567-89ab-cdef-0123-456789abcdef',
+		source_blob: { url: 'https://example.org/app.tar.gz', version: 'v1.0.0' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch: string,
+  pipeline: string | number,
+  source_blob: {
+    url: string,
+    version?: string | null
+  },
+  pr_number?: number,
+  environment?: Record<string, string | null> | null,
+  fork_repo_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`reviewApp.get`
+
+Gets an existing review app
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.reviewApp.get({ review_app_id: '01234567-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_app_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `app_setup` | `object \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `pipeline` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `wait_for_ci` | `boolean \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `fork_repo` | `object \| null` | No | — |
+| `pr_number` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="app_setup full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="fork_repo full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByApp
+
+`reviewApp.getByApp`
+
+Get a review app using the associated app_id
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.reviewApp.getByApp({ app_id_or_name: '01234567-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id_or_name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `app_setup` | `object \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `pipeline` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `wait_for_ci` | `boolean \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `fork_repo` | `object \| null` | No | — |
+| `pr_number` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="app_setup full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="fork_repo full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfiguration
+
+`reviewApp.getConfiguration`
+
+Configuration info review app.
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.reviewApp.getConfiguration({ pipeline_id: '01234567-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repo` | `object \| null` | No | — |
+| `automatic_review_apps` | `boolean \| null` | No | — |
+| `deploy_target` | `object \| null` | No | — |
+| `destroy_stale_apps` | `boolean \| null` | No | — |
+| `stale_days` | `string \| number \| null` | No | — |
+| `pipeline_id` | `string \| number \| null` | No | — |
+| `wait_for_ci` | `boolean \| null` | No | — |
+| `base_name` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repo full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="deploy_target full type">
+
+```text
+{
+  id: string | number,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reviewApp.list`
+
+List review apps for a pipeline
+
+**Risk:** `read`
+
+```ts
+await corsair.heroku.api.reviewApp.list({ pipeline_id: '01234567-89ab-cdef-0123-456789abcdef', range: 'id ..; max=20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeline_id` | `string \| number` | Yes | — |
+| `range` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextRange` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  app?: {
+    id?: string | number | null
+  } | null,
+  app_setup?: {
+    id?: string | number | null
+  } | null,
+  branch?: string | null,
+  created_at?: string | null,
+  id: string | number,
+  pipeline?: {
+    id?: string | number | null
+  } | null,
+  status?: string | null,
+  updated_at?: string | null,
+  wait_for_ci?: boolean | null,
+  error_status?: string | null,
+  message?: string | null,
+  fork_repo?: {
+    id?: string | number | null
+  } | null,
+  pr_number?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`reviewApp.remove`
+
+Delete an existing review app
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heroku.api.reviewApp.remove({ review_app_id: '01234567-89ab-cdef-0123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_app_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `object \| null` | No | — |
+| `app_setup` | `object \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `pipeline` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `wait_for_ci` | `boolean \| null` | No | — |
+| `error_status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `fork_repo` | `object \| null` | No | — |
+| `pr_number` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="app full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="app_setup full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+
+<Accordion title="fork_repo full type">
+
+```text
+{
+  id: string | number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

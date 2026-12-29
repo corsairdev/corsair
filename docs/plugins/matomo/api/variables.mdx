@@ -1,0 +1,306 @@
+---
+title: "Matomo API: Variables"
+sidebarTitle: "Variables"
+description: "Matomo API reference for Variables: 7 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Add a variable to a version of a container and return its id. A version that is live is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.variables.create({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	type: 'DataLayer',
+	name: 'Plan',
+	parameters: { dataLayerName: 'plan' },
+	defaultValue: 'none',
+	lookupTable: [{ match_value: 'pro', comparison: 'equals', out_value: 'Paid' }],
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `type` | `string` | Yes | The type, such as DataLayer or Cookie, from tagManager.listVariableTypes. |
+| `name` | `string` | Yes | Name of the variable. |
+| `parameters` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| Record<string, string \| number \| boolean>)[]>` | No | The values of the variable type, by the names that tagManager.listVariableTypes shows. Give &#123;&#125; when it has none. |
+| `defaultValue` | `string \| number` | No | Used when the variable has no value. |
+| `lookupTable` | `object[]` | No | Turns one value into another. |
+| `description` | `string` | No | A note about the variable. It can be empty. |
+
+<AccordionGroup>
+<Accordion title="lookupTable full type">
+
+```text
+{
+  match_value: string,
+  comparison: string,
+  out_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`variables.delete`
+
+Delete a variable from a version of a container. Matomo refuses while something uses it. A version that is live is refused too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.variables.delete({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idVariable: 9,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idVariable` | `number \| string` | Yes | Id of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Get the settings of one variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.variables.get({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idVariable: 9,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idVariable` | `number \| string` | Yes | Id of the variable. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`variables.list`
+
+List the variables people added to a version of a container.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.variables.list({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listAvailable
+
+`variables.listAvailable`
+
+List every variable a version of a container can use, built-in ones included.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.variables.listAvailable({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listReferences
+
+`variables.listReferences`
+
+List where a variable is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.variables.listReferences({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idVariable: 9,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idVariable` | `number \| string` | Yes | Id of the variable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`variables.update`
+
+Replace the settings of a variable. A new name is also changed where the variable is used. Read it with variables.get first. A version that is live is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.variables.update({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idVariable: 9,
+	name: 'Plan',
+	parameters: { dataLayerName: 'plan' },
+	defaultValue: 'none',
+	lookupTable: [{ match_value: 'pro', comparison: 'equals', out_value: 'Paid' }],
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idVariable` | `number \| string` | Yes | Id of the variable. |
+| `name` | `string` | Yes | Name of the variable. |
+| `parameters` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| Record<string, string \| number \| boolean>)[]>` | Yes | The values of the variable type, by the names that tagManager.listVariableTypes shows. Give &#123;&#125; when it has none. |
+| `defaultValue` | `string \| number \| null` | Yes | Used when the variable has no value. |
+| `lookupTable` | `object[]` | Yes | Turns one value into another. |
+| `description` | `string` | Yes | A note about the variable. It can be empty. |
+
+<AccordionGroup>
+<Accordion title="lookupTable full type">
+
+```text
+{
+  match_value: string,
+  comparison: string,
+  out_value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

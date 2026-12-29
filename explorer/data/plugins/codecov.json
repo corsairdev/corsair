@@ -1,0 +1,2273 @@
+{
+  "id": "codecov",
+  "displayName": "Codecov",
+  "description": "Compare Codecov coverage, inspect commits and test results, and manage user activation.",
+  "npmPackageName": "@corsair-dev/codecov",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 32,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Personal access token (Settings, Access)",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "owners.list",
+      "args": {
+        "page": 1,
+        "page_size": 1,
+        "service": "github"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "codecov.api.branches.get",
+      "shortPath": "branches.get",
+      "description": "Read a branch by name. Codecov may reject an encoded slash in a branch name. Use report.get or totals.get with the branch filter in that case.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "head_commit",
+            "optional": true,
+            "type": "{ commitid?: string | null, message?: string | null, timestamp?: string | null, ci_passed?: boolean | null, author?: { username?: string | null, name?: string | null } | null, branch?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, parent?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.branches.list",
+      "shortPath": "branches.list",
+      "description": "Returns a paginated list of branches for the specified repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ordering",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ name?: string | null, updatestamp?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.commits.get",
+      "shortPath": "commits.get",
+      "description": "Returns a single commit by commitid (SHA).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commitid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commitid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ci_passed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ username?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{ totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, files?: { name?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.commits.list",
+      "shortPath": "commits.list",
+      "description": "Returns a paginated list of commits for the specified repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ commitid?: string | null, message?: string | null, timestamp?: string | null, ci_passed?: boolean | null, author?: { username?: string | null, name?: string | null } | null, branch?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, parent?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.commits.uploadsList",
+      "shortPath": "commits.uploadsList",
+      "description": "Returns a paginated list of uploads for a single commit by commitid (SHA).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commitid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ created_at?: string | null, updated_at?: string | null, storage_path?: string | null, flags?: string[] | null, provider?: string | null, build_code?: string | null, name?: string | null, job_code?: string | null, build_url?: string | null, state?: string | null, state_id?: number | string | null, upload_type?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.compare.componentsGet",
+      "shortPath": "compare.componentsGet",
+      "description": "Component comparison.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ component_id?: string | number | null, name?: string | null, base_report_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, head_report_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, diff_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null }[]"
+      }
+    },
+    {
+      "path": "codecov.api.compare.fileGet",
+      "shortPath": "compare.fileGet",
+      "description": "Returns a comparison for a specific file path.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file_path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ base?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, head?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null } | null"
+          },
+          {
+            "key": "has_diff",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "{ is_diff?: boolean | null, added?: boolean | null, removed?: boolean | null, sessions?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.compare.flagsGet",
+      "shortPath": "compare.flagsGet",
+      "description": "Returns flag comparisons.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, head_report_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, diff_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null }[]"
+      }
+    },
+    {
+      "path": "codecov.api.compare.get",
+      "shortPath": "compare.get",
+      "description": "Compare coverage between two commits or for one pull request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_commit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "head_commit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ base?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, head?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null } | null"
+          },
+          {
+            "key": "commit_uploads",
+            "optional": true,
+            "type": "{ commitid?: string | null, message?: string | null, timestamp?: string | null, ci_passed?: boolean | null, author?: { username?: string | null, name?: string | null } | null, branch?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, parent?: string | null }[] | null"
+          },
+          {
+            "key": "untracked",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.compare.impactedFilesGet",
+      "shortPath": "compare.impactedFilesGet",
+      "description": "Compare the affected files between commits or for a pull request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base_commit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "head_commit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ base?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, head?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null } | null"
+          },
+          {
+            "key": "commit_uploads",
+            "optional": true,
+            "type": "{ commitid?: string | null, message?: string | null, timestamp?: string | null, ci_passed?: boolean | null, author?: { username?: string | null, name?: string | null } | null, branch?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, parent?: string | null }[] | null"
+          },
+          {
+            "key": "untracked",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.compare.segmentsGet",
+      "shortPath": "compare.segmentsGet",
+      "description": "Read changed coverage segments for one file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file_path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "{ header: string, has_unintended_changes: boolean, lines: { base_number?: number | string | null, head_number?: number | string | null, base_coverage?: JsonValue, head_coverage?: JsonValue, content: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.components.list",
+      "shortPath": "components.list",
+      "description": "List coverage components for a repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ component_id?: string | number | null, name?: string | null, coverage?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "codecov.api.coverage.list",
+      "shortPath": "coverage.list",
+      "description": "Read coverage measurements for a repository over time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "1d | 30d | 7d"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ timestamp?: string | null, min?: number | string | null, max?: number | string | null, avg?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.file.downloadReport",
+      "shortPath": "file.downloadReport",
+      "description": "Download the JSON coverage report for a repository file as a Corsair file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.file.reportGet",
+      "shortPath": "file.reportGet",
+      "description": "Read coverage for one file at a commit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "line_coverage",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          },
+          {
+            "key": "commit_sha",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "commit_file_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.flags.coverageList",
+      "shortPath": "flags.coverageList",
+      "description": "Read coverage measurements for the selected flags over time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "flag_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "1d | 30d | 7d"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ timestamp?: string | null, min?: number | string | null, max?: number | string | null, avg?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.flags.list",
+      "shortPath": "flags.list",
+      "description": "Returns a paginated list of flags for the specified repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ flag_name?: string | null, coverage?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.owners.get",
+      "shortPath": "owners.get",
+      "description": "Returns a single owner by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.owners.list",
+      "shortPath": "owners.list",
+      "description": "Returns all owners to which the currently authenticated user has access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ username?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.pulls.get",
+      "shortPath": "pulls.get",
+      "description": "Returns a single pull by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pullid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pullid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "base_totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          },
+          {
+            "key": "head_totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          },
+          {
+            "key": "updatestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ci_passed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ username?: string | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.pulls.list",
+      "shortPath": "pulls.list",
+      "description": "Returns a paginated list of pulls for the specified repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ordering",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ pullid?: number | string | null, title?: string | null, base_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, head_totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null, updatestamp?: string | null, ci_passed?: boolean | null, author?: { username?: string | null, name?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.report.get",
+      "shortPath": "report.get",
+      "description": "Read coverage totals and line-level coverage by file at a commit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "flag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null } | null"
+          },
+          {
+            "key": "commit_file_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.report.treeGet",
+      "shortPath": "report.treeGet",
+      "description": "Returns a hierarchical view of the report that matches the file structure of the covered files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "flag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, full_path?: string | null, coverage?: number | string | null, lines?: number | string | null, hits?: number | string | null, partials?: number | string | null, misses?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "codecov.api.repositories.get",
+      "shortPath": "repositories.get",
+      "description": "Returns a single repository by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "updatestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ username?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "activated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.repositories.list",
+      "shortPath": "repositories.list",
+      "description": "Returns a paginated list of repositories for the specified provider service and owner username.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "names",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ name?: string | null, private?: boolean | null, updatestamp?: string | null, author?: { username?: string | null, name?: string | null } | null, language?: string | null, branch?: string | null, active?: boolean | null, activated?: boolean | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.test.analyticsList",
+      "shortPath": "test.analyticsList",
+      "description": "Returns a list of test analytics for the specified repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "commit_sha",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "outcome",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ test_id?: string | number | null, name?: string | null, classname?: string | null, testsuite?: string | null, computed_name?: string | null, outcome?: string | null, duration_seconds?: number | string | null, failure_message?: string | null, framework?: string | null, filename?: string | null, repo_id?: number | string | null, commit_sha?: string | null, branch?: string | null, flags?: string[] | null, upload_id?: number | string | null, timestamp?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.test.resultsGet",
+      "shortPath": "test.resultsGet",
+      "description": "Retrieve test results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "commit_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "duration_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "outcome",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "classname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "testsuite",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "computed_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "outcome",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_seconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "failure_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "framework",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "repo_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "commit_sha",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "flags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "upload_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.test.resultsList",
+      "shortPath": "test.resultsList",
+      "description": "Retrieve test results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "commit_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "duration_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "outcome",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ test_id?: string | number | null, name?: string | null, classname?: string | null, testsuite?: string | null, computed_name?: string | null, outcome?: string | null, duration_seconds?: number | string | null, failure_message?: string | null, framework?: string | null, filename?: string | null, repo_id?: number | string | null, commit_sha?: string | null, branch?: string | null, flags?: string[] | null, upload_id?: number | string | null, timestamp?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.totals.get",
+      "shortPath": "totals.get",
+      "description": "Read coverage totals for a commit and the breakdown by file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "component_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "flag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repo_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "sha",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totals",
+            "optional": true,
+            "type": "{ files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ name?: string | null, totals?: { files?: number | string | null, lines?: number | string | null, hits?: number | string | null, misses?: number | string | null, partials?: number | string | null, coverage?: number | string | null, branches?: number | string | null, methods?: number | string | null, messages?: number | string | null, sessions?: number | string | null, complexity?: number | string | null, complexity_total?: number | string | null, complexity_ratio?: number | string | null } | null } | null"
+          },
+          {
+            "key": "commit_file_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.users.get",
+      "shortPath": "users.get",
+      "description": "Returns a user for the specified owner_username or ownerid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          },
+          {
+            "key": "user_username_or_ownerid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_admin",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.users.list",
+      "shortPath": "users.list",
+      "description": "Returns a paginated list of users for the specified owner (org).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_admin",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "bitbucket | bitbucket_server | github | github_enterprise | gitlab | gitlab_enterprise"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ service?: string | null, username?: string | null, name?: string | null, activated?: boolean | null, is_admin?: boolean | null, last_seen?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "codecov.api.users.setActivation",
+      "shortPath": "users.setActivation",
+      "description": "Change whether a user occupies an active seat.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_username_or_ownerid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ activated?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "activated",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_admin",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

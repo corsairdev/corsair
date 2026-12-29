@@ -1,0 +1,163 @@
+---
+title: "Eversign (Xodo Sign) plugin"
+sidebarTitle: "Overview"
+description: "Xodo Sign (formerly Eversign) e-signature documents and templates, embedded signing links, reminders, signer reassignment, PDF downloads, audit logs, file uploads, bulk sending and custom requester emails, with signed document webhooks."
+---
+
+Use **Eversign (Xodo Sign)** through Corsair: one client, typed API calls, local DB sync, and incoming webhooks.
+
+Find the API access key under Developer in your Xodo Sign account (the free API Sandbox plan has one). It is sent as the access_key query parameter. Each call acts in one business: give businessId, set the businessId option, or the plugin uses the account's primary business (looked up once).
+
+Sandbox mode: set the plugin's sandbox option (or sandbox on a call) and documents and templates are created as tests: not legally binding and titled "[test-only-not-binding] ...". The free sandbox plan allows unlimited sandbox documents, 2 production documents a month, and templates.
+
+Xodo Sign reports most failures with HTTP 200 and &#123;"success": false, "error": &#123;"type": ...&#125;&#125;. The plugin turns these into an ApiError: invalid or missing key → 401, permission problems → 403, not found → 404, anything else → 400, with the type (or Xodo Sign's sentence) as the message. A list with nothing in it comes back as the error "no_result"; documents.list and templates.list return an empty list instead.
+
+Creating a document emails its signers unless it is a draft or uses embedded signing (each signer then gets an embedded_signing_url and is only emailed with deliverEmail). Reminders, reassignment and business email verification also send email.
+
+Webhooks: set a Webhook URL on the Developer page. Each event carries event_hash, HMAC-SHA256 of event_time followed by event_type keyed with the API key; the plugin checks it with the connection's key and refuses events more than 25 hours old (Xodo Sign retries for 24 hours). The hash does not cover the document hash or the signer, so confirm a document's state with documents.get before acting on an event. Handlers get the event with the document, business, user and app ids and the signer's id, role and order; the signer's name and email are left out. The database keeps documents by hash with their state and signer counts, and businesses; signer names, emails, phone numbers and files are not stored. OAuth app connections are not covered.
+
+**What you get:**
+
+- 29 typed API operations
+- 2 synced entities (`businesses`, `documents`) for fast `.search()` / `.list()`
+- 13 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/eversign better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/eversign better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/eversign better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/eversign better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { eversign } from '@corsair-dev/eversign';
+
+export const corsair = createCorsair({
+	plugins: [
+		eversign(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Eversign (Xodo Sign) API key before the first call: `pnpm corsair setup --plugin=eversign --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+eversign()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'eversign',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Documents waiting for others to sign**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.eversign.api.documents.list({ type: 'waiting_for_others', limit: 20 });
+```
+
+
+**Send a PDF for signature (sandbox, embedded signing)**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.eversign.api.documents.create({
+	sandbox: true,
+	title: 'Service agreement',
+	embeddedSigningEnabled: true,
+	files: [{ name: 'agreement.pdf', fileUrl: 'https://example.com/agreement.pdf' }],
+	signers: [{ id: 1, name: 'Jane Doe', email: 'jane@example.com' }],
+});
+```
+
+
+See the full list on the [API](/plugins/eversign/api) page.
+
+## Query synced data
+
+Synced entities support `tenant.eversign.db.<entity>.search()` and `.list()`: `businesses`, `documents`.
+
+See [Database](/plugins/eversign/database) for filters and operators.
+
+## Webhooks
+
+This plugin registers **13** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/eversign/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/eversign/api">
+    Every `eversign.api.*` operation with input and output types.
+  </Card>
+  <Card title="Database" href="/plugins/eversign/database">
+    Synced entities, search filters, and operators.
+  </Card>
+  <Card title="Webhooks" href="/plugins/eversign/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

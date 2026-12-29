@@ -1,0 +1,456 @@
+{
+  "id": "cloudpdf",
+  "displayName": "CloudPDF",
+  "description": "Check CloudPDF usage, manage documents and versions, and track PDF processing.",
+  "npmPackageName": "@corsair-dev/cloudpdf",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "cloudpdf.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read upload, view and storage quotas.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "plan",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "allowedMonthlyUploads",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "usedMonthlyUploads",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "allowedMonthlyViews",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "usedMonthlyViews",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "allowedStorage",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "usedStorage",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.account.verify",
+      "shortPath": "account.verify",
+      "description": "Verify the key and identify the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "Authorized"
+          },
+          {
+            "key": "organizationName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Create a document and obtain a private upload URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "defaultPermissions",
+            "optional": true,
+            "type": "{ public?: boolean, search?: boolean, selection?: boolean, download?: NotAllowed | Allowed | EmailRequired, info?: (email | name | organization | phone)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id: string, status: string, documentId?: string | null, size?: number | null, thumbnail?: string | null, uploadUrl: string }"
+          },
+          {
+            "key": "defaultPermissions",
+            "optional": true,
+            "type": "{ public?: boolean, search?: boolean, selection?: boolean, download?: NotAllowed | Allowed | EmailRequired, info?: (email | name | organization | phone)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Read current file status and document permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ id: string, status: string, documentId?: string | null, size?: number | null, thumbnail?: string | null } | null"
+          },
+          {
+            "key": "defaultPermissions",
+            "optional": true,
+            "type": "{ public?: boolean, search?: boolean, selection?: boolean, download?: NotAllowed | Allowed | EmailRequired, info?: (email | name | organization | phone)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.documents.update",
+      "shortPath": "documents.update",
+      "description": "Update the name, folder, tags or sharing settings of a document.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "defaultPermissions",
+            "optional": false,
+            "type": "{ public: boolean, search?: boolean, selection?: boolean, download: NotAllowed | Allowed | EmailRequired, info?: (email | name | organization | phone)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ id: string, status: string, documentId?: string | null, size?: number | null, thumbnail?: string | null } | null"
+          },
+          {
+            "key": "defaultPermissions",
+            "optional": true,
+            "type": "{ public?: boolean, search?: boolean, selection?: boolean, download?: NotAllowed | Allowed | EmailRequired, info?: (email | name | organization | phone)[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.files.completeUpload",
+      "shortPath": "files.completeUpload",
+      "description": "Start processing after the PDF has been uploaded to storage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uploadCompleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.files.createVersion",
+      "shortPath": "files.createVersion",
+      "description": "Request a new version and a private upload URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uploadUrl",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "cloudpdf.api.files.get",
+      "shortPath": "files.get",
+      "description": "Poll a file version for processing status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

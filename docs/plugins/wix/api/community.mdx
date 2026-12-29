@@ -1,0 +1,727 @@
+---
+title: "Wix API: Community"
+sidebarTitle: "Community"
+description: "Wix API reference for Community: 10 `wix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateReviewModerationStatus
+
+`community.bulkUpdateReviewModerationStatus`
+
+Tool to bulk update the moderation status of multiple reviews at once. All filtered reviews are updated to the same moderation status. Use when you need to moderate multiple reviews efficiently instead of updating them one by one.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.community.bulkUpdateReviewModerationStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+| `status` | `string` | No | One of: UNKNOWN, APPROVED, REJECTED |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## checkContent
+
+`community.checkContent`
+
+Tool to check content text against Wix moderation rules. Use when you need to validate user-submitted content for policy violations before publishing or to determine if content requires moderation.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.community.checkContent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `content` | `object` | No | Content that can be moderated |
+| `namespace` | `string` | No | Namespace value |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  richContent?: {
+    nodes?: {
+    }[]
+  },
+  plainText?: string,
+  attributes?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `violations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="violations full type">
+
+```text
+{
+  ruleId?: string | number | null,
+  action?: {
+    type?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFaqCategory
+
+`community.deleteFaqCategory`
+
+Tool to delete an FAQ category from the Wix site. Deleting a category permanently removes it and all associated questions from the FAQ page. Triggers a Category Deleted event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.community.deleteFaqCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `categoryId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteQuestionEntry
+
+`community.deleteQuestionEntry`
+
+Tool to delete a question entry from Wix FAQ app. Use when you need to permanently remove a FAQ question entry by its ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.community.deleteQuestionEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `questionEntryId` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listGroupRequests
+
+`community.listGroupRequests`
+
+Tool to list group requests across a Wix site. Use when you need to retrieve pending or processed requests for group creation. Only admins can see create group requests; members can access their own requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.community.listGroupRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `limit` | `number` | No | Number of items to load. Maximum '100' |
+| `offset` | `number` | No | Number of items to skip in the current sort order |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupRequests` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groupRequests full type">
+
+```text
+{
+  id?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    privacyStatus?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    teaser?: string | number | null,
+    memberTitle?: string | number | null,
+    coverImage?: JsonValue | null,
+    settings?: JsonValue | null,
+    membersCount?: number | string | null,
+    ownerId?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    lastActivityDate?: string | number | null
+  } | null,
+  status?: string | number | null,
+  requestDetails?: {
+    rejectionReason?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  count?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null,
+  tooManyToCount?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryGroupRequests
+
+`community.queryGroupRequests`
+
+Tool to query group creation requests with filtering, sorting, and pagination. Use when you need to retrieve pending, approved, or rejected group requests from site members.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.community.queryGroupRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupRequests` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groupRequests full type">
+
+```text
+{
+  id?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    privacyStatus?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    teaser?: string | number | null,
+    memberTitle?: string | number | null,
+    coverImage?: JsonValue | null,
+    settings?: JsonValue | null,
+    membersCount?: number | string | null,
+    ownerId?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    lastActivityDate?: string | number | null
+  } | null,
+  status?: string | number | null,
+  requestDetails?: {
+    rejectionReason?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  count?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null,
+  tooManyToCount?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryModerationRules
+
+`community.queryModerationRules`
+
+Tool to retrieve moderation rules with optional filtering, sorting, and pagination. Use when you need to fetch rules that manage user-generated content moderation on a Wix site. Returns up to 1000 rules per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.community.queryModerationRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | No | — |
+| `pagingMetadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string,
+  namespace?: string,
+  name?: string,
+  enabled?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number,
+  offset?: number,
+  total?: number,
+  tooManyToCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateModerationRule
+
+`community.updateModerationRule`
+
+Tool to update a moderation rule in Wix Community Feedback Moderation. Use when you need to modify an existing rule's settings such as name, enabled status, or configuration. Requires the current revision number to prevent conflicts.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.community.updateModerationRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id: string,
+  revision: string,
+  namespace?: string,
+  name?: string,
+  audience?: {
+    newMembersOptions?: {
+      durationInHours?: number
+    },
+    type?: string
+  },
+  trigger?: {
+    patternsOptions?: {
+      words?: string[],
+      expressions?: string[]
+    },
+    contentFeaturesOptions?: {
+      videos?: boolean,
+      images?: boolean,
+      links?: boolean,
+      attachments?: boolean
+    },
+    attributeOptions?: {
+      name?: string,
+      values?: string[]
+    },
+    type?: string
+  },
+  exemptions?: {
+    memberGroups?: string[],
+    memberIds?: string[]
+  },
+  action?: {
+    type?: string
+  },
+  enabled?: boolean,
+  extendedFields?: {
+    namespaces?: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  namespace?: string | number | null,
+  name?: string | number | null,
+  audience?: {
+    newMembersOptions?: JsonValue | null,
+    type?: string | number | null
+  } | null,
+  trigger?: {
+    patternsOptions?: JsonValue | null,
+    contentFeaturesOptions?: JsonValue | null,
+    attributeOptions?: JsonValue | null,
+    type?: string | number | null
+  } | null,
+  exemptions?: {
+    memberGroups?: (string | number)[] | null,
+    memberIds?: (string | number)[] | null
+  } | null,
+  action?: {
+    type?: string | number | null
+  } | null,
+  enabled?: boolean | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateQuestionEntryLabels
+
+`community.updateQuestionEntryLabels`
+
+Tool to set labels for a Wix FAQ question entry. Use when a question entry is updated and you need to modify its labels. This operation replaces all existing labels with the provided list.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.community.updateQuestionEntryLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `questionEntryId` | `string` | Yes | — |
+| `labels` | `object[]` | No | Labels to assign to the question entry |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  title?: string,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questionEntry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questionEntry full type">
+
+```text
+{
+  draftjs?: string | number | null,
+  richContent?: JsonValue | null,
+  plainText?: string | number | null,
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  question?: string | number | null,
+  labels?: {
+    title?: string | number | null,
+    sortOrder?: number | string | null
+  }[] | null,
+  sortOrder?: number | string | null,
+  categoryId?: string | number | null,
+  slug?: string | number | null,
+  shareLink?: string | number | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReviewModerationStatus
+
+`community.updateReviewModerationStatus`
+
+Tool to update the moderation status of a review. Use when you need to approve, reject, or change the moderation status of a specific review.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.community.updateReviewModerationStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `reviewId` | `string` | Yes | — |
+| `status` | `string` | No | One of: UNKNOWN_MODERATION_STATUS, APPROVED, REJECTED |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  namespace?: string | number | null,
+  entityId?: string | number | null,
+  id?: string | number | null,
+  content?: {
+    title?: string | number | null,
+    body?: string | number | null,
+    media?: JsonValue[] | null,
+    rating?: number | string | null
+  } | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  author?: {
+    contactId?: string | number | null,
+    authorName?: string | number | null
+  } | null,
+  reply?: {
+    message?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null
+  } | null,
+  foundHelpful?: number | string | null,
+  foundUnhelpful?: number | string | null,
+  helpfulness?: number | string | null,
+  moderation?: {
+    moderationStatus?: string | number | null,
+    manuallyChanged?: boolean | null
+  } | null,
+  revision?: string | number | null,
+  verified?: boolean | null,
+  origin?: {
+    type?: string | number | null,
+    appId?: string | number | null
+  } | null,
+  reviewDate?: string | number | null,
+  relevanceScore?: number | string | null,
+  publishCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

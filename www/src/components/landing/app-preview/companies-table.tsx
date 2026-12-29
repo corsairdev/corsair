@@ -30,7 +30,7 @@ function ConnectionStatusBadge({ status }: { status: ConnectionStatus }) {
 	const colors = CONNECTION_STATUS_COLORS[status];
 	return (
 		<span
-			className="inline-flex min-w-0 items-center gap-1.5 underline decoration-[#1c1c1c33] underline-offset-4"
+			className="inline-flex min-w-0 items-center gap-1.5 underline decoration-foreground/20 underline-offset-4"
 			style={{ fontFamily: TABLE.font }}
 		>
 			<span
@@ -55,7 +55,7 @@ function renderCell(cell: CellValue, column: TableColumn): React.ReactNode {
 					<div className="flex min-w-0 items-center gap-2">
 						<PersonAvatar person={cell} size={16} />
 						<span
-							className="truncate text-[13px] font-semibold text-[#1c1c1c]"
+							className="truncate text-[13px] font-semibold text-foreground"
 							style={{ fontFamily: TABLE.font }}
 						>
 							{cell.name}
@@ -107,7 +107,7 @@ function TableCell({
 						}
 					: undefined
 			}
-			className={`box-border flex shrink-0 items-center border-b border-r border-[#ebebeb] ${
+			className={`box-border flex shrink-0 items-center border-b border-r border-border ${
 				interactive ? 'cursor-pointer' : ''
 			} ${pulsing ? 'landing-integration-cell-pulse' : ''}`}
 			style={{
@@ -119,9 +119,9 @@ function TableCell({
 				background: pulsing
 					? undefined
 					: header
-						? '#fafafa'
+						? 'var(--mock-surface-2)'
 						: selected
-							? '#f0f4ff'
+							? 'var(--mock-selected)'
 							: hovered
 								? TABLE.colors.bgSecondary
 								: TABLE.colors.bg,
@@ -287,7 +287,7 @@ export function CompaniesTable({
 												size={14}
 											/>
 										) : null}
-										<span className="truncate text-[11px] font-semibold text-[#666]">
+										<span className="truncate text-[11px] font-semibold text-muted-foreground">
 											{column.label}
 										</span>
 									</div>
@@ -295,7 +295,7 @@ export function CompaniesTable({
 							</TableCell>
 						))}
 						<div
-							className="shrink-0 border-b border-[#ebebeb] bg-[#fafafa]"
+							className="shrink-0 border-b border-border bg-muted/50"
 							style={{
 								width: fillerWidth,
 								minWidth: fillerWidth,
@@ -357,7 +357,7 @@ export function CompaniesTable({
 									);
 								})}
 								<div
-									className="shrink-0 border-b border-[#ebebeb]"
+									className="shrink-0 border-b border-border"
 									style={{
 										width: fillerWidth,
 										minWidth: fillerWidth,

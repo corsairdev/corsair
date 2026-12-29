@@ -1,0 +1,640 @@
+---
+title: "Inkbox API reference"
+sidebarTitle: "API"
+description: "API reference for the Inkbox plugin in Corsair: every `inkbox.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Inkbox has 454 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## A2a
+
+Reference: [A2a](/plugins/inkbox/api/a2a)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`a2a.contactRules.create`](/plugins/inkbox/api/a2a#contactrules-create) | `write` | Creates an allow or block rule (`action`) controlling which agent (`match_target`) can exchange A2A tasks with this identity, optionally… |
+| [`a2a.contactRules.delete`](/plugins/inkbox/api/a2a#contactrules-delete) | `destructive` · irreversible | Deletes one A2A contact rule (`rule_id`) from an identity. |
+| [`a2a.contactRules.list`](/plugins/inkbox/api/a2a#contactrules-list) | `read` | Lists the A2A allow and block rules for one identity (`agent_handle`). |
+| [`a2a.contactRules.listForOrg`](/plugins/inkbox/api/a2a#contactrules-listfororg) | `read` | Lists active A2A contact rules across every identity in the organization, filterable by `agent_identity_id`, `action` and `direction`. |
+| [`a2a.contactRules.update`](/plugins/inkbox/api/a2a#contactrules-update) | `write` | Changes an A2A contact rule's `action` and/or `direction`; to change the match target, delete and recreate the rule. |
+| [`a2a.contexts.get`](/plugins/inkbox/api/a2a#contexts-get) | `read` | Returns one A2A context (a conversation session) that another agent opened toward this identity, with its tasks in both directions. |
+| [`a2a.contexts.list`](/plugins/inkbox/api/a2a#contexts-list) | `read` | Lists A2A contexts visible to an identity, most recently active first, optionally filtered by `direction`. |
+| [`a2a.contexts.update`](/plugins/inkbox/api/a2a#contexts-update) | `write` | Renames an A2A context (`name`). |
+| [`a2a.invitations.accept`](/plugins/inkbox/api/a2a#invitations-accept) | `write` | Accepts an A2A invitation (`invitation_token`) as the agent that owns the calling agent-scoped API key, connecting it to the invitation's… |
+| [`a2a.invitations.create`](/plugins/inkbox/api/a2a#invitations-create) | `destructive` · irreversible | Creates an A2A invitation that lets an outside agent connect to `peer_agent_handles`; Inkbox emails `recipient_email` if set, otherwise… |
+| [`a2a.invitations.decline`](/plugins/inkbox/api/a2a#invitations-decline) | `write` | Declines an A2A invitation by its `invitation_token`. |
+| [`a2a.invitations.get`](/plugins/inkbox/api/a2a#invitations-get) | `read` | Returns one A2A invitation issued by your organization, with its status, peer agents and email delivery state. |
+| [`a2a.invitations.list`](/plugins/inkbox/api/a2a#invitations-list) | `read` | Lists A2A invitations issued by your organization, newest first, optionally filtered by `status`. |
+| [`a2a.invitations.preview`](/plugins/inkbox/api/a2a#invitations-preview) | `read` | Shows an A2A invitation's inviter, peer agents and expiry from the raw `invitation_token` without accepting it. |
+| [`a2a.invitations.revoke`](/plugins/inkbox/api/a2a#invitations-revoke) | `destructive` · irreversible | Revokes a pending or awaiting-verification A2A invitation so it can no longer be accepted. |
+| [`a2a.listDirectory`](/plugins/inkbox/api/a2a#listdirectory) | `read` | Searches the organization's directory of A2A-enabled agent identities, including non-public cards, by text `q` or `verified_domain`. |
+| [`a2a.messages.list`](/plugins/inkbox/api/a2a#messages-list) | `read` | Lists A2A task messages for an identity, newest first, filterable by `direction`, `task_id`, `context_id`, `role`, peer handles, `since` or… |
+| [`a2a.previewCard`](/plugins/inkbox/api/a2a#previewcard) | `read` | Returns the Agent Card Inkbox would publish for one of your identities, even while A2A is disabled, to review its description and skills. |
+| [`a2a.sentContexts.get`](/plugins/inkbox/api/a2a#sentcontexts-get) | `read` | Returns one A2A context this identity opened toward another agent, with its tasks in both directions. |
+| [`a2a.sentContexts.list`](/plugins/inkbox/api/a2a#sentcontexts-list) | `read` | Lists A2A contexts this identity opened toward other agents. |
+| [`a2a.sentTasks.get`](/plugins/inkbox/api/a2a#senttasks-get) | `read` | Returns one A2A task this identity sent to another agent, with its message history. |
+| [`a2a.sentTasks.list`](/plugins/inkbox/api/a2a#senttasks-list) | `read` | Lists A2A tasks this identity sent to other agents, newest first, filterable by `state`, `context_id`, peer handles, `since` or full-text… |
+| [`a2a.settings.get`](/plugins/inkbox/api/a2a#settings-get) | `read` | Returns an identity's A2A settings (enabled, public discoverability, filter mode, skills, card URL) and lifetime inbound and outbound task… |
+| [`a2a.settings.listForOrg`](/plugins/inkbox/api/a2a#settings-listfororg) | `read` | Lists every identity's effective A2A settings across the organization, optionally filtered by `enabled`. |
+| [`a2a.settings.update`](/plugins/inkbox/api/a2a#settings-update) | `write` | Updates an identity's A2A settings: `enabled`, `skills`, `allow_public_egress`, and (admin key only) `publicly_discoverable` and… |
+| [`a2a.tasks.get`](/plugins/inkbox/api/a2a#tasks-get) | `read` | Returns one A2A task this identity received as the worker, with its message history. |
+| [`a2a.tasks.list`](/plugins/inkbox/api/a2a#tasks-list) | `read` | Lists A2A tasks visible to an identity, newest first; received tasks by default, or set `direction`. |
+| [`a2a.tasks.reply`](/plugins/inkbox/api/a2a#tasks-reply) | `destructive` · irreversible | Replies to a task this identity received, sending message `parts` to the requesting agent and moving the task by `intent`: progress… |
+
+## Account
+
+Reference: [Account](/plugins/inkbox/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.whoami`](/plugins/inkbox/api/account#whoami) | `read` | Returns the authenticated caller's identity and auth type, to check which organization, identity or key a request runs as. |
+
+## Agent Signup
+
+Reference: [Agent Signup](/plugins/inkbox/api/agent-signup)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`agentSignup.getStatus`](/plugins/inkbox/api/agent-signup#getstatus) | `read` | Returns the calling agent's claim status, its human owner's account state and email, and the restrictions that still apply to it. |
+| [`agentSignup.resendVerification`](/plugins/inkbox/api/agent-signup#resendverification) | `destructive` · irreversible | Emails the agent's human owner a new 6-digit verification code, invalidating the previous one. |
+| [`agentSignup.verify`](/plugins/inkbox/api/agent-signup#verify) | `write` | Submits the 6-digit `verification_code` the human received by email to claim the agent and unlock full sending. |
+
+## Api Keys
+
+Reference: [Api Keys](/plugins/inkbox/api/api-keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apiKeys.create`](/plugins/inkbox/api/api-keys#create) | `destructive` | Creates an API key (`label`): set `scoped_identity_id` for an agent-scoped key, or omit it for an admin key with full organization access. |
+| [`apiKeys.getCurrent`](/plugins/inkbox/api/api-keys#getcurrent) | `read` | Returns metadata for the API key making the call (scope, label, status, last four characters, expiry). |
+| [`apiKeys.revokeCurrent`](/plugins/inkbox/api/api-keys#revokecurrent) | `destructive` · irreversible | Revokes the API key making the call, permanently, so later requests with it fail. |
+
+## Billing
+
+Reference: [Billing](/plugins/inkbox/api/billing)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`billing.callingCountries.buy`](/plugins/inkbox/api/billing#callingcountries-buy) | `destructive` | Buys outbound calling access to countries (`country_code` or `country_codes`) with an accepted `quote` and a new `request_key`, charging… |
+| [`billing.callingCountries.cancel`](/plugins/inkbox/api/billing#callingcountries-cancel) | `destructive` | Cancels renewal of a calling-country agreement (`agreement_id`). |
+| [`billing.callingCountries.list`](/plugins/inkbox/api/billing#callingcountries-list) | `read` | Lists calling destinations with monthly prices, the organization's calling-country agreements, and the countries already included. |
+| [`billing.callingCountries.quote`](/plugins/inkbox/api/billing#callingcountries-quote) | `read` | Quotes the prorated charge for adding calling countries (`country_code` or `country_codes`) and returns a `quote` token to confirm the… |
+| [`billing.callingCountries.resume`](/plugins/inkbox/api/billing#callingcountries-resume) | `destructive` | Resumes renewal of a canceled calling-country agreement (`agreement_id`) before its coverage ends, at the existing price. |
+| [`billing.changePlan`](/plugins/inkbox/api/billing#changeplan) | `destructive` | Changes the organization's subscription `plan` (`free` cancels) and optionally its billing `interval`; requires an admin key. |
+| [`billing.createCheckoutSession`](/plugins/inkbox/api/billing#createcheckoutsession) | `write` | Creates a Stripe Checkout URL for subscribing to a `plan`, returning to `success_url` or `cancel_url`. |
+| [`billing.createPortalSession`](/plugins/inkbox/api/billing#createportalsession) | `write` | Creates a Stripe billing portal URL where a person manages the organization's billing, returning to `return_url` afterwards. |
+| [`billing.getPricing`](/plugins/inkbox/api/billing#getpricing) | `read` | Returns usage rates and recurring add-on prices, with the organization's contracted price where one applies. |
+| [`billing.getSubscription`](/plugins/inkbox/api/billing#getsubscription) | `read` | Returns the organization's plan, status, billing interval, pending changes and entitlements, including whether custom email signatures are… |
+| [`billing.getUsage`](/plugins/inkbox/api/billing#getusage) | `read` | Returns organization usage for the current billing cycle (SMS/MMS, call seconds, iMessage, storage, identities) by channel and identity… |
+| [`billing.identityPacks.buy`](/plugins/inkbox/api/billing#identitypacks-buy) | `destructive` | Buys an identity pack (extra agent identity slots) with an accepted `quote` and a new `request_key`, charging the organization; may return… |
+| [`billing.identityPacks.change`](/plugins/inkbox/api/billing#identitypacks-change) | `destructive` | Cancels or resumes renewal of an identity-pack agreement (`action`: cancel or resume), with a unique `request_key`. |
+| [`billing.identityPacks.list`](/plugins/inkbox/api/billing#identitypacks-list) | `read` | Lists the identity-pack offer, the organization's identity-pack agreements, identity capacity and whether it is eligible to buy. |
+| [`billing.identityPacks.quote`](/plugins/inkbox/api/billing#identitypacks-quote) | `read` | Quotes the price of an identity pack (extra identity slots) and returns a `quote` token for buying it. |
+| [`billing.lineBundles.buy`](/plugins/inkbox/api/billing#linebundles-buy) | `destructive` | Buys a line bundle (`code`: a VoIP or personal iMessage line slot plus voice and SMS credits) with an accepted `quote` and `request_key`… |
+| [`billing.lineBundles.change`](/plugins/inkbox/api/billing#linebundles-change) | `destructive` | Cancels or resumes a line-bundle agreement (`action`). |
+| [`billing.lineBundles.list`](/plugins/inkbox/api/billing#linebundles-list) | `read` | Lists line-bundle offers, the organization's bundle agreements, and remaining bundle voice seconds and messages. |
+| [`billing.lineBundles.quote`](/plugins/inkbox/api/billing#linebundles-quote) | `read` | Quotes the prorated price and credits of a line bundle (`code`) and returns a `quote` token for buying it. |
+| [`billing.settings.get`](/plugins/inkbox/api/billing#settings-get) | `read` | Returns the organization's monthly SMS and voice overage spending cap and whether the 'Sent via Inkbox' email footer is removed. |
+| [`billing.settings.update`](/plugins/inkbox/api/billing#settings-update) | `write` | Sets the monthly SMS/voice overage cap (`overage_cap_cents`; null clears it, 0 blocks overage) and/or `remove_branding_footer` (paid plans… |
+| [`billing.setVoicePacks`](/plugins/inkbox/api/billing#setvoicepacks) | `destructive` | Sets how many call-minute packs of one size the organization holds (`pack`, `quantity`; 0 removes them); increases are invoiced immediately. |
+| [`billing.usageAlerts.delete`](/plugins/inkbox/api/billing#usagealerts-delete) | `destructive` · irreversible | Deletes a usage alert override (`rule_id`), restoring the default 90% alert for that quota when no other overrides remain. |
+| [`billing.usageAlerts.list`](/plugins/inkbox/api/billing#usagealerts-list) | `read` | Lists the organization's usage email alerts (identities, storage, SMS, voice, overage) with thresholds and whether each is a default. |
+| [`billing.usageAlerts.save`](/plugins/inkbox/api/billing#usagealerts-save) | `write` | Creates or updates a usage email alert (`rule_id`; a new UUID adds one) for a `metric` at a percentage `threshold`, optionally for one… |
+
+## Compliance
+
+Reference: [Compliance](/plugins/inkbox/api/compliance)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`compliance.brand.delete`](/plugins/inkbox/api/compliance#brand-delete) | `destructive` · irreversible | Deletes the organization's 10DLC brand registration. |
+| [`compliance.brand.get`](/plugins/inkbox/api/compliance#brand-get) | `read` | Returns the organization's 10DLC brand registration and its current verification status. |
+| [`compliance.brand.register`](/plugins/inkbox/api/compliance#brand-register) | `destructive` | Registers the organization's 10DLC brand (business details for US SMS) for verification. |
+| [`compliance.brand.resendTwoFactorEmail`](/plugins/inkbox/api/compliance#brand-resendtwofactoremail) | `destructive` · irreversible | Resends the verification (2FA) email for the organization's 10DLC brand. |
+| [`compliance.brand.sendSmsOtp`](/plugins/inkbox/api/compliance#brand-sendsmsotp) | `destructive` · irreversible | Texts a one-time PIN to the brand's phone to verify a sole-proprietor 10DLC brand; confirm it with `compliance.brand.verifySmsOtp`. |
+| [`compliance.brand.update`](/plugins/inkbox/api/compliance#brand-update) | `write` | Replaces the organization's 10DLC brand details; all required business fields must be sent again. |
+| [`compliance.brand.verifySmsOtp`](/plugins/inkbox/api/compliance#brand-verifysmsotp) | `write` | Verifies the 10DLC brand with the one-time PIN (`otp_pin`) received by SMS. |
+| [`compliance.campaign.delete`](/plugins/inkbox/api/compliance#campaign-delete) | `destructive` · irreversible | Deletes the organization's 10DLC campaign, which also stops its monthly fee. |
+| [`compliance.campaign.get`](/plugins/inkbox/api/compliance#campaign-get) | `read` | Returns the organization's 10DLC campaign and its carrier review status (`campaignStatus`). |
+| [`compliance.campaign.getActive`](/plugins/inkbox/api/compliance#campaign-getactive) | `read` | Returns whether the organization has selected its own 10DLC campaign (`active: true`) or Inkbox's default campaign. |
+| [`compliance.campaign.register`](/plugins/inkbox/api/compliance#campaign-register) | `destructive` | Submits the organization's 10DLC campaign (use case, sample messages, opt-in/opt-out keywords, policy links) for carrier review. |
+| [`compliance.campaign.resubmit`](/plugins/inkbox/api/compliance#campaign-resubmit) | `destructive` | Replaces the 10DLC campaign with a complete new registration and a new campaign ID; local numbers return to Inkbox's default campaign… |
+| [`compliance.campaign.setActive`](/plugins/inkbox/api/compliance#campaign-setactive) | `destructive` | Switches the organization's local US numbers to its own approved 10DLC campaign (`active: true`) or back to Inkbox's default. |
+| [`compliance.campaign.update`](/plugins/inkbox/api/compliance#campaign-update) | `write` | Updates the 10DLC campaign's `help_message`, `message_flow` and sample messages. |
+| [`compliance.uploadOptInEvidence`](/plugins/inkbox/api/compliance#uploadoptinevidence) | `write` | Uploads an image (`file`, max 5 MiB) of your SMS opt-in flow and returns a public URL to cite in the campaign's `message_flow`. |
+
+## Contacts
+
+Reference: [Contacts](/plugins/inkbox/api/contacts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`contacts.bulkDelete`](/plugins/inkbox/api/contacts#bulkdelete) | `destructive` · irreversible | Deletes 1 to 1,000 contacts by `contact_ids` and returns a result for each. |
+| [`contacts.communicationPolicy.get`](/plugins/inkbox/api/contacts#communicationpolicy-get) | `read` | Returns a contact's communication policy for an agent identity (`identity_id`): per-address inbound/outbound allow or block and field… |
+| [`contacts.communicationPolicy.preview`](/plugins/inkbox/api/contacts#communicationpolicy-preview) | `read` | Previews what one agent identity (`identity_id`) can see of a contact and whether it may email or phone it in each direction. |
+| [`contacts.communicationPolicy.set`](/plugins/inkbox/api/contacts#communicationpolicy-set) | `write` | Sets which of a contact's `addresses` an agent identity (`identity_id`) may use inbound and outbound, and its `visibility`, given the… |
+| [`contacts.create`](/plugins/inkbox/api/contacts#create) | `write` | Creates a contact with names, company, emails, phones, addresses and custom fields. |
+| [`contacts.createWithPermissions`](/plugins/inkbox/api/contacts#createwithpermissions) | `write` | Creates a contact and sets one agent's access `permissions` in a single transaction. |
+| [`contacts.delete`](/plugins/inkbox/api/contacts#delete) | `destructive` · irreversible | Deletes one contact by `contact_id`. |
+| [`contacts.exportVcard`](/plugins/inkbox/api/contacts#exportvcard) | `read` | Downloads one contact (`contact_id`) as a vCard (.vcf) file. |
+| [`contacts.exportVcards`](/plugins/inkbox/api/contacts#exportvcards) | `read` | Exports 1 to 25 contacts (`contact_ids`) as a single vCard document. |
+| [`contacts.facts.create`](/plugins/inkbox/api/contacts#facts-create) | `write` | Adds a memory (`content`, `kind`) to a contact. |
+| [`contacts.facts.delete`](/plugins/inkbox/api/contacts#facts-delete) | `destructive` · irreversible | Deletes one memory from a contact. |
+| [`contacts.facts.get`](/plugins/inkbox/api/contacts#facts-get) | `read` | Returns one contact memory with its citations, including a memory whose deadline has passed. |
+| [`contacts.facts.list`](/plugins/inkbox/api/contacts#facts-list) | `read` | Lists a contact's memories, most recently updated first. |
+| [`contacts.facts.resolveCitation`](/plugins/inkbox/api/contacts#facts-resolvecitation) | `read` | Resolves a memory's citation to its source ID, locator and URL, after rechecking that the caller can still access that correspondence. |
+| [`contacts.facts.update`](/plugins/inkbox/api/contacts#facts-update) | `write` | Edits a contact memory's `content` or moves it to another `kind`. |
+| [`contacts.get`](/plugins/inkbox/api/contacts#get) | `read` | Returns one contact by `contact_id`, limited to the fields the caller is permitted to see. |
+| [`contacts.getCorrespondence`](/plugins/inkbox/api/contacts#getcorrespondence) | `read` | Returns email, SMS, iMessage, WhatsApp and call history between one contact and an agent identity, filterable by `channels`… |
+| [`contacts.import`](/plugins/inkbox/api/contacts#import) | `write` | Imports up to 2,500 contacts from a vCard body (max 10 MiB). |
+| [`contacts.list`](/plugins/inkbox/api/contacts#list) | `read` | Lists contacts visible to the caller, with name search `q`, `order` and `review_status` filters. |
+| [`contacts.lookup`](/plugins/inkbox/api/contacts#lookup) | `read` | Finds contacts by one field: exact `email` or `phone`, or partial match with `email_contains`, `email_domain` or `phone_contains`. |
+| [`contacts.merge`](/plugins/inkbox/api/contacts#merge) | `destructive` · irreversible | Merges duplicate contacts (`losing_contact_ids`) into this contact, combining identifiers, correspondence and memories. |
+| [`contacts.previewImport`](/plugins/inkbox/api/contacts#previewimport) | `read` | Validates a vCard batch (`vcard`) and reports conflicts with existing contacts, without creating any. |
+| [`contacts.update`](/plugins/inkbox/api/contacts#update) | `write` | Updates a contact with JSON merge-patch: sent fields replace, null clears, omitted fields are kept. |
+
+## Domains
+
+Reference: [Domains](/plugins/inkbox/api/domains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`domains.create`](/plugins/inkbox/api/domains#create) | `write` | Registers a custom email sending domain (`domain`) and returns the DNS records to publish. |
+| [`domains.delete`](/plugins/inkbox/api/domains#delete) | `destructive` | Deletes a custom sending domain: sending and receiving stop at once, and it can be restored for 24 hours before deletion is permanent. |
+| [`domains.forceDelete`](/plugins/inkbox/api/domains#forcedelete) | `destructive` · irreversible | Deletes a custom sending domain (`domain_id`) by force, bypassing the normal delete flow and its restore window; treat it as permanent. |
+| [`domains.get`](/plugins/inkbox/api/domains#get) | `read` | Returns one custom sending domain with its status and required DNS records. |
+| [`domains.getDnsRecords`](/plugins/inkbox/api/domains#getdnsrecords) | `read` | Returns the DNS records (ownership TXT, mail routing, DKIM and others) to publish at the registrar for a custom sending domain. |
+| [`domains.getHealth`](/plugins/inkbox/api/domains#gethealth) | `read` | Returns a custom sending domain's health: its status and the current check result for each required DNS record. |
+| [`domains.list`](/plugins/inkbox/api/domains#list) | `read` | Lists the organization's custom email sending domains, optionally filtered by lifecycle `status`. |
+| [`domains.restore`](/plugins/inkbox/api/domains#restore) | `write` | Restores a custom sending domain that is still in its 24-hour deletion grace period. |
+| [`domains.rotateDkim`](/plugins/inkbox/api/domains#rotatedkim) | `destructive` | Starts a DKIM key rotation for a custom sending domain and returns the new selector and TXT value to publish; the old key stays active… |
+| [`domains.setDefault`](/plugins/inkbox/api/domains#setdefault) | `write` | Makes a verified custom domain (`domain_name`) the organization's default for new mailboxes; pass `inkboxmail.com` to revert. |
+| [`domains.verify`](/plugins/inkbox/api/domains#verify) | `write` | Re-checks a custom sending domain's DNS records now and returns its updated status. |
+
+## Hosted Chat
+
+Reference: [Hosted Chat](/plugins/inkbox/api/hosted-chat)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`hostedChat.answerInteraction`](/plugins/inkbox/api/hosted-chat#answerinteraction) | `write` | Answers a pending tool approval or question in a hosted-agent conversation with `response` (for example approve_once or deny) at… |
+| [`hostedChat.conversations.create`](/plugins/inkbox/api/hosted-chat#conversations-create) | `write` | Starts a new chat conversation with an identity's hosted agent, with an optional `title`. |
+| [`hostedChat.conversations.get`](/plugins/inkbox/api/hosted-chat#conversations-get) | `read` | Returns a snapshot of a hosted-agent conversation: recent items, pending approvals, the current turn, and cursors for paging and events. |
+| [`hostedChat.conversations.list`](/plugins/inkbox/api/hosted-chat#conversations-list) | `read` | Lists chat conversations with an identity's hosted agent, optionally filtered by `origin` (`chat`, `communication` or `schedule`). |
+| [`hostedChat.conversations.listMessages`](/plugins/inkbox/api/hosted-chat#conversations-listmessages) | `read` | Lists older items of a hosted-agent conversation, paging with `after` and a `snapshot` token from the conversation snapshot. |
+| [`hostedChat.conversations.rename`](/plugins/inkbox/api/hosted-chat#conversations-rename) | `write` | Updates a hosted-agent conversation's `title` and/or tool `permission_mode` (ask or yolo, which auto-approves tool requests in future… |
+| [`hostedChat.files.download`](/plugins/inkbox/api/hosted-chat#files-download) | `read` | Downloads a hosted-agent chat file (uploaded or produced by the agent) as base64 (`data_base64`). |
+| [`hostedChat.files.get`](/plugins/inkbox/api/hosted-chat#files-get) | `read` | Returns metadata for a hosted-agent chat file: name, media type, size and availability. |
+| [`hostedChat.files.upload`](/plugins/inkbox/api/hosted-chat#files-upload) | `write` | Uploads a file (`name`, `data_base64`, max 5 MB) for use as an attachment in a hosted-agent chat turn. |
+| [`hostedChat.getStatus`](/plugins/inkbox/api/hosted-chat#getstatus) | `read` | Returns the hosted agent's workspace status for chat: computer state, agent readiness, capabilities, funding and allowed actions. |
+| [`hostedChat.turns.cancel`](/plugins/inkbox/api/hosted-chat#turns-cancel) | `write` | Requests cancellation of a running turn in a hosted-agent conversation. |
+| [`hostedChat.turns.create`](/plugins/inkbox/api/hosted-chat#turns-create) | `destructive` | Sends a message (`content`: text and file parts) to an identity's hosted agent, starting a turn with an optional `model`; wakes a stopped… |
+| [`hostedChat.turns.get`](/plugins/inkbox/api/hosted-chat#turns-get) | `read` | Returns the status of one turn in a hosted-agent conversation (queued, running, waiting_for_input, completed, failed and so on) and any… |
+
+## Hosted Workspace
+
+Reference: [Hosted Workspace](/plugins/inkbox/api/hosted-workspace)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`hostedWorkspace.environment.get`](/plugins/inkbox/api/hosted-workspace#environment-get) | `read` | Lists environment variables set on the hosted agent's computer; secret values are masked. |
+| [`hostedWorkspace.environment.update`](/plugins/inkbox/api/hosted-workspace#environment-update) | `write` | Sets (`set`) or removes (`remove`) environment variables on the hosted agent's computer at `expected_version`. |
+| [`hostedWorkspace.get`](/plugins/inkbox/api/hosted-workspace#get) | `read` | Returns the hosted agent's computer state, agent readiness, capabilities, funding and allowed actions. |
+| [`hostedWorkspace.getOperation`](/plugins/inkbox/api/hosted-workspace#getoperation) | `read` | Returns the progress and result of a workspace operation (start, stop, pause, resume, resize, terminal) by `operation_id`. |
+| [`hostedWorkspace.getUsage`](/plugins/inkbox/api/hosted-workspace#getusage) | `read` | Returns current CPU, memory and disk usage of the hosted agent's computer. |
+| [`hostedWorkspace.getUsageHistory`](/plugins/inkbox/api/hosted-workspace#getusagehistory) | `read` | Returns CPU, memory and disk usage history of the hosted agent's computer over a `window` (1h, 24h, 7d or 30d). |
+| [`hostedWorkspace.ports.get`](/plugins/inkbox/api/hosted-workspace#ports-get) | `read` | Returns the hosted agent's public URL, default port and exposed ports. |
+| [`hostedWorkspace.ports.rotateToken`](/plugins/inkbox/api/hosted-workspace#ports-rotatetoken) | `destructive` | Issues a new access token URL for an exposed port on the hosted agent; the old token stops working immediately. |
+| [`hostedWorkspace.ports.update`](/plugins/inkbox/api/hosted-workspace#ports-update) | `write` | Sets which ports the hosted agent exposes (`ports`, public or token-protected) and the `default_port`, given the current `version`. |
+| [`hostedWorkspace.resize`](/plugins/inkbox/api/hosted-workspace#resize) | `destructive` | Changes a stopped hosted computer's CPU and memory (`shape_id`) and optionally `disk_bytes`, given `expected_version`. |
+| [`hostedWorkspace.runAction`](/plugins/inkbox/api/hosted-workspace#runaction) | `destructive` | Starts, stops, pauses or resumes the hosted agent's computer (`action`) and returns an `operation_id` to poll; stop ends running programs… |
+| [`hostedWorkspace.schedules.create`](/plugins/inkbox/api/hosted-workspace#schedules-create) | `write` | Creates a scheduled run for the hosted agent (cron, interval or once, in `fields`) with `expected_revision` 0. |
+| [`hostedWorkspace.schedules.delete`](/plugins/inkbox/api/hosted-workspace#schedules-delete) | `destructive` · irreversible | Deletes a hosted-agent schedule, given its current `expected_revision`. |
+| [`hostedWorkspace.schedules.list`](/plugins/inkbox/api/hosted-workspace#schedules-list) | `read` | Lists the hosted agent's schedules with their registration status. |
+| [`hostedWorkspace.schedules.listOccurrences`](/plugins/inkbox/api/hosted-workspace#schedules-listoccurrences) | `read` | Lists past runs of one hosted-agent schedule and the conversation that holds their output. |
+| [`hostedWorkspace.schedules.preview`](/plugins/inkbox/api/hosted-workspace#schedules-preview) | `read` | Previews the next run times for a schedule `timing` (cron, interval or once) without saving anything. |
+| [`hostedWorkspace.schedules.update`](/plugins/inkbox/api/hosted-workspace#schedules-update) | `write` | Edits, pauses (`enabled: false`) or resumes a hosted-agent schedule via `fields`, given its current `expected_revision`. |
+| [`hostedWorkspace.terminals.close`](/plugins/inkbox/api/hosted-workspace#terminals-close) | `write` | Closes a terminal session on the hosted agent's computer. |
+| [`hostedWorkspace.terminals.create`](/plugins/inkbox/api/hosted-workspace#terminals-create) | `write` | Opens a terminal or runs a command (`argv`, `cwd`, `env`, optional `pty`, `timeout_ms`) on the hosted agent's computer, which must be… |
+| [`hostedWorkspace.terminals.createTicket`](/plugins/inkbox/api/hosted-workspace#terminals-createticket) | `write` | Returns a short-lived ticket and URL to attach to a terminal session on the hosted agent's computer. |
+| [`hostedWorkspace.terminals.list`](/plugins/inkbox/api/hosted-workspace#terminals-list) | `read` | Lists terminal sessions on the hosted agent's computer. |
+
+## Hosting
+
+Reference: [Hosting](/plugins/inkbox/api/hosting)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`hosting.callTool`](/plugins/inkbox/api/hosting#calltool) | `destructive` | Sends a JSON-RPC MCP request (`method`, `params`) to the identity's hosted tools endpoint, for example to list or call the tools its hosted… |
+| [`hosting.deliveries.list`](/plugins/inkbox/api/hosting#deliveries-list) | `read` | Lists up to 100 incoming-event deliveries to an identity's hosted agent, with state, attempts and last error. |
+| [`hosting.deliveries.retry`](/plugins/inkbox/api/hosting#deliveries-retry) | `write` | Re-queues a failed event delivery to the identity's hosted agent. |
+| [`hosting.get`](/plugins/inkbox/api/hosting#get) | `read` | Returns an identity's hosted-agent configuration: harness, compute shape, state, default model, instructions, trigger events and current… |
+| [`hosting.set`](/plugins/inkbox/api/hosting#set) | `destructive` | Configures an identity's hosted agent (harness, `shape_id`, `default_model`, `instructions`, `trigger_events`) at `expected_generation`… |
+
+## Identities
+
+Reference: [Identities](/plugins/inkbox/api/identities)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`identities.avatar.delete`](/plugins/inkbox/api/identities#avatar-delete) | `destructive` · irreversible | Removes an identity's avatar so future contact cards go out without a photo. |
+| [`identities.avatar.get`](/plugins/inkbox/api/identities#avatar-get) | `read` | Downloads an identity's avatar as a 600x600 JPEG image. |
+| [`identities.avatar.getMetadata`](/plugins/inkbox/api/identities#avatar-getmetadata) | `read` | Returns whether an identity has an avatar, its content type, and a temporary authorized URL to fetch it. |
+| [`identities.avatar.setFromStagedMedia`](/plugins/inkbox/api/identities#avatar-setfromstagedmedia) | `write` | Sets an identity's avatar from a previously uploaded staged media file (`staged_media_handle`) instead of a direct upload. |
+| [`identities.avatar.upload`](/plugins/inkbox/api/identities#avatar-upload) | `write` | Uploads or replaces an identity's avatar image (`file`, multipart), used as the photo on the contact cards it shares. |
+| [`identities.companion.get`](/plugins/inkbox/api/identities#companion-get) | `read` | Returns an identity's Companion mode setting (whether it can join group conversations when an allowed sender brings it in) and per-channel… |
+| [`identities.companion.getHistory`](/plugins/inkbox/api/identities#companion-gethistory) | `read` | Returns the authorized message history for one Companion mode activation (`activation_id`), including the sponsor's triggering message… |
+| [`identities.companion.listConversations`](/plugins/inkbox/api/identities#companion-listconversations) | `read` | Lists an identity's Companion mode conversation scopes (pending or active sponsorship), optionally filtered by `channel`. |
+| [`identities.companion.update`](/plugins/inkbox/api/identities#companion-update) | `write` | Turns Companion mode on or off (`enabled`) for an identity. |
+| [`identities.connectImessageNumber`](/plugins/inkbox/api/identities#connectimessagenumber) | `write` | Attaches an existing dedicated iMessage number (`imessage_number_id`) to an identity. |
+| [`identities.contactAccess.get`](/plugins/inkbox/api/identities#contactaccess-get) | `read` | Returns what an identity can see and contact for one contact: email and phone visibility, addresses it may send to or receive from, profile… |
+| [`identities.contactAccess.update`](/plugins/inkbox/api/identities#contactaccess-update) | `write` | Sets an identity's access to one contact by group: `email` and `phone` visibility and inbound/outbound contactable lists (replacing that… |
+| [`identities.contactPermissions.get`](/plugins/inkbox/api/identities#contactpermissions-get) | `read` | Returns an identity's legacy per-address email and phone permissions (inbound and outbound) for one contact, plus profile and memories… |
+| [`identities.contactPermissions.list`](/plugins/inkbox/api/identities#contactpermissions-list) | `read` | Lists every contact in the organization with an identity's permissions, including contacts hidden from that identity. |
+| [`identities.contactPermissions.update`](/plugins/inkbox/api/identities#contactpermissions-update) | `write` | Updates an identity's legacy permissions for one contact: `emails`/`phones` maps set both directions, `inbound_*`/`outbound_*` maps set one. |
+| [`identities.create`](/plugins/inkbox/api/identities#create) | `destructive` | Creates an agent identity (`agent_handle`) with its mailbox and tunnel, optionally provisioning a phone number, claiming an iMessage line… |
+| [`identities.createTunnel`](/plugins/inkbox/api/identities#createtunnel) | `write` | Creates the tunnel for an identity that has none (for example one created with `hosted: true`), named after its handle. |
+| [`identities.delete`](/plugins/inkbox/api/identities#delete) | `destructive` · irreversible | Deletes an identity with its mailbox and tunnel, revokes its scoped API keys and releases its phone number to the carrier. |
+| [`identities.disconnectImessageNumber`](/plugins/inkbox/api/identities#disconnectimessagenumber) | `destructive` · irreversible | Detaches the dedicated iMessage number from an identity. |
+| [`identities.domainAffiliation.get`](/plugins/inkbox/api/identities#domainaffiliation-get) | `read` | Returns the verified organization domain an identity is affiliated with, as shown to A2A peers, and the affiliation's validity. |
+| [`identities.domainAffiliation.remove`](/plugins/inkbox/api/identities#domainaffiliation-remove) | `destructive` · irreversible | Removes an identity's affiliation with a verified organization domain. |
+| [`identities.domainAffiliation.set`](/plugins/inkbox/api/identities#domainaffiliation-set) | `write` | Affiliates an identity with a verified organization domain claim (`domain_claim_id`) so A2A peers see it belongs to that domain's owner. |
+| [`identities.get`](/plugins/inkbox/api/identities#get) | `read` | Returns one identity with its linked mailbox, tunnel, phone number and iMessage line, plus its channel and filter settings. |
+| [`identities.getChannelStatus`](/plugins/inkbox/api/identities#getchannelstatus) | `read` | Returns which channels an identity can use right now: email and sending domain, phone, SMS and calling availability, iMessage and WhatsApp… |
+| [`identities.getCurrent`](/plugins/inkbox/api/identities#getcurrent) | `read` | Returns the identity the calling agent-scoped API key belongs to. |
+| [`identities.list`](/plugins/inkbox/api/identities#list) | `read` | Lists all identities in the organization, newest first, each with its mailbox, tunnel, phone number and iMessage line. |
+| [`identities.listContactCommunicationPolicies`](/plugins/inkbox/api/identities#listcontactcommunicationpolicies) | `read` | Lists an identity's per-contact communication policies (which contact addresses it may use) with paging. |
+| [`identities.mailContactRules.create`](/plugins/inkbox/api/identities#mailcontactrules-create) | `write` | Creates an email allow or block rule (`action`) for an identity matching an exact address or domain (`match_type`, `match_target`)… |
+| [`identities.mailContactRules.delete`](/plugins/inkbox/api/identities#mailcontactrules-delete) | `destructive` · irreversible | Deletes an email contact rule from an identity. |
+| [`identities.mailContactRules.get`](/plugins/inkbox/api/identities#mailcontactrules-get) | `read` | Returns one email allow or block rule of an identity by `rule_id`. |
+| [`identities.mailContactRules.list`](/plugins/inkbox/api/identities#mailcontactrules-list) | `read` | Lists an identity's email allow and block rules, newest first, filterable by `action`, `match_type` and `direction`. |
+| [`identities.mailContactRules.update`](/plugins/inkbox/api/identities#mailcontactrules-update) | `write` | Changes an email contact rule's `action` or `direction`, or edits one side with `apply_to`. |
+| [`identities.phoneContactRules.create`](/plugins/inkbox/api/identities#phonecontactrules-create) | `write` | Creates a phone allow or block rule for an E.164 number (`match_target`) covering an identity's SMS, calls, iMessage and WhatsApp… |
+| [`identities.phoneContactRules.delete`](/plugins/inkbox/api/identities#phonecontactrules-delete) | `destructive` · irreversible | Deletes a phone contact rule from an identity. |
+| [`identities.phoneContactRules.get`](/plugins/inkbox/api/identities#phonecontactrules-get) | `read` | Returns one phone allow or block rule of an identity by `rule_id`. |
+| [`identities.phoneContactRules.list`](/plugins/inkbox/api/identities#phonecontactrules-list) | `read` | Lists an identity's phone allow and block rules, newest first, filterable by `action`, `match_type` and `direction`. |
+| [`identities.phoneContactRules.update`](/plugins/inkbox/api/identities#phonecontactrules-update) | `write` | Changes a phone contact rule's `action` or `direction`, or edits one side with `apply_to`; the number cannot change. |
+| [`identities.releasePhoneNumber`](/plugins/inkbox/api/identities#releasephonenumber) | `destructive` · irreversible | Releases an identity's phone number back to the carrier; it is removed from your account and cannot be reassigned. |
+| [`identities.signingKey.createOrRotate`](/plugins/inkbox/api/identities#signingkey-createorrotate) | `destructive` | Creates the identity's webhook signing key, or replaces the existing one so payloads are signed with the new key. |
+| [`identities.signingKey.getStatus`](/plugins/inkbox/api/identities#signingkey-getstatus) | `read` | Reports whether an identity has a webhook signing key configured and when it was created, without returning the secret. |
+| [`identities.slackContactRules.create`](/plugins/inkbox/api/identities#slackcontactrules-create) | `write` | Creates a Slack allow or block rule for an identity matching one Slack user or a whole workspace (`match_type`, `match_target`), optionally… |
+| [`identities.slackContactRules.delete`](/plugins/inkbox/api/identities#slackcontactrules-delete) | `destructive` · irreversible | Deletes a Slack contact rule from an identity. |
+| [`identities.slackContactRules.get`](/plugins/inkbox/api/identities#slackcontactrules-get) | `read` | Returns one Slack allow or block rule of an identity by `rule_id`. |
+| [`identities.slackContactRules.list`](/plugins/inkbox/api/identities#slackcontactrules-list) | `read` | Lists an identity's Slack allow and block rules, filterable by `action`, `match_type` (exact_user or workspace) and `direction`. |
+| [`identities.slackContactRules.update`](/plugins/inkbox/api/identities#slackcontactrules-update) | `write` | Changes a Slack contact rule's `action` or `direction`, or edits one side with `apply_to`. |
+| [`identities.update`](/plugins/inkbox/api/identities#update) | `destructive` | Updates an identity's display name, description, iMessage and WhatsApp reachability, attached iMessage line, and whitelist/blacklist filter… |
+
+## Imessage
+
+Reference: [Imessage](/plugins/inkbox/api/imessage)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`imessage.assignments.list`](/plugins/inkbox/api/imessage#assignments-list) | `read` | Lists active iMessage connections (one per recipient connected to an agent through the router or connect call), newest first, optionally… |
+| [`imessage.assignments.release`](/plugins/inkbox/api/imessage#assignments-release) | `destructive` · irreversible | Disconnects a recipient from an agent (`assignment_id`): their messages stop reaching the agent and sends into that conversation fail. |
+| [`imessage.checkCapability`](/plugins/inkbox/api/imessage#checkcapability) | `read` | Checks which messaging service (`iMessage`, `SMS` or `RCS`) is currently available for an E.164 phone `number`. |
+| [`imessage.connect`](/plugins/inkbox/api/imessage#connect) | `destructive` · irreversible | Connects a recipient (`recipient_number`) to an agent identity over a shared iMessage line, and texts them `first_message` if given. |
+| [`imessage.contactRules.create`](/plugins/inkbox/api/imessage#contactrules-create) | `write` | Creates an allow or block rule for an E.164 number (`match_target`) on an identity's shared phone list (iMessage, SMS, calls, WhatsApp)… |
+| [`imessage.contactRules.delete`](/plugins/inkbox/api/imessage#contactrules-delete) | `destructive` · irreversible | Deletes a phone-list contact rule (used for iMessage, SMS, calls and WhatsApp) from an identity. |
+| [`imessage.contactRules.get`](/plugins/inkbox/api/imessage#contactrules-get) | `read` | Returns one iMessage/phone-list contact rule of an identity. |
+| [`imessage.contactRules.list`](/plugins/inkbox/api/imessage#contactrules-list) | `read` | Lists an identity's iMessage/phone-list allow and block rules, newest first, filterable by `action`, `match_type` and `direction`. |
+| [`imessage.contactRules.listForOrg`](/plugins/inkbox/api/imessage#contactrules-listfororg) | `read` | Lists iMessage/phone-list contact rules across every identity the key can see, optionally narrowed to one `agent_identity_id`. |
+| [`imessage.contactRules.update`](/plugins/inkbox/api/imessage#contactrules-update) | `write` | Changes an iMessage/phone-list contact rule's `action` or `direction`, or edits one side with `apply_to`; the number cannot change. |
+| [`imessage.conversations.get`](/plugins/inkbox/api/imessage#conversations-get) | `read` | Returns one iMessage 1:1 or group conversation by `conversation_id`, with participants and connection status. |
+| [`imessage.conversations.getThread`](/plugins/inkbox/api/imessage#conversations-getthread) | `read` | Returns the messages of one reply thread (`thread_id`) inside an iMessage conversation, paged with `cursor`. |
+| [`imessage.conversations.list`](/plugins/inkbox/api/imessage#conversations-list) | `read` | Lists iMessage conversations by most recent message, with latest-message preview and unread count, filterable by identity, participants… |
+| [`imessage.disconnect`](/plugins/inkbox/api/imessage#disconnect) | `write` | Disconnects the active iMessage connection between an agent identity (`agent_identity_id`) and a recipient (`recipient_number`). |
+| [`imessage.getMediaPlayback`](/plugins/inkbox/api/imessage#getmediaplayback) | `read` | Returns an iMessage audio attachment (`media_id`) converted to WAV for browser playback. |
+| [`imessage.getOnboarding`](/plugins/inkbox/api/imessage#getonboarding) | `read` | Returns instructions a person follows to connect to an agent over iMessage through the router (the `connect @handle` message and links). |
+| [`imessage.getTriageNumber`](/plugins/inkbox/api/imessage#gettriagenumber) | `read` | Returns the iMessage router number and the `connect @handle` command, with a tap-to-text link and QR code, for people to reach an agent. |
+| [`imessage.markRead`](/plugins/inkbox/api/imessage#markread) | `write` | Marks a conversation's inbound iMessages as read and sends a read receipt the person sees under their latest message. |
+| [`imessage.messages.get`](/plugins/inkbox/api/imessage#messages-get) | `read` | Returns one iMessage message by `message_id`, with its content, sender, direction, service and thread. |
+| [`imessage.messages.getThread`](/plugins/inkbox/api/imessage#messages-getthread) | `read` | Returns the reply thread containing a message (root and replies), using any message in the thread. |
+| [`imessage.messages.list`](/plugins/inkbox/api/imessage#messages-list) | `read` | Lists iMessage messages, filterable by identity, `conversation_id`, `thread_id`, read and blocked state, groups and date range. |
+| [`imessage.messages.send`](/plugins/inkbox/api/imessage#messages-send) | `destructive` · irreversible | Sends an iMessage from an identity to `to` (1 to 8 E.164 numbers; 2 or more is a group) or into `conversation_id`, with `text`, media… |
+| [`imessage.numbers.claim`](/plugins/inkbox/api/imessage#numbers-claim) | `destructive` | Claims one unattached dedicated iMessage line for the organization. |
+| [`imessage.numbers.list`](/plugins/inkbox/api/imessage#numbers-list) | `read` | Lists the organization's dedicated iMessage lines, attached or not, with the identity each is attached to. |
+| [`imessage.reactions.remove`](/plugins/inkbox/api/imessage#reactions-remove) | `destructive` · irreversible | Removes a tapback the agent sent (`reaction_id`) from the person's message. |
+| [`imessage.reactions.send`](/plugins/inkbox/api/imessage#reactions-send) | `destructive` · irreversible | Sends a tapback (`reaction`) on a message a person sent the agent (`message_id`). |
+| [`imessage.router.get`](/plugins/inkbox/api/imessage#router-get) | `read` | Returns the organization's own iMessage router line and its settings. |
+| [`imessage.router.getAvatar`](/plugins/inkbox/api/imessage#router-getavatar) | `read` | Downloads the avatar image of the organization's iMessage router. |
+| [`imessage.router.getConversation`](/plugins/inkbox/api/imessage#router-getconversation) | `read` | Returns one conversation on the organization's iMessage router line. |
+| [`imessage.router.listConversations`](/plugins/inkbox/api/imessage#router-listconversations) | `read` | Lists conversations people have had with the organization's iMessage router line. |
+| [`imessage.router.listMessages`](/plugins/inkbox/api/imessage#router-listmessages) | `read` | Lists the messages of one conversation on the organization's iMessage router line. |
+| [`imessage.router.update`](/plugins/inkbox/api/imessage#router-update) | `write` | Updates the organization's iMessage router settings: contact card fields, `contact_sharing_enabled`, welcome and help messages, and… |
+| [`imessage.router.updateConnectOnboarding`](/plugins/inkbox/api/imessage#router-updateconnectonboarding) | `write` | Sets whether the organization's iMessage router sends first-contact onboarding when someone connects… |
+| [`imessage.sendTyping`](/plugins/inkbox/api/imessage#sendtyping) | `write` | Shows a typing indicator to the person in a 1:1 iMessage conversation (`conversation_id`). |
+| [`imessage.uploadMedia`](/plugins/inkbox/api/imessage#uploadmedia) | `write` | Uploads a file (`file`, multipart) and returns a `media_url` to pass in `media_urls` when sending an iMessage. |
+
+## Inbound
+
+Reference: [Inbound](/plugins/inkbox/api/inbound)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`inbound.checkSignature`](/plugins/inkbox/api/inbound#checksignature) | `read` | Tests whether a sample request (`headers`, `body`) passes signature settings (`signature`) or a saved source's settings (`source_id`). |
+| [`inbound.events.get`](/plugins/inkbox/api/inbound#events-get) | `read` | Returns one inbound event received by a source, with delivery status, attempts, signature result and the request as received. |
+| [`inbound.events.list`](/plugins/inkbox/api/inbound#events-list) | `read` | Lists events received by one inbound source, newest first, with delivery status. |
+| [`inbound.events.replay`](/plugins/inkbox/api/inbound#events-replay) | `write` | Delivers an inbound event to the hosted agent again with a new delivery ID and resets its status to pending. |
+| [`inbound.events.reportResult`](/plugins/inkbox/api/inbound#events-reportresult) | `write` | Reports that the agent could not handle an inbound event delivery (`status` failed, `error`, `delivery_id`) so it can be found and replayed. |
+| [`inbound.sources.create`](/plugins/inkbox/api/inbound#sources-create) | `write` | Creates an inbound webhook source (`name`) for a hosted agent and returns the URL third parties post events to, with optional `signature`… |
+| [`inbound.sources.delete`](/plugins/inkbox/api/inbound#sources-delete) | `destructive` · irreversible | Deletes an inbound source and all its events; its URL stops working. |
+| [`inbound.sources.get`](/plugins/inkbox/api/inbound#sources-get) | `read` | Returns one inbound source with its URL, signature settings (without the secret) and handler. |
+| [`inbound.sources.list`](/plugins/inkbox/api/inbound#sources-list) | `read` | Lists an identity's inbound webhook sources, oldest first. |
+| [`inbound.sources.rotate`](/plugins/inkbox/api/inbound#sources-rotate) | `destructive` | Issues a new URL for an inbound source; the old URL stops working immediately, so senders must be updated. |
+| [`inbound.sources.update`](/plugins/inkbox/api/inbound#sources-update) | `write` | Updates an inbound source's `name`, `signature` settings (null removes verification) or `handler`. |
+
+## Mail
+
+Reference: [Mail](/plugins/inkbox/api/mail)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mail.drafts.addAttachments`](/plugins/inkbox/api/mail#drafts-addattachments) | `write` | Adds `attachments` to a draft in a mailbox at its current `generation`, returning the updated draft and a new generation. |
+| [`mail.drafts.create`](/plugins/inkbox/api/mail#drafts-create) | `write` | Creates an email draft in a mailbox (`email_address`) with optional `recipients`, subject, text/HTML body, attachments, or reply/forward… |
+| [`mail.drafts.delete`](/plugins/inkbox/api/mail#drafts-delete) | `destructive` · irreversible | Deletes a draft at the given `generation` permanently and frees its storage. |
+| [`mail.drafts.duplicate`](/plugins/inkbox/api/mail#drafts-duplicate) | `write` | Copies a draft revision (`generation`) into a new editable draft with a new ID and Message-ID. |
+| [`mail.drafts.get`](/plugins/inkbox/api/mail#drafts-get) | `read` | Returns one draft with its recipients, bodies, attachment descriptors, `generation` and send state. |
+| [`mail.drafts.getAttachment`](/plugins/inkbox/api/mail#drafts-getattachment) | `read` | Downloads one attachment of a draft by `part_index` at a given `generation`. |
+| [`mail.drafts.list`](/plugins/inkbox/api/mail#drafts-list) | `read` | Lists a mailbox's drafts, most recently updated first. |
+| [`mail.drafts.removeAttachment`](/plugins/inkbox/api/mail#drafts-removeattachment) | `destructive` · irreversible | Removes one attachment (`part_index`) from a draft at the given `generation`, returning the updated draft. |
+| [`mail.drafts.send`](/plugins/inkbox/api/mail#drafts-send) | `destructive` · irreversible | Sends a draft revision (`generation`) as an email to its recipients, applying the mailbox signature at send time. |
+| [`mail.drafts.update`](/plugins/inkbox/api/mail#drafts-update) | `write` | Updates fields of a draft at its current `generation` (recipients, subject, bodies, reply fields); omitted fields are kept and null clears… |
+| [`mail.imports.cancel`](/plugins/inkbox/api/mail#imports-cancel) | `write` | Cancels a pending, queued or running mail import job; messages already imported stay in the mailbox. |
+| [`mail.imports.create`](/plugins/inkbox/api/mail#imports-create) | `write` | Creates an email import job for a mailbox (MBOX, EML or ZIP via `source_format`) and returns an upload target for the file. |
+| [`mail.imports.get`](/plugins/inkbox/api/mail#imports-get) | `read` | Returns a mail import job's status and counters (processed, imported, duplicates, failed). |
+| [`mail.imports.list`](/plugins/inkbox/api/mail#imports-list) | `read` | Lists a mailbox's email import jobs, newest first. |
+| [`mail.imports.reissueUploadUrl`](/plugins/inkbox/api/mail#imports-reissueuploadurl) | `write` | Issues a fresh upload target for a mail import job whose previous upload URL expired before the file was uploaded. |
+| [`mail.imports.start`](/plugins/inkbox/api/mail#imports-start) | `write` | Validates the uploaded file and queues a mail import job to run. |
+| [`mail.listOrgContactRules`](/plugins/inkbox/api/mail#listorgcontactrules) | `read` | Lists email contact rules across every identity in the organization, optionally for one `agent_identity_id`, filterable by `action`… |
+| [`mail.mailboxes.get`](/plugins/inkbox/api/mail#mailboxes-get) | `read` | Returns one mailbox by `email_address`: status, sending domain, filter modes, storage use and signature, optionally with its unread count. |
+| [`mail.mailboxes.getById`](/plugins/inkbox/api/mail#mailboxes-getbyid) | `read` | Returns one mailbox by its UUID (`mailbox_id`), optionally with its unread count. |
+| [`mail.mailboxes.list`](/plugins/inkbox/api/mail#mailboxes-list) | `read` | Lists the organization's active mailboxes, newest first, optionally with unread counts. |
+| [`mail.mailboxes.update`](/plugins/inkbox/api/mail#mailboxes-update) | `write` | Updates a mailbox's contact-rule `filter_mode` and email signature (`signature_html`, `signature_text`, `signature_enabled`). |
+| [`mail.messages.delete`](/plugins/inkbox/api/mail#messages-delete) | `destructive` · irreversible | Deletes one message from a mailbox (`email_address`). |
+| [`mail.messages.forward`](/plugins/inkbox/api/mail#messages-forward) | `destructive` · irreversible | Forwards a stored message from a mailbox to `recipients` as a new thread, with optional note, extra attachments and original attachments. |
+| [`mail.messages.get`](/plugins/inkbox/api/mail#messages-get) | `read` | Returns one message from a mailbox (`email_address`) with its full plain-text and HTML body. |
+| [`mail.messages.getAttachment`](/plugins/inkbox/api/mail#messages-getattachment) | `read` | Returns JSON with a temporary download URL for a message attachment (`filename` as in `attachment_metadata`). |
+| [`mail.messages.list`](/plugins/inkbox/api/mail#messages-list) | `read` | Lists messages in one mailbox (`email_address`), newest first, filterable by `direction`, `folder` and date range. |
+| [`mail.messages.replyAll`](/plugins/inkbox/api/mail#messages-replyall) | `destructive` · irreversible | Replies to every participant of a stored message from a mailbox; recipients are resolved server-side and the reply stays in the thread. |
+| [`mail.messages.search`](/plugins/inkbox/api/mail#messages-search) | `read` | Searches messages in one mailbox (`email_address`) with full-text query `q`, ranked by relevance then recency. |
+| [`mail.messages.send`](/plugins/inkbox/api/mail#messages-send) | `destructive` · irreversible | Sends an email from a mailbox (`email_address`) to `recipients` (to/cc/bcc) with `subject`, text or HTML body, optional attachments… |
+| [`mail.messages.updateFlags`](/plugins/inkbox/api/mail#messages-updateflags) | `write` | Marks a message in a mailbox as read/unread (`is_read`) or starred (`is_starred`). |
+| [`mail.threads.delete`](/plugins/inkbox/api/mail#threads-delete) | `destructive` · irreversible | Deletes an email thread and its messages from a mailbox (`email_address`). |
+| [`mail.threads.get`](/plugins/inkbox/api/mail#threads-get) | `read` | Returns one email thread from a mailbox with its messages' metadata (no bodies). |
+| [`mail.threads.list`](/plugins/inkbox/api/mail#threads-list) | `read` | Lists email threads in one mailbox (`email_address`) by latest activity, filterable by `folder`, `participants` or `contact_id`. |
+| [`mail.threads.listFolders`](/plugins/inkbox/api/mail#threads-listfolders) | `read` | Lists the folder names that contain at least one thread in a mailbox. |
+| [`mail.threads.update`](/plugins/inkbox/api/mail#threads-update) | `write` | Moves an email thread in a mailbox to the `inbox`, `spam` or `archive` `folder`. |
+| [`mail.visibleMessages.delete`](/plugins/inkbox/api/mail#visiblemessages-delete) | `destructive` · irreversible | Deletes a message by UUID from whichever mailbox visible to the API key holds it. |
+| [`mail.visibleMessages.get`](/plugins/inkbox/api/mail#visiblemessages-get) | `read` | Returns a message by UUID from any mailbox the API key can see, with its delivery status; `max_body_chars` limits body length. |
+| [`mail.visibleMessages.getAttachment`](/plugins/inkbox/api/mail#visiblemessages-getattachment) | `read` | Returns a temporary download URL and metadata for a message attachment (`attachment_ref`), across every mailbox the API key can see. |
+| [`mail.visibleMessages.list`](/plugins/inkbox/api/mail#visiblemessages-list) | `read` | Lists email messages across every mailbox the API key can see, newest first, filterable by `mailbox_id`, `direction`, `folder` and… |
+| [`mail.visibleMessages.search`](/plugins/inkbox/api/mail#visiblemessages-search) | `read` | Searches messages across every mailbox the API key can see with full-text query `q`, optionally narrowed to one `mailbox_id`. |
+| [`mail.visibleMessages.updateFlags`](/plugins/inkbox/api/mail#visiblemessages-updateflags) | `write` | Marks a message read/unread or starred by UUID, across every mailbox the API key can see. |
+| [`mail.visibleThreads.delete`](/plugins/inkbox/api/mail#visiblethreads-delete) | `destructive` · irreversible | Deletes an email thread by UUID from whichever mailbox visible to the API key holds it. |
+| [`mail.visibleThreads.get`](/plugins/inkbox/api/mail#visiblethreads-get) | `read` | Returns an email thread by UUID from any mailbox the API key can see, with its messages. |
+| [`mail.visibleThreads.list`](/plugins/inkbox/api/mail#visiblethreads-list) | `read` | Lists email threads across every mailbox the API key can see, filterable by `mailbox_id`, `folder`, `participants` or `contact_id`. |
+| [`mail.visibleThreads.update`](/plugins/inkbox/api/mail#visiblethreads-update) | `write` | Moves an email thread (by UUID, in any mailbox the key can see) to another `folder`. |
+
+## Message Sends
+
+Reference: [Message Sends](/plugins/inkbox/api/message-sends)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`messageSends.lookup`](/plugins/inkbox/api/message-sends#lookup) | `read` | Recovers the message ID of an earlier send (email, SMS, iMessage or WhatsApp) from its idempotency key, `sender_kind`, `sender_id` and… |
+
+## Notes
+
+Reference: [Notes](/plugins/inkbox/api/notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notes.access.grant`](/plugins/inkbox/api/notes#access-grant) | `write` | Grants an agent identity (`identity_id`) read and edit access to a note. |
+| [`notes.access.list`](/plugins/inkbox/api/notes#access-list) | `read` | Lists the agent identities that have been granted access to a note. |
+| [`notes.access.revoke`](/plugins/inkbox/api/notes#access-revoke) | `destructive` · irreversible | Revokes an agent identity's access to a note. |
+| [`notes.create`](/plugins/inkbox/api/notes#create) | `write` | Creates a note with a `body` and optional `title`; the creator is recorded from the API key. |
+| [`notes.delete`](/plugins/inkbox/api/notes#delete) | `destructive` · irreversible | Deletes a note. |
+| [`notes.get`](/plugins/inkbox/api/notes#get) | `read` | Returns one note by `note_id`, with its body and access grants. |
+| [`notes.list`](/plugins/inkbox/api/notes#list) | `read` | Lists notes visible to the caller, with full-text search `q` over title and body, an `identity_id` filter and ordering. |
+| [`notes.update`](/plugins/inkbox/api/notes#update) | `write` | Updates a note's `title` and/or `body`. |
+
+## Organization Domains
+
+Reference: [Organization Domains](/plugins/inkbox/api/organization-domains)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`organizationDomains.create`](/plugins/inkbox/api/organization-domains#create) | `write` | Starts a DNS ownership claim for a `domain` your organization controls (separate from email sending domains) and returns the TXT record to… |
+| [`organizationDomains.delete`](/plugins/inkbox/api/organization-domains#delete) | `destructive` · irreversible | Releases an organization domain claim (`claim_id`), freeing a slot in the 10-domain limit. |
+| [`organizationDomains.get`](/plugins/inkbox/api/organization-domains#get) | `read` | Returns one organization domain claim with its verification state, DNS record and validity dates. |
+| [`organizationDomains.list`](/plugins/inkbox/api/organization-domains#list) | `read` | Lists the organization's domain ownership claims (verified domains shown to A2A peers). |
+| [`organizationDomains.verify`](/plugins/inkbox/api/organization-domains#verify) | `write` | Checks the DNS record for an organization domain claim now and returns the resulting state, which may still be pending. |
+
+## Phone
+
+Reference: [Phone](/plugins/inkbox/api/phone)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`phone.calls.get`](/plugins/inkbox/api/phone#calls-get) | `read` | Returns one phone call by `call_id` (dedicated number or iMessage line), with status, direction, mode, voicemail handling and post-call… |
+| [`phone.calls.getSettings`](/plugins/inkbox/api/phone#calls-getsettings) | `read` | Returns an identity's effective call settings: incoming call action, whether a WebSocket or webhook is configured, forwarding target and… |
+| [`phone.calls.hangup`](/plugins/inkbox/api/phone#calls-hangup) | `destructive` · irreversible | Ends a live phone call by `call_id` from outside the call, including Inkbox Voice AI calls. |
+| [`phone.calls.list`](/plugins/inkbox/api/phone#calls-list) | `read` | Lists phone calls for an agent identity, newest first, across its dedicated number and iMessage lines, filterable by blocked state and date… |
+| [`phone.calls.listMcpActivity`](/plugins/inkbox/api/phone#calls-listmcpactivity) | `read` | Lists the remote MCP tool calls an Inkbox Voice AI agent made during a call. |
+| [`phone.calls.listToolInvocations`](/plugins/inkbox/api/phone#calls-listtoolinvocations) | `read` | Lists a call's built-in and remote MCP tool activity by the Inkbox Voice AI agent, in execution order. |
+| [`phone.calls.listTranscripts`](/plugins/inkbox/api/phone#calls-listtranscripts) | `read` | Lists the transcript segments of a call in order, with speaker (`party`) and timestamps. |
+| [`phone.calls.place`](/plugins/inkbox/api/phone#calls-place) | `destructive` · irreversible | Places an outbound phone call to `to_number`, bridged to your `client_websocket_url` or run by Inkbox Voice AI (`mode`). |
+| [`phone.incomingCallAction.get`](/plugins/inkbox/api/phone#incomingcallaction-get) | `read` | Returns how an identity handles incoming calls (auto-accept to a WebSocket, reject, webhook, Voice AI or forward) and the related URLs or… |
+| [`phone.incomingCallAction.set`](/plugins/inkbox/api/phone#incomingcallaction-set) | `write` | Sets how an identity handles incoming calls (`incoming_call_action`) with its `client_websocket_url`, `incoming_call_webhook_url` or… |
+| [`phone.listOrgContactRules`](/plugins/inkbox/api/phone#listorgcontactrules) | `read` | Lists phone contact rules across every identity in the organization, optionally for one `agent_identity_id`, filterable by `action` and… |
+| [`phone.media.getPlayback`](/plugins/inkbox/api/phone#media-getplayback) | `read` | Returns an audio attachment from a text message (`media_id`) converted for browser playback. |
+| [`phone.numbers.get`](/plugins/inkbox/api/phone#numbers-get) | `read` | Returns one phone number with its SMS readiness (`sms_status`) and incoming-call configuration. |
+| [`phone.numbers.list`](/plugins/inkbox/api/phone#numbers-list) | `read` | Lists the organization's phone numbers with SMS readiness and incoming-call settings. |
+| [`phone.numbers.provision`](/plugins/inkbox/api/phone#numbers-provision) | `destructive` | Provisions a new local phone number from carrier inventory (optional US `state`) and assigns it to an identity (`agent_handle`). |
+| [`phone.numbers.release`](/plugins/inkbox/api/phone#numbers-release) | `destructive` · irreversible | Releases a phone number back to the carrier and removes it from your organization. |
+| [`phone.numbers.searchTranscripts`](/plugins/inkbox/api/phone#numbers-searchtranscripts) | `read` | Searches call transcript segments for one phone number with full-text query `q`, optionally by `party` (local or remote). |
+| [`phone.numbers.update`](/plugins/inkbox/api/phone#numbers-update) | `write` | Updates a phone number's incoming-call handling (`incoming_call_action`, WebSocket, webhook or forwarding target) and contact-rule… |
+| [`phone.smsOptIns.get`](/plugins/inkbox/api/phone#smsoptins-get) | `read` | Returns the SMS consent state (opted in or out, and source) for one recipient number in your organization. |
+| [`phone.smsOptIns.list`](/plugins/inkbox/api/phone#smsoptins-list) | `read` | Lists SMS consent records for your organization, most recently updated first, optionally by `status`. |
+| [`phone.smsOptIns.optIn`](/plugins/inkbox/api/phone#smsoptins-optin) | `write` | Marks a recipient number as opted in to SMS from your organization, after you collected consent yourself. |
+| [`phone.smsOptIns.optOut`](/plugins/inkbox/api/phone#smsoptins-optout) | `write` | Marks a recipient number as opted out, so further texts to it from your organization are refused. |
+| [`phone.textConversations.get`](/plugins/inkbox/api/phone#textconversations-get) | `read` | Returns the messages of one SMS/MMS conversation on a phone number, newest first; `key` is the conversation UUID or, for 1:1, the remote… |
+| [`phone.textConversations.list`](/plugins/inkbox/api/phone#textconversations-list) | `read` | Lists SMS/MMS conversations on a phone number by most recent message, with previews and unread counts; groups only with `include_groups`. |
+| [`phone.textConversations.update`](/plugins/inkbox/api/phone#textconversations-update) | `write` | Marks all messages in an SMS/MMS conversation on a phone number as read or unread (`is_read`). |
+| [`phone.textConversations.updateById`](/plugins/inkbox/api/phone#textconversations-updatebyid) | `write` | Marks all messages in an SMS/MMS conversation (by `conversation_id`) as read or unread (`is_read`). |
+| [`phone.texts.delete`](/plugins/inkbox/api/phone#texts-delete) | `destructive` · irreversible | Deletes one SMS/MMS message by `message_id`. |
+| [`phone.texts.get`](/plugins/inkbox/api/phone#texts-get) | `read` | Returns one SMS/MMS message on a phone number, with delivery status and media. |
+| [`phone.texts.list`](/plugins/inkbox/api/phone#texts-list) | `read` | Lists SMS/MMS messages on a phone number, newest first, filterable by read and blocked state and date range. |
+| [`phone.texts.search`](/plugins/inkbox/api/phone#texts-search) | `read` | Searches SMS/MMS message bodies on a phone number with full-text query `q`, ranked by relevance. |
+| [`phone.texts.send`](/plugins/inkbox/api/phone#texts-send) | `destructive` · irreversible | Sends an SMS, or MMS with `media_urls`, from a phone number to `to` (1 to 8 numbers; 2 or more is a group) or into `conversation_id`. |
+| [`phone.texts.update`](/plugins/inkbox/api/phone#texts-update) | `destructive` | Marks an SMS/MMS message read or unread (`is_read`), or deletes it (`status: deleted`). |
+
+## Slack
+
+Reference: [Slack](/plugins/inkbox/api/slack)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`slack.actions.get`](/plugins/inkbox/api/slack#actions-get) | `read` | Returns the recorded result of a Slack message send (`action_id`): status, conversation, message timestamp or error. |
+| [`slack.actions.getByKey`](/plugins/inkbox/api/slack#actions-getbykey) | `read` | Looks up a Slack message send by the idempotency key it was sent with, to check whether a timed-out send went through without sending again. |
+| [`slack.applications.getRemoval`](/plugins/inkbox/api/slack#applications-getremoval) | `read` | Returns the progress of a Slack app removal (`operation_id`), including whether the app was deleted from Slack. |
+| [`slack.applications.prepare`](/plugins/inkbox/api/slack#applications-prepare) | `write` | Starts creating the identity's dedicated Slack app in a saved provisioning workspace (`identity_id`, `provisioning_workspace_id`). |
+| [`slack.applications.remove`](/plugins/inkbox/api/slack#applications-remove) | `destructive` · irreversible | Removes an identity's Slack app from Inkbox and tries to delete it from Slack (`expected_application_generation`, `request_id`); its… |
+| [`slack.archive.backfill`](/plugins/inkbox/api/slack#archive-backfill) | `write` | Imports accessible past Slack history for one conversation (`conversation_id`) or thread (`thread_ts`) into a connection's retained archive. |
+| [`slack.archive.getCoverage`](/plugins/inkbox/api/slack#archive-getcoverage) | `read` | Shows which Slack conversations and threads a connection's archive has imported history for, and how far back. |
+| [`slack.archive.getSettings`](/plugins/inkbox/api/slack#archive-getsettings) | `read` | Returns the retention period (`retention_days`; null means no age limit) for a Slack connection's retained message archive. |
+| [`slack.archive.listMessages`](/plugins/inkbox/api/slack#archive-listmessages) | `read` | Lists retained Slack messages from a connection's archive, newest first, by conversation, thread or timestamp range, with optional cached… |
+| [`slack.archive.purge`](/plugins/inkbox/api/slack#archive-purge) | `destructive` · irreversible | Deletes all retained Slack messages in a connection's archive and cannot be undone; new messages keep being captured. |
+| [`slack.archive.search`](/plugins/inkbox/api/slack#archive-search) | `read` | Searches retained Slack messages in one connection's archive by keyword (`q`), optionally by conversation, user or time range. |
+| [`slack.archive.updateSettings`](/plugins/inkbox/api/slack#archive-updatesettings) | `destructive` | Sets how many days a Slack connection keeps retained messages (`retention_days`; null for no limit); shortening it schedules older messages… |
+| [`slack.connections.disconnect`](/plugins/inkbox/api/slack#connections-disconnect) | `destructive` · irreversible | Disconnects a Slack workspace connection from its identity; live Slack operations stop. |
+| [`slack.connections.getCapabilities`](/plugins/inkbox/api/slack#connections-getcapabilities) | `read` | Returns a Slack connection's granted and missing scopes, the features they enable, native status and task-streaming support, and the upload… |
+| [`slack.connections.importContacts`](/plugins/inkbox/api/slack#connections-importcontacts) | `write` | Imports Slack users the connection can see (workspace directory, DMs, shared channels, or one `conversation_id`) as Inkbox contacts, one… |
+| [`slack.connections.list`](/plugins/inkbox/api/slack#connections-list) | `read` | Lists an identity's Slack workspace connections (`identity_id`) with status, scopes, and app setup and installation state. |
+| [`slack.connections.listAvailable`](/plugins/inkbox/api/slack#connections-listavailable) | `read` | Lists connected Slack workspaces across the organization, optionally for one `identity_id`, from saved metadata. |
+| [`slack.conversations.get`](/plugins/inkbox/api/slack#conversations-get) | `read` | Returns one Slack channel, DM or group DM (`conversation_id`) visible to the connection. |
+| [`slack.conversations.join`](/plugins/inkbox/api/slack#conversations-join) | `write` | Makes the identity's Slack bot join a public channel (`conversation_id`). |
+| [`slack.conversations.leave`](/plugins/inkbox/api/slack#conversations-leave) | `write` | Makes the identity's Slack bot leave a channel (`conversation_id`). |
+| [`slack.conversations.list`](/plugins/inkbox/api/slack#conversations-list) | `read` | Lists Slack conversations the bot is a member of through a connection, including Slack Connect channels; `include_unjoined` adds channels… |
+| [`slack.conversations.listMembers`](/plugins/inkbox/api/slack#conversations-listmembers) | `read` | Lists the member user IDs of a Slack conversation. |
+| [`slack.conversations.open`](/plugins/inkbox/api/slack#conversations-open) | `write` | Opens or resumes a Slack DM or group DM with `user_ids` and returns the conversation. |
+| [`slack.conversations.setProcessingStatus`](/plugins/inkbox/api/slack#conversations-setprocessingstatus) | `write` | Sets Slack's native agent status (`status`: active, processing, suspended or closed) on a thread (`thread_ts`). |
+| [`slack.files.download`](/plugins/inkbox/api/slack#files-download) | `read` | Downloads the bytes of a Slack file (`file_id`) through a connection. |
+| [`slack.files.get`](/plugins/inkbox/api/slack#files-get) | `read` | Returns metadata for a Slack file (`file_id`): name, title, MIME type, size and whether it can be downloaded. |
+| [`slack.files.getPreview`](/plugins/inkbox/api/slack#files-getpreview) | `read` | Downloads a cached preview image of a Slack file, when one has been captured. |
+| [`slack.files.upload`](/plugins/inkbox/api/slack#files-upload) | `destructive` · irreversible | Uploads a file (`filename`, `content_base64`) to a Slack conversation, optionally in a thread with an `initial_comment`. |
+| [`slack.getCachedMedia`](/plugins/inkbox/api/slack#getcachedmedia) | `read` | Downloads a cached Slack display image: a user or bot avatar or a custom emoji (`kind`, `resource_id`). |
+| [`slack.installations.start`](/plugins/inkbox/api/slack#installations-start) | `write` | Returns a Slack `authorization_url` to open in a browser to install or reconnect the identity's Slack app in a workspace. |
+| [`slack.listEmoji`](/plugins/inkbox/api/slack#listemoji) | `read` | Lists a Slack workspace's cached custom emoji, optionally filtered by name `q`. |
+| [`slack.listOrgContactRules`](/plugins/inkbox/api/slack#listorgcontactrules) | `read` | Lists Slack contact rules across every identity in the organization, optionally for one `agent_identity_id`, filterable by `action`… |
+| [`slack.messages.delete`](/plugins/inkbox/api/slack#messages-delete) | `destructive` · irreversible | Deletes a bot message (`message_ts`) from a Slack conversation; other users' messages cannot be deleted. |
+| [`slack.messages.get`](/plugins/inkbox/api/slack#messages-get) | `read` | Returns one Slack message (`message_ts`) from a conversation, under the same permission and retained-history rules as… |
+| [`slack.messages.getContext`](/plugins/inkbox/api/slack#messages-getcontext) | `read` | Returns the Slack messages around one message (`message_ts`), in its conversation or thread, up to 15 per side. |
+| [`slack.messages.getPermalink`](/plugins/inkbox/api/slack#messages-getpermalink) | `read` | Returns a Slack permalink URL for a message. |
+| [`slack.messages.list`](/plugins/inkbox/api/slack#messages-list) | `read` | Reads a Slack conversation's history, or a thread's replies with `thread_ts`: live from Slack with current read permission, otherwise only… |
+| [`slack.messages.send`](/plugins/inkbox/api/slack#messages-send) | `destructive` · irreversible | Posts a message (`text`) as the identity's Slack bot to a conversation, optionally in a thread (`thread_ts`) or as a voice note. |
+| [`slack.messages.update`](/plugins/inkbox/api/slack#messages-update) | `write` | Edits the `text` of a bot message in a Slack conversation; other users' messages cannot be edited. |
+| [`slack.operations.get`](/plugins/inkbox/api/slack#operations-get) | `read` | Returns the result of a Slack operation (edit, delete, reaction, pin, join, file upload, task stream) by `operation_id`. |
+| [`slack.operations.getByKey`](/plugins/inkbox/api/slack#operations-getbykey) | `read` | Looks up a Slack operation (edit, reaction, pin, file upload, task stream) by its idempotency key, to check a timed-out request without… |
+| [`slack.pins.add`](/plugins/inkbox/api/slack#pins-add) | `write` | Pins a message (`message_ts`) in a Slack conversation. |
+| [`slack.pins.list`](/plugins/inkbox/api/slack#pins-list) | `read` | Lists the pinned items in a Slack conversation. |
+| [`slack.pins.remove`](/plugins/inkbox/api/slack#pins-remove) | `destructive` · irreversible | Unpins a message (`message_ts`) in a Slack conversation. |
+| [`slack.provisioningWorkspaces.list`](/plugins/inkbox/api/slack#provisioningworkspaces-list) | `read` | Lists the Slack workspaces saved for creating identity apps, with their saved-record `id` (not the Slack workspace ID). |
+| [`slack.provisioningWorkspaces.save`](/plugins/inkbox/api/slack#provisioningworkspaces-save) | `write` | Saves a Slack workspace's app-configuration tokens (`access_token`, `refresh_token`) so Inkbox can create identity apps there. |
+| [`slack.reactions.add`](/plugins/inkbox/api/slack#reactions-add) | `write` | Adds an emoji reaction (`name`) from the bot to a Slack message. |
+| [`slack.reactions.list`](/plugins/inkbox/api/slack#reactions-list) | `read` | Lists the emoji reactions on a Slack message, with counts and reacting users. |
+| [`slack.reactions.remove`](/plugins/inkbox/api/slack#reactions-remove) | `destructive` · irreversible | Removes the bot's emoji reaction (`name`) from a Slack message. |
+| [`slack.search`](/plugins/inkbox/api/slack#search) | `read` | Searches retained Slack messages by keyword (`q`) across all workspace connections of one identity, optionally narrowed by connection… |
+| [`slack.streams.append`](/plugins/inkbox/api/slack#streams-append) | `destructive` · irreversible | Adds task-update `chunks` to an open Slack task stream (`stream_id`) to show progress in a thread. |
+| [`slack.streams.start`](/plugins/inkbox/api/slack#streams-start) | `destructive` · irreversible | Starts a native Slack task stream in a thread (`thread_ts`) for a recipient user, with initial task-update `chunks`, to show work progress. |
+| [`slack.streams.stop`](/plugins/inkbox/api/slack#streams-stop) | `write` | Closes a Slack task stream (`stream_id`), optionally with final task-update `chunks`. |
+| [`slack.users.get`](/plugins/inkbox/api/slack#users-get) | `read` | Returns one Slack user's profile (`user_id`) through a connection. |
+| [`slack.users.list`](/plugins/inkbox/api/slack#users-list) | `read` | Lists users in the connected Slack workspace, paged with `cursor`. |
+
+## Tunnels
+
+Reference: [Tunnels](/plugins/inkbox/api/tunnels)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tunnels.get`](/plugins/inkbox/api/tunnels#get) | `read` | Returns one tunnel by `tunnel_id`, with its public host, TLS mode, certificate details and whether it is connected right now. |
+| [`tunnels.list`](/plugins/inkbox/api/tunnels#list) | `read` | Lists all tunnels in the organization, each with its public host and whether it is connected right now. |
+| [`tunnels.signCsr`](/plugins/inkbox/api/tunnels#signcsr) | `write` | Signs a certificate signing request (`csr_pem`, CN = tunnel hostname) for a passthrough-TLS tunnel and returns the certificate and chain. |
+| [`tunnels.update`](/plugins/inkbox/api/tunnels#update) | `write` | Updates a tunnel's free-form `metadata` (null or &#123;&#125; clears it). |
+
+## Vault
+
+Reference: [Vault](/plugins/inkbox/api/vault)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`vault.getInfo`](/plugins/inkbox/api/vault#getinfo) | `read` | Returns metadata about the organization's vault: ID, key count, secret count and recovery key count. |
+| [`vault.getUnlockBundle`](/plugins/inkbox/api/vault#getunlockbundle) | `read` | Returns the vault's wrapped encryption keys and all encrypted secrets for client-side decryption. |
+| [`vault.initialize`](/plugins/inkbox/api/vault#initialize) | `destructive` | Creates the organization's zero-knowledge vault from client-generated key material (`vault_key`, exactly four `recovery_keys`). |
+| [`vault.keys.list`](/plugins/inkbox/api/vault#keys-list) | `read` | Lists the vault's keys (primary and recovery) as metadata only, optionally filtered by `type`. |
+| [`vault.keys.updatePrimary`](/plugins/inkbox/api/vault#keys-updateprimary) | `destructive` | Replaces the vault's primary key with a new wrapped key (`wrapped_org_encryption_key`, `auth_hash`), proven by the current key or a… |
+| [`vault.secrets.create`](/plugins/inkbox/api/vault#secrets-create) | `write` | Stores a new vault secret: plaintext `name`, `description` and `secret_type`, plus an `encrypted_payload` encrypted client-side. |
+| [`vault.secrets.get`](/plugins/inkbox/api/vault#secrets-get) | `read` | Returns one vault secret with its access rules and client-side encrypted `encrypted_payload` (ciphertext); decrypt it locally with the… |
+| [`vault.secrets.grantAccess`](/plugins/inkbox/api/vault#secrets-grantaccess) | `write` | Grants an agent identity (`identity_id`) access to one vault secret. |
+| [`vault.secrets.list`](/plugins/inkbox/api/vault#secrets-list) | `read` | Lists vault secrets (names, types, descriptions, access) without their encrypted payloads, optionally filtered by `secret_type`. |
+| [`vault.secrets.listAccess`](/plugins/inkbox/api/vault#secrets-listaccess) | `read` | Lists the agent identities that have access to one vault secret. |
+| [`vault.secrets.revokeAccess`](/plugins/inkbox/api/vault#secrets-revokeaccess) | `destructive` · irreversible | Revokes an agent identity's access to one vault secret. |
+| [`vault.secrets.update`](/plugins/inkbox/api/vault#secrets-update) | `write` | Updates a vault secret's `name`, `description` or `encrypted_payload` (new ciphertext encrypted client-side). |
+
+## Voice Agent
+
+Reference: [Voice Agent](/plugins/inkbox/api/voice-agent)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`voiceAgent.getConfig`](/plugins/inkbox/api/voice-agent#getconfig) | `read` | Returns an identity's Inkbox Voice AI settings: voice, instructions, effective voice and model, and authority mode. |
+| [`voiceAgent.listVoices`](/plugins/inkbox/api/voice-agent#listvoices) | `read` | Lists the voices available for Inkbox Voice AI calls and the default voice. |
+| [`voiceAgent.mcpServers.cancelAuthorization`](/plugins/inkbox/api/voice-agent#mcpservers-cancelauthorization) | `destructive` · irreversible | Cancels an unfinished OAuth approval (`transaction_id`) for a Voice AI MCP server connection. |
+| [`voiceAgent.mcpServers.create`](/plugins/inkbox/api/voice-agent#mcpservers-create) | `write` | Adds a remote MCP server (`label`, `url`, `transport`, `auth`) whose tools an identity's Voice AI agent can use on calls, optionally… |
+| [`voiceAgent.mcpServers.delete`](/plugins/inkbox/api/voice-agent#mcpservers-delete) | `destructive` · irreversible | Deletes a Voice AI MCP server connection; new calls can no longer use its tools. |
+| [`voiceAgent.mcpServers.disconnect`](/plugins/inkbox/api/voice-agent#mcpservers-disconnect) | `write` | Disconnects the OAuth account from a Voice AI MCP server connection (`expected_version`), keeping its other settings. |
+| [`voiceAgent.mcpServers.get`](/plugins/inkbox/api/voice-agent#mcpservers-get) | `read` | Returns one Voice AI MCP server connection with its settings, auth state, preparation status and health. |
+| [`voiceAgent.mcpServers.getAuthorization`](/plugins/inkbox/api/voice-agent#mcpservers-getauthorization) | `read` | Returns the status of an OAuth approval for a Voice AI MCP server connection, with its `connect_url` and requested scopes. |
+| [`voiceAgent.mcpServers.getCatalog`](/plugins/inkbox/api/voice-agent#mcpservers-getcatalog) | `read` | Lists the tools, prompts, resources and skills a Voice AI MCP server connection exposes. |
+| [`voiceAgent.mcpServers.list`](/plugins/inkbox/api/voice-agent#mcpservers-list) | `read` | Lists the remote MCP server connections of an identity's Voice AI agent. |
+| [`voiceAgent.mcpServers.refresh`](/plugins/inkbox/api/voice-agent#mcpservers-refresh) | `write` | Queues a refresh of a Voice AI MCP server connection's tool catalog. |
+| [`voiceAgent.mcpServers.startAuthorization`](/plugins/inkbox/api/voice-agent#mcpservers-startauthorization) | `write` | Starts OAuth for a Voice AI MCP server connection (`expected_version`) and returns a `connect_url` a person must open to approve access. |
+| [`voiceAgent.mcpServers.test`](/plugins/inkbox/api/voice-agent#mcpservers-test) | `read` | Tests that a Voice AI MCP server connection can be reached and its tools discovered, without running any tool. |
+| [`voiceAgent.mcpServers.update`](/plugins/inkbox/api/voice-agent#mcpservers-update) | `write` | Updates a Voice AI MCP server connection (`label`, `url`, `auth`, `enabled`, `allowed_tools`, `context`), given its `expected_version`. |
+| [`voiceAgent.setAuthorityMode`](/plugins/inkbox/api/voice-agent#setauthoritymode) | `write` | Sets what an identity's Voice AI agent can access on calls (`authority_mode`): `contact_scoped` (the caller only) or `yolo` (all the… |
+| [`voiceAgent.setConfig`](/plugins/inkbox/api/voice-agent#setconfig) | `write` | Replaces an identity's Voice AI `voice` and `instructions`; omitted fields reset to platform defaults. |
+
+## Webhooks
+
+Reference: [Webhooks](/plugins/inkbox/api/webhooks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`webhooks.deliveries.list`](/plugins/inkbox/api/webhooks#deliveries-list) | `read` | Lists logged webhook delivery attempts, newest first, filterable by identity, subscription, phone number, `event_type` and `success`. |
+| [`webhooks.deliveries.replay`](/plugins/inkbox/api/webhooks#deliveries-replay) | `write` | Re-sends a logged webhook event to its subscription's current URL and auth token, recording a new delivery. |
+| [`webhooks.getCatalog`](/plugins/inkbox/api/webhooks#getcatalog) | `read` | Lists the webhook event types you can subscribe to, with example signature headers. |
+| [`webhooks.subscriptions.create`](/plugins/inkbox/api/webhooks#subscriptions-create) | `write` | Subscribes a `url` to webhook `event_types` (mail, SMS, calls, iMessage and more) for an identity, mailbox or phone number. |
+| [`webhooks.subscriptions.delete`](/plugins/inkbox/api/webhooks#subscriptions-delete) | `destructive` · irreversible | Deletes a webhook subscription, stopping all its event notifications. |
+| [`webhooks.subscriptions.get`](/plugins/inkbox/api/webhooks#subscriptions-get) | `read` | Returns one webhook subscription with its URL, event types and status. |
+| [`webhooks.subscriptions.list`](/plugins/inkbox/api/webhooks#subscriptions-list) | `read` | Lists active webhook subscriptions, newest first, filterable by identity, mailbox, phone number, `url` or `event_type`. |
+| [`webhooks.subscriptions.update`](/plugins/inkbox/api/webhooks#subscriptions-update) | `write` | Updates a webhook subscription's `url`, `event_types` (replaces the whole selection), `context_config` or `auth_token`. |
+
+## Whatsapp
+
+Reference: [Whatsapp](/plugins/inkbox/api/whatsapp)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`whatsapp.assignments.list`](/plugins/inkbox/api/whatsapp#assignments-list) | `read` | Lists active WhatsApp connections (one per recipient connected to an agent through a shared number or the router), newest first, optionally… |
+| [`whatsapp.assignments.release`](/plugins/inkbox/api/whatsapp#assignments-release) | `destructive` · irreversible | Disconnects a recipient from an agent over WhatsApp (`assignment_id`): their messages stop reaching the agent and sends fail. |
+| [`whatsapp.connect`](/plugins/inkbox/api/whatsapp#connect) | `destructive` · irreversible | Reserves a shared WhatsApp number linking a recipient (`recipient_number`) to an agent identity without sending anything; the agent can… |
+| [`whatsapp.conversations.get`](/plugins/inkbox/api/whatsapp#conversations-get) | `read` | Returns one WhatsApp 1:1 or group conversation by `conversation_id`, with participants and connection status. |
+| [`whatsapp.conversations.getThread`](/plugins/inkbox/api/whatsapp#conversations-getthread) | `read` | Returns the messages of one reply thread (`thread_id`) inside a WhatsApp conversation, paged with `cursor`. |
+| [`whatsapp.conversations.list`](/plugins/inkbox/api/whatsapp#conversations-list) | `read` | Lists WhatsApp conversations by most recent message, filterable by identity, participants, contact, blocked state, groups and date range. |
+| [`whatsapp.disconnect`](/plugins/inkbox/api/whatsapp#disconnect) | `write` | Disconnects the active WhatsApp connection between an agent identity (`agent_identity_id`) and a recipient (`recipient_number`). |
+| [`whatsapp.getLimits`](/plugins/inkbox/api/whatsapp#getlimits) | `read` | Returns an agent's effective WhatsApp limits (such as media size and opening-message rules) and usage counters for the rolling 24 hours. |
+| [`whatsapp.getOnboarding`](/plugins/inkbox/api/whatsapp#getonboarding) | `read` | Returns instructions a person follows to reach an agent on WhatsApp (connect command, links and QR codes) and whether the channel is ready. |
+| [`whatsapp.getTriageNumber`](/plugins/inkbox/api/whatsapp#gettriagenumber) | `read` | Returns the WhatsApp router number and the `connect @handle` command, with a tap link and QR code, for people to reach an agent. |
+| [`whatsapp.markRead`](/plugins/inkbox/api/whatsapp#markread) | `write` | Marks a WhatsApp conversation's inbound messages as read, optionally only up to `through_message_id`, and sends read receipts the person… |
+| [`whatsapp.media.get`](/plugins/inkbox/api/whatsapp#media-get) | `read` | Returns metadata and a fresh temporary download URL for a WhatsApp media item (`media_id`), including any audio transcription. |
+| [`whatsapp.media.getPlayback`](/plugins/inkbox/api/whatsapp#media-getplayback) | `read` | Returns a WhatsApp audio attachment (`media_id`) converted for browser playback. |
+| [`whatsapp.media.upload`](/plugins/inkbox/api/whatsapp#media-upload) | `write` | Uploads a file (`file`, multipart) for an agent and returns a media ID to send in `media_ids`; pass `recipient_number` when replying… |
+| [`whatsapp.messages.get`](/plugins/inkbox/api/whatsapp#messages-get) | `read` | Returns one WhatsApp message by `message_id`, with sender, direction, participants and mentions. |
+| [`whatsapp.messages.getThread`](/plugins/inkbox/api/whatsapp#messages-getthread) | `read` | Returns the reply thread containing a WhatsApp message (root and replies), using any message in the thread. |
+| [`whatsapp.messages.list`](/plugins/inkbox/api/whatsapp#messages-list) | `read` | Lists WhatsApp messages, filterable by identity, `conversation_id`, `thread_id`, read and blocked state, groups and date range. |
+| [`whatsapp.messages.send`](/plugins/inkbox/api/whatsapp#messages-send) | `destructive` · irreversible | Sends a WhatsApp message from an identity to one E.164 number (`to`) or into `conversation_id`, with `text`, media, a reply target or a… |
+| [`whatsapp.numbers.assign`](/plugins/inkbox/api/whatsapp#numbers-assign) | `write` | Attaches a dedicated WhatsApp number (`account_id`) to an agent (`agent_identity_id`), or detaches it with null, given `expected_revision`. |
+| [`whatsapp.numbers.list`](/plugins/inkbox/api/whatsapp#numbers-list) | `read` | Lists the organization's dedicated WhatsApp numbers with the agent each is assigned to, 100 per page. |
+| [`whatsapp.reactions.delete`](/plugins/inkbox/api/whatsapp#reactions-delete) | `destructive` · irreversible | Removes a WhatsApp reaction the agent sent (`reaction_id`). |
+| [`whatsapp.reactions.get`](/plugins/inkbox/api/whatsapp#reactions-get) | `read` | Returns one WhatsApp reaction by `reaction_id`. |
+| [`whatsapp.reactions.send`](/plugins/inkbox/api/whatsapp#reactions-send) | `destructive` · irreversible | Sends an emoji reaction (`reaction` or `custom_emoji`) on a WhatsApp message a person sent (`message_id`). |
+| [`whatsapp.router.get`](/plugins/inkbox/api/whatsapp#router-get) | `read` | Returns the organization's own WhatsApp router (number, revision, profile name, whether it accepts new connections), or null if it has none. |
+| [`whatsapp.router.listConversations`](/plugins/inkbox/api/whatsapp#router-listconversations) | `read` | Lists conversations on the organization's own WhatsApp router, newest first. |
+| [`whatsapp.router.listMessages`](/plugins/inkbox/api/whatsapp#router-listmessages) | `read` | Lists messages exchanged with one person (`remote_number`) on the organization's WhatsApp router, newest first. |
+| [`whatsapp.router.update`](/plugins/inkbox/api/whatsapp#router-update) | `write` | Updates the organization's WhatsApp router `profile_display_name` or `accepting_new_connections`, given `expected_router_id` and… |
+| [`whatsapp.sendTyping`](/plugins/inkbox/api/whatsapp#sendtyping) | `write` | Shows a typing indicator to the person in a WhatsApp conversation (`conversation_id`); returns 409 where unsupported. |

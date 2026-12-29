@@ -1,0 +1,135 @@
+---
+title: "Zammad API: Privacy Tasks"
+sidebarTitle: "Privacy Tasks"
+description: "Zammad API reference for Privacy Tasks: 3 `zammad.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zammad API reference](/plugins/zammad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`privacyTasks.create`
+
+Delete a user with all tickets they are the customer of, or one ticket, for good. It runs in the background within minutes and cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zammad.api.privacyTasks.create({ deletable_type: 'User', deletable_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletable_type` | `User \| Ticket` | Yes | — |
+| `deletable_id` | `string \| number` | Yes | Id of the user or ticket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `state` | `string \| number \| null` | No | — |
+| `deletable_type` | `string \| number \| null` | No | — |
+| `deletable_id` | `string \| number \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`privacyTasks.get`
+
+See how far a deletion is.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.privacyTasks.get({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `state` | `string \| number \| null` | No | — |
+| `deletable_type` | `string \| number \| null` | No | — |
+| `deletable_id` | `string \| number \| null` | No | — |
+| `preferences` | `JsonValue \| null` | No | — |
+| `updated_by_id` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`privacyTasks.list`
+
+List the deletions of people and tickets, with their state.
+
+**Risk:** `read`
+
+```ts
+await corsair.zammad.api.privacyTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 500 without it, 500 at most. A shorter page is the last one |
+| `sort_by` | `string` | No | Field to sort by |
+| `order_by` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  state?: string | number | null,
+  deletable_type?: string | number | null,
+  deletable_id?: string | number | null,
+  preferences?: JsonValue | null,
+  updated_by_id?: string | number | null,
+  created_by_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

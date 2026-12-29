@@ -1,0 +1,104 @@
+---
+title: "Sendcloud API: Dynamic Checkout"
+sidebarTitle: "Dynamic Checkout"
+description: "Sendcloud API reference for Dynamic Checkout: 1 `sendcloud.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendcloud API reference](/plugins/sendcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deliveryOptions
+
+`dynamicCheckout.deliveryOptions`
+
+Generate a list of delivery options
+
+**Risk:** `read`
+
+```ts
+await corsair.sendcloud.api.dynamicCheckout.deliveryOptions({
+	body: {
+		total_weight: { value: 'sample' },
+		total_price: { value: 'sample' },
+		from_address: { country_code: 'sample' },
+		to_address: { country_code: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  total_weight: {
+    value: string,
+    unit?: kg | g | lbs | oz
+  },
+  total_price: {
+    value: string
+  },
+  parcel_dimensions?: {
+    length?: string,
+    width?: string,
+    height?: string,
+    unit?: cm | mm | m | yd | ft | in
+  },
+  from_address: {
+    country_code: string,
+    postal_code?: string
+  } | {
+    sender_address_id: number
+  },
+  to_address: {
+    country_code: string,
+    postal_code?: string
+  },
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration_id` | `string` | Yes | — |
+| `delivery_options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery_options full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  internal_title?: string | null,
+  description?: string | null,
+  delivery_method_type?: string | null,
+  cut_off_time?: string | null,
+  carrier?: {
+    code: JsonValue,
+    name?: JsonValue | null,
+    logo_url?: JsonValue | null
+  } | null,
+  sustainability_rating?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,299 @@
+---
+title: "Mighty Networks API: Profile Fields"
+sidebarTitle: "Profile Fields"
+description: "Mighty Networks API reference for Profile Fields: 6 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profileFields.create`
+
+Add a field to member profiles. Mighty does not say whether members see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.profileFields.create({
+	body: {
+		title: 'Favorite Color',
+		response_type: 'dropdown_single_select',
+		privacy: 'public',
+		response_by: 'individual_member',
+		options: ['Red', 'Blue'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  description?: string,
+  placeholder?: string,
+  response_type: string,
+  privacy: public | private,
+  response_by: string,
+  allow_ad_hoc?: boolean,
+  max_responses?: number,
+  options?: string[],
+  min_value?: number,
+  max_value?: number,
+  location_granularity?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `response_type` | `string \| null` | No | — |
+| `location_granularity` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`profileFields.delete`
+
+Delete a profile field with the answers members gave.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.profileFields.delete({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the profile field |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`profileFields.get`
+
+Read one custom profile field.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.profileFields.get({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the profile field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `response_type` | `string \| null` | No | — |
+| `location_granularity` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`profileFields.list`
+
+List the custom profile fields. Mighty ignores a response_type it does not know. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.profileFields.list({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_type` | `string` | No | Filter by response type. Valid values: tag, badge, dropdown_single_select, dropdown_multi_select, text_short, text_long, number, boolean, date, location, multi_location, date_range, recurring_date, url, phone_number. Invalid values are ignored. |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  response_type?: string | null,
+  location_granularity?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setVisibility
+
+`profileFields.setVisibility`
+
+Show or hide a profile field, or make it the primary one. notify_all_members notifies every member when you show it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.profileFields.setVisibility({
+	id: 1234,
+	body: { status: 'visible', notify_all_members: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the profile field |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: visible | hidden | billing_disabled,
+  notify_all_members?: boolean,
+  primary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `response_type` | `string \| null` | No | — |
+| `location_granularity` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`profileFields.update`
+
+Edit the title or help text of a profile field.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.profileFields.update({
+	id: 1234,
+	body: { title: 'Favourite colour' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the profile field |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  placeholder?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `response_type` | `string \| null` | No | — |
+| `location_granularity` | `string \| null` | No | — |
+
+
+
+---
+

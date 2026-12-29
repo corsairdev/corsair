@@ -1,0 +1,146 @@
+---
+title: "Teamleader Focus plugin"
+sidebarTitle: "Overview"
+description: "Teamleader Focus CRM, deals, quotations, invoices, projects, tasks, tickets, time tracking and planning (291 operations)."
+---
+
+Use **Teamleader Focus** through Corsair: one client, typed API calls.
+
+Connect with OAuth 2: register an integration on the Teamleader Marketplace (**Build** page), pick its scopes there (Teamleader asks for none in the sign-in URL) and add the redirect URI. Access tokens last about an hour; each refresh token works once and comes back with a new one, which the plugin stores.
+
+Every call is `POST https://api.focus.teamleader.eu/<resource>.<action>` with a JSON body; responses carry `data` (and `meta` for paged lists). Lists take `page: { size, number }` (size 20 by default), `filter` and `sort`.
+
+Collections such as tags, custom fields, addresses and line items are replaced as a whole on update: send every value to keep. Custom fields can be updated one by one with `custom_fields_update_strategy: "partial"`.
+
+Limits (General Principles): 200 calls per minute per integration and Teamleader account, counted over a sliding minute. Over it Teamleader answers 429; the plugin waits 10, 20 and 40 seconds (past the end of the sliding minute) before giving up.
+
+Accounts on the new projects module use `projects.*`, `projectTasks.*`, `projectGroups.*` and `projectMaterials.*`; accounts on the old one use `legacyProjects.*` and `legacyMilestones.*`. `accounts.getProjectsVersion` tells which.
+
+**What you get:**
+
+- 291 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/teamleader better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/teamleader better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/teamleader better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/teamleader better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { teamleader } from '@corsair-dev/teamleader';
+
+export const corsair = createCorsair({
+	plugins: [
+		teamleader(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Teamleader Focus OAuth app.
+
+```ts
+teamleader()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'teamleader',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find contacts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamleader.api.contacts.list({
+	filter: { term: 'James', status: 'active' },
+	page: { size: 20, number: 1 },
+	sort: [{ field: 'added_at' }],
+});
+```
+
+
+**Add a deal**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamleader.api.deals.create({
+	lead: {
+		customer: { type: 'company', id: 'cb8da52a-ce89-4bf6-8f7e-8ee6cb85e3b5' },
+	},
+	title: 'Interesting business deal',
+});
+```
+
+
+See the full list on the [API](/plugins/teamleader/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/teamleader/api">
+    Every `teamleader.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

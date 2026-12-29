@@ -1,0 +1,141 @@
+---
+title: "Smartlead plugin"
+sidebarTitle: "Overview"
+description: "Manage Smartlead campaigns, leads, mailboxes, and webhooks (210 operations)."
+---
+
+Use **Smartlead** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an admin or client key in Smartlead Settings under API Key Management. The API key is sent in the `X-API-Key` header.
+
+For incoming campaign webhooks, enable Signing Secret on the webhook in Smartlead. Store the signing secret as `webhook_signature`, and associate the Smartlead webhook ID with the receiving account's webhook tenant registration.
+
+**What you get:**
+
+- 210 typed API operations
+- 12 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/smartlead better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/smartlead better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/smartlead better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/smartlead better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { smartlead } from '@corsair-dev/smartlead';
+
+export const corsair = createCorsair({
+	plugins: [
+		smartlead(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Smartlead API key before the first call: `pnpm corsair setup --plugin=smartlead --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+smartlead()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'smartlead',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List campaigns**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smartlead.api.campaigns.list({});
+```
+
+
+**Create a campaign**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smartlead.api.campaigns.create({ name: 'Spring outreach' });
+```
+
+
+See the full list on the [API](/plugins/smartlead/api) page.
+
+## Webhooks
+
+This plugin registers **12** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/smartlead/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/smartlead/api">
+    Every `smartlead.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/smartlead/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

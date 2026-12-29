@@ -1,0 +1,53 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Fundmomentum's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Fund Momentum
+domain: fundmomentum.vc
+category: finance
+description: "Find venture funds and limited partners, track new closes, and manage signed callbacks."
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.getAgent
+overviewNote: |
+  Use your own API key or the public keyless quota where Fund Momentum allows it. Search results can spend prepaid credits per row. Use changes polling to track new fund closes. For self-hosted callbacks, replace the example host and path with your webhook endpoint and include tenantId and a unique hook in the query string. Corsair adds an account routing parameter when registering the callback. Subscribe through an encrypted Corsair connection so it can save the one-time signing secret.
+examples:
+  read:
+    path: funds.search
+    title: Find German seed funds
+    args: {"stage": "seed", "country": "Germany", "max_credits": 5}
+  write:
+    path: subscriptions.create
+    title: Receive German seed fund close events
+    args: {"url": "https://example.com/fm-hook?tenantId=acme&hook=closes", "filters": {"stage": "seed", "country": "Germany"}}
+apiExamples:
+  account.getAgent:
+    args: {}
+  account.getUsage:
+    args: {}
+  funds.get:
+    args: {"slug": "point-nine"}
+  funds.getSignals:
+    args: {"slug": "point-nine"}
+  funds.listChanges:
+    args: {"since": "2026-10-12T09:00:00Z", "change_type": ["close_updated"]}
+  funds.listPartners:
+    args: {"slug": "point-nine"}
+  funds.matchStartup:
+    args: {"description": "Seed-stage software for hospital inventory planning"}
+  funds.search:
+    args: {"stage": "seed", "country": "Germany", "max_credits": 5}
+  limitedPartners.getCoverage:
+    args: {}
+  limitedPartners.search:
+    args: {}
+  options.list:
+    args: {}
+  subscriptions.create:
+    args: {"url": "https://example.com/fm-hook?tenantId=default&hook=closes", "filters": {"stage": "seed", "country": "Germany"}}
+  subscriptions.delete:
+    args: {"subscription_id": "sub_12"}
+  subscriptions.list:
+    args: {}
+  subscriptions.sendTest:
+    args: {"subscription_id": "sub_12"}

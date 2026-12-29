@@ -1,0 +1,1232 @@
+{
+  "id": "demodesk",
+  "displayName": "Demodesk",
+  "description": "Read Demodesk recordings and manage meeting and coaching settings.",
+  "npmPackageName": "@corsair-dev/demodesk",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 39,
+    "webhooks": 10,
+    "db": 0
+  },
+  "docsUrl": "https://demodesk.com/api/docs/index.html",
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_token",
+        "webhook_routing_id"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "users.me"
+    }
+  },
+  "api": [
+    {
+      "path": "demodesk.api.clips.create",
+      "shortPath": "clips.create",
+      "description": "Saves a passage of a recording as a clip, created by the owner of the API key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ startSeconds: number, endSeconds: number, title?: string, note?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: number | null, text?: string | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.clips.delete",
+      "shortPath": "clips.delete",
+      "description": "Permanently deletes a clip and its video. The recording is not changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.clips.download",
+      "shortPath": "clips.download",
+      "description": "Download media as a file. The file must be ready and fit within the 25 MiB download limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.clips.get",
+      "shortPath": "clips.get",
+      "description": "Returns one clip of a recording the owner of the API key can view.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: number | null, text?: string | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.clips.getShareLink",
+      "shortPath": "clips.getShareLink",
+      "description": "Get the public link for a clip with external access after its render is ready.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "renderStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shareUrl",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.clips.list",
+      "shortPath": "clips.list",
+      "description": "Returns the clips of a recording, sorted by start time. A recording has at most 100 clips, so the list\nis never paginated.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: any | null, text?: any | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.clips.render",
+      "shortPath": "clips.render",
+      "description": "Request a video render. Poll clips.get for renderStatus. Call clips.download only when it is ready. A failed render has no file to download.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: number | null, text?: string | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.clips.share",
+      "shortPath": "clips.share",
+      "description": "Shares the clip outside the company: `externalAccess` becomes `true`, and the clip's video is rendered\nlike with `POST /recording_clips/{clipId}/render`. `shareUrl` is `null` until `renderStatus` is\n`ready`. Poll clips.get for the status and use clips.getShareLink once ready. The recording itself stays private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: number | null, text?: string | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.clips.stopSharing",
+      "shortPath": "clips.stopSharing",
+      "description": "Stops sharing the clip outside the company: `externalAccess` becomes `false` and `shareUrl` `null`, and\nthe clip's public link stops working. The clip's video is kept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: number | null, text?: string | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.clips.update",
+      "shortPath": "clips.update",
+      "description": "Changes a clip. Only the fields in the body are changed, and an empty body changes nothing.\nA changed range snaps to whole transcript sentences and takes new lines from the transcript. It also\nremoves the clip's video. Call clips.render, poll clips.get until renderStatus is ready, and then call clips.download.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clipId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ startSeconds?: number, endSeconds?: number, title?: string | null, note?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, recordingToken?: string | null, title?: string | null | null, displayTitle?: string | null, note?: string | null | null, startSeconds?: number | null, endSeconds?: number | null, lines?: { participantId?: any | null, speakerName?: any | null, startSeconds?: number | null, text?: string | null }[] | null, url?: string | null, externalAccess?: boolean | null, shareUrl?: string | null | null, renderStatus?: string | null, downloadUrl?: string | null | null, userId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.companySettings.get",
+      "shortPath": "companySettings.get",
+      "description": "Returns the settings of the company of the API key owner, as in *Settings > Company* in the web app.\nEvery member of the company can read them. Only company admins can change them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customVocabulary?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.companySettings.update",
+      "shortPath": "companySettings.update",
+      "description": "Changes the settings of the company of the API key owner. Only company admins can change them; other\nusers get `403`. Only the fields in the body are changed, and an empty body changes nothing. `null` is\nnever a valid value: omit a field instead of sending `null`. All changes of one request are saved\ntogether or not at all.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customVocabulary?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { customVocabulary?: string[] | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.feedback.create",
+      "shortPath": "feedback.create",
+      "description": "Records feedback about Demodesk from the owner of the API key. Any user can send feedback.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ kind: problem | request | friction, body: string, pageUrl?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, kind?: string | null, source?: string | null, body?: string | null, pageUrl?: string | null | null, sentToSupportAt?: string | null | null, createdAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.groups.addMember",
+      "shortPath": "groups.addMember",
+      "description": "Adds a user to a restricted group of the company. The request has no body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { groupId?: string | null, userId?: string | null, createdAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Creates a group of the company. Requires a company admin.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, visibility?: restricted | shared, recordingAccess?: own_group | selected_groups | all_groups, recordingAccessGroupIds?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, name?: string | null, visibility?: string | null, default?: boolean | null, recordingAccess?: string | null | null, recordingAccessGroupIds?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Permanently deletes a group of the company, the same as deleting it in Settings > Groups.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Returns one company group the owner of the API key can read, with its settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, visibility?: string | null, default?: boolean | null, recordingAccess?: string | null | null, recordingAccessGroupIds?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Returns the company groups readable by the owner of the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, visibility?: string | null, default?: boolean | null, recordingAccess?: string | null | null, recordingAccessGroupIds?: string[] | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ hasNext?: boolean | null, limit?: number | null, nextCursor?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Removes a user from a restricted group of the company.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Changes the settings of a group. Only the fields in the body are changed, and an empty body changes\nnothing. `null` is never a valid value: omit a field instead of sending `null`. The rules are checked\nagainst the group as it will look after the change, so a shared group can become restricted with its\nrecording access in a single request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, visibility?: restricted | shared, recordingAccess?: own_group | selected_groups | all_groups, recordingAccessGroupIds?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { id?: string | null, name?: string | null, visibility?: string | null, default?: boolean | null, recordingAccess?: string | null | null, recordingAccessGroupIds?: string[] | null, createdAt?: string | null, updatedAt?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.groups.updateRecordingSettings",
+      "shortPath": "groups.updateRecordingSettings",
+      "description": "Changes whether the notetaker records the internal and external calendar meetings of every active member\nof a group, the same as changing each member's `recordInternalMeetings` and `recordExternalMeetings` with\n`PATCH /users/{userId}/settings`. Groups have no recording setting of their own, so users who\njoin the group later keep their own settings. Meetings hosted in Demodesk are recorded according to the\nsetting of their meeting type, not this one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recordInternalMeetings?: boolean, recordExternalMeetings?: boolean, dryRun?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { dryRun?: boolean | null, users?: { user?: { id?: any | null, firstName?: any | null, lastName?: any | null, email?: any | null, role?: any | null, locale?: any | null, timeZone?: any | null } | null, before?: { recordInternalMeetings?: any | null, recordExternalMeetings?: any | null } | null, after?: { recordInternalMeetings?: any | null, recordExternalMeetings?: any | null } | null, changed?: boolean | null }[] | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "Returns meetings **visible to the owner of the API key**, whether or not they were recorded, ordered by start date (oldest first).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ start_date_gt?: string, start_date_gteq?: string, start_date_lt?: string, start_date_lteq?: string, host_eq?: string, host_in?: string | string[], hide_deleted_hosts?: boolean, status_eq?: scheduled | in_progress | ended | canceled, status_in?: scheduled | in_progress | ended | canceled | (scheduled | in_progress | ended | canceled)[] }"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ demoId?: string | null, name?: any | null, status?: string | null, host?: { userId?: any | null, displayName?: any | null, email?: any | null } | null | null, startDate?: string | null, endDate?: any | null, access?: string | null, recordingTokens?: string[] | null, recordingIds?: string[] | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ hasNext?: boolean | null, limit?: number | null, nextCursor?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.recordings.delete",
+      "shortPath": "recordings.delete",
+      "description": "Permanently deletes a recording and everything derived from it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "never | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.recordings.download",
+      "shortPath": "recordings.download",
+      "description": "Download media as a file. The file must be ready and fit within the 25 MiB download limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.recordings.get",
+      "shortPath": "recordings.get",
+      "description": "Returns a single recording with detailed metadata and derived stats. Use recordings.download for the temporary media.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ recordingToken?: string | null, recordingId?: string | null, demoId?: string | null, userId?: number | null, name?: any | null, recordingWebUrl?: string | null, temporaryDirectUrl?: any | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, demoStartDate?: any | null, durationMs?: any | null, postprocessingStatus?: any | null, access?: string | null, crmLinks?: { provider?: any | null, objectType?: any | null, externalId?: any | null }[] | null, groupIds?: string[] | null, host?: { userId?: any | null, displayName?: any | null, email?: any | null } | null | null, audioOnly?: boolean | null, attendeeClassification?: any | null, meetingLocation?: { kind?: any | null, value?: any | null } | null, participants?: { participantId?: any | null, displayName?: any | null, email?: any | null, permission?: any | null, attended?: any | null, crmLinks?: any | null }[] | null, groups?: { groupId?: any | null, groupName?: any | null }[] | null, statistics?: { engagementScore?: any | null, feedbackScore?: any | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "Returns recordings **visible to the owner of the API key**.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ created_at_eq?: string, created_at_not_eq?: string, created_at_lt?: string, created_at_lteq?: string, created_at_gt?: string, created_at_gteq?: string, created_at_in?: string | string[], created_at_not_in?: string | string[], created_at_cont?: string, updated_at_eq?: string, updated_at_not_eq?: string, updated_at_lt?: string, updated_at_lteq?: string, updated_at_gt?: string, updated_at_gteq?: string, updated_at_in?: string | string[], updated_at_not_in?: string | string[], updated_at_cont?: string, demo_start_date_eq?: string, demo_start_date_not_eq?: string, demo_start_date_lt?: string, demo_start_date_lteq?: string, demo_start_date_gt?: string, demo_start_date_gteq?: string, demo_start_date_in?: string | string[], demo_start_date_not_in?: string | string[], demo_start_date_cont?: string, duration_eq?: string, duration_not_eq?: string, duration_lt?: string, duration_lteq?: string, duration_gt?: string, duration_gteq?: string, duration_in?: string | string[], duration_not_in?: string | string[], duration_cont?: string, demo_id_eq?: string, demo_id_not_eq?: string, demo_id_lt?: string, demo_id_lteq?: string, demo_id_gt?: string, demo_id_gteq?: string, demo_id_in?: string | string[], demo_id_not_in?: string | string[], demo_id_cont?: string, host_eq?: string, host_in?: string | string[], hide_deleted_hosts?: boolean, attendee_eq?: string, attendee_in?: string | string[], attendee_domain_eq?: string, attendee_domain_in?: string | string[], status_eq?: pending | ready | failure | cancelled | expired, status_not_eq?: pending | ready | failure | cancelled | expired, status_in?: pending | ready | failure | cancelled | expired | (pending | ready | failure | cancelled | expired)[], status_not_in?: pending | ready | failure | cancelled | expired | (pending | ready | failure | cancelled | expired)[], postprocessing_status_eq?: pending | done | too_short | failed, postprocessing_status_not_eq?: pending | done | too_short | failed, postprocessing_status_in?: pending | done | too_short | failed | (pending | done | too_short | failed)[], postprocessing_status_not_in?: pending | done | too_short | failed | (pending | done | too_short | failed)[], group_id_eq?: string, group_id_in?: string | string[], access_eq?: company_wide | selected_groups | host_only, access_not_eq?: company_wide | selected_groups | host_only, access_in?: company_wide | selected_groups | host_only | (company_wide | selected_groups | host_only)[], access_not_in?: company_wide | selected_groups | host_only | (company_wide | selected_groups | host_only)[] }"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ recordingToken?: string | null, recordingId?: string | null, demoId?: string | null, userId?: number | null, name?: any | null, recordingWebUrl?: string | null, temporaryDirectUrl?: any | null, status?: string | null, createdAt?: string | null, updatedAt?: string | null, demoStartDate?: any | null, durationMs?: any | null, postprocessingStatus?: any | null, access?: string | null, crmLinks?: { provider?: any | null, objectType?: any | null, externalId?: any | null }[] | null, groupIds?: string[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ hasNext?: boolean | null, limit?: number | null, nextCursor?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.scorecards.list",
+      "shortPath": "scorecards.list",
+      "description": "Returns non-deleted scorecards associated with the recording.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ scorecardId?: string | null, templateId?: any | null, templateName?: string | null, score?: any | null, comment?: any | null, languageCode?: any | null, giverUserId?: any | null, receiverUserId?: number | null, createdAt?: string | null, updatedAt?: string | null, questions?: { questionId?: any | null, position?: any | null, name?: any | null, text?: any | null, criteria?: any | null, weight?: any | null, score?: any | null, comment?: any | null, rawTimestamps?: any | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.seats.getForUser",
+      "shortPath": "seats.getForUser",
+      "description": "Returns the same as `GET /me/feature-access`, for a user of the company of the API key owner.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "feature",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ userId?: string | null, role?: string | null, seats?: string[] | null, features?: { name?: string | null, enabled?: boolean | null, reason?: string | null, decidingSeat?: string | null, seatsIncludingIt?: any[] | null }[] | null, matchCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.seats.getMine",
+      "shortPath": "seats.getMine",
+      "description": "Returns the seats and role of the user represented by the API key or OAuth token and, when `feature` is\ngiven, whether each product area whose name contains it is on for the user, and why. Only customer-facing\nproduct areas are matched, never internal switches. The decision is the\nsame the web app makes: a setting for the user wins over a setting for the company, which wins over the\nuser's seats (any seat that turns it on is enough), which win over Demodesk's default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "feature",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ userId?: string | null, role?: string | null, seats?: string[] | null, features?: { name?: string | null, enabled?: boolean | null, reason?: string | null, decidingSeat?: string | null, seatsIncludingIt?: any[] | null }[] | null, matchCount?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.summaries.list",
+      "shortPath": "summaries.list",
+      "description": "Returns generated summaries associated with the recording.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ summaryId?: string | null, promptId?: any | null, promptName?: any | null, languageCode?: string | null, content?: string | null, htmlContent?: any | null, createdAt?: string | null, updatedAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "Returns the full transcript grouped into paragraphs and sentences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json | plaintext"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { language?: string | null, paragraphs?: { startInSeconds?: number | null, endInSeconds?: number | null, speaker?: any | null, sentences?: any[] | null }[] | null } | null } | string | { error?: { code?: string | null, message?: string | null, requestId?: string | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.transcripts.getMany",
+      "shortPath": "transcripts.getMany",
+      "description": "Returns transcripts for `n` recordings (`n` <= 100).\nResults are returned with a per-recording status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ recordingTokens: string[], lang?: string, format?: json | plaintext }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { recordingToken?: string | null, status?: string | null, transcript?: { language?: any | null, paragraphs?: any | null } | { language?: any | null, text?: any | null } | null | null }[] | null, meta?: { requestedCount?: number | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.users.list",
+      "shortPath": "users.list",
+      "description": "Returns active users visible to the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, role?: string | null, locale?: string | null, timeZone?: string | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ hasNext?: boolean | null, limit?: number | null, nextCursor?: string | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.users.lookup",
+      "shortPath": "users.lookup",
+      "description": "Returns the status of the user of the API key owner's company with the given email, including users who\nwere deactivated (deleted from the company) or have not finished onboarding. Emails of other companies\nreturn `not_found`, the same as unknown ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ status?: string | null, user?: { id?: string | null, firstName?: string | null, lastName?: string | null, role?: string | null } | null | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.users.me",
+      "shortPath": "users.me",
+      "description": "Returns the user represented by the provided API key or OAuth token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, firstName?: string | null, lastName?: string | null, email?: string | null, role?: string | null, locale?: string | null, timeZone?: string | null, groups?: { groupId?: string | null, groupName?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.userSettings.get",
+      "shortPath": "userSettings.get",
+      "description": "Returns the personal settings of a user of the company of the API key owner, the same as\n`GET /me/settings` returns for the API key owner. This includes the user's keyword list and which of\ntheir meetings the notetaker records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customVocabulary?: string[] | null, recordInternalMeetings?: boolean | null, recordExternalMeetings?: boolean | null, recordPrivateMeetings?: boolean | null, recordMeetingsWithoutAttendees?: boolean | null, onlyImportMeetingsWhereUserIsHost?: boolean | null, skipCancelledMeetings?: boolean | null, excludedMeetingKeywords?: string[] | null, audioOnly?: boolean | null, sendSummaryEmails?: boolean | null, sendSummaryEmailsForDialers?: boolean | null, sendScorecardEmails?: boolean | null, sendScorecardEmailsForDialers?: boolean | null, sendTeamRecordingsDailyDigest?: boolean | null, sendReportResultEmails?: boolean | null, sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null, sendHandoverNotificationEmails?: boolean | null, sendAutoSignupApprovalNotifications?: boolean | null, allowAiEmails?: boolean | null, locale?: string | null, timeZone?: string | null, availableForScheduling?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.userSettings.getMine",
+      "shortPath": "userSettings.getMine",
+      "description": "Returns the personal settings of the user represented by the API key or OAuth token, the same as\n*Settings > Personal* in the web app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ customVocabulary?: string[] | null, recordInternalMeetings?: boolean | null, recordExternalMeetings?: boolean | null, recordPrivateMeetings?: boolean | null, recordMeetingsWithoutAttendees?: boolean | null, onlyImportMeetingsWhereUserIsHost?: boolean | null, skipCancelledMeetings?: boolean | null, excludedMeetingKeywords?: string[] | null, audioOnly?: boolean | null, sendSummaryEmails?: boolean | null, sendSummaryEmailsForDialers?: boolean | null, sendScorecardEmails?: boolean | null, sendScorecardEmailsForDialers?: boolean | null, sendTeamRecordingsDailyDigest?: boolean | null, sendReportResultEmails?: boolean | null, sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null, sendHandoverNotificationEmails?: boolean | null, sendAutoSignupApprovalNotifications?: boolean | null, allowAiEmails?: boolean | null, locale?: string | null, timeZone?: string | null, availableForScheduling?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "demodesk.api.userSettings.update",
+      "shortPath": "userSettings.update",
+      "description": "Changes the personal settings of a user of the company of the API key owner, with the same fields,\nvalidation and effects as `PATCH /me/settings`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customVocabulary?: string[], recordInternalMeetings?: boolean, recordExternalMeetings?: boolean, recordPrivateMeetings?: boolean, recordMeetingsWithoutAttendees?: boolean, onlyImportMeetingsWhereUserIsHost?: boolean, skipCancelledMeetings?: boolean, excludedMeetingKeywords?: string[], audioOnly?: boolean, sendSummaryEmails?: boolean, sendSummaryEmailsForDialers?: boolean, sendScorecardEmails?: boolean, sendScorecardEmailsForDialers?: boolean, sendTeamRecordingsDailyDigest?: boolean, sendReportResultEmails?: boolean, sendAutoCrmSyncReadyForAcceptanceNotification?: boolean, sendHandoverNotificationEmails?: boolean, sendAutoSignupApprovalNotifications?: boolean, allowAiEmails?: boolean, locale?: da | de | el | en | es | fr | he | it | ja | nb | nl | pl | pt | sv, timeZone?: string, availableForScheduling?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { customVocabulary?: string[] | null, recordInternalMeetings?: boolean | null, recordExternalMeetings?: boolean | null, recordPrivateMeetings?: boolean | null, recordMeetingsWithoutAttendees?: boolean | null, onlyImportMeetingsWhereUserIsHost?: boolean | null, skipCancelledMeetings?: boolean | null, excludedMeetingKeywords?: string[] | null, audioOnly?: boolean | null, sendSummaryEmails?: boolean | null, sendSummaryEmailsForDialers?: boolean | null, sendScorecardEmails?: boolean | null, sendScorecardEmailsForDialers?: boolean | null, sendTeamRecordingsDailyDigest?: boolean | null, sendReportResultEmails?: boolean | null, sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null, sendHandoverNotificationEmails?: boolean | null, sendAutoSignupApprovalNotifications?: boolean | null, allowAiEmails?: boolean | null, locale?: string | null, timeZone?: string | null, availableForScheduling?: boolean | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    },
+    {
+      "path": "demodesk.api.userSettings.updateMine",
+      "shortPath": "userSettings.updateMine",
+      "description": "Changes the personal settings of the user represented by the API key or OAuth token. Only the fields in\nthe body are changed, and an empty body changes nothing. `null` is never a valid value: omit a field\ninstead of sending `null`. All changes of one request are saved together or not at all.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ customVocabulary?: string[], recordInternalMeetings?: boolean, recordExternalMeetings?: boolean, recordPrivateMeetings?: boolean, recordMeetingsWithoutAttendees?: boolean, onlyImportMeetingsWhereUserIsHost?: boolean, skipCancelledMeetings?: boolean, excludedMeetingKeywords?: string[], audioOnly?: boolean, sendSummaryEmails?: boolean, sendSummaryEmailsForDialers?: boolean, sendScorecardEmails?: boolean, sendScorecardEmailsForDialers?: boolean, sendTeamRecordingsDailyDigest?: boolean, sendReportResultEmails?: boolean, sendAutoCrmSyncReadyForAcceptanceNotification?: boolean, sendHandoverNotificationEmails?: boolean, sendAutoSignupApprovalNotifications?: boolean, allowAiEmails?: boolean, locale?: da | de | el | en | es | fr | he | it | ja | nb | nl | pl | pt | sv, timeZone?: string, availableForScheduling?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ data?: { customVocabulary?: string[] | null, recordInternalMeetings?: boolean | null, recordExternalMeetings?: boolean | null, recordPrivateMeetings?: boolean | null, recordMeetingsWithoutAttendees?: boolean | null, onlyImportMeetingsWhereUserIsHost?: boolean | null, skipCancelledMeetings?: boolean | null, excludedMeetingKeywords?: string[] | null, audioOnly?: boolean | null, sendSummaryEmails?: boolean | null, sendSummaryEmailsForDialers?: boolean | null, sendScorecardEmails?: boolean | null, sendScorecardEmailsForDialers?: boolean | null, sendTeamRecordingsDailyDigest?: boolean | null, sendReportResultEmails?: boolean | null, sendAutoCrmSyncReadyForAcceptanceNotification?: boolean | null, sendHandoverNotificationEmails?: boolean | null, sendAutoSignupApprovalNotifications?: boolean | null, allowAiEmails?: boolean | null, locale?: string | null, timeZone?: string | null, availableForScheduling?: boolean | null } | null } | { ok: true, status: number, body?: JsonValue, warning?: string }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "demodesk.webhooks.events.meetingCallNoteUpdated",
+      "shortPath": "events.meetingCallNoteUpdated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.call_note_updated, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingCallNoteUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingCanceled",
+      "shortPath": "events.meetingCanceled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.canceled, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingCanceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingEnded",
+      "shortPath": "events.meetingEnded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.ended, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingEventResponseUpdated",
+      "shortPath": "events.meetingEventResponseUpdated",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.event_response_updated, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingEventResponseUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingHandedOver",
+      "shortPath": "events.meetingHandedOver",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.handovered, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingHandedOver: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingRescheduled",
+      "shortPath": "events.meetingRescheduled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.rescheduled, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingRescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingScheduled",
+      "shortPath": "events.meetingScheduled",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.scheduled, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingScheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.meetingStarted",
+      "shortPath": "events.meetingStarted",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: demo.started, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: demos, attributes: { startDate: string | null, endDate: string | null, duration: number | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            meetingStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.recordingTranscriptionPostprocessed",
+      "shortPath": "events.recordingTranscriptionPostprocessed",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: recording.transcription_postprocessed, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: recordings, attributes: { demoId: number | null, token: string | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            recordingTranscriptionPostprocessed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "demodesk.webhooks.events.recordingUploaded",
+      "shortPath": "events.recordingUploaded",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ meta: { event: { action: recording.uploaded, apiVersion: string | null, createdAt: string | null } }, data: { id: string, type: recordings, attributes: { demoId: number | null, token: string | null } } }",
+      "usageExample": "demodesk({\n    webhookHooks: {\n        events: {\n            recordingUploaded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

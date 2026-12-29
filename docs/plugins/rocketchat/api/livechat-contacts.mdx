@@ -1,0 +1,624 @@
+---
+title: "Rocket.Chat API: Livechat Contacts"
+sidebarTitle: "Livechat Contacts"
+description: "Rocket.Chat API reference for Livechat Contacts: 10 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## block
+
+`livechatContacts.block`
+
+Block a contact on one channel. Their messages stop and the open conversation there ends. It needs a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.block({
+	visitor: {
+		visitorId: '68f0d2c201e202fefed83672',
+		source: { type: 'widget' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitor` | `object` | Yes | The visitor ID and the channel they wrote from |
+
+<AccordionGroup>
+<Accordion title="visitor full type">
+
+```text
+{
+  visitorId: string,
+  source: {
+    type: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`livechatContacts.create`
+
+Add a customer contact. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.create({
+	name: 'John',
+	phones: ['+123456789'],
+	emails: ['email@example.com'],
+	contactManager: '67dfghjkjhgfdce31dd9bdae',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The contact's name. |
+| `phones` | `string[]` | Yes | An array of the contact's phone number(s). |
+| `emails` | `string[]` | Yes | An array of the contact's email address(es). |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+| `contactManager` | `string` | No | The contact manager's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## exists
+
+`livechatContacts.exists`
+
+Check if a contact exists by ID, email address or phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.exists({ email: 'sam@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | No | The contact's unique ID. |
+| `email` | `string` | No | The omnichannel contact's email address. |
+| `phone` | `string` | No | Phone number of the omnichannel contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`livechatContacts.get`
+
+Read one customer contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.get({ contactId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's unique ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  name?: string | null,
+  channels?: {
+    name?: string | null,
+    visitor?: {
+      visitorId?: string | null,
+      source?: {
+        type?: string | null
+      } | null
+    } | null,
+    blocked?: boolean | null,
+    verified?: boolean | null,
+    details?: {
+      type?: string | null,
+      destination?: string | null
+    } | null,
+    lastChat?: {
+      _id?: string | null,
+      ts?: string | null
+    } | null,
+    field?: string | null,
+    value?: JsonValue | null,
+    verifiedAt?: string | null
+  }[] | null,
+  customFields?: JsonValue | null,
+  unknown?: boolean | null,
+  _updatedAt?: string | null,
+  lastChat?: {
+    _id?: string | null,
+    ts?: string | null
+  } | null,
+  conflictingFields?: Record<string, JsonValue>[] | null,
+  emails?: {
+    address?: string | null
+  }[] | null,
+  contactManager?: string | null,
+  phones?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChannels
+
+`livechatContacts.listChannels`
+
+List the channels a contact wrote from.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.listChannels({ contactId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  name?: string | null,
+  visitor?: {
+    visitorId?: string | null,
+    source?: {
+      type?: string | null
+    } | null
+  } | null,
+  blocked?: boolean | null,
+  verified?: boolean | null,
+  details?: {
+    type?: string | null,
+    destination?: string | null
+  } | null,
+  lastChat?: {
+    _id?: string | null,
+    ts?: string | null
+  } | null,
+  field?: string | null,
+  value?: JsonValue | null,
+  verifiedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`livechatContacts.listHistory`
+
+List the conversations of a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.listHistory({ contactId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `contactId` | `string` | Yes | The contact's ID. |
+| `source` | `string` | No | The source of the contact's interaction with your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## resolveConflicts
+
+`livechatContacts.resolveConflicts`
+
+Choose the right values where a contact has two. The other values of the fields you give are dropped, or those of all fields with wipeConflicts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.resolveConflicts({
+	contactId: '68135a22e384b3ad127c7dbc',
+	name: 'Kim Lee',
+	customFields: { plan: 'pro' },
+	contactManager: 'sam.rivera',
+	wipeConflicts: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | The contact's ID. |
+| `name` | `string` | No | The contact's name. |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+| `contactManager` | `string` | No | The contact's assigned agent or manager. |
+| `wipeConflicts` | `boolean` | No | To overwrite the old data with the new details, enter true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  name?: string | null,
+  channels?: {
+    name?: string | null,
+    visitor?: {
+      visitorId?: string | null,
+      source?: {
+        type?: string | null
+      } | null
+    } | null,
+    blocked?: boolean | null,
+    verified?: boolean | null,
+    details?: {
+      type?: string | null,
+      destination?: string | null
+    } | null,
+    lastChat?: {
+      _id?: string | null,
+      ts?: string | null
+    } | null,
+    field?: string | null,
+    value?: JsonValue | null,
+    verifiedAt?: string | null
+  }[] | null,
+  customFields?: JsonValue | null,
+  unknown?: boolean | null,
+  preRegistration?: boolean | null,
+  _updatedAt?: string | null,
+  lastChat?: {
+    _id?: string | null,
+    ts?: string | null
+  } | null,
+  activity?: string[] | null,
+  emails?: {
+    address?: string | null
+  }[] | null,
+  phones?: Record<string, JsonValue>[] | null,
+  conflictingFields?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`livechatContacts.search`
+
+Search customer contacts by name, email address or phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `searchText` | `string` | No | Text to search for in contact details. |
+| `unknown` | `boolean` | No | Filter by contact's unknown status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  name?: string | null,
+  emails?: {
+    address?: string | null
+  }[] | null,
+  phones?: Record<string, JsonValue>[] | null,
+  channels?: {
+    name?: string | null,
+    visitor?: {
+      visitorId?: string | null,
+      source?: {
+        type?: string | null
+      } | null
+    } | null,
+    blocked?: boolean | null,
+    verified?: boolean | null,
+    details?: {
+      type?: string | null,
+      destination?: string | null
+    } | null,
+    lastChat?: {
+      _id?: string | null,
+      ts?: string | null
+    } | null
+  }[] | null,
+  customFields?: JsonValue | null,
+  unknown?: boolean | null,
+  _updatedAt?: string | null,
+  conflictingFields?: Record<string, JsonValue>[] | null,
+  lastChat?: {
+    _id?: string | null,
+    ts?: string | null
+  } | null,
+  contactManager?: {
+    _id?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unblock
+
+`livechatContacts.unblock`
+
+Let a blocked contact write again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.unblock({
+	visitor: {
+		visitorId: '68f0d2c201e202fefed83672',
+		source: { type: 'widget' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitor` | `object` | Yes | The visitor ID and the channel they wrote from |
+
+<AccordionGroup>
+<Accordion title="visitor full type">
+
+```text
+{
+  visitorId: string,
+  source: {
+    type: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`livechatContacts.update`
+
+Change a customer contact. A list you send replaces the one before. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatContacts.update({
+	contactId: '67487f45e98719b7908d0f29',
+	name: 'John',
+	phones: ['+123456789'],
+	emails: ['email@example.com'],
+	customFields: {},
+	contactManager: '9sLvmAcQk4EAGdi6e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string` | Yes | Contact ID |
+| `name` | `string` | No | Name. Their conversations get it too. |
+| `phones` | `string[]` | No | Phone numbers |
+| `emails` | `string[]` | No | Email addresses |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+| `contactManager` | `string` | No | User ID of the agent who looks after the contact. An empty text removes the agent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  name?: string | null,
+  emails?: {
+    address?: string | null
+  }[] | null,
+  phones?: {
+    phoneNumber?: string | null
+  }[] | null,
+  channels?: {
+    name?: string | null,
+    visitor?: {
+      visitorId?: string | null,
+      source?: {
+        type?: string | null
+      } | null
+    } | null,
+    blocked?: boolean | null,
+    verified?: boolean | null,
+    details?: {
+      type?: string | null,
+      destination?: string | null
+    } | null,
+    lastChat?: {
+      _id?: string | null,
+      ts?: string | null
+    } | null
+  }[] | null,
+  customFields?: JsonValue | null,
+  unknown?: boolean | null,
+  preRegistration?: boolean | null,
+  _updatedAt?: string | null,
+  conflictingFields?: Record<string, JsonValue>[] | null,
+  lastChat?: {
+    _id?: string | null,
+    ts?: string | null
+  } | null,
+  contactManager?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

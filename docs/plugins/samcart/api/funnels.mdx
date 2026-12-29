@@ -1,0 +1,285 @@
+---
+title: "SamCart API: Funnels"
+sidebarTitle: "Funnels"
+description: "SamCart API reference for Funnels: 4 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`funnels.create`
+
+Create a funnel of up to 5 existing upsells, each with an optional downsell. It is not shown to buyers until you set its products with funnels.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.funnels.create({
+	steps: [{ upsell_id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' }],
+	name: 'Tripwire funnel',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `steps` | `object[]` | Yes | The offers this funnel runs, in the order the buyer sees them. At least one, at most 5. |
+| `name` | `string` | Yes | Funnel name, up to 255 characters. |
+| `description` | `string \| null` | No | Internal description of the funnel. |
+| `currency` | `string \| null` | No | ISO 4217 currency code. Must match the currency of the upsell's product. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: upsell,
+  upsell_id: string | number,
+  downsell_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `has_conditions` | `boolean \| null` | No | — |
+| `shown_after_product_ids` | `(string \| number)[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `single_upsell` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string | null,
+  upsell_id?: string | number | null,
+  downsell_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`funnels.get`
+
+Get a single funnel. This resolves any funnel in the marketplace, including the ones created by attaching a single upsell to a product, so an id taken from the funnel performance report can always be looked up here. Those funnels are marked with single_upsell set to true. Funnels are deleted permanently, so a deleted funnel returns 404 rather than a record marked as deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.funnels.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `has_conditions` | `boolean \| null` | No | — |
+| `shown_after_product_ids` | `(string \| number)[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `single_upsell` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string | null,
+  upsell_id?: string | number | null,
+  downsell_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`funnels.list`
+
+List funnels. Funnels created by attaching a single upsell to a product are excluded from this list; fetch one by id if you have its id from a report. Funnels are deleted permanently, so a deleted funnel is not returned here or by the single-funnel endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.funnels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `upsell_id` | `string \| number` | No | Filter by an upsell the funnel offers (ULID) |
+| `product_id` | `string \| number` | No | Filter by a product the funnel is attached to (ULID) |
+| `active` | `boolean` | No | Filter by whether the funnel is running |
+| `archived` | `boolean` | No | Filter by archived state |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by funnel id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  currency?: string | null,
+  active?: boolean | null,
+  archived?: boolean | null,
+  steps?: {
+    type?: string | null,
+    upsell_id?: string | number | null,
+    downsell_id?: string | number | null
+  }[] | null,
+  has_conditions?: boolean | null,
+  shown_after_product_ids?: (string | number)[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`funnels.update`
+
+Change what a funnel offers, which products it is shown after, or both. Each list you send replaces the whole list, and an empty shown_after_product_ids takes the funnel off every product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.funnels.update({
+	id: '01J4X6ZFVNNE09GJ4X6Z0V8Q3W',
+	shown_after_product_ids: ['01J4X6ZPR0DCT9GJ4X6Z0V8Q3W'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `steps` | `object[]` | No | The complete list of offers this funnel runs, in order. Replaces the current list. At least one, at most 5. |
+| `shown_after_product_ids` | `(string \| number)[]` | No | The complete list of products this funnel is shown after. Replaces the current list. |
+| `allow_split_test` | `boolean` | No | Confirms that checkouts should rotate between this funnel and any already shown after the same product. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: upsell,
+  upsell_id: string | number,
+  downsell_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `has_conditions` | `boolean \| null` | No | — |
+| `shown_after_product_ids` | `(string \| number)[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `single_upsell` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type?: string | null,
+  upsell_id?: string | number | null,
+  downsell_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

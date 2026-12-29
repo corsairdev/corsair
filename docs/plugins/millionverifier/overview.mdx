@@ -1,0 +1,129 @@
+---
+title: "MillionVerifier plugin"
+sidebarTitle: "Overview"
+description: "Verify email addresses one at a time or in bulk files, read the reports and check the credit balance through the MillionVerifier API."
+---
+
+Use **MillionVerifier** through Corsair: one client, typed API calls.
+
+emails.verify checks one address in real time; files.upload sends a list for bulk verification, files.get / files.list follow it and files.download returns the report as CSV text. A verification costs 1 credit, except risky results (catch_all, unknown), which are free; the same address verified twice is charged twice. Verifying one address changes nothing, so it is a read; an upload stores a file and starts a bulk job that spends credits, so it is destructive, as is deleting a file; stopping one is a write. One upload takes at most 10,000 emails, so it spends at most 10,000 credits, and the list stays stored at MillionVerifier until files.delete.
+
+**What you get:**
+
+- 8 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/millionverifier better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/millionverifier better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/millionverifier better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/millionverifier better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { millionverifier } from '@corsair-dev/millionverifier';
+
+export const corsair = createCorsair({
+	plugins: [
+		millionverifier(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the MillionVerifier API key before the first call: `pnpm corsair setup --plugin=millionverifier --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+millionverifier()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'millionverifier',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check the credit balance**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.millionverifier.api.account.getCredits({});
+```
+
+
+**`files.delete`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.millionverifier.api.files.delete({});
+```
+
+
+See the full list on the [API](/plugins/millionverifier/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/millionverifier/api">
+    Every `millionverifier.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

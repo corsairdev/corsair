@@ -1,0 +1,244 @@
+---
+title: "Flagsmith API: Audit"
+sidebarTitle: "Audit"
+description: "Flagsmith API reference for Audit: 2 `flagsmith.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Flagsmith API reference](/plugins/flagsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`audit.get`
+
+Retrieve an audit log entry.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.audit.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `log` | `string \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `organisation` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `related_object_id` | `number \| string \| null \| null` | No | — |
+| `related_object_uuid` | `string \| null \| null` | No | — |
+| `related_object_type` | `string \| null \| null` | No | — |
+| `is_system_event` | `boolean \| null` | No | — |
+| `change_details` | `object[] \| null` | No | — |
+| `change_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  last_login?: string | null | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organisation full type">
+
+```text
+{
+  id?: number | string | null,
+  name: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  name: string,
+  description?: string | null | null,
+  project: number | string,
+  minimum_change_request_approvals?: number | string | null | null,
+  allow_client_traits?: boolean | null,
+  banner_text?: string | null | null,
+  banner_colour?: string | null | null,
+  hide_disabled_flags?: boolean | null | null,
+  use_mv_v2_evaluation?: boolean | null,
+  use_identity_composite_key_for_hashing?: boolean | null,
+  hide_sensitive_data?: boolean | null,
+  use_v2_feature_versioning?: boolean | null,
+  use_identity_overrides_in_local_eval?: boolean | null,
+  is_creating?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  name: string,
+  organisation: number | string,
+  hide_disabled_flags?: boolean | null,
+  enable_dynamo_db?: boolean | null,
+  migration_status?: string | null,
+  use_edge_identities?: boolean | null,
+  prevent_flag_defaults?: boolean | null,
+  enable_realtime_updates?: boolean | null,
+  only_allow_lower_case_feature_names?: boolean | null,
+  feature_name_regex?: string | null | null,
+  show_edge_identity_overrides_for_feature?: boolean | null,
+  stale_flags_limit_days?: number | string | null,
+  edge_v2_migration_status?: string | null,
+  minimum_change_request_approvals?: number | string | null | null,
+  enforce_feature_owners?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="change_details full type">
+
+```text
+{
+  field?: string | null,
+  old?: string | number | string | boolean | null | null,
+  new?: string | number | string | boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audit.list`
+
+List audit.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.audit.list({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `number[]` | No | — |
+| `is_organisation_level` | `boolean \| null` | No | — |
+| `is_system_event` | `boolean \| null` | No | — |
+| `organisation` | `number` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `project` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  created_date?: string | null,
+  log?: string | null,
+  author?: {
+    id?: number | string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    last_login?: string | null | null,
+    uuid?: string | null
+  } | null,
+  organisation?: {
+    id?: number | string | null,
+    name: string
+  } | null | null,
+  environment?: {
+    id?: number | string | null,
+    uuid?: string | null,
+    name: string,
+    description?: string | null | null,
+    project: number | string,
+    minimum_change_request_approvals?: number | string | null | null,
+    allow_client_traits?: boolean | null,
+    banner_text?: string | null | null,
+    banner_colour?: string | null | null,
+    hide_disabled_flags?: boolean | null | null,
+    use_mv_v2_evaluation?: boolean | null,
+    use_identity_composite_key_for_hashing?: boolean | null,
+    hide_sensitive_data?: boolean | null,
+    use_v2_feature_versioning?: boolean | null,
+    use_identity_overrides_in_local_eval?: boolean | null,
+    is_creating?: boolean | null
+  } | null | null,
+  project?: {
+    id?: number | string | null,
+    uuid?: string | null,
+    name: string,
+    organisation: number | string,
+    hide_disabled_flags?: boolean | null,
+    enable_dynamo_db?: boolean | null,
+    migration_status?: string | null,
+    use_edge_identities?: boolean | null,
+    prevent_flag_defaults?: boolean | null,
+    enable_realtime_updates?: boolean | null,
+    only_allow_lower_case_feature_names?: boolean | null,
+    feature_name_regex?: string | null | null,
+    show_edge_identity_overrides_for_feature?: boolean | null,
+    stale_flags_limit_days?: number | string | null,
+    edge_v2_migration_status?: string | null,
+    minimum_change_request_approvals?: number | string | null | null,
+    enforce_feature_owners?: boolean | null
+  } | null | null,
+  related_object_id?: number | string | null | null,
+  related_object_uuid?: string | null | null,
+  related_object_type?: string | null | null,
+  is_system_event?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

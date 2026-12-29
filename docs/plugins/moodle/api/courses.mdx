@@ -1,0 +1,314 @@
+---
+title: "Moodle API: Courses"
+sidebarTitle: "Courses"
+description: "Moodle API reference for Courses: 6 `moodle.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Moodle API reference](/plugins/moodle/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## categories
+
+`courses.categories`
+
+List course categories. Calls core_course_get_categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.courses.categories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `criteria` | `object[]` | No | — |
+| `addsubcategories` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  parent?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contents
+
+`courses.contents`
+
+Read sections and activities. Calls core_course_get_contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.courses.contents({ courseid: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courseid` | `number \| string` | Yes | — |
+| `options` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name: string,
+  modules?: {
+    id: number | string,
+    name: string,
+    modname: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## find
+
+`courses.find`
+
+Find courses by ID, short name or category. Calls core_course_get_courses_by_field.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.courses.find({ field: 'id', value: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | No | — |
+| `value` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `object[]` | Yes | — |
+| `warnings` | `Record<string, any>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id: number | string,
+  fullname: string,
+  shortname?: string | null,
+  categoryid?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`courses.list`
+
+List visible courses or filter by numeric IDs. Calls core_course_get_courses.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.courses.list({
+	options: {
+		ids: [2],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  fullname: string,
+  shortname?: string | null,
+  categoryid?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## module
+
+`courses.module`
+
+Inspect one course module. Calls core_course_get_course_module.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.courses.module({ cmid: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cmid` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cm` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cm full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`courses.search`
+
+Search courses by keyword or tag. Calls core_course_search_courses.
+
+**Risk:** `read`
+
+```ts
+await corsair.moodle.api.courses.search({
+	criterianame: 'search',
+	criteriavalue: 'Statistics',
+	page: 0,
+	perpage: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `criterianame` | `search \| modulelist \| blocklist \| tagid` | Yes | — |
+| `criteriavalue` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `perpage` | `number` | No | — |
+| `requiredcapabilities` | `string[]` | No | — |
+| `limittoenrolled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `courses` | `object[]` | Yes | — |
+| `total` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="courses full type">
+
+```text
+{
+  id: number | string,
+  fullname: string,
+  shortname?: string | null,
+  categoryid?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

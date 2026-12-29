@@ -1,9 +1,12 @@
 ---
-title: Overview
-description: "Alibaba plugin for Corsair"
+title: "Alibaba Cloud Model Studio plugin"
+sidebarTitle: "Overview"
+description: "Generative AI API for creating images with Qwen-Image and Wan, starting Wan video generation and editing tasks, and checking task status."
 ---
 
-Use **Alibaba** through Corsair: one client, typed API calls, local DB sync.
+Use **Alibaba Cloud Model Studio** through Corsair: one client, typed API calls, local DB sync.
+
+Keys from Singapore, Beijing, Virginia and Hong Kong work, with nothing to set: the plugin finds the region of a key with a free read. Prompts go to another region than Singapore only after it has accepted the key. If the read gets no clear answer from Singapore, for example in an outage, the call goes to Singapore. Tokyo and Frankfurt have no shared address, so set the workspace domain with the `baseUrl` option. The models you can use depend on the region.
 
 **What you get:**
 
@@ -17,16 +20,20 @@ Use **Alibaba** through Corsair: one client, typed API calls, local DB sync.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/alibaba
+npm install corsair @corsair-dev/alibaba better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/alibaba
+yarn add corsair @corsair-dev/alibaba better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/alibaba
+pnpm install corsair @corsair-dev/alibaba better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/alibaba
+bun add corsair @corsair-dev/alibaba better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -44,6 +51,7 @@ export const corsair = createCorsair({
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,7 +59,7 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
@@ -59,7 +67,7 @@ Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See 
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-No setup required yet. When you make your first request as a tenant, Corsair prompts for the API key.
+Before the first authenticated call, store the Alibaba Cloud Model Studio credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 alibaba()
@@ -89,11 +97,11 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ## Example API calls
 
-**`tasks.get`**
+**Check a task**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.alibaba.api.tasks.get({});
+await tenant.alibaba.api.tasks.get({ task_id: '0385dc79-5ff8-4d82-bcb6-xxxxxxxxxxxx' });
 ```
 
 
@@ -109,9 +117,17 @@ See the full list on the [API](/plugins/alibaba/api) page.
 
 ## Query synced data
 
-Synced entities support `tenant.alibaba.db.<entity>.search()` and `.list()`: `images`, `videoTasks`.
+Search synced images without hitting Alibaba Cloud.
 
-See [Database](/plugins/alibaba/database) for filters and operators.
+```ts
+const tenant = corsair.withTenant('acme');
+const rows = await tenant.alibaba.db.images.search({
+	data: {},
+	limit: 50,
+});
+```
+
+Synced entities: `images`, `videoTasks`. See [Database](/plugins/alibaba/database) for filters and operators.
 
 ## What's next
 

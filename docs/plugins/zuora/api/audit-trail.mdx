@@ -1,0 +1,348 @@
+---
+title: "Zuora API: Audit Trail"
+sidebarTitle: "Audit Trail"
+description: "Zuora API reference for Audit Trail: 5 `zuora.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zuora API reference](/plugins/zuora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAuditTrailExportJob
+
+`auditTrail.createAuditTrailExportJob`
+
+Create a job to export audit trail data for a meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.auditTrail.createAuditTrailExportJob({
+	meterId: 1,
+	exportType: 'SAMPLE',
+	runType: 'DEBUG',
+	queryFromTime: 'sample',
+	queryToTime: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `exportType` | `SAMPLE \| ERROR` | Yes | — |
+| `runType` | `DEBUG \| NORMAL` | Yes | — |
+| `sessionIds` | `string[]` | No | — |
+| `runStatuses` | `string[]` | No | — |
+| `operatorIds` | `string[]` | No | — |
+| `queryFromTime` | `string` | Yes | — |
+| `queryToTime` | `string` | Yes | — |
+| `format` | `csv \| parquet \| avro` | No | — |
+| `compression` | `none \| gzip \| lz4 \| zstd` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `previousPage` | `string \| null \| null` | No | — |
+| `nextPage` | `string \| null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuditTrailEntriesForMeter
+
+`auditTrail.getAuditTrailEntriesForMeter`
+
+Retrieve the audit trail entries for a meter
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.auditTrail.getAuditTrailEntriesForMeter({
+	meterId: 1,
+	exportType: 'SAMPLE',
+	runType: 'DEBUG',
+	queryFromTime: 'sample',
+	queryToTime: 'sample',
+	pageSize: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `exportType` | `SAMPLE \| ERROR` | Yes | — |
+| `runType` | `DEBUG \| NORMAL` | Yes | — |
+| `sessionId` | `string` | No | — |
+| `queryFromTime` | `string` | Yes | — |
+| `queryToTime` | `string` | Yes | — |
+| `operatorId` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[] \| null` | No | — |
+| `previousPage` | `string \| null \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  errorTime?: string | null,
+  timestamp?: string | null,
+  errorCode?: string | null,
+  payload?: Record<string, JsonValue> | null,
+  eventId?: string | null,
+  traceId?: string | null,
+  operatorType?: string | null,
+  operatorName?: string | null,
+  operatorId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuditTrailExportJobs
+
+`auditTrail.getAuditTrailExportJobs`
+
+Retrieve the list of export jobs for a meter
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.auditTrail.getAuditTrailExportJobs({ meterId: 1, pageSize: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `exportType` | `SAMPLE \| ERROR` | No | — |
+| `sessionIds` | `string[]` | No | — |
+| `requestId` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `page` | `number` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `previousPage` | `string \| null \| null` | No | — |
+| `nextPage` | `string \| null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  jobs?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPresignedUrlforMeterExport
+
+`auditTrail.getPresignedUrlforMeterExport`
+
+Retrieve the presigned URL for an export job
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.auditTrail.getPresignedUrlforMeterExport({ fileKey: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileKey` | `string` | Yes | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `string \| null` | No | — |
+| `previousPage` | `string \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrefetchAuditRecords
+
+`auditTrail.listPrefetchAuditRecords`
+
+List prefetch audit records
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.auditTrail.listPrefetchAuditRecords({ meterId: 1, operatorId: 'sample', pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `operatorId` | `string` | Yes | — |
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `triggerType` | `MANUAL \| AUTOMATIC` | No | — |
+| `status` | `(RUNNING \| FINISHED \| FAILED \| CANCELED)[]` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object[] \| null` | No | — |
+| `previousPage` | `string \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  jobId?: number | null,
+  operatorId?: string | null,
+  definitionId?: number | null,
+  duration?: number | null,
+  completedTime?: string | null,
+  startTime?: string | null,
+  dataFreshness?: string | null | null,
+  status?: RUNNING | CANCELED | FINISHED | FAILED | null,
+  triggerType?: MANUAL | AUTOMATIC | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

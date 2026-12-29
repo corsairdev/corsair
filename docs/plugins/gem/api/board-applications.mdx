@@ -1,0 +1,111 @@
+---
+title: "Gem API: Board Applications"
+sidebarTitle: "Board Applications"
+description: "Gem API reference for Board Applications: 1 `gem.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Gem API reference](/plugins/gem/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## submit
+
+`boardApplications.submit`
+
+Submit an application to a job post. If the candidate already has an active application, it is updated in place; otherwise a new application is created. Authentication. This endpoint requires the same API key authentication as the ATS API: pass a valid team API key via the `X-API-Key` header (or via HTTP Basic Auth — `Authorization: Basic <base64(api_key:)>`). The API key's team must own the job board referenced by `<vanity_url_path>`; otherwise the endpoint returns 404. The request body must be `multipart/form-data`. In addition to the declared standard fields (see the schema below), the endpoint accepts: - `resume` — multipart file upload. The extension must be one of `.pdf`, `.doc`, `.docx`, `.rtf`, `.txt`, and the file's signature and MIME type must match the extension; otherwise the request returns 422. - `cover_letter` — multipart file upload. Any extension is accepted. - Custom question answers — one field per question. Discover the available questions and their `fields[].name` / `fields[].type` / `fields[].values[]` via `GET /<vanity_url_path>/job_posts/<job_post_id>?questions=true`. Use the `name` (the question's external ID) as the form key. For `multi_value_single_select` and `multi_value_multi_select`, submit the chosen option's `value` (the option's external ID) — repeat the field for multi-select. For `input_file`, upload a file under the same key. Example for a job post that exposes a short-text "Why us?" question (`name`: `cXVlc3Rpb246UTE`) and a single-select "Preferred location" question (`name`: `cXVlc3Rpb246UTI`, with values `Remote` / `Onsite`): -F "cXVlc3Rpb246UTE=Because I love the mission." \ -F "cXVlc3Rpb246UTI=cXVlc3Rpb25vcHRpb246T1" Full example request (with resume, cover letter, two custom answers, and one demographic answer): curl -X POST \ "https://api.gem.com/job_board/v0/&lt;vanity_url_path&gt;/job_posts/&lt;job_post_id&gt;/applications" \ -H "X-API-Key: &lt;your_api_key&gt;" \ -F "first_name=Jane" \ -F "last_name=Doe" \ -F "email=jane@candidate-test.io" \ -F "phone=+12025550195" \ -F "location=123 Main St, San Francisco, CA" \ -F "source_id=c291cmNlOjEyMw" -F "resume=@./resume.pdf" \ -F "cover_letter=@./cover_letter.pdf" \ -F "cXVlc3Rpb246UTE=Because I love the mission." \ -F "cXVlc3Rpb246UTI=cXVlc3Rpb25vcHRpb246T1" \ -F 'demographic_answers=[&#123;"question_id":"cXVlc3Rpb246UTM","answer_options":[&#123;"answer_option_id":"cXVlc3Rpb25vcHRpb246T3"&#125;]&#125;]' Successful response: &#123; "candidate_id": "Y2FuZGlkYXRlczoxMjM0NQ==", "application_id": "YXBwOoabc123..." &#125;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gem.api.boardApplications.submit({
+	vanity_url_path: 'engineering-team',
+	job_post_id: '8525b166dc5684b70db24356',
+	email: 'ada@example.com',
+	first_name: 'Ada',
+	last_name: 'Lovelace',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vanity_url_path` | `string` | Yes | — |
+| `job_post_id` | `string` | Yes | — |
+| `first_name` | `string` | Yes | The applicant's first name. |
+| `last_name` | `string` | Yes | The applicant's last name. |
+| `email` | `string` | Yes | The applicant's email address. |
+| `phone` | `string` | No | The applicant's phone number. |
+| `location` | `string` | No | The applicant's street address. |
+| `linkedin_url` | `string` | No | The applicant's LinkedIn profile URL. Must be a valid LinkedIn profile URL (e.g. `https://www.linkedin.com/in/<handle>`). |
+| `company` | `string` | No | The applicant's current company. |
+| `job_title` | `string` | No | The applicant's current job title. |
+| `source_id` | `string` | No | The ID of the source to attribute to the application. |
+| `demographic_answers` | `string` | No | JSON-encoded array of demographic answers. Discover the question and option IDs from `demographic_questions.questions[].id` and `demographic_questions.questions[].answer_options[].id` in the `?questions=true` GET above — and submit them here as `question_id` and `answer_option_id` respectively. Example for a single-select "What is your gender?" question (`question_id`: `cXVlc3Rpb246UTM`) where the applicant chose "Prefer not to say" (`answer_option_id`: `cXVlc3Rpb25vcHRpb246T3`): -F 'demographic_answers=[&#123;"question_id":"cXVlc3Rpb246UTM","answer_options":[&#123;"answer_option_id":"cXVlc3Rpb25vcHRpb246T3"&#125;]&#125;]' |
+| `resume` | `string \| object \| custom` | No | A PDF, DOC, DOCX, RTF or TXT resume. |
+| `cover_letter` | `string \| object \| custom` | No | Cover-letter file. |
+| `answers` | `object` | No | Custom question answers keyed by the field name returned by boardJobPosts.get. Use selected option IDs for choice fields, a list for multi-select, or a file object for file questions. |
+
+<AccordionGroup>
+<Accordion title="resume full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="cover_letter full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+Record<string, string | string[] | {
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | custom
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string \| null` | No | The ID of the candidate who submitted the application. |
+| `application_id` | `string \| null` | No | The ID of the created or updated application. |
+
+
+
+---
+

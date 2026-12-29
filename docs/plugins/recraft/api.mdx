@@ -1,0 +1,803 @@
+---
+title: "Recraft API reference"
+sidebarTitle: "API"
+description: "API reference for the Recraft plugin in Corsair: every `recraft.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### balance
+
+`account.balance`
+
+Read the API unit balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.recraft.api.account.balance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | — |
+
+
+
+---
+
+## Images
+
+### creativeUpscale
+
+`images.creativeUpscale`
+
+Upscale and regenerate detail. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.creativeUpscale({ image_url: 'https://example.org/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `image_format` | `webp \| png` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  image_id?: string,
+  url: string
+} | {
+  image_id?: string,
+  b64_json: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### crispUpscale
+
+`images.crispUpscale`
+
+Increase resolution while preserving image content. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.crispUpscale({ image_url: 'https://example.org/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `image_format` | `webp \| png` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  image_id?: string,
+  url: string
+} | {
+  image_id?: string,
+  b64_json: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enhance
+
+`images.enhance`
+
+Sharpen textures with V4.1 Pro. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.enhance({ image_url: 'https://example.org/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `refinement` | `moderate \| subtle` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  image_id?: string,
+  url: string
+} | {
+  image_id?: string,
+  b64_json: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### eraseRegion
+
+`images.eraseRegion`
+
+Erase a masked region. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.eraseRegion({ image_url: 'https://example.org/photo.png', mask_url: 'https://example.org/mask.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `mask_url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  image_id?: string,
+  url: string
+} | {
+  image_id?: string,
+  b64_json: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generate
+
+`images.generate`
+
+Generate up to six images from a prompt. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.generate({ prompt: 'A blue sailboat', model: 'recraftv4_1', size: '1:1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `recraftv4_styles \| recraftv4_styles_pro \| recraftv4_1 \| recraftv4_1_vector \| recraftv4_1_pro \| recraftv4_1_pro_vector \| recraftv4 \| recraftv4_vector \| recraftv4_pro \| recraftv4_pro_vector \| recraftv3 \| recraftv3_vector \| recraftv2 \| recraftv2_vector \| recraftv4_1_flash_v2` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `size` | `1:1 \| 2:1 \| 1:2 \| 3:2 \| 2:3 \| 4:3 \| 3:4 \| 5:4 \| 4:5 \| 6:10 \| 14:10 \| 10:14 \| 16:9 \| 9:16 \| 1024x1024 \| 1536x768 \| 768x1536 \| 1280x832 \| 832x1280 \| 1216x896 \| 896x1216 \| 1152x896 \| 896x1152 \| 832x1344 \| 1280x896 \| 896x1280 \| 1344x768 \| 768x1344 \| 2048x2048 \| 3072x1536 \| 1536x3072 \| 2560x1664 \| 1664x2560 \| 2432x1792 \| 1792x2432 \| 2304x1792 \| 1792x2304 \| 1664x2688 \| 2560x1792 \| 1792x2560 \| 2688x1536 \| 1536x2688 \| 2048x1024 \| 1024x2048 \| 1536x1024 \| 1024x1536 \| 1365x1024 \| 1024x1365 \| 1280x1024 \| 1024x1280 \| 1024x1707 \| 1434x1024 \| 1024x1434 \| 1820x1024 \| 1024x1820` | No | — |
+| `n` | `number` | No | — |
+| `random_seed` | `number` | No | — |
+| `style_id` | `string` | No | — |
+| `image_format` | `webp \| png` | No | — |
+| `response_format` | `url \| b64_json` | No | — |
+| `zdr` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generateBackground
+
+`images.generateBackground`
+
+Generate the masked background. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.generateBackground({
+	image_url: 'https://example.org/photo.png',
+	prompt: 'A blue sailboat',
+	model: 'recraftv3',
+	mask_url: 'https://example.org/mask.png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `model` | `recraftv3 \| recraftv3_vector` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `negative_prompt` | `string` | No | — |
+| `n` | `number` | No | — |
+| `mask_url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### inpaint
+
+`images.inpaint`
+
+Regenerate the masked region. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.inpaint({
+	image_url: 'https://example.org/photo.png',
+	prompt: 'A blue sailboat',
+	model: 'recraftv3',
+	mask_url: 'https://example.org/mask.png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `model` | `recraftv3 \| recraftv3_vector` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `negative_prompt` | `string` | No | — |
+| `n` | `number` | No | — |
+| `mask_url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### outpaint
+
+`images.outpaint`
+
+Extend the image to a new aspect ratio. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.outpaint({
+	image_url: 'https://example.org/photo.png',
+	prompt: 'A blue sailboat',
+	model: 'recraftv3',
+	size: '16:9',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `model` | `recraftv3 \| recraftv3_vector` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `negative_prompt` | `string` | No | — |
+| `n` | `number` | No | — |
+| `size` | `1:1 \| 2:1 \| 1:2 \| 3:2 \| 2:3 \| 4:3 \| 3:4 \| 5:4 \| 4:5 \| 6:10 \| 14:10 \| 10:14 \| 16:9 \| 9:16` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeBackground
+
+`images.removeBackground`
+
+Make the background transparent. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.removeBackground({ image_url: 'https://example.org/photo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `image_format` | `webp \| png` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  image_id?: string,
+  url: string
+} | {
+  image_id?: string,
+  b64_json: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceBackground
+
+`images.replaceBackground`
+
+Replace the background from a prompt. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.replaceBackground({ image_url: 'https://example.org/photo.png', prompt: 'A blue sailboat', model: 'recraftv3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `model` | `recraftv3 \| recraftv3_vector` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `negative_prompt` | `string` | No | — |
+| `n` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### transform
+
+`images.transform`
+
+Generate from a reference image and prompt. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.transform({
+	image_url: 'https://example.org/photo.png',
+	prompt: 'A blue sailboat',
+	strength: 0.6,
+	model: 'recraftv4_1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `model` | `recraftv4_1 \| recraftv4` | Yes | — |
+| `prompt` | `string` | Yes | — |
+| `strength` | `number` | Yes | — |
+| `n` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### variations
+
+`images.variations`
+
+Remix an image without a prompt. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.variations({ image_url: 'https://example.org/photo.png', size: '1:1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `size` | `1:1 \| 2:1 \| 1:2 \| 3:2 \| 2:3 \| 4:3 \| 3:4 \| 5:4 \| 4:5 \| 6:10 \| 14:10 \| 10:14 \| 16:9 \| 9:16` | Yes | — |
+| `n` | `number` | No | — |
+| `random_seed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `data` | `object[]` | Yes | — |
+| `style_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    image_id?: string,
+    url: string
+  } | {
+    image_id?: string,
+    b64_json: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### vectorize
+
+`images.vectorize`
+
+Convert a raster image to SVG. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.images.vectorize({ image_url: 'https://example.org/photo.png', version: 'v1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_url` | `string` | Yes | — |
+| `version` | `v1 \| v1_pro` | No | — |
+| `shape_stacking` | `hierarchical \| cut_out` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+| `image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  image_id?: string,
+  url: string
+} | {
+  image_id?: string,
+  b64_json: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Prompts
+
+### enhance
+
+`prompts.enhance`
+
+Expand an image prompt. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.prompts.enhance({ prompt: 'A blue sailboat' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `zdr` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enhanced_prompt` | `string` | Yes | — |
+
+
+
+---
+
+## Styles
+
+### create
+
+`styles.create`
+
+Create a reusable style from reference images. Spends API units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recraft.api.styles.create({
+	image_urls: ['https://example.org/photo.png'],
+	model: 'recraftv4_styles',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_urls` | `string[]` | Yes | — |
+| `model` | `recraftv4_styles \| recraftv4_styles_pro \| recraftv4_1 \| recraftv4` | Yes | — |
+| `match` | `flexible \| precise` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credits` | `number` | No | — |
+| `created` | `number` | No | — |
+
+
+
+---

@@ -1,0 +1,257 @@
+---
+title: "Pipefy API: Snapshots"
+sidebarTitle: "Snapshots"
+description: "Pipefy API reference for Snapshots: 5 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`snapshots.create`
+
+Save a version of how a pipe is built now.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.snapshots.create({ repoId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoSnapshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="repoSnapshot full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`snapshots.get`
+
+Get one saved version of a pipe with an address to download it, or the newest one when versionId is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.snapshots.get({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+| `versionId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `snapshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  id?: string | number | null,
+  versionId?: string | number | null,
+  label?: string | number | null,
+  sequenceIndex?: number | string | null,
+  status?: string | number | null,
+  metrics?: JsonValue | null,
+  error?: string | number | null,
+  signedUrl?: string | number | null,
+  uploadedAt?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`snapshots.list`
+
+List the saved versions of how a pipe is built.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.snapshots.list({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `snapshots` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  nodes?: {
+    versionId?: string | number | null,
+    label?: string | number | null,
+    sequenceIndex?: number | string | null,
+    status?: string | number | null,
+    createdAt?: string | number | null
+  }[] | null,
+  pageInfo?: {
+    endCursor?: string | number | null,
+    hasNextPage?: boolean | number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`snapshots.rename`
+
+Give a saved version of a pipe a name.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.snapshots.rename({ repoId: 'abc123', versionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `versionId` | `string \| number` | Yes | — |
+| `label` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoSnapshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="repoSnapshot full type">
+
+```text
+{
+  id?: string | number | null,
+  versionId?: string | number | null,
+  label?: string | number | null,
+  sequenceIndex?: number | string | null,
+  status?: string | number | null,
+  createdAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`snapshots.restore`
+
+Put a live pipe back to a saved version. Phases, fields and automations made since then can go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.snapshots.restore({ repoId: 'abc123', versionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `versionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoSnapshot` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="repoSnapshot full type">
+
+```text
+{
+  id?: string | number | null,
+  versionId?: string | number | null,
+  sequenceIndex?: number | string | null,
+  status?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

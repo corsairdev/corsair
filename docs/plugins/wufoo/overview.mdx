@@ -1,0 +1,160 @@
+---
+title: "Wufoo plugin"
+sidebarTitle: "Overview"
+description: "Read Wufoo forms, fields, entries, comments, reports and users, submit entries, and receive new entries by webhook (17 operations)."
+---
+
+Use **Wufoo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Each account needs two values: the API key and `subdomain`, its Wufoo account name (the `fishbowl` of `fishbowl.wufoo.com`). The factory `key` and `subdomain` options apply to the default tenant only and go together: the `key` option is refused without the `subdomain` option, so it is never sent to a subdomain stored for another account. A tenant made with `withTenant` uses only what its account stores, so store both: `pnpm corsair setup --plugin=wufoo --tenant=acme 'api_key=<key>' subdomain=acme`. A key typed on a command line can stay in the shell history, so prefer a secret store or Hub's connect page for it.
+
+Find the key in Wufoo under **Form Manager &gt; More &gt; API Information** on any form (Wufoo: "a 16 digit code"); the same page lists each field's API id and the form's hash. The plugin sends it as the HTTP Basic user name, with Wufoo's sample password `footastic` (Wufoo ignores it). The key reads what its user may open; `users.list` shows the account's users. Wufoo has no OAuth: its Login route, which trades a user's email and password for their key, is for approved partners only, so it is left out.
+
+Forms and reports are named by their hash (permanent) or their URL slug. Entries use API field ids (`Field1`, `Field105`...) from `forms.listFields`; checkbox, name, address and likert fields have one id per part. `entries.list` takes the Entry Manager's filters (`filters: [{ field, operator, value }]`, `match`), `sort` and `pageStart`/`pageSize` (at most 100).
+
+Limits (wufoo.github.io/docs, "Restrictions" and "HTTP Status Codes"): "We currently restrict API usage per key, per day"; per Wufoo's pricing page a Free plan gets 100 requests a day, Starter 10,000, Professional 25,000, Advanced 50,000 and Ultimate 100,000. Past it Wufoo answers 421 "You have exceeded your daily API usage". Entry submissions are also limited to "50 submissions per Wufoo User in a 5 minute sliding window" (429 "Slow Down ... Try again in a few minutes"). Neither clears within seconds, so the plugin doesn't retry them and the error says which limit was hit.
+
+Webhooks: `webhooks.add` points a form's new entries at a URL; webhooks need a paid plan (Wufoo: "PAID FEATURE: Integrations are only available on paid plans"; a free account gets 402). Wufoo signs nothing: each delivery carries the webhook's handshake key as the `HandshakeKey` form field. Store a handshake key on the account first as the webhook secret (`webhook_signature`; several, comma-separated, for an account with several webhooks), or pass `webhookSecret` for the default tenant. `webhooks.add` sends the first stored key as the new webhook's `handshakeKey` (the secret never passes through the agent) and refuses to run when none is stored. The destination receives that key, so point `webhooks.add` only at this tenant's own Corsair webhook URL. The plugin refuses a delivery whose `HandshakeKey` matches none of the stored keys. Deliveries name no account (without `metadata` not even the form), so give each tenant its own URL with `?tenantId=<tenant>`. Give each tenant handshake keys that no other tenant stores: a destination that receives tenant A's key could post entries to tenant B's URL if B stored the same key, and separate URLs don't stop that. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**What you get:**
+
+- 17 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/wufoo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/wufoo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/wufoo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/wufoo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { wufoo } from '@corsair-dev/wufoo';
+
+export const corsair = createCorsair({
+	plugins: [
+		wufoo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Wufoo API key before the first call: `pnpm corsair setup --plugin=wufoo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+wufoo()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'wufoo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Recent entries of a form**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wufoo.api.entries.list({
+	identifier: 's1afea8b1vk0jf7',
+	sort: 'EntryId',
+	sortDirection: 'DESC',
+	pageSize: 10,
+});
+```
+
+
+**Submit an entry**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.wufoo.api.entries.submit({
+	identifier: 's1afea8b1vk0jf7',
+	fields: {
+		Field1: 'Wufoo',
+		Field2: 'Test',
+		Field105: 'API-Test',
+		Field106: '42',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/wufoo/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/wufoo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/wufoo/api">
+    Every `wufoo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/wufoo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

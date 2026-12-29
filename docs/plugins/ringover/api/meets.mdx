@@ -1,0 +1,423 @@
+---
+title: "Ringover API: Meets"
+sidebarTitle: "Meets"
+description: "Ringover API reference for Meets: 7 `ringover.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ringover API reference](/plugins/ringover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMeet
+
+`meets.createMeet`
+
+Create an instant or scheduled meet
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringover.api.meets.createMeet({
+	body: { type: 'instant' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: instant | scheduled,
+  host_user_id?: number,
+  title?: string,
+  description?: string,
+  start_time?: string,
+  end_time?: string,
+  participants?: string[],
+  hide_participant_emails?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_uuid` | `string` | No | — |
+| `type` | `instant \| scheduled` | No | — |
+| `title` | `string` | No | — |
+| `join_url` | `string` | No | — |
+| `pin` | `string` | No | — |
+| `calendar_synced` | `boolean` | No | — |
+| `calendar_provider` | `string` | No | — |
+
+
+
+---
+
+## getMeetSession
+
+`meets.getMeetSession`
+
+Get one live session of a meet
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.meets.getMeetSession({ event_sync_uuid: 'event_sync_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_sync_uuid` | `string` | Yes | — |
+| `host_user_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_sync_uuid` | `string` | No | — |
+| `event_uuid` | `string` | No | — |
+| `title` | `string` | No | — |
+| `meeting_status` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+
+
+
+---
+
+## listMeetCalendar
+
+`meets.listMeetCalendar`
+
+List the host's calendar meetings
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.meets.listMeetCalendar({
+	body: {
+		statuses: ['past'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_user_id` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  search?: string,
+  scrolling_date?: string,
+  timezone?: string,
+  cursor?: string,
+  offset?: number,
+  limit?: number,
+  statuses: (past | next | ongoing)[],
+  platforms?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | No | — |
+| `limit` | `number` | No | — |
+| `has_more` | `boolean` | No | — |
+| `total_count` | `number` | No | — |
+| `next_offset` | `number` | No | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  event_uuid?: string,
+  event_sync_uuid?: string,
+  event_invitation_uuid?: string,
+  title?: string,
+  description?: string,
+  url?: string,
+  pin?: string,
+  type?: string,
+  host_name?: string,
+  host_email?: string,
+  host_user_id?: number,
+  is_host?: boolean,
+  total_participants?: number,
+  start_time?: string,
+  end_time?: string,
+  status?: string,
+  event_status?: string,
+  source?: string,
+  participants?: {
+    user_id?: number,
+    name?: string,
+    is_host?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeetEvents
+
+`meets.listMeetEvents`
+
+List the host's meetings for one day
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.meets.listMeetEvents({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_user_id` | `number` | No | — |
+| `search` | `string` | No | — |
+| `scrolling_date` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | No | — |
+| `limit` | `number` | No | — |
+| `has_more` | `boolean` | No | — |
+| `total_count` | `number` | No | — |
+| `next_offset` | `number` | No | — |
+| `next_cursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  event_uuid?: string,
+  event_sync_uuid?: string,
+  event_invitation_uuid?: string,
+  title?: string,
+  description?: string,
+  url?: string,
+  pin?: string,
+  type?: string,
+  host_name?: string,
+  host_email?: string,
+  host_user_id?: number,
+  is_host?: boolean,
+  total_participants?: number,
+  start_time?: string,
+  end_time?: string,
+  status?: string,
+  event_status?: string,
+  source?: string,
+  participants?: {
+    user_id?: number,
+    name?: string,
+    is_host?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeetParticipants
+
+`meets.listMeetParticipants`
+
+List participants of one meeting
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.meets.listMeetParticipants({ event_uuid: 'event_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_user_id` | `number` | No | — |
+| `event_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `participants` | `object[]` | No | — |
+| `contacts` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  participant_uuid?: string,
+  email?: string,
+  calendar_email?: string,
+  name?: string,
+  is_host?: boolean,
+  user_id?: number,
+  calendar_status?: string,
+  has_joined?: boolean,
+  is_invited?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  user_id?: number,
+  team_id?: number,
+  contact_uuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeetSessions
+
+`meets.listMeetSessions`
+
+List live sessions of one meet
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.meets.listMeetSessions({ event_uuid: 'event_uuid_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_uuid` | `string` | Yes | — |
+| `host_user_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  event_sync_uuid?: string,
+  event_uuid?: string,
+  title?: string,
+  meeting_status?: string,
+  start_time?: string,
+  end_time?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMeetsToday
+
+`meets.listMeetsToday`
+
+List the host's meetings for today
+
+**Risk:** `read`
+
+```ts
+await corsair.ringover.api.meets.listMeetsToday({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_user_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  event_uuid?: string,
+  event_slug?: string,
+  title?: string,
+  description?: string,
+  created_at?: string,
+  source?: string,
+  egress_id?: string,
+  sync_to_empower?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

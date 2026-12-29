@@ -1,0 +1,153 @@
+---
+title: "Lark API: Cards"
+sidebarTitle: "Cards"
+description: "Lark API reference for Cards: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cards.create`
+
+Create card entity. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.cards.create({ type: 'card_json', data: '{"schema":"2.0","header":{"title":{"content":"Card title","tag":"plain_text"}},"config":{"streaming_mode":true,"summary":{"content":"[Generating]"}},"body":{"elements":[{"tag":"markdown","content":"Card content","element_id":"markdown_1"}]}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | Type of card data. Take the fixed value `card_json`. |
+| `data` | `string` | Yes | The contents of the card JSON data. Only Card JSON 2.0 structure is supported, i.e. you must declare the schema as 2.0. The following example values are not escaped, please be careful to convert them to JSON serialized strings when using them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string \| null` | No | Card entity ID |
+
+
+
+---
+
+## update
+
+`cards.update`
+
+Update card entity. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cards.update({
+	card_id: '7355372766134157313',
+	card: { type: 'card_json', data: '{"schema":"2.0","header":{"title":{"content":"title","tag":"plain_text"}},"body":{"elements":[{"tag":"markdown","content":"body"}]}}' },
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	sequence: 1712578784,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `card` | `object` | Yes | Updated card content |
+| `uuid` | `string` | No | Idempotent ID, which can be passed in a unique UUID to ensure that the same batch of operations is performed only once. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  type: card_json,
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateMany
+
+`cards.updateMany`
+
+Batch update card entity. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cards.updateMany({
+	card_id: '7355439197428236291',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	sequence: 1712578784,
+	actions: '[{"action":"partial_update_setting","params":{"settings":{"config":{"streaming_mode":true}}}},{"action":"add_elements","params":{"type":"insert_before","target_element_id":"markdown_1","elements":[{"tag":"markdown","element_id":"md_1","content":"Welcome to use the [Lark card building tool](https://open.larksuite.com/cardkit?from=open_docs)."}]}},{"action":"delete_elements","params":{"element_ids":["text_1","text_2"]}},{"action":"partial_update_element","params":{"element_id":"markdown_2","partial_element":{"content":"For details, refer to the Lark card related documentation."}}},{"action":"update_element","params":{"element_id":"markdown_3","element":{"tag":"button","text":{"tag":"plain_text","content":"Helpful"},"size":"medium","icon":{"tag":"standard_icon","token":"emoji_outlined"}}}}]',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `uuid` | `string` | No | Idempotent ID, which can be passed in a unique UUID to ensure that the same batch of operations is performed only once. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+| `actions` | `string` | Yes | List of operations, optional values are: - 'partial_update_setting': Update card configuration, support updating card config and card_link fields. For parameter structure, please refer to Update Card Configuration; - 'add_elements': Add components, support type, target_element_id, elements fields. The parameter structure can refer to the New Component interface request body; - delete_elements: Delete the component, support element_ids fields. The parameter value is the component ID array. The parameter structure can refer to Delete Component; - 'partial_update_element': Update the properties of the component, support element_id and partial_element fields. The parameter structure can refer to the path parameters of the Update Component Properties interface element_id and request body partial_element fields; - update_element: full update component, support element_id and element fields. The parameter structure can refer to the path parameter element_id and request body element field of the full update component interface |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateSettings
+
+`cards.updateSettings`
+
+Update card config. The change is shown wherever the card was sent. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `cardkit:card:write`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.cards.updateSettings({
+	card_id: '7355372766134157313',
+	settings: '{"config":{"streaming_mode":true,"enable_forward":true,"update_multi":true,"width_mode":"fill","enable_forward_interaction":false},"card_link":{"url":"https://open.larksuite.com","android_url":"https://open.larksuite.com","ios_url":"https://open.larksuite.com","pc_url":"https://open.larksuite.com"}}',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+	sequence: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string` | Yes | Card entity ID. Get it by Create Card Entity |
+| `settings` | `string` | Yes | Card configuration related fields, including'config 'and 'card_link' fields. The following example values are not escaped, please be careful to convert them to JSON serialized strings when using them. For detailed field descriptions, refer to Card JSON 2.0 Structure. |
+| `uuid` | `string` | No | Idempotent ID, which can be passed in a unique UUID to ensure that the same batch of operations is performed only once. |
+| `sequence` | `number` | Yes | The sequence number of the card operation when the card is in streaming update mode. It is used to ensure the chronological order of multiple updates. Note: Please ensure that the value of `sequence` is strictly increasing compared to the previous operation when manipulating the same card through the Card OpenAPI. Data validation rules: Positive integers within the int32 range (`1`~`2147483647`). |
+
+
+
+**Output:** _empty object_
+
+
+---
+

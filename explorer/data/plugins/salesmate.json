@@ -1,0 +1,2420 @@
+{
+  "id": "salesmate",
+  "displayName": "Salesmate",
+  "description": "Manage Salesmate contacts, companies, deals, activities, products, lookup fields, custom records and notes.",
+  "npmPackageName": "@corsair-dev/salesmate",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 64,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "link_name",
+        "session_token"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "link_name": {
+        "host_of": [".salesmate.io"],
+        "required": true
+      }
+    },
+    "check": {
+      "op": "user.getActiveUsers",
+      "args": {
+        "query": {
+          "status": "active"
+        }
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "salesmate.api.activity.addAnActivity",
+      "shortPath": "activity.addAnActivity",
+      "description": "Add an activity",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, dueDate?: string, description?: string, type?: string, duration?: number, tags?: string, owner: number, isCalendarInvite?: boolean, isCompleted?: boolean, primaryContact?: number, followers?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activity.deleteAnActivity",
+      "shortPath": "activity.deleteAnActivity",
+      "description": "Delete an activity",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ hardDelete?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activity.getAnActivity",
+      "shortPath": "activity.getAnActivity",
+      "description": "Get an activity",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activity.searchAnActivity",
+      "shortPath": "activity.searchAnActivity",
+      "description": "Search an activity",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ rows?: number, from?: number, viewType?: string }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ displayingFields?: string[], filterQuery?: JsonValue, sort?: JsonValue, moduleId?: number, reportType?: string, getRecordsCount?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activity.updateAnActivity",
+      "shortPath": "activity.updateAnActivity",
+      "description": "Update an activity",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, dueDate?: string, description?: string, type?: string, duration?: number, tags?: string, owner: number, isCalendarInvite?: boolean, isCompleted?: boolean, primaryContact?: number, followers?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activityNotes.addNewNote",
+      "shortPath": "activityNotes.addNewNote",
+      "description": "Add new Note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activityNotes.deleteANote",
+      "shortPath": "activityNotes.deleteANote",
+      "description": "Delete a note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activityNotes.pinANote",
+      "shortPath": "activityNotes.pinANote",
+      "description": "Pin a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activityNotes.unPinANote",
+      "shortPath": "activityNotes.unPinANote",
+      "description": "Un-pin a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.activityNotes.updateANote",
+      "shortPath": "activityNotes.updateANote",
+      "description": "Update a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.company.addACompany",
+      "shortPath": "company.addACompany",
+      "description": "Add a company",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ companySingleLookupCustomField2?: string, type?: string, companyMultipleLookupCustomField2?: JsonValue[], textCustomField8?: string, phone?: string, textCustomField4?: string, textCustomField7?: string, owner: number, annualRevenue?: string, website?: string, tags?: string, textCustomField3?: string, textCustomField1?: string, billingAddressLine1?: string, billingAddressLine2?: string, billingCity?: string, billingState?: string, billingCountry?: string, billingZipCode?: string, currency?: string, description?: string, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.company.deleteACompany",
+      "shortPath": "company.deleteACompany",
+      "description": "Delete a company",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.company.getACompany",
+      "shortPath": "company.getACompany",
+      "description": "Get a Company",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.company.searchACompany",
+      "shortPath": "company.searchACompany",
+      "description": "Search a Company",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ rows?: number, from?: number }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ displayingFields?: string[], filterQuery?: JsonValue, sort?: JsonValue, moduleId?: number, reportType?: string, getRecordsCount?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.company.updateACompany",
+      "shortPath": "company.updateACompany",
+      "description": "Update a company",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, owner: number, website?: string, phone?: string, otherPhone?: string, skypeId?: string, facebookHandle?: string, linkedInHandle?: string, twitterHandle?: string, googlePlusHandle?: string, currency?: string, billingAddressLine1?: string, billingAddressLine2?: string, billingCity?: string, billingZipCode?: string, billingState?: string, billingCountry?: string, description?: string, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.companyNotes.createNewNote",
+      "shortPath": "companyNotes.createNewNote",
+      "description": "create new note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.companyNotes.deleteNote",
+      "shortPath": "companyNotes.deleteNote",
+      "description": "Delete note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.companyNotes.pinNote",
+      "shortPath": "companyNotes.pinNote",
+      "description": "pin note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.companyNotes.unPinNote",
+      "shortPath": "companyNotes.unPinNote",
+      "description": "un-pin note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.companyNotes.updateNote",
+      "shortPath": "companyNotes.updateNote",
+      "description": "Update note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contact.addAContact",
+      "shortPath": "contact.addAContact",
+      "description": "Add a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName?: string, lastName: string, mobile?: string, email?: string, company?: number, owner: number, website?: string, skypeId?: string, otherPhone?: string, linkedInHandle?: string, facebookHandle?: string, googlePlusHandle?: string, twitterHandle?: string, currency?: string, billingAddressLine1?: string, billingAddressLine2?: string, billingCity?: string, billingZipCode?: string, billingState?: string, billingCountry?: string, description?: string, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contact.deleteAContact",
+      "shortPath": "contact.deleteAContact",
+      "description": "Delete a contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contact.getAContact",
+      "shortPath": "contact.getAContact",
+      "description": "Get a Contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contact.searchContacts",
+      "shortPath": "contact.searchContacts",
+      "description": "Search contacts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ rows?: number, from?: number }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ displayingFields?: string[], filterQuery?: JsonValue, sort?: JsonValue, moduleId?: number, reportType?: string, getRecordsCount?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contact.updateAContact",
+      "shortPath": "contact.updateAContact",
+      "description": "Update a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName?: string, lastName: string, mobile?: string, email?: string, company?: number, designation?: string, owner: number, website?: string, skypeId?: string, otherPhone?: string, linkedInHandle?: string, facebookHandle?: string, googlePlusHandle?: string, twitterHandle?: string, currency?: string, billingAddressLine1?: string, billingAddressLine2?: string, billingCity?: string, billingZipCode?: string, billingState?: string, billingCountry?: string, description?: string, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contactNotes.addNewNote",
+      "shortPath": "contactNotes.addNewNote",
+      "description": "add new note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contactNotes.deleteNote",
+      "shortPath": "contactNotes.deleteNote",
+      "description": "Delete Note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contactNotes.pinNoteInContact",
+      "shortPath": "contactNotes.pinNoteInContact",
+      "description": "pin note in contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contactNotes.unPinNoteInContact",
+      "shortPath": "contactNotes.unPinNoteInContact",
+      "description": "un-pin note in contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.contactNotes.updateNote",
+      "shortPath": "contactNotes.updateNote",
+      "description": "Update Note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModule.createACustomModuleRecord",
+      "shortPath": "customModule.createACustomModuleRecord",
+      "description": "Create a Custom Module Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ owner: number, tags?: string, pipeline?: string, stage?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModule.deleteACustomModuleRecord",
+      "shortPath": "customModule.deleteACustomModuleRecord",
+      "description": "Delete a Custom Module Record",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ hardDelete?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModule.getACustomModuleRecordDetails",
+      "shortPath": "customModule.getACustomModuleRecordDetails",
+      "description": "Get a Custom Module Record Details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ fieldsToQuery?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModule.searchACustomModuleRecord",
+      "shortPath": "customModule.searchACustomModuleRecord",
+      "description": "Search a Custom Module Record",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ rows?: number, from?: number }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ moduleId: number, pipeline?: string, reportType?: string, getRecordsCount?: boolean, getRecords?: boolean, displayingFields?: string[], filterQuery?: JsonValue, sort?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModule.updateACustomModuleRecord",
+      "shortPath": "customModule.updateACustomModuleRecord",
+      "description": "Update a Custom Module Record",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ owner: number, name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModulesTicketQuotesNote.addNewNote",
+      "shortPath": "customModulesTicketQuotesNote.addNewNote",
+      "description": "Add new note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModulesTicketQuotesNote.deleteANote",
+      "shortPath": "customModulesTicketQuotesNote.deleteANote",
+      "description": "Delete a note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModulesTicketQuotesNote.pinANote",
+      "shortPath": "customModulesTicketQuotesNote.pinANote",
+      "description": "Pin a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModulesTicketQuotesNote.unPinANote",
+      "shortPath": "customModulesTicketQuotesNote.unPinANote",
+      "description": "Un-pin a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.customModulesTicketQuotesNote.updateANote",
+      "shortPath": "customModulesTicketQuotesNote.updateANote",
+      "description": "Update a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.deal.addADeal",
+      "shortPath": "deal.addADeal",
+      "description": "Add a deal",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, primaryContact: number, primaryCompany?: number, owner: number, source?: string, dealValue?: string, estimatedCloseDate?: string, pipeline: string, currency?: string, status: string, priority?: string, stage: string, description?: string, tags?: string, followers?: JsonValue[], associatedProducts?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.deal.deleteADeal",
+      "shortPath": "deal.deleteADeal",
+      "description": "Delete a deal",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.deal.getADeal",
+      "shortPath": "deal.getADeal",
+      "description": "Get a deal",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.deal.searchADeal",
+      "shortPath": "deal.searchADeal",
+      "description": "Search a deal",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ rows?: number, from?: number }"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ displayingFields?: string[], filterQuery?: JsonValue, sort?: JsonValue, pipeline?: string, moduleId?: number, reportType?: string, getRecordsCount?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.deal.updateADeal",
+      "shortPath": "deal.updateADeal",
+      "description": "Update a deal",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, primaryContact: number, primaryCompany?: number, owner: number, source?: string, dealValue?: string, estimatedCloseDate?: string, pipeline: string, currency?: string, status: string, priority?: string, stage: string, description?: string, tags?: string, followers?: JsonValue[], associatedProducts?: JsonValue[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.dealNotes.addNewNote",
+      "shortPath": "dealNotes.addNewNote",
+      "description": "Add new note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.dealNotes.deleteANote",
+      "shortPath": "dealNotes.deleteANote",
+      "description": "Delete a note",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.dealNotes.pinANote",
+      "shortPath": "dealNotes.pinANote",
+      "description": "Pin a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.dealNotes.unPinANote",
+      "shortPath": "dealNotes.unPinANote",
+      "description": "Un-pin a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.dealNotes.updateANote",
+      "shortPath": "dealNotes.updateANote",
+      "description": "Update a note",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ note: string, attachments?: JsonValue[], type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.lookUpFields.addUpdateMultipleLookupField",
+      "shortPath": "lookUpFields.addUpdateMultipleLookupField",
+      "description": "Add/Update Multiple Lookup field",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, { id: number, name: string }[]>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.lookUpFields.addUpdateSingleLookupField",
+      "shortPath": "lookUpFields.addUpdateSingleLookupField",
+      "description": "Add/Update Single lookup field",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.lookUpFields.fetchDetailsOfALookupField",
+      "shortPath": "lookUpFields.fetchDetailsOfALookupField",
+      "description": "Fetch Details of a Lookup Field",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "module",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ fieldsToQuery?: string, relation?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "Record<string, JsonValue> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.moduleIds.getModuleIDs",
+      "shortPath": "moduleIds.getModuleIDs",
+      "description": "Get Module IDs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "internalName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "Record<string, JsonValue> | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.notes.getAllNotesOfARecord",
+      "shortPath": "notes.getAllNotesOfARecord",
+      "description": "Get All Notes of a record",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.notes.getNoteAttachment",
+      "shortPath": "notes.getNoteAttachment",
+      "description": "Get Note Attachment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.notes.getNotesDetailsById",
+      "shortPath": "notes.getNotesDetailsById",
+      "description": "Get notes details by id",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "moduleId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "objectId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.products.addAProduct",
+      "shortPath": "products.addAProduct",
+      "description": "Add a product",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, sku?: string, currency?: string, unitPrice?: number, description?: string, isActive?: boolean, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.products.addProductWithVariant",
+      "shortPath": "products.addProductWithVariant",
+      "description": "Add product with variant",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, sku?: string, currency?: string, unitPrice?: number, description?: string, isActive?: boolean, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.products.deleteAProduct",
+      "shortPath": "products.deleteAProduct",
+      "description": "Delete a product",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.products.deleteMultipleProductsInBulk",
+      "shortPath": "products.deleteMultipleProductsInBulk",
+      "description": "Delete multiple products in bulk",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ productIds: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.products.searchAProduct",
+      "shortPath": "products.searchAProduct",
+      "description": "Search a product",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ fields?: string[], query?: { group: { operator: string, rules: Record<string, JsonValue>[] } } }"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "{ rows?: number, from?: number, sortBy?: string, sortOrder?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ data: Record<string, JsonValue>[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.products.updateAProduct",
+      "shortPath": "products.updateAProduct",
+      "description": "Update a product",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, sku?: string, currency?: string, unitPrice?: number, description?: string, isActive?: boolean, tags?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": true,
+            "type": "{ noteId?: number, id?: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "salesmate.api.user.getActiveUsers",
+      "shortPath": "user.getActiveUsers",
+      "description": "Get Active Users",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ status: active }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "Data",
+            "optional": false,
+            "type": "{ id: number | string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

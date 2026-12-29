@@ -310,6 +310,11 @@ describe('driveChanged pagination', () => {
 							deleted.push(`folder:${id}`);
 						},
 					},
+					fileContents: {
+						deleteByEntityId: async (id: string) => {
+							deleted.push(`contents:${id}`);
+						},
+					},
 				},
 			},
 			makeRequest('77'),
@@ -317,6 +322,7 @@ describe('driveChanged pagination', () => {
 
 		expect(result.success).toBe(true);
 		expect(deleted).toContain('gone-file');
+		expect(deleted).toContain('contents:gone-file');
 		expect(result.data?.allFiles[0]?.changeType).toBe('deleted');
 		expect(result.data?.allFiles[0]?.file.id).toBe('gone-file');
 	});
@@ -477,5 +483,69 @@ describe('driveChanged pagination', () => {
 		expect(changeRequests).toEqual(['bad', '77']);
 		expect(result.data?.allFiles[0]?.file.id).toBe('file-1');
 		expect(stored.token).toBe('80');
+	});
+});
+
+describe('driveChanged stored rows', () => {
+	const originalFetch = global.fetch;
+	const owners = [{ emailAddress: 'a@x.dev' }];
+
+	afterEach(() => {
+		global.fetch = originalFetch;
+	});
+
+	function run(mimeType: string, prior: object | null, fetched: object = {}) {
+		const requested: string[] = [];
+		mockDriveFetch([{ changes: [makeChange('f1')], newStartPageToken: '78' }]);
+		const inner = global.fetch;
+		global.fetch = (async (url: unknown, init: unknown) => {
+			const href = String(url);
+			if (!href.includes('/changes') && !href.includes('alt=media')) {
+				requested.push(new URL(href).searchParams.get('fields') ?? '');
+			}
+			if (!href.includes('/changes') && !href.includes('alt=media')) {
+				return jsonResponse({ ...stubFile('f1', mimeType), ...fetched });
+			}
+			return (inner as typeof fetch)(url as string, init as RequestInit);
+		}) as unknown as typeof fetch;
+		const upsert = jest.fn().mockResolvedValue({ id: 'e1' });
+		const table = {
+			findByEntityId: async () => (prior ? { data: prior } : null),
+			upsertByEntityId: upsert,
+		};
+		const done = driveChanged.handler(
+			{
+				key: 'tok',
+				$getAccountId: async () => 'account-1',
+				db: { files: table, folders: table },
+			} as any,
+			makeRequest('77'),
+		);
+		return { done, upsert, requested };
+	}
+
+	it('keeps owners from the stored file row when the fetch has none', async () => {
+		const { done, upsert } = run('text/plain', { id: 'f1', owners });
+		await done;
+		expect(upsert.mock.calls[0]?.[1].owners).toEqual(owners);
+	});
+
+	it('keeps owners from the stored folder row when the fetch has none', async () => {
+		const { done, upsert } = run(FOLDER_MIME_TYPE, { id: 'f1', owners });
+		await done;
+		expect(upsert.mock.calls[0]?.[1].owners).toEqual(owners);
+	});
+
+	it('stores owners but keeps them out of the logged event', async () => {
+		const { done, upsert } = run('text/plain', null, { owners });
+		const result = await done;
+		expect(upsert.mock.calls[0]?.[1].owners).toEqual(owners);
+		expect(JSON.stringify(result.data)).not.toContain('a@x.dev');
+	});
+
+	it('asks Drive for owners', async () => {
+		const { done, requested } = run('text/plain', null);
+		await done;
+		expect(requested.some((f) => f.includes('owners'))).toBe(true);
 	});
 });
