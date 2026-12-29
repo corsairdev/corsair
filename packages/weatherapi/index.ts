@@ -4,11 +4,16 @@ import type {
 	CorsairPlugin,
 	CorsairPluginContext,
 	KeyBuilderContext,
+	PickAuth,
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import {
 	weatherapiEndpointMeta,
 	weatherapiEndpointSchemas,
@@ -18,12 +23,15 @@ import { errorHandlers } from './error-handlers';
 import { WeatherAPISchema } from './schema';
 import { matches, webhookSchemas, webhooks } from './webhooks';
 
+const managedCache = createManagedPricingCredentialCache();
+
 export const weatherapiAuthConfig = {
 	api_key: { account: ['webhook_id', 'webhook_secret'] },
 } as const satisfies PluginAuthConfig;
 
 export type WeatherAPIPluginOptions = {
-	authType?: 'api_key';
+	/** `managed_pricing` runs calls on Corsair's WeatherAPI.com key, in Corsair Cloud. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
 	webhookHooks?: {
 		weather?: Partial<
@@ -72,7 +80,13 @@ export { weatherapiEndpointSchemas };
 export function weatherapi<const T extends WeatherAPIPluginOptions>(
 	incoming: WeatherAPIPluginOptions & T = {} as WeatherAPIPluginOptions & T,
 ): WeatherAPIPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = { ...incoming, authType: incoming.authType ?? 'api_key' };
+	// managed_pricing runs on Corsair's WeatherAPI.com key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently.
+	if (options.authType === 'managed_pricing' && options.key)
+		throw new Error(
+			"weatherapi: `key` can't be used with authType 'managed_pricing', which runs on Corsair's WeatherAPI.com key. Drop `key`, or use authType 'api_key' to call it with your own key.",
+		);
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
@@ -114,6 +128,12 @@ export function weatherapi<const T extends WeatherAPIPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed_pricing')
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'weatherapi',
+					cache: managedCache,
+					operation: ctx.meteredOperationId,
+				});
 			let saved: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();

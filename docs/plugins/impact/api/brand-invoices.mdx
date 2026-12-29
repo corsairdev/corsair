@@ -1,0 +1,209 @@
+---
+title: "impact.com API: Brand Invoices"
+sidebarTitle: "Brand Invoices"
+description: "impact.com API reference for Brand Invoices: 3 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`brandInvoices.download`
+
+Download an invoice as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandInvoices.download({ InvoiceId: '9001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InvoiceId` | `number \| string` | Yes | The unique identifier for the invoice. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`brandInvoices.get`
+
+Read one invoice of a partner with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandInvoices.get({ InvoiceId: '9001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InvoiceId` | `number \| string` | Yes | The unique identifier for the invoice. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `MediaId` | `number \| string \| null` | No | — |
+| `MediaName` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `TotalAmount` | `number \| string \| null` | No | — |
+| `TotalVatAmount` | `number \| string \| null` | No | — |
+| `LineItems` | `object[] \| null` | No | — |
+| `DetailedLineItems` | `object[] \| null` | No | — |
+| `PDF` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="LineItems full type">
+
+```text
+{
+  CampaignId?: number | string | null,
+  CampaignName?: string | null,
+  Description?: string | null,
+  EventMonthYear?: string | null,
+  Actions?: number | string | null,
+  NetItemAmount?: number | string | null,
+  VatItemAmount?: number | string | null,
+  TotalItemAmount?: number | string | null,
+  Status?: string | null,
+  DueDate?: string | null,
+  PaidDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="DetailedLineItems full type">
+
+```text
+{
+  AccountId?: number | string | null,
+  Name?: string | null,
+  ProgramId?: number | string | null,
+  ProgramName?: string | null,
+  EventMonthYear?: string | null,
+  ActionAmount?: number | string | null,
+  OtherAmount?: number | string | null,
+  TotalAmount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandInvoices.list`
+
+List the invoices of partners to the brand, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandInvoices.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StartDate` | `string` | No | Filters to show invoices created on or after the specified date (ISO 8601). |
+| `EndDate` | `string` | No | Filters to show invoices created on or before the specified date (ISO 8601). |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Invoices` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Invoices full type">
+
+```text
+{
+  Id?: number | string | null,
+  CreatedDate?: string | null,
+  MediaId?: number | string | null,
+  MediaName?: string | null,
+  Currency?: string | null,
+  TotalAmount?: number | string | null,
+  TotalVatAmount?: number | string | null,
+  LineItems?: {
+    CampaignId?: number | string | null,
+    CampaignName?: string | null,
+    Description?: string | null,
+    EventMonthYear?: string | null,
+    Actions?: number | string | null,
+    NetItemAmount?: number | string | null,
+    VatItemAmount?: number | string | null,
+    TotalItemAmount?: number | string | null,
+    Status?: string | null,
+    DueDate?: string | null,
+    PaidDate?: string | null
+  }[] | null,
+  DetailedLineItems?: {
+    AccountId?: number | string | null,
+    Name?: string | null,
+    ProgramId?: number | string | null,
+    ProgramName?: string | null,
+    EventMonthYear?: string | null,
+    ActionAmount?: number | string | null,
+    OtherAmount?: number | string | null,
+    TotalAmount?: number | string | null
+  }[] | null,
+  PDF?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

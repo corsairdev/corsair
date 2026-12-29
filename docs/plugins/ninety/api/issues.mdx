@@ -1,0 +1,607 @@
+---
+title: "Ninety API: Issues"
+sidebarTitle: "Issues"
+description: "Ninety API reference for Issues: 11 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`issues.addComment`
+
+Comment on an Issue. It is posted under your name and notifies everyone who follows the item. Nobody can edit or delete it afterwards, so agree the words first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninety.api.issues.addComment({ issueId: '507f1f77bcf86cd799439021', text: 'Agreed, let\'s revisit this next week.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+| `text` | `string` | Yes | The comment text. HTML is sanitized upstream, so send plain text unless you specifically need formatting. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`issues.create`
+
+Add an Issue to a team. It is yours unless userId names somebody else.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.issues.create({
+	title: 'Cash flow projections are off',
+	teamId: '507f1f77bcf86cd799439011',
+	userId: '507f1f77bcf86cd799439013',
+	priority: 4,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the Issue |
+| `teamId` | `string \| number` | Yes | Team the Issue is for: an id from teams.listAvailable. |
+| `interval` | `SHORT_TERM \| LONG_TERM` | No | Issue classification. Defaults to SHORT_TERM if not provided. |
+| `description` | `string` | No | HTML description of the Issue |
+| `priority` | `number` | No | Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top. |
+| `userId` | `string \| number` | No | id of the user to assign the Issue to. Defaults to the person who made the token. Must be a user in the person who made the token's company - assigning outside it is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `archivedDate` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `intervalCode` | `string \| number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`issues.delete`
+
+Delete an Issue. The API reference calls this permanent. The help center says it stays in the Trash of the team for 90 days. To close an Issue, set completed with issues.update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninety.api.issues.delete({ issueId: '507f1f77bcf86cd799439021' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`issues.get`
+
+Get one Issue with its comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.issues.get({ issueId: '507f1f77bcf86cd799439021' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `archivedDate` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `intervalCode` | `string \| number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## link
+
+`issues.link`
+
+Link an Issue to a To-Do, Rock or milestone. A link that is there already is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.issues.link({ issueId: '507f1f77bcf86cd799439021', linkedItemId: '507f1f77bcf86cd799439015', linkedItemType: 'rock' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+| `linkedItemId` | `string \| number` | Yes | The id of the existing To-Do, Rock, or Milestone to link this Issue to. Must belong to the same company as the person who made the token. |
+| `linkedItemType` | `todo \| rock \| milestone` | Yes | The type of item linkedItemId refers to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `issueId` | `string \| number \| null` | No | — |
+| `linkedItemId` | `string \| number \| null` | No | — |
+| `linkedItemType` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`issues.list`
+
+List Issues, or find them by team, kind or text. pageIndex counts from 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.issues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortField` | `string` | No | The field to sort results by. One of title, priority, intervalCode, numOfLikes, createdDate, completedDate, archivedDate, dueDate, team or user. An unrecognised field is rejected . Left out, Ninety uses createdDate. |
+| `sortDirection` | `ASC \| DESC` | No | The sort direction. Left out, Ninety uses DESC. |
+| `pageSize` | `number` | No | Number of items per page. Left out, Ninety uses 10. |
+| `pageIndex` | `number` | No | Zero-based page index. Left out, Ninety uses 0. |
+| `teamId` | `string` | No | A single team id or a comma-separated list of team ids to filter by. Omit to query all Teams. |
+| `intervalCode` | `SHORT_TERM \| LONG_TERM` | No | Filter by Issue classification |
+| `searchText` | `string` | No | Search text to match against Issue title, description, and comments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  teamId?: string | number | null,
+  companyId?: string | number | null,
+  archived?: boolean | number | string | null,
+  archivedDate?: string | number | null,
+  completed?: boolean | number | string | null,
+  completedDate?: string | number | null,
+  createdBy?: string | number | null,
+  deleted?: boolean | number | string | null,
+  description?: string | number | null,
+  intervalCode?: string | number | null,
+  rating?: number | string | null,
+  priority?: number | string | null,
+  title?: string | number | null,
+  createdDate?: string | number | null,
+  comments?: {
+    userId?: string | number | null,
+    text?: string | number | null,
+    createdDate?: string | number | null,
+    editedDate?: string | number | null,
+    mentionedUserIds?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="params full type">
+
+```text
+{
+  sortField?: string | number | null,
+  sortDirection?: string | number | null,
+  pageSize?: number | string | null,
+  pageIndex?: number | string | null,
+  intervalCode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`issues.listCompany`
+
+List the open Issues of the whole company. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.issues.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return. Left out, Ninety uses 20. |
+| `nextToken` | `string` | No | Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page. |
+| `completed` | `boolean` | No | Filter by completed status |
+| `archived` | `boolean` | No | Include archived Issues (excluded by default) |
+| `deleted` | `boolean` | No | Include deleted Issues (excluded by default) |
+| `searchText` | `string` | No | Search text to match against title, description, and comments |
+| `title` | `string` | No | Filter by title match |
+| `sortBy` | `createdDate \| completedDate \| title \| id` | No | Field to sort by. Left out, it is id, the order in which Issues were made. |
+| `sortOrder` | `asc \| desc` | No | Sort direction. Left out, Ninety uses desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  teamId?: string | number | null,
+  userId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  ownerFirstName?: string | number | null,
+  ownerLastName?: string | number | null,
+  teamName?: string | number | null,
+  intervalCode?: string | number | null,
+  priority?: number | string | null,
+  completed?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  completedDate?: string | number | null,
+  archivedDate?: string | number | null,
+  createdByUserId?: string | number | null,
+  completedByUserId?: string | number | null,
+  archivedByUserId?: string | number | null,
+  deletedDate?: string | number | null,
+  deletedByUserId?: string | number | null,
+  updatedByUserId?: string | number | null,
+  who?: string | number | null,
+  isPublic?: boolean | number | string | null,
+  imported?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPriorities
+
+`issues.listPriorities`
+
+Get the names the company uses for the priorities of Issues. null means that it uses the numbers 1 to 5.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.issues.listPriorities({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `priorityNames` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="priorityNames full type">
+
+```text
+{
+  2?: string | number | null,
+  3?: string | number | null,
+  4?: string | number | null,
+  5?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToTeam
+
+`issues.moveToTeam`
+
+Move an Issue to another team. That team then sees it, and people who are only in the old one may not see it any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninety.api.issues.moveToTeam({ issueId: '507f1f77bcf86cd799439021', teamId: '507f1f77bcf86cd799439022' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+| `teamId` | `string \| number` | Yes | Team it moves to: an id from teams.listAvailable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `archivedDate` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `intervalCode` | `string \| number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`issues.unlink`
+
+Remove the link between an Issue and another item. Both items stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.issues.unlink({ issueId: '507f1f77bcf86cd799439021', linkedItemId: '507f1f77bcf86cd799439015' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+| `linkedItemId` | `string \| number` | Yes | Id of the linked item. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`issues.update`
+
+Change or solve an Issue. What you leave out stays. completed marks it as solved. issues.moveToTeam moves it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.issues.update({ issueId: '507f1f77bcf86cd799439021', completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issueId` | `string \| number` | Yes | Id of the Issue. |
+| `title` | `string` | No | Title of the Issue |
+| `interval` | `SHORT_TERM \| LONG_TERM` | No | Interval classification for the Issue |
+| `description` | `string` | No | HTML description of the Issue |
+| `priority` | `number` | No | Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top. |
+| `completed` | `boolean` | No | true when it is done, false to open it again. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `archivedDate` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `intervalCode` | `string \| number \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

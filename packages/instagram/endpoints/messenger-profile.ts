@@ -1,18 +1,18 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedInstagramRequest } from '../client';
 import type { InstagramEndpoints } from '../index';
-import type { FacebookPageSchema } from '../schema/database';
-import { GetFacebookPages } from './meta-data-endpoints';
+import { messagingAccess } from './messaging-access';
 import type { InstagramEndpointOutputs } from './types';
 
 export const getProfile: InstagramEndpoints['GetMessengerProfile'] = async (
 	ctx,
 	input,
 ) => {
+	const access = messagingAccess(ctx, input);
 	const result = await makeAuthenticatedInstagramRequest<
 		InstagramEndpointOutputs['GetMessengerProfile']
 	>(
-		`/me/messenger_profile`,
+		`/${access.node}/messenger_profile`,
 		ctx,
 		{
 			method: 'GET',
@@ -21,18 +21,7 @@ export const getProfile: InstagramEndpoints['GetMessengerProfile'] = async (
 				fields: input.fields?.join(','),
 			},
 		},
-		async (userToken) => {
-			const key = userToken ?? ctx.key;
-			const res: FacebookPageSchema = await GetFacebookPages(
-				key,
-				'access_token',
-				input.page_id,
-			);
-			if (!res.access_token) {
-				throw new Error(`No page access token found for page`);
-			}
-			return res.access_token;
-		},
+		access.getToken,
 	);
 
 	await logEventFromContext(
@@ -47,10 +36,11 @@ export const getProfile: InstagramEndpoints['GetMessengerProfile'] = async (
 
 export const updateProfile: InstagramEndpoints['UpdateMessengerProfile'] =
 	async (ctx, input) => {
+		const access = messagingAccess(ctx, input);
 		const result = await makeAuthenticatedInstagramRequest<
 			InstagramEndpointOutputs['UpdateMessengerProfile']
 		>(
-			`/me/messenger_profile`,
+			`/${access.node}/messenger_profile`,
 			ctx,
 			{
 				method: 'POST',
@@ -62,18 +52,7 @@ export const updateProfile: InstagramEndpoints['UpdateMessengerProfile'] =
 					ice_breakers: input.ice_breakers,
 				},
 			},
-			async (userToken) => {
-				const key = userToken ?? ctx.key;
-				const res: FacebookPageSchema = await GetFacebookPages(
-					key,
-					'access_token',
-					input.page_id,
-				);
-				if (!res.access_token) {
-					throw new Error(`No page access token found for page`);
-				}
-				return res.access_token;
-			},
+			access.getToken,
 		);
 
 		await logEventFromContext(
@@ -88,10 +67,11 @@ export const updateProfile: InstagramEndpoints['UpdateMessengerProfile'] =
 
 export const deleteProfile: InstagramEndpoints['DeleteMessengerProfile'] =
 	async (ctx, input) => {
+		const access = messagingAccess(ctx, input);
 		const result = await makeAuthenticatedInstagramRequest<
 			InstagramEndpointOutputs['DeleteMessengerProfile']
 		>(
-			`/me/messenger_profile`,
+			`/${access.node}/messenger_profile`,
 			ctx,
 			{
 				method: 'DELETE',
@@ -102,18 +82,7 @@ export const deleteProfile: InstagramEndpoints['DeleteMessengerProfile'] =
 					fields: input.fields,
 				},
 			},
-			async (userToken) => {
-				const key = userToken ?? ctx.key;
-				const res: FacebookPageSchema = await GetFacebookPages(
-					key,
-					'access_token',
-					input.page_id,
-				);
-				if (!res.access_token) {
-					throw new Error(`No page access token found for page`);
-				}
-				return res.access_token;
-			},
+			access.getToken,
 		);
 
 		await logEventFromContext(

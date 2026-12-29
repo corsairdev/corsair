@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { GET_WITH_BODY_FIX, getWithBodyProblemsIn } from './get-with-body.ts';
 import {
 	listPluginDirs,
 	pluginDocsProblemsIn,
@@ -223,6 +224,11 @@ for (const plugin of plugins) {
 			problem,
 			'Add displayName and description (see packages/slack/plugin-docs.yaml), then run pnpm generate:docs -- --plugin=<id>',
 		);
+	}
+
+	// 7. No GET or HEAD is marked with a body: fetch refuses to send it.
+	for (const problem of getWithBodyProblemsIn(pluginPath)) {
+		logError(plugin, problem, GET_WITH_BODY_FIX);
 	}
 }
 

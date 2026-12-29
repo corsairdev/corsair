@@ -1,0 +1,292 @@
+displayName: Ninety
+domain: ninety.io
+description: 'Run a company on EOS in Ninety: Rocks and milestones, To-Dos, Issues, Scorecard KPIs and scores, Headlines,
+  meetings, the Vision, the Org Chart, teams and people.'
+category: projects
+readmeAuthLine: In Ninety, click your name, then User Settings, Developer Settings and Generate New Token. Copy
+  the token at once, as it is shown only then. It needs the Thrive or Legacy plan and any role but Observer. It
+  works as you, in one company, and stops working after the time you chose, 90 days if you left that alone.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+  check:
+    op: teams.list
+overviewNote: 'In Ninety, click your name, then User Settings, Developer Settings and Generate New Token. Copy the
+  token at once, as it is shown only then. It needs the Thrive or Legacy plan and any role but Observer. It works
+  as you, in one company, and stops working after the time you chose, 90 days if you left that alone.
+
+
+  Every call runs as the person who made the token and follows their role and teams. Operations with Company in
+  the name are for Owners and Admins.
+
+
+  A Rock is a 90-day priority, a To-Do a task for a week or so, an Issue something to discuss, and a KPI (also called
+  a Measurable) a number on the Scorecard. teams.listAvailable and users.list give the ids most operations need.
+
+
+  A To-Do without a team is private to its owner. A To-Do on a team is seen by that team.
+
+
+  Scores belong to a period: a week, month, quarter or year by the calendar of the company. A day at the edge of
+  a period can land in the one beside it, and Ninety shows no error. So give a day in the middle, and look at the
+  label that scores.get gives back. Its periodStartDate is the value for scores.update, scores.enterMany, scores.delete
+  and scores.deleteNote. scores.create looks first, enters the score for the period it found, and refuses when that
+  has a score. Ninety itself would overwrite it, so a score that somebody else enters in the same moment can still
+  be lost. scores.update and scores.enterMany replace scores.
+
+
+  Comments and Headlines notify people, and a comment cannot be changed or deleted afterwards.
+
+
+  Lists page in three ways: pageIndex counts from 0, page of todos.list counts from 1, and nextToken comes from
+  pagination.nextToken of the page before. Ninety takes 25 requests a second and has no webhooks.
+
+
+  [Ninety API reference](https://api.public.ninety.io/v1/swagger)'
+examples:
+  read:
+    path: rocks.list
+    title: List the Rocks that are off track
+    args:
+      statusCode: OFF_TRACK
+      pageSize: 50
+  write:
+    path: todos.create
+    title: Add a To-Do for yourself
+    args:
+      title: Send the Q2 proposal
+      dueDate: '2026-12-15'
+apiExamples:
+  issues.list:
+    args: {}
+  issues.listCompany:
+    args: {}
+  issues.listPriorities:
+    args: {}
+  issues.get:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+  issues.update:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+      completed: true
+  issues.moveToTeam:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+      teamId: 507f1f77bcf86cd799439022
+  issues.delete:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+  issues.create:
+    args:
+      title: Cash flow projections are off
+      teamId: 507f1f77bcf86cd799439011
+      userId: 507f1f77bcf86cd799439013
+      priority: 4
+  issues.addComment:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+      text: Agreed, let's revisit this next week.
+  issues.link:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+      linkedItemId: 507f1f77bcf86cd799439015
+      linkedItemType: rock
+  issues.unlink:
+    args:
+      issueId: 507f1f77bcf86cd799439021
+      linkedItemId: 507f1f77bcf86cd799439015
+  todos.create:
+    args:
+      title: Send the Q2 proposal
+      dueDate: '2026-12-15'
+  todos.list:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+      completed: false
+      sort: dueDate
+      order: asc
+  todos.listCompany:
+    args: {}
+  todos.get:
+    args:
+      id: 507f1f77bcf86cd799439014
+  todos.update:
+    args:
+      id: 507f1f77bcf86cd799439014
+      completed: true
+  todos.assign:
+    args:
+      id: 507f1f77bcf86cd799439014
+      userId: 507f1f77bcf86cd799439013
+  todos.moveToTeam:
+    args:
+      id: 507f1f77bcf86cd799439014
+      teamId: 507f1f77bcf86cd799439022
+  todos.delete:
+    args:
+      id: 507f1f77bcf86cd799439014
+  todos.addComment:
+    args:
+      id: 507f1f77bcf86cd799439014
+      text: Agreed, let's revisit this next week.
+  todos.link:
+    args:
+      todoId: 507f1f77bcf86cd799439014
+      linkedItemId: 507f1f77bcf86cd799439015
+      linkedItemType: issue
+  todos.unlink:
+    args:
+      todoId: 507f1f77bcf86cd799439014
+      linkedItemId: 507f1f77bcf86cd799439015
+  teams.list:
+    args: {}
+  teams.listAvailable:
+    args: {}
+  scores.getScorecard:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+  scores.get:
+    args:
+      kpiId: 64d6a32564d6a32564d6a325
+      date: '2024-07-06'
+  kpis.listGroups:
+    args: {}
+  kpis.listCompany:
+    args: {}
+  kpis.list:
+    args: {}
+  scores.update:
+    args:
+      kpiId: 64d6a32564d6a32564d6a325
+      periodStartDate: '2026-11-30T00:00:00.000Z'
+      value: 42
+      note: Two deals slipped to next week.
+      goal:
+        orientation: gte
+        value: 40
+  scores.delete:
+    args:
+      kpiId: 64d6a32564d6a32564d6a325
+      periodStartDate: '2026-11-30T00:00:00.000Z'
+  scores.enterMany:
+    args:
+      items:
+      - kpiId: 64d6a32564d6a32564d6a325
+        periodStartDate: '2026-11-30T00:00:00.000Z'
+        value: 42
+        note: Two deals slipped to next week.
+  scores.create:
+    args:
+      kpiId: 64d6a32564d6a32564d6a325
+      value: 42
+      periodStartDate: '2026-12-02'
+  scores.deleteNote:
+    args:
+      kpiId: 64d6a32564d6a32564d6a325
+      periodStartDate: '2026-11-30T00:00:00.000Z'
+  rocks.list:
+    args: {}
+  rocks.listCompany:
+    args: {}
+  rocks.get:
+    args:
+      id: 507f1f77bcf86cd799439014
+  rocks.update:
+    args:
+      id: 507f1f77bcf86cd799439014
+      statusCode: DONE
+  rocks.moveToTeam:
+    args:
+      id: 507f1f77bcf86cd799439014
+      teamId: 507f1f77bcf86cd799439022
+  rocks.setTeams:
+    args:
+      id: 507f1f77bcf86cd799439014
+      additionalTeamIds:
+      - 507f1f77bcf86cd799439022
+  rocks.delete:
+    args:
+      id: 507f1f77bcf86cd799439014
+  rocks.listMilestones:
+    args:
+      id: 507f1f77bcf86cd799439014
+  rocks.create:
+    args:
+      rock:
+        teamId: 507f1f77bcf86cd799439011
+        title: Launch new customer onboarding flow
+        dueDate: '2026-12-31'
+        statusCode: ON_TRACK
+        levelCode: USER
+        quarter: Q4
+  rocks.link:
+    args:
+      rockId: 507f1f77bcf86cd799439013
+      linkedItemId: 507f1f77bcf86cd799439015
+      linkedItemType: issue
+  rocks.unlink:
+    args:
+      rockId: 507f1f77bcf86cd799439013
+      linkedItemId: 507f1f77bcf86cd799439015
+  milestones.listCompany:
+    args: {}
+  milestones.get:
+    args:
+      id: 507f1f77bcf86cd799439014
+  milestones.update:
+    args:
+      id: 507f1f77bcf86cd799439014
+      isDone: true
+      completedDate: '2026-12-10'
+  milestones.create:
+    args:
+      rockId: 507f1f77bcf86cd799439013
+      title: Complete UX wireframes
+      dueDate: '2026-12-15'
+      teamId: 507f1f77bcf86cd799439011
+      isDone: false
+  users.list:
+    args: {}
+  users.listForTeam:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+  users.get:
+    args:
+      id: 507f1f77bcf86cd799439014
+  meetings.getNext:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+  meetings.list:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+  meetings.listCompany:
+    args: {}
+  meetings.get:
+    args:
+      meetingId: 507f1f77bcf86cd799439031
+  teams.getVision:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+  orgChart.get:
+    args: {}
+  orgChart.listSeats:
+    args: {}
+  orgChart.listHolders:
+    args: {}
+  headlines.list:
+    args:
+      teamId: 507f1f77bcf86cd799439011
+  headlines.create:
+    args:
+      title: Acme renewed for another year
+      teamId: 507f1f77bcf86cd799439011
+      isCascadedMessage: false
+  headlines.listCompany:
+    args: {}
+  reviews.listCompany:
+    args:
+      type: quarterly

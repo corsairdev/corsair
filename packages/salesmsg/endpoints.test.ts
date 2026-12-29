@@ -107,8 +107,13 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+/** A GET with a body can't go through fetch: get-with-body.test.ts has it. */
+const throughFetch = salesmsgOperations.filter(
+	(o) => o.method !== 'GET' || o.request === 'none',
+);
+
 describe('every operation', () => {
-	it.each(salesmsgOperations.map((o) => [o.id, o] as const))(
+	it.each(throughFetch.map((o) => [o.id, o] as const))(
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
@@ -275,7 +280,7 @@ describe('requests', () => {
 
 describe('responses', () => {
 	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = salesmsgOperations.find(
+		const operation = throughFetch.find(
 			(o) => !o.singleAttempt && o.response === 'json' && o.emptyOk,
 		);
 		assert.ok(operation);

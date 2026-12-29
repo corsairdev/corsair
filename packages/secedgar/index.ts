@@ -10,6 +10,10 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { isContact } from './client';
 import {
 	secedgarEndpointMeta,
@@ -29,11 +33,14 @@ export {
 	secedgarEndpointOutputSchemas,
 } from './endpoints/types';
 
+const managedCache = createManagedPricingCredentialCache();
+
 export const secedgarAuthConfig = {
 	api_key: {},
 } as const satisfies PluginAuthConfig;
 export type SecEdgarPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed_pricing` runs calls on Corsair's SEC EDGAR contact, in Corsair Cloud. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** Your company or name and your email address, such as Example Research admin@example.com. The SEC wants both in the User-Agent of each call. */
 	key?: string;
 	hooks?: SecEdgarPlugin<SecEdgarPluginOptions>['hooks'];
@@ -60,7 +67,13 @@ export type SecEdgarPlugin<T extends SecEdgarPluginOptions> = CorsairPlugin<
 export function secedgar<const T extends SecEdgarPluginOptions>(
 	incoming: SecEdgarPluginOptions & T = {} as SecEdgarPluginOptions & T,
 ): SecEdgarPlugin<T> {
-	const options = { ...incoming, authType: 'api_key' as const };
+	const options = { ...incoming, authType: incoming.authType ?? 'api_key' };
+	// managed_pricing runs on Corsair's SEC EDGAR contact, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently.
+	if (options.authType === 'managed_pricing' && options.key)
+		throw new Error(
+			"secedgar: `key` can't be used with authType 'managed_pricing', which runs on Corsair's SEC EDGAR contact. Drop `key`, or use authType 'api_key' to send your own contact.",
+		);
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
 	return {
@@ -71,6 +84,12 @@ export function secedgar<const T extends SecEdgarPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed_pricing')
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'secedgar',
+					cache: managedCache,
+					operation: ctx.meteredOperationId,
+				});
 			let saved: string | null | undefined;
 			try {
 				saved = await ctx.keys?.get_api_key?.();

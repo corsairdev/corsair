@@ -1,0 +1,225 @@
+---
+title: "authentik API: Invitations"
+sidebarTitle: "Invitations"
+description: "authentik API reference for Invitations: 5 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invitations.create`
+
+Makes an invitation, with which somebody can make their own account through an enrollment flow. Nobody is told: invitations.sendEmail or invitations.getLink come next.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.invitations.create({
+	name: 'sam-example',
+	flow: 'company-enrollment',
+	expires: '2099-01-31T00:00:00Z',
+	data: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, only letters, digits, - and _ |
+| `flow` | `string` | Yes | Slug of the enrollment flow, from flows.list with designation enrollment. It needs an invitation stage |
+| `expires` | `string` | Yes | Until when it works |
+| `singleUse` | `boolean` | No | Whether it ends after one use. Left out, true |
+| `data` | `Record<string, JsonValue>` | No | Values the account gets and the guest cannot change, such as &#123;"email":"sam@example.org"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invitation full type">
+
+```text
+{
+  name?: string | number | null,
+  flow?: string | number | null,
+  expires?: string | number | null,
+  singleUse?: boolean | number | string | null,
+  data?: JsonValue | null,
+  created_by?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invitations.delete`
+
+Deletes an invitation for good, so its link stops working. Accounts made with it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.invitations.delete({ name: 'sam-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the invitation, from invitations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getLink
+
+`invitations.getLink`
+
+Gives the link of an invitation. Whoever has it can make an account, so show it only to the person it is for.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.invitations.getLink({ name: 'sam-example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the invitation, from invitations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string` | Yes | — |
+| `expires` | `string \| number \| null` | No | — |
+| `singleUse` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+Lists invitations to make an account. Their links are left out: invitations.getLink gives one.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.invitations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name or who made it |
+| `flow` | `string` | No | Only for this enrollment flow, by its slug |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitations` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invitations full type">
+
+```text
+{
+  name?: string | number | null,
+  flow?: string | number | null,
+  expires?: string | number | null,
+  singleUse?: boolean | number | string | null,
+  data?: JsonValue | null,
+  created_by?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`invitations.sendEmail`
+
+Emails the link of an invitation to people. One for single use works for the first of them only. authentik sends it after the answer: tasks.list shows whether it went out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.invitations.sendEmail({
+	name: 'sam-example',
+	to: ['sam@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the invitation, from invitations.list |
+| `to` | `string[]` | Yes | Email addresses. Each gets a mail of their own |
+| `cc` | `string[]` | No | Who gets a copy of each mail, with the link |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,2123 @@
+{
+  "id": "acumbamail",
+  "displayName": "Acumbamail",
+  "description": "Work with Acumbamail email and SMS marketing: lists, subscribers, campaigns, templates, transactional emails, text messages, automations, reports and webhooks.",
+  "npmPackageName": "@corsair-dev/acumbamail",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 64,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API token",
+        "placeholder": "abc123"
+      }
+    },
+    "check": {
+      "op": "lists.list"
+    }
+  },
+  "api": [
+    {
+      "path": "acumbamail.api.automations.activate",
+      "shortPath": "automations.activate",
+      "description": "Turn an automation on. From then on it messages the people it applies to. The reply is true when it is on now. false means that it is not on: it needs a paid account, room in the plan and a published version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the automation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "acumbamail.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Get one automation with its steps and results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the automation."
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves the numbers out."
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "7d | 30d | 6m | alltime",
+            "description": "Period of the numbers. 7d when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.automations.getPersonHistory",
+      "shortPath": "automations.getPersonHistory",
+      "description": "Get the way of one person through an automation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the automation."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "email | sms | whatsapp",
+            "description": "How the person is reached. email when left out."
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person, or the phone number for sms and whatsapp."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "List automations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Only automations with this in their name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.automations.pause",
+      "shortPath": "automations.pause",
+      "description": "Turn an automation off. The reply is false when it is off now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the automation."
+          },
+          {
+            "key": "policy",
+            "optional": true,
+            "type": "drain | cancel",
+            "description": "What happens to people who are in it. drain: they finish. cancel: they stop at once. When left out, the setting of the automation counts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "acumbamail.api.automations.removePerson",
+      "shortPath": "automations.removePerson",
+      "description": "Take a person out of an automation they are in, so that it stops for them. The reply is how many runs ended, 0 when they were not in it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the automation."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "email | sms | whatsapp",
+            "description": "How the person is reached. email when left out."
+          },
+          {
+            "key": "identity",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person, or the phone number for sms and whatsapp."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get the basic facts of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.getOpensByBrowser",
+      "shortPath": "campaigns.getOpensByBrowser",
+      "description": "Get the opens of a campaign by browser.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.getOpensByCountry",
+      "shortPath": "campaigns.getOpensByCountry",
+      "description": "Get the opens of a campaign by country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.getOpensByProvider",
+      "shortPath": "campaigns.getOpensByProvider",
+      "description": "Get the opens of a campaign by mail provider.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.getOpensBySystem",
+      "shortPath": "campaigns.getOpensBySystem",
+      "description": "Get the opens of a campaign by operating system.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.getTotals",
+      "shortPath": "campaigns.getTotals",
+      "description": "Get the results of a campaign: delivered, opened, clicked, bounced, complaints and unsubscribed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_delivered",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "opened",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unopened",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hard_bounces",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "soft_bounces",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "complaints",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unsubscribes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "emails_to_send",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unique_clicks",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_clicks",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "campaign_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns, newest or by period and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only campaigns from then on."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only campaigns until then."
+          },
+          {
+            "key": "date_field",
+            "optional": true,
+            "type": "created | sent",
+            "description": "Which date counts. created when left out."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Editing | Scheduled | Sent | Autoresponder-active | Autoresponder-paused | TestAB-in-progress | Automation",
+            "description": "Only campaigns with this status."
+          },
+          {
+            "key": "complete_json",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns more about each campaign than its name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.listClicks",
+      "shortPath": "campaigns.listClicks",
+      "description": "List who clicked in a campaign and when.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.listLinks",
+      "shortPath": "campaigns.listLinks",
+      "description": "List the links of a campaign and who clicked each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.listOpeners",
+      "shortPath": "campaigns.listOpeners",
+      "description": "List who opened a campaign and when.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "exclude_clickers",
+            "optional": true,
+            "type": "boolean",
+            "description": "true leaves out people who clicked too."
+          },
+          {
+            "key": "block_index",
+            "optional": true,
+            "type": "number",
+            "description": "Block of 10,000 people, from 0. Everyone when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.listPublic",
+      "shortPath": "campaigns.listPublic",
+      "description": "List sent campaigns with their public address and thumbnail, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Only campaigns with this label."
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only campaigns to this list."
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number",
+            "description": "Only campaigns of this year."
+          },
+          {
+            "key": "month",
+            "optional": true,
+            "type": "number",
+            "description": "Only campaigns of this month, with year."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Campaigns per page. 100 when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.listSoftBounces",
+      "shortPath": "campaigns.listSoftBounces",
+      "description": "List the soft bounces of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.send",
+      "shortPath": "campaigns.send",
+      "description": "Send an email campaign to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name inside the account."
+          },
+          {
+            "key": "from_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the sender."
+          },
+          {
+            "key": "from_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the sender."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject."
+          },
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "(number | string)[]",
+            "description": "IDs of the lists. For a segment write s and its ID, such as s123. Not a list and a segment of it, and not two segments of one list."
+          },
+          {
+            "key": "date_send",
+            "optional": true,
+            "type": "string",
+            "description": "When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed."
+          },
+          {
+            "key": "https",
+            "optional": true,
+            "type": "boolean",
+            "description": "true uses https in tracking links. It needs a DNS record for the IP address of Acumbamail first."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "HTML of the email."
+          },
+          {
+            "key": "tracking_urls",
+            "optional": true,
+            "type": "boolean",
+            "description": "Track clicks on links. true when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.campaigns.sendTemplate",
+      "shortPath": "campaigns.sendTemplate",
+      "description": "Send an email campaign with a saved template to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name inside the account."
+          },
+          {
+            "key": "from_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the sender."
+          },
+          {
+            "key": "from_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the sender."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject."
+          },
+          {
+            "key": "lists",
+            "optional": false,
+            "type": "(number | string)[]",
+            "description": "IDs of the lists. For a segment write s and its ID, such as s123. Not a list and a segment of it, and not two segments of one list."
+          },
+          {
+            "key": "date_send",
+            "optional": true,
+            "type": "string",
+            "description": "When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed."
+          },
+          {
+            "key": "https",
+            "optional": true,
+            "type": "boolean",
+            "description": "true uses https in tracking links. It needs a DNS record for the IP address of Acumbamail first."
+          },
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.emails.getCredits",
+      "shortPath": "emails.getCredits",
+      "description": "Get the credits for transactional email that are left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "acumbamail.api.emails.getStatus",
+      "shortPath": "emails.getStatus",
+      "description": "Get the status of a transactional email. 0: not sent. 1: sent. 2: opened. 3: error. -1: soft bounce, being sent again. -2: hard bounce. -3: soft bounce, given up. -4: complaint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_key",
+            "optional": false,
+            "type": "string | number",
+            "description": "Key of the email, from emails.send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.emails.send",
+      "shortPath": "emails.send",
+      "description": "Send one transactional email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the sender."
+          },
+          {
+            "key": "to_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the recipient."
+          },
+          {
+            "key": "cc_email",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a copy."
+          },
+          {
+            "key": "bcc_email",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a hidden copy."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "HTML of the email. Give this or template_id."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the template to send."
+          },
+          {
+            "key": "merge_tags",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "Values for the tags in the template."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Category."
+          },
+          {
+            "key": "program_date",
+            "optional": true,
+            "type": "string",
+            "description": "When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string"
+      }
+    },
+    {
+      "path": "acumbamail.api.emails.sendCertified",
+      "shortPath": "emails.sendCertified",
+      "description": "Send a certified email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the sender."
+          },
+          {
+            "key": "to_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the recipient."
+          },
+          {
+            "key": "cc_email",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a copy."
+          },
+          {
+            "key": "bcc_email",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a hidden copy."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "HTML of the email. Give this or template_id."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of the template to send."
+          },
+          {
+            "key": "merge_tags",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "Values for the tags in the template."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Category."
+          },
+          {
+            "key": "program_date",
+            "optional": true,
+            "type": "string",
+            "description": "When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string"
+      }
+    },
+    {
+      "path": "acumbamail.api.emails.sendMany",
+      "shortPath": "emails.sendMany",
+      "description": "Send several transactional emails with one call. The reply has the key of each email. A sentence in place of a key means that this email may not have been sent. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ from_email: string, to_email: string, cc_email?: string, bcc_email?: string, subject: string, body?: string, template_id?: string | number, merge_tags?: Record<string, string | number>, category?: string, program_date?: string }[]",
+            "description": "The emails to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Add a field to a list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "field_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the new field."
+          },
+          {
+            "key": "field_type",
+            "optional": false,
+            "type": "text | boolean | integer | decimal | time | email | longText | ip | url",
+            "description": "Type of the field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "acumbamail.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "List the fields of a list with ID, merge tag, name, type, options and visibility.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.fields.listMergeTags",
+      "shortPath": "fields.listMergeTags",
+      "description": "Get the type of each field of a list, by merge tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.fields.listTypes",
+      "shortPath": "fields.listTypes",
+      "description": "Get the type of each field of a list, by field name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.clear",
+      "shortPath": "lists.clear",
+      "description": "Remove every subscriber from a list. It goes on in the background. lists.getStats shows 0 for total_subscribers when it is done.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create a subscriber list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sender_email",
+            "optional": false,
+            "type": "string",
+            "description": "Address that notices about the list come from."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the list."
+          },
+          {
+            "key": "company",
+            "optional": false,
+            "type": "string",
+            "description": "Company the list belongs to."
+          },
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string",
+            "description": "Country of the company."
+          },
+          {
+            "key": "city",
+            "optional": false,
+            "type": "string",
+            "description": "City of the company."
+          },
+          {
+            "key": "address",
+            "optional": false,
+            "type": "string",
+            "description": "Street address of the company."
+          },
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number of the company."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { list_id: number | string } | { id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.delete",
+      "shortPath": "lists.delete",
+      "description": "Delete a list with its subscribers.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.getCampaignActivity",
+      "shortPath": "lists.getCampaignActivity",
+      "description": "Get what each person on a list did with each campaign, 100 people at a time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "block_index",
+            "optional": true,
+            "type": "number",
+            "description": "Block of 100 people, from 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.getStats",
+      "shortPath": "lists.getStats",
+      "description": "Get the size of a list and its averages for opens, clicks and bounces over the last 20 campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "create_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_subscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unsubscribed_subscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hard_bounced_subscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "spam_subscribers",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.getStatsByDate",
+      "shortPath": "lists.getStatsByDate",
+      "description": "Get the totals of the campaigns sent to a list in a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "date_from",
+            "optional": false,
+            "type": "string",
+            "description": "First day."
+          },
+          {
+            "key": "date_to",
+            "optional": false,
+            "type": "string",
+            "description": "Last day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List the subscriber lists, by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { name?: string | number | null, description?: string | number | null }> | JsonValue[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.listForms",
+      "shortPath": "lists.listForms",
+      "description": "List the sign-up forms of a list, by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.lists.listSegments",
+      "shortPath": "lists.listSegments",
+      "description": "List the segments of a list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.sms.get",
+      "shortPath": "sms.get",
+      "description": "Get one text message with its status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sms_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the text message."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sender",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "delivered_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sms_content",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.sms.getCredits",
+      "shortPath": "sms.getCredits",
+      "description": "Get the SMS credits that are left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.sms.listCampaignRecipients",
+      "shortPath": "sms.listCampaignRecipients",
+      "description": "List who got an SMS campaign, with the status for each person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sms_campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the SMS campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.sms.listCampaigns",
+      "shortPath": "sms.listCampaigns",
+      "description": "List SMS campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only campaigns made from this day on."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Only campaigns made until this day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, sent_date?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.sms.listQuickRecipients",
+      "shortPath": "sms.listQuickRecipients",
+      "description": "List who got single texts in a period, with the ID and status of each text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "From. Acumbamail does not say in which time zone it reads this."
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "Until. Acumbamail does not say in which time zone it reads this."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.sms.send",
+      "shortPath": "sms.send",
+      "description": "Send text messages. Each one uses SMS credits. In the reply, status 0 means sent and 1 means refused, with the reason. When all are refused, it is an error.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ recipient: string, body: string, sender: string }[]",
+            "description": "The texts to send."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ status?: number | string | null, error?: string | number | null, credits?: number | string | null, id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.add",
+      "shortPath": "subscribers.add",
+      "description": "Add a person to a list. No confirmation email is asked for, so add only people who agreed. It does not ask Acumbamail to change someone who is there. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "merge_fields",
+            "optional": false,
+            "type": "Record<string, string | number>",
+            "description": "Values by merge tag, such as email and name. fields.listMergeTags gives the tags of a list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { email?: string | number | null, id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.addMany",
+      "shortPath": "subscribers.addMany",
+      "description": "Add up to 1000 people to a list. The reply gives an ID or an error for each one. It does not ask Acumbamail to change people who are there. Add only people who agreed. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "subscribers_data",
+            "optional": false,
+            "type": "Record<string, string | number>[]",
+            "description": "Up to 1000 people, each with values by merge tag, such as {\"email\": \"ann@example.org\"}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.addWithConfirmation",
+      "shortPath": "subscribers.addWithConfirmation",
+      "description": "Add a person to a list and send them an email to confirm it. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "merge_fields",
+            "optional": false,
+            "type": "Record<string, string | number>",
+            "description": "Values by merge tag, such as email and name. fields.listMergeTags gives the tags of a list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { email?: string | number | null, id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "Remove a person from a list with their data.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.deleteMany",
+      "shortPath": "subscribers.deleteMany",
+      "description": "Remove people from a list with their data. The reply gives the outcome for each email.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "email_list",
+            "optional": false,
+            "type": "string[]",
+            "description": "Email addresses to remove."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | true"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.get",
+      "shortPath": "subscribers.get",
+      "description": "Get one person on a list with their status and fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "subscriber",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { id?: string | number | null, email?: string | number | null, status?: string | number | null, create_date?: string | number | null }>"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "List the people on a list, 10,000 at a time, by email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "0 | 1 | 2 | 3 | 4",
+            "description": "Only people with this status. 0: active. 1: not verified yet. 2: unsubscribed. 3: hard bounce. 4: complained."
+          },
+          {
+            "key": "block_index",
+            "optional": true,
+            "type": "number",
+            "description": "Block of 10,000 people, from 0."
+          },
+          {
+            "key": "all_fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "true returns every field of each person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { id?: string | number | null, email?: string | number | null, status?: string | number | null, create_date?: string | number | null }> | JsonValue[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.listInactive",
+      "shortPath": "subscribers.listInactive",
+      "description": "List the people of the whole account who unsubscribed, complained or bounced in a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_from",
+            "optional": false,
+            "type": "string",
+            "description": "First day."
+          },
+          {
+            "key": "date_to",
+            "optional": false,
+            "type": "string",
+            "description": "Last day."
+          },
+          {
+            "key": "full_info",
+            "optional": true,
+            "type": "boolean",
+            "description": "true adds why and when. Reason 1: hard bounce. 2: complaint. 3: unsubscribed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.search",
+      "shortPath": "subscribers.search",
+      "description": "Find a person by email in every list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, email?: string | number | null, status?: string | number | null, create_date?: string | number | null, list_id?: string | number | null }[] | Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.unsubscribe",
+      "shortPath": "subscribers.unsubscribe",
+      "description": "Unsubscribe a person from a list. They get no more campaigns to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.update",
+      "shortPath": "subscribers.update",
+      "description": "Change the fields of a person on a list. A person who is not there is added, and automations of the account may message them. Acumbamail does not say what this does for someone who unsubscribed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "merge_fields",
+            "optional": false,
+            "type": "Record<string, string | number>",
+            "description": "Values by merge tag, such as email and name. fields.listMergeTags gives the tags of a list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { email?: string | number | null, id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.subscribers.updateMany",
+      "shortPath": "subscribers.updateMany",
+      "description": "Change the fields of up to 1000 people on a list. The reply gives an ID or an error for each one. People who are not there are added, and automations of the account may message them. Acumbamail does not say what this does for someone who unsubscribed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "subscribers_data",
+            "optional": false,
+            "type": "Record<string, string | number>[]",
+            "description": "Up to 1000 people, each with values by merge tag, such as {\"email\": \"ann@example.org\"}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "JsonValue[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a template from HTML or from the Bee editor.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name."
+          },
+          {
+            "key": "html_content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML of the email. Give this or bee_json."
+          },
+          {
+            "key": "bee_json",
+            "optional": true,
+            "type": "string",
+            "description": "Content of the Bee editor, as JSON text."
+          },
+          {
+            "key": "custom_category",
+            "optional": true,
+            "type": "string",
+            "description": "Category."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.templates.duplicate",
+      "shortPath": "templates.duplicate",
+      "description": "Copy a template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the copy."
+          },
+          {
+            "key": "origin_template_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the template to copy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { template_id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List the templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string | number | null, available?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "acumbamail.api.templates.replace",
+      "shortPath": "templates.replace",
+      "description": "Replace the content of a template. Automations that use it send the new one from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name."
+          },
+          {
+            "key": "html_content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML of the email. Give this or bee_json."
+          },
+          {
+            "key": "bee_json",
+            "optional": true,
+            "type": "string",
+            "description": "Content of the Bee editor, as JSON text."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the template to change."
+          },
+          {
+            "key": "custom_category",
+            "optional": true,
+            "type": "string",
+            "description": "Category."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.webhooks.getForEmail",
+      "shortPath": "webhooks.getForEmail",
+      "description": "Get the webhook of transactional email. Only the host of its address is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ id?: string | number | null, url?: string | number | null, active?: boolean | number | string | null, subscribes?: boolean | number | string | null, unsubscribes?: boolean | number | string | null, delivered?: boolean | number | string | null, hard_bounces?: boolean | number | string | null, soft_bounces?: boolean | number | string | null, complaints?: boolean | number | string | null, opens?: boolean | number | string | null, clicks?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.webhooks.getForList",
+      "shortPath": "webhooks.getForList",
+      "description": "Get the webhook of a list. Only the host of its address is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": true,
+            "type": "{ id?: string | number | null, url?: string | number | null, active?: boolean | number | string | null, subscribes?: boolean | number | string | null, unsubscribes?: boolean | number | string | null, delivered?: boolean | number | string | null, hard_bounces?: boolean | number | string | null, soft_bounces?: boolean | number | string | null, complaints?: boolean | number | string | null, opens?: boolean | number | string | null, clicks?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acumbamail.api.webhooks.setForEmail",
+      "shortPath": "webhooks.setForEmail",
+      "description": "Set the web address that gets the events of transactional email. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS address that gets the events."
+          },
+          {
+            "key": "delivered",
+            "optional": false,
+            "type": "boolean",
+            "description": "Emails that arrive."
+          },
+          {
+            "key": "hard_bounce",
+            "optional": false,
+            "type": "boolean",
+            "description": "Hard bounces."
+          },
+          {
+            "key": "soft_bounce",
+            "optional": false,
+            "type": "boolean",
+            "description": "Soft bounces."
+          },
+          {
+            "key": "complain",
+            "optional": false,
+            "type": "boolean",
+            "description": "Complaints."
+          },
+          {
+            "key": "opens",
+            "optional": false,
+            "type": "boolean",
+            "description": "Opens."
+          },
+          {
+            "key": "click",
+            "optional": false,
+            "type": "boolean",
+            "description": "Clicks."
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean",
+            "description": "true turns the webhook on, false off."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { id: number | string }"
+      }
+    },
+    {
+      "path": "acumbamail.api.webhooks.setForList",
+      "shortPath": "webhooks.setForList",
+      "description": "Set the web address that gets the events of a list. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS address that gets the events."
+          },
+          {
+            "key": "subscribes",
+            "optional": false,
+            "type": "boolean",
+            "description": "People who subscribe."
+          },
+          {
+            "key": "unsubscribes",
+            "optional": false,
+            "type": "boolean",
+            "description": "People who unsubscribe."
+          },
+          {
+            "key": "hard_bounce",
+            "optional": false,
+            "type": "boolean",
+            "description": "Hard bounces."
+          },
+          {
+            "key": "soft_bounce",
+            "optional": false,
+            "type": "boolean",
+            "description": "Soft bounces."
+          },
+          {
+            "key": "complain",
+            "optional": false,
+            "type": "boolean",
+            "description": "Complaints."
+          },
+          {
+            "key": "opens",
+            "optional": false,
+            "type": "boolean",
+            "description": "Opens."
+          },
+          {
+            "key": "click",
+            "optional": false,
+            "type": "boolean",
+            "description": "Clicks."
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean",
+            "description": "true turns the webhook on, false off."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string | { id: number | string }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

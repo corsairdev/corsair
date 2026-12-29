@@ -1,4 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { BlogProse } from '@/components/blog/blog-prose';
@@ -82,15 +81,13 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 						) : null}
 						<p className="reading-facts">
 							<span>{post.author}</span>
-							<time dateTime={post.publishedAt}>
-								{formatPostDate(post.publishedAt)}
-							</time>
-							{updated ? (
-								<span>
-									Updated{' '}
-									<time dateTime={updated}>{formatPostDate(updated)}</time>
-								</span>
-							) : null}
+							{/* One date: next to an update date, Google shows the older publish date. */}
+							<span>
+								{updated ? 'Updated ' : null}
+								<time dateTime={updated ?? post.publishedAt}>
+									{formatPostDate(updated ?? post.publishedAt)}
+								</time>
+							</span>
 							<span>{minutes} min read</span>
 						</p>
 						{/* Most readers stop long before the card that ends the post. */}
@@ -114,10 +111,9 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 									)}{' '}
 									<span>free</span>
 								</span>
-								<ArrowRight size={16} weight="bold" aria-hidden />
 							</TrackedLink>
 							<p className="reading-actions-note">
-								1,000+ apps in Claude, ChatGPT and Cursor. No server to run.
+								2,000+ apps in Claude, ChatGPT and Cursor. No server to run.
 							</p>
 						</div>
 					</>

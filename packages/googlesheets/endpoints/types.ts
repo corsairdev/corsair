@@ -476,7 +476,7 @@ export const GoogleSheetsEndpointOutputSchemas = {
 	sheetsAppendRow: AppendValuesResponseSchema,
 	sheetsAppendOrUpdateRow: BatchUpdateValuesResponseSchema,
 	sheetsGetRows: GetRowsResponseSchema,
-	sheetsUpdateRow: BatchUpdateValuesResponseSchema,
+	sheetsUpdateRow: UpdateValuesResponseSchema,
 	sheetsClearSheet: ClearValuesResponseSchema,
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponseSchema,
 	sheetsDeleteSheet: BatchUpdateSpreadsheetResponseSchema,
@@ -516,7 +516,7 @@ export type GoogleSheetsEndpointOutputs = {
 	sheetsAppendRow: AppendValuesResponse;
 	sheetsAppendOrUpdateRow: UpdateValuesResponse | AppendValuesResponse;
 	sheetsGetRows: ValueRange & { sheetNames?: string[] };
-	sheetsUpdateRow: BatchUpdateValuesResponse;
+	sheetsUpdateRow: UpdateValuesResponse;
 	sheetsClearSheet: ClearValuesResponse;
 	sheetsCreateSheet: BatchUpdateSpreadsheetResponse;
 	sheetsDeleteSheet: BatchUpdateSpreadsheetResponse;

@@ -1,0 +1,232 @@
+---
+title: "LeadSquared API: Notes"
+sidebarTitle: "Notes"
+description: "LeadSquared API reference for Notes: 4 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add a note to a lead. AttachmentName is the address of a file that is online already.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.notes.create({
+	body: { RelatedProspectId: 'd7988ca3-c5f7-11e6-b5f1-22000aa8e760', Note: 'Hi, this is a test note created through API.', AttachmentName: 'http://help.leadsquared.com/wp-content/uploads/2015/02/reports-home.png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RelatedProspectId: string,
+  Note: string,
+  AttachmentName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a note of a lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.notes.delete({ lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e', note_id: '5b25bd3d-cb2f-11e6-b5f1-22000aa8e760' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `note_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List the notes on a lead, or read one of them with Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.notes.list({
+	body: {
+		Parameter: { RelatedId: '06a854bf-cd64-4328-abec-2968fd5e1232', Id: '5b25bd3d-cb2f-11e6-b5f1-22000aa8e760' },
+		Paging: { PageIndex: 1, PageSize: 200 },
+		Sorting: { ColumnName: 'CreatedOn', Direction: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    RelatedId: string,
+    Id?: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `List` | `object[]` | Yes | — |
+| `RecordCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  ProspectNoteId?: number | string | null,
+  RelatedProspectId?: number | string | null,
+  Note?: string | null,
+  AttachmentName?: string | null,
+  AttachmentURL?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Change the text or the attachment of a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.notes.update({
+	body: {
+		RelatedProspectId: 'ed477dea-d2fe-11e6-b5f1-22000aa8e760',
+		ProspectNoteId: 'cf75b465-dcb2-11e6-b5f1-22000aa8e760',
+		Note: 'Updated Note text',
+		AttachmentName: 'provide a file URL here if any',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RelatedProspectId: string,
+  ProspectNoteId: string,
+  Note?: string,
+  AttachmentName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+

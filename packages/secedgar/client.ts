@@ -16,6 +16,20 @@ const base = 'https://data.sec.gov';
 const maxBytes = 32 * 1024 * 1024;
 /** How long the SEC blocks an address that sent too many calls. */
 const blocked = 600_000;
+/** The SEC allows 10 calls a second. Calls sent together go out 8 a second, so one script can't get its address blocked. */
+const spacing = 125;
+let lastCall = 0;
+let queue = Promise.resolve();
+
+/** One call waits at a time, and counts from when the one before it left. So a script that pauses doesn't let them all go at once. */
+function turn() {
+	queue = queue.then(async () => {
+		const wait = lastCall + spacing - Date.now();
+		if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+		lastCall = Date.now();
+	});
+	return queue;
+}
 
 /** The domains that are kept for examples, such as the one in our own. */
 const placeholder = /[@.]example\.(?:com|net|org)$|\.example$/i;
@@ -80,6 +94,7 @@ export async function request(
 		if (value !== undefined) url.searchParams.set(name, String(value));
 	let response: Response;
 	let bytes: Buffer;
+	await turn();
 	try {
 		response = await fetch(url, {
 			method: 'GET',

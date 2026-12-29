@@ -39,6 +39,7 @@ import {
 	connectProblems,
 	needsKey,
 	offeredAuthTypes,
+	offersSignIn,
 	readRecommendedAuth,
 } from './plugin-connect.ts';
 import { listPluginDirs } from './plugin-docs-requirements.ts';
@@ -296,6 +297,9 @@ export async function runPlugin(id: string): Promise<Run | null> {
 			shortPath: op,
 			riskLevel: meta.riskLevel,
 		})),
+		signIn: offersSignIn(readFileSync(join(dir, 'index.ts'), 'utf8'), [
+			authType,
+		]),
 	});
 	const named = connect?.check && 'op' in connect.check ? connect.check : null;
 	// Never run one connectProblems refuses: it may write, and it can't be the check anyway.
@@ -480,18 +484,35 @@ export async function problemsWith(id: string): Promise<string[]> {
 	const run = await runPlugin(id);
 	const docs = parseYaml(
 		readFileSync(join(dir, 'plugin-docs.yaml'), 'utf8'),
-	) as Pick<Docs, 'connect'> & { recommendedAuth?: string };
+	) as Pick<Docs, 'connect'> & {
+		recommendedAuth?: string;
+		credentialFree?: boolean;
+	};
+	const source = readFileSync(join(dir, 'index.ts'), 'utf8');
 	const { problem } = readRecommendedAuth(
 		docs.recommendedAuth,
-		readFileSync(join(dir, 'index.ts'), 'utf8'),
+		source,
 		run ? [run.authType] : ['oauth_2'],
 	);
 	const problems = problem ? [problem] : [];
 	if (!run) {
 		// The catalog build checks a block whatever the sign-in, so one that can't apply would stop it after the merge.
-		if (docs.connect !== undefined)
+		const { sign_in_note, ...form } = docs.connect ?? {};
+		if (
+			docs.connect !== undefined &&
+			(Object.keys(form).length > 0 || !sign_in_note)
+		)
 			problems.push(
-				'has a connect block, which describes a key form, and takes no key: remove it',
+				'has a connect block that describes a key form, and takes no key: keep only sign_in_note, or remove it',
+			);
+		else if (sign_in_note)
+			problems.push(
+				...connectProblems(docs.connect, {
+					auth: [],
+					api: [],
+					// No key and no `PickAuth`: a fixed OAuth sign-in (Bluebeam), unless the app is public data (arXiv).
+					signIn: offersSignIn(source, docs.credentialFree ? [] : ['oauth_2']),
+				}),
 			);
 		return problems;
 	}

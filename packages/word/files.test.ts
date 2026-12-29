@@ -466,3 +466,53 @@ describe('sign-in', () => {
 		).rejects.toMatchObject({ name: 'AuthMissingError' });
 	});
 });
+
+describe('input made to exhaust the machine, or to leak', () => {
+	const withBody = (inside: string) => {
+		const parts = unzipSync(createDocument('one'));
+		parts['word/document.xml'] = strToU8(
+			strFromU8(parts['word/document.xml'] as Uint8Array).replace(
+				'<w:body>',
+				inside,
+			),
+		);
+		return given(zipSync(parts));
+	};
+
+	it('refuses Markdown that takes the reader forever', async () => {
+		for (const marks of ['*a ', '!', '\\'])
+			await expect(
+				api().create({ markdown: marks.repeat(5000) }),
+			).rejects.toThrow('Markdown marks');
+		await expect(api().create({ markdown: '>'.repeat(9000) })).rejects.toThrow(
+			'nested too deep',
+		);
+		// Many marks are fine in a code block, and over many paragraphs, items or cells.
+		for (const markdown of [
+			`\`\`\`\n${'snake_case\n'.repeat(5000)}\`\`\``,
+			'**a** and *b*\n\n'.repeat(1500),
+			'- **a** and *b*\n'.repeat(1500),
+			`| a | b |\n|---|---|\n${'| **a** | b_c |\n'.repeat(1500)}`,
+		])
+			await expect(api().create({ markdown })).resolves.toHaveProperty('file');
+	});
+
+	it('refuses endless nesting', async () => {
+		const deep = 20_000;
+		await expect(
+			api().read({
+				file: withBody(
+					`<w:body>${'<w:x>'.repeat(deep)}${'</w:x>'.repeat(deep)}`,
+				),
+			}),
+		).rejects.toThrow('nested deeper');
+	});
+
+	it('quotes nothing of the document when its XML is broken', async () => {
+		const read = api().read({
+			file: withBody('<w:body w:a="secret merger" w:a="secret merger">'),
+		});
+		await expect(read).rejects.toThrow('word/document.xml is not valid XML');
+		await expect(read).rejects.not.toThrow('secret');
+	});
+});

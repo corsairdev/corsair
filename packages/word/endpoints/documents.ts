@@ -11,6 +11,7 @@ import {
 import {
 	createFile,
 	downloadDocument,
+	filePath,
 	listDocuments,
 	MAX_DOWNLOAD_BYTES,
 	openDocument,
@@ -203,9 +204,7 @@ async function saveCopy(
 			bytes,
 		);
 	}
-	const path = /\.docx$/i.test(saveAs.path)
-		? saveAs.path
-		: `${saveAs.path}.docx`;
+	const path = filePath(saveAs.path);
 	let existing: DocumentRef | null = null;
 	try {
 		existing = await resolveDocument(token, { path, ...drive });

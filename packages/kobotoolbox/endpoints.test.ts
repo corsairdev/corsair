@@ -108,6 +108,14 @@ function resolveSchema(schema: unknown): Record<string, unknown> {
 	return current ?? {};
 }
 
+// The server of KEY is known from here on, so each test sees only its own requests.
+beforeAll(async () => {
+	reply(200, { results: [] });
+	reply(200, { results: [] });
+	await endpointFor('assets.list')(ctx(), {});
+	jest.restoreAllMocks();
+});
+
 beforeEach(() => {
 	calls = [];
 });
@@ -309,6 +317,153 @@ describe('errors', () => {
 		expect(kobotoolboxErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'KoboToolbox 502: Bad Gateway',
 		);
+	});
+});
+
+describe('the server of a key', () => {
+	const GLOBAL = 'https://kf.kobotoolbox.org';
+	const EU = 'https://eu.kobotoolbox.org';
+	const with_ = (key: string, storedOrigin?: string) => ({
+		...ctx({}, storedOrigin, 'team-two'),
+		key,
+	});
+	const origins = () => calls.map(({ url }) => new URL(url).origin);
+	const invalid = { detail: 'Invalid token.' };
+
+	it('is found with a bare read, and nothing of the caller goes to the other one', async () => {
+		reply(401, invalid);
+		reply(200, { results: [] });
+		reply(201, { uid: 'aNew' });
+		await endpointFor('assets.create')(with_('eu-key'), {
+			asset_type: 'survey',
+			name: 'Clinic visits',
+			settings: {},
+		});
+		expect(origins()).toEqual([GLOBAL, EU, EU]);
+		expect(calls.map(({ method }) => method)).toEqual(['GET', 'GET', 'POST']);
+		expect(calls[0]?.url).toBe(`${GLOBAL}/api/v2/assets/?limit=1`);
+		expect(calls[0]?.body).toBeUndefined();
+	});
+
+	it('is remembered, and looked for again once the key is refused', async () => {
+		reply(200, { results: [] });
+		for (let i = 0; i < 2; i++) reply(200, { results: [] });
+		const list = () => endpointFor('assets.list')(with_('global-key'), {});
+		await list();
+		await list();
+		expect(origins()).toEqual([GLOBAL, GLOBAL, GLOBAL]);
+		reply(401, invalid);
+		await expect(list()).rejects.toMatchObject({ status: 401 });
+		reply(401, invalid);
+		reply(200, { results: [] });
+		reply(200, { results: [] });
+		await list();
+		expect(origins().slice(-3)).toEqual([GLOBAL, EU, EU]);
+	});
+
+	it('says that neither knows a wrong key, with the 401 a form checks for', async () => {
+		reply(401, invalid);
+		reply(401, invalid);
+		await expect(
+			endpointFor('assets.list')(with_('wrong-key'), {}),
+		).rejects.toMatchObject({
+			status: 401,
+			body: {
+				detail:
+					'Neither the Global nor the EU server of KoboToolbox knows this key.',
+			},
+		});
+		expect(calls).toHaveLength(2);
+	});
+
+	it("doesn't call a key wrong while a server is down", async () => {
+		reply(503, undefined);
+		reply(401, invalid);
+		await expect(
+			endpointFor('assets.list')(with_('unlucky-key'), {}),
+		).rejects.toMatchObject({ status: 503 });
+	});
+
+	it('is not taken from a server that only asks to wait', async () => {
+		const list = () => endpointFor('assets.list')(with_('busy-key'), {});
+		reply(429, undefined);
+		reply(200, { results: [] });
+		reply(200, { results: [] });
+		await list();
+		expect(origins()).toEqual([GLOBAL, EU, EU]);
+	});
+
+	const answer = (status: number, headers: Record<string, string> = {}) =>
+		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (url) => {
+			calls.push({ url: String(url), method: 'GET', headers, body: undefined });
+			return new Response(
+				JSON.stringify(status === 200 ? { results: [] } : invalid),
+				{ status, headers: { 'content-type': 'application/json', ...headers } },
+			);
+		});
+
+	it('is asked for again after the wait a busy server names', async () => {
+		answer(429, { 'retry-after': '0' });
+		answer(401);
+		answer(200);
+		answer(200);
+		await endpointFor('assets.list')(with_('waiting-key'), {});
+		expect(origins()).toEqual([GLOBAL, EU, GLOBAL, GLOBAL]);
+	});
+
+	it('hands on a wait that is too long to sit out, and remembers nothing', async () => {
+		const list = () => endpointFor('assets.list')(with_('blocked-key'), {});
+		answer(429, { 'retry-after': '120' });
+		answer(401);
+		await expect(list()).rejects.toMatchObject({
+			status: 429,
+			retryAfter: 120_000,
+		});
+		expect(calls).toHaveLength(2);
+		answer(200);
+		answer(200);
+		await list();
+		expect(origins().slice(2)).toEqual([GLOBAL, GLOBAL]);
+	});
+
+	it('waits as long as the busier server asks, in either order', async () => {
+		for (const [first, second] of [
+			['120', '0'],
+			['0', '120'],
+		] as const) {
+			calls = [];
+			answer(429, { 'retry-after': first });
+			answer(429, { 'retry-after': second });
+			await expect(
+				endpointFor('assets.list')(with_(`both-busy-${first}`), {}),
+			).rejects.toMatchObject({ status: 429, retryAfter: 120_000 });
+			expect(calls).toHaveLength(2);
+		}
+	});
+
+	it('is found although a refused reply fails to close', async () => {
+		jest.spyOn(globalThis, 'fetch').mockImplementationOnce(async (url) => {
+			calls.push({
+				url: String(url),
+				method: 'GET',
+				headers: {},
+				body: undefined,
+			});
+			const body = new ReadableStream({
+				cancel: () => Promise.reject(new Error('connection lost')),
+			});
+			return new Response(body, { status: 401 });
+		});
+		answer(200);
+		answer(200);
+		await endpointFor('assets.list')(with_('broken-reply-key'), {});
+		expect(origins()).toEqual([GLOBAL, EU, EU]);
+	});
+
+	it('is not looked for when an origin is stored', async () => {
+		reply(200, { results: [] });
+		await endpointFor('assets.list')(with_('stored-key', EU), {});
+		expect(origins()).toEqual([EU]);
 	});
 });
 

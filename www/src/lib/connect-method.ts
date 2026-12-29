@@ -167,14 +167,27 @@ export function connectStep(
 	}
 }
 
+/** The other way in to a one-click app. Not every one takes the person's own OAuth app: PostHog takes a key. */
+function insteadOfOneClick(authTypes: readonly IntegrationAuthType[]): string {
+	const own = authTypes.includes('oauth_2')
+		? 'OAuth app'
+		: authTypes.includes('api_key')
+			? 'API key'
+			: authTypes.includes('bot_token')
+				? 'bot token'
+				: null;
+	return own ? ` You can use your own ${own} instead if you prefer.` : '';
+}
+
 /** "Do I need special permissions or API keys?", in place of the catalog's answer. */
 export function permissionsAnswer(
 	method: ConnectMethod | null,
 	name: string,
+	authTypes: readonly IntegrationAuthType[],
 ): string | null {
 	switch (method) {
 		case 'one_click':
-			return `No. Corsair has its own ${name} sign-in app, so connecting is one click: sign in to ${name} and approve access. You can use your own OAuth app instead if you prefer.`;
+			return `No. Corsair has its own ${name} sign-in app, so connecting is one click: sign in to ${name} and approve access.${insteadOfOneClick(authTypes)}`;
 		case 'corsair_account':
 			return `No. ${name} runs on Corsair's own account, so you don't need a ${name} account or key: each call uses Corsair credits (the Free plan includes 1,000 a month). If you already pay for ${name}, you can add your own API key instead.`;
 		case 'corsair_account_free':

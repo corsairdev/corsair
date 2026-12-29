@@ -27,11 +27,11 @@ pnpm add @corsair-dev/openalex
 | `topics.get` | `openalex.api.topics.get` | `read` | Retrieve one record by its short OpenAlex ID. |
 | `topics.list` | `openalex.api.topics.list` | `read` | Search topics with filters and sorting. Use page or cursor for pagination. |
 | `works.get` | `openalex.api.works.get` | `read` | Retrieve one record by its short OpenAlex ID. |
-| `works.list` | `openalex.api.works.list` | `read` | Search works with filters and sorting. Use page or cursor for pagination. |
+| `works.list` | `openalex.api.works.list` | `read` | Search works with filters and sorting. Pass select to get only the fields you need. Use page or cursor for pagination. |
 
 ## Auth
 
-Authentication depends on how you configure the plugin factory. See the full reference for supported methods.
+Auth: API key. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 

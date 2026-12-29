@@ -1,0 +1,346 @@
+---
+title: "EngageBay API: Tasks"
+sidebarTitle: "Tasks"
+description: "EngageBay API reference for Tasks: 5 `engagebay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task. The account can be set to email its owner about it. Automations of the account can start on this.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.tasks.create({
+	body: {
+		name: 'Send the offer to Jane',
+		type: 'TODO',
+		task_milestone: 'not_started',
+		closed_date: 1800453600,
+		is_due: true,
+		contact_ids: [5134228568145920],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: string,
+  task_milestone: string,
+  description?: string,
+  closed_date?: number | string,
+  is_due?: boolean,
+  owner_id?: number | string,
+  contact_ids?: (number | string)[],
+  company_ids?: (number | string)[],
+  deal_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `is_due` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `closed_date` | `number \| string \| null` | No | — |
+| `task_milestone` | `string \| null` | No | — |
+| `queue_id` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `contact_ids` | `JsonValue[] \| null` | No | — |
+| `company_ids` | `JsonValue[] \| null` | No | — |
+| `deal_ids` | `JsonValue[] \| null` | No | — |
+| `task_ids` | `JsonValue[] \| null` | No | — |
+| `subscribers` | `JsonValue[] \| null` | No | — |
+| `companies` | `JsonValue[] \| null` | No | — |
+| `deals` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.tasks.delete({ id: 5147920286351360 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Read one task. closed_date is when it is due, in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.tasks.get({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `is_due` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `closed_date` | `number \| string \| null` | No | — |
+| `task_milestone` | `string \| null` | No | — |
+| `queue_id` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `contact_ids` | `JsonValue[] \| null` | No | — |
+| `company_ids` | `JsonValue[] \| null` | No | — |
+| `deal_ids` | `JsonValue[] \| null` | No | — |
+| `task_ids` | `JsonValue[] \| null` | No | — |
+| `subscribers` | `JsonValue[] \| null` | No | — |
+| `companies` | `JsonValue[] \| null` | No | — |
+| `deals` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks. closed_date is when a task is due, in seconds. The last record of a page has the cursor of the next one.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.tasks.list({
+	taskStatus: 'not_started',
+	taskType: 'ALL',
+	page_size: 10,
+	sort_key: 'created_time',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | How many to return, 100 at most. |
+| `sort_key` | `created_time \| -created_time \| updated_time \| -updated_time` | No | A minus in front puts the newest first. |
+| `cursor` | `string` | No | From the last record of the page before. A last record without one means there are no more. |
+| `taskStatus` | `string` | No | One of not_started, in_progress, waiting, completed and deferred, or a status that people added. |
+| `taskType` | `string` | No | TODO, EMAIL or CALL, or a type that people added. ALL for every type. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  owner_id?: number | string | null,
+  entiy_group_name?: string | null,
+  is_due?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  name_sort?: string | null,
+  type?: string | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  closed_date?: number | string | null,
+  task_milestone?: string | null,
+  queue_id?: number | string | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  contact_ids?: JsonValue[] | null,
+  company_ids?: JsonValue[] | null,
+  deal_ids?: JsonValue[] | null,
+  task_ids?: JsonValue[] | null,
+  subscribers?: JsonValue[] | null,
+  companies?: JsonValue[] | null,
+  deals?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task, or set its status. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. When that read does not show the linked contacts and companies, ask the person for them: without them the links could be lost. The account can be set to email a new owner. Automations of the account can start on this.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.tasks.update({
+	body: { id: 5740495045132288, task_milestone: 'completed' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  name?: string,
+  type?: string,
+  task_milestone?: string,
+  description?: string,
+  closed_date?: number | string,
+  is_due?: boolean,
+  owner_id?: number | string,
+  contact_ids?: (number | string)[],
+  company_ids?: (number | string)[],
+  deal_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `is_due` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `closed_date` | `number \| string \| null` | No | — |
+| `task_milestone` | `string \| null` | No | — |
+| `queue_id` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `contact_ids` | `JsonValue[] \| null` | No | — |
+| `company_ids` | `JsonValue[] \| null` | No | — |
+| `deal_ids` | `JsonValue[] \| null` | No | — |
+| `task_ids` | `JsonValue[] \| null` | No | — |
+| `subscribers` | `JsonValue[] \| null` | No | — |
+| `companies` | `JsonValue[] \| null` | No | — |
+| `deals` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

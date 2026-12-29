@@ -1,0 +1,390 @@
+---
+title: "Aryeo API: Order Items"
+sidebarTitle: "Order Items"
+description: "Aryeo API reference for Order Items: 5 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orderItems.create`
+
+Add an item to an order. The customer owes more. Take it from a product variant, or give title, subtitle, description and unit_price_amount for a custom one. Amounts are in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orderItems.create({
+	body: { order_id: '00000000-0000-4000-8000-000000000000', product_variant_id: '00000000-0000-4000-8000-000000000000', quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string,
+  product_variant_id?: number | string,
+  quantity: number,
+  unit_price_amount?: number,
+  title?: string,
+  subtitle?: string,
+  description?: string,
+  duration?: number | null,
+  appointment_id?: number | string,
+  assigned_company_team_member_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  sub_title?: string | null,
+  description?: string | null,
+  purchasable_type?: string | null,
+  amount?: number | string | null,
+  unit_price_amount?: number | string | null,
+  quantity?: number | string | null,
+  duration?: number | string | null,
+  gross_total_amount?: number | string | null,
+  appointment?: {
+    id?: number | string | null
+  } | null,
+  discounts?: {
+    id?: number | string | null
+  }[] | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  product?: {
+    id?: number | string | null
+  } | null,
+  product_variant?: {
+    id?: number | string | null
+  } | null,
+  taxes?: {
+    id?: number | string | null
+  }[] | null,
+  is_serviceable?: boolean | null,
+  tasks?: {
+    id?: number | string | null
+  }[] | null,
+  is_canceled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orderItems.delete`
+
+Take an item off an order. The customer owes less.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orderItems.delete({ order_item_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_item_id` | `number \| string` | Yes | The ID of an order item. UUID Version 4. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`orderItems.get`
+
+Read one item of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.orderItems.get({ order_item_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_item_id` | `number \| string` | Yes | The ID of an order item. UUID Version 4. |
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  sub_title?: string | null,
+  description?: string | null,
+  purchasable_type?: string | null,
+  amount?: number | string | null,
+  unit_price_amount?: number | string | null,
+  quantity?: number | string | null,
+  duration?: number | string | null,
+  gross_total_amount?: number | string | null,
+  appointment?: {
+    id?: number | string | null
+  } | null,
+  discounts?: {
+    id?: number | string | null
+  }[] | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  product?: {
+    id?: number | string | null
+  } | null,
+  product_variant?: {
+    id?: number | string | null
+  } | null,
+  taxes?: {
+    id?: number | string | null
+  }[] | null,
+  is_serviceable?: boolean | null,
+  tasks?: {
+    id?: number | string | null
+  }[] | null,
+  is_canceled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayDefaults
+
+`orderItems.listPayDefaults`
+
+List what the team members would be paid for an order item.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.orderItems.listPayDefaults({ order_item_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_item_id` | `number \| string` | Yes | The ID of an order item. UUID Version 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_item_id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `company_team_member` | `object \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company_team_member full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  display_name?: string | null,
+  customer_display_name?: string | null,
+  calendar_color?: string | null,
+  permissions?: {
+    object?: string | null,
+    name?: string | null
+  }[] | null,
+  restrictions?: Record<string, JsonValue>[] | null,
+  is_service_provider?: boolean | null,
+  external_id?: number | string | null,
+  company_user?: {
+    id?: number | string | null
+  } | null,
+  has_owner_role?: boolean | null,
+  is_owner?: boolean | null,
+  invitation_accepted_at?: string | null,
+  role?: string | null,
+  status?: string | null,
+  is_active?: boolean | null,
+  is_invited?: boolean | null,
+  is_revoked?: boolean | null,
+  scheduling_priority?: number | string | null,
+  created_at?: string | null,
+  require_appointment_confirmation?: boolean | null,
+  fees?: {
+    id?: number | string | null
+  }[] | null,
+  travel_fee_amount?: number | string | null,
+  travel_fee_is_estimated?: boolean | null,
+  restricted_customers?: {
+    id?: number | string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orderItems.update`
+
+Change an item of an order. A new quantity or price changes what the customer owes. Amounts are in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orderItems.update({
+	order_item_id: '00000000-0000-4000-8000-000000000000',
+	body: { quantity: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_item_id` | `number \| string` | Yes | The ID of an order item. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_variant_id?: number | string,
+  quantity?: number,
+  unit_price_amount?: number,
+  title?: string,
+  subtitle?: string,
+  description?: string,
+  duration?: number | null,
+  appointment_id?: number | string | null,
+  assigned_company_team_member_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  subtitle?: string | null,
+  sub_title?: string | null,
+  description?: string | null,
+  purchasable_type?: string | null,
+  amount?: number | string | null,
+  unit_price_amount?: number | string | null,
+  quantity?: number | string | null,
+  duration?: number | string | null,
+  gross_total_amount?: number | string | null,
+  appointment?: {
+    id?: number | string | null
+  } | null,
+  discounts?: {
+    id?: number | string | null
+  }[] | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  product?: {
+    id?: number | string | null
+  } | null,
+  product_variant?: {
+    id?: number | string | null
+  } | null,
+  taxes?: {
+    id?: number | string | null
+  }[] | null,
+  is_serviceable?: boolean | null,
+  tasks?: {
+    id?: number | string | null
+  }[] | null,
+  is_canceled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

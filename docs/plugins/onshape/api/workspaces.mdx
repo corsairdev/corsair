@@ -1,0 +1,583 @@
+---
+title: "Onshape API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Onshape API reference for Workspaces: 8 `onshape.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onshape API reference](/plugins/onshape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Create a workspace from a version, as a new branch.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.workspaces.create({
+	did: 'e60c4803eaf2ac8be492c18e',
+	body: { name: 'Lighter housing', versionId: '405ba186c3a70e0227ab2941' },
+});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  did: string,
+  body: {
+    description?: string,
+    microversionId?: string,
+    name: string,
+    versionId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canDelete` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `documentId` | `number \| string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `isReadOnly` | `boolean \| null` | No | — |
+| `lastModifier` | `object \| null` | No | — |
+| `microversion` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `overrideDate` | `string \| null` | No | — |
+| `parent` | `string \| null` | No | — |
+| `parents` | `object[] \| null` | No | — |
+| `protectionRule` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `thumbnail` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  name?: string | null,
+  viewRef?: string | null,
+  image?: string | null,
+  isOnshapeSupport?: boolean | null,
+  state?: number | string | null,
+  jsonType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lastModifier full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  name?: string | null,
+  viewRef?: string | null,
+  image?: string | null,
+  isOnshapeSupport?: boolean | null,
+  state?: number | string | null,
+  jsonType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parents full type">
+
+```text
+{
+  createdAt?: string | null,
+  creator?: JsonValue | null,
+  description?: string | null,
+  documentId?: number | string | null,
+  href?: string | null,
+  id?: number | string | null,
+  lastModifier?: JsonValue | null,
+  metadataWorkspaceId?: number | string | null,
+  microversion?: string | null,
+  modifiedAt?: string | null,
+  name?: string | null,
+  overrideDate?: string | null,
+  parent?: string | null,
+  purpose?: number | string | null,
+  thumbnail?: JsonValue | null,
+  type?: string | null,
+  viewRef?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thumbnail full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  secondarySizes?: JsonValue[][] | null,
+  sizes?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete a workspace with all the work that is only there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.workspaces.delete({ did: 'e60c4803eaf2ac8be492c18e', wid: 'd2558da712764516cc9fec62' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getHistory
+
+`workspaces.getHistory`
+
+List the changes in a workspace. Each has a microversion that workspaces.restore can go back to.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.workspaces.getHistory({ did: 'e60c4803eaf2ac8be492c18e', wm: 'w', wmid: 'd2558da712764516cc9fec62' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wm` | `w \| m` | Yes | What wmid is: a workspace (w) or a microversion (m). |
+| `wmid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canBeRestored?: boolean | null,
+  date?: string | null,
+  description?: string | null,
+  microversionId?: number | string | null,
+  nextMicroversionId?: number | string | null,
+  restoreId?: number | string | null,
+  userId?: number | string | null,
+  username?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMicroversion
+
+`workspaces.getMicroversion`
+
+Read the microversion that a workspace or version is at now.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.workspaces.getMicroversion({ did: 'e60c4803eaf2ac8be492c18e', wv: 'w', wvid: 'd2558da712764516cc9fec62' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wv` | `w \| v` | Yes | What wvid is: a workspace (w) or a version (v). |
+| `wvid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `microversion` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List the workspaces of a document. Each is a branch that can be edited.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.workspaces.list({ did: 'e60c4803eaf2ac8be492c18e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canDelete?: boolean | null,
+  createdAt?: string | null,
+  creator?: {
+    href?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    viewRef?: string | null,
+    image?: string | null,
+    isOnshapeSupport?: boolean | null,
+    state?: number | string | null,
+    jsonType?: string | null
+  } | null,
+  description?: string | null,
+  documentId?: number | string | null,
+  href?: string | null,
+  id?: number | string | null,
+  isReadOnly?: boolean | null,
+  lastModifier?: {
+    href?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    viewRef?: string | null,
+    image?: string | null,
+    isOnshapeSupport?: boolean | null,
+    state?: number | string | null,
+    jsonType?: string | null
+  } | null,
+  microversion?: string | null,
+  modifiedAt?: string | null,
+  name?: string | null,
+  overrideDate?: string | null,
+  parent?: string | null,
+  parents?: {
+    createdAt?: string | null,
+    creator?: JsonValue | null,
+    description?: string | null,
+    documentId?: number | string | null,
+    href?: string | null,
+    id?: number | string | null,
+    lastModifier?: JsonValue | null,
+    metadataWorkspaceId?: number | string | null,
+    microversion?: string | null,
+    modifiedAt?: string | null,
+    name?: string | null,
+    overrideDate?: string | null,
+    parent?: string | null,
+    purpose?: number | string | null,
+    thumbnail?: JsonValue | null,
+    type?: string | null,
+    viewRef?: string | null
+  }[] | null,
+  protectionRule?: string | null,
+  state?: string | null,
+  thumbnail?: {
+    href?: string | null,
+    id?: number | string | null,
+    secondarySizes?: JsonValue[][] | null,
+    sizes?: JsonValue[] | null
+  } | null,
+  type?: string | null,
+  viewRef?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`workspaces.merge`
+
+Merge another workspace or a version into this workspace. Look at workspaces.previewMerge first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.workspaces.merge({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	body: { type: 'version', id: '405ba186c3a70e0227ab2941', defaultMergeStrategy: 'MERGE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultMergeStrategy: MERGE | KEEP | REPLACE,
+  id: string,
+  mergeStrategyElementOverrides?: Record<string, MERGE | KEEP | REPLACE>,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraryVersionMismatch` | `boolean \| null` | No | — |
+| `overwrittenElements` | `object[] \| null` | No | — |
+| `parentDocumentMicroversionId` | `number \| string \| null` | No | — |
+| `resultDocumentMicroversionId` | `number \| string \| null` | No | — |
+| `sourceDocumentMicroversionId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="overwrittenElements full type">
+
+```text
+{
+  accelerationUnits?: string | null,
+  angleUnits?: string | null,
+  angularVelocityUnits?: string | null,
+  applicationTarget?: JsonValue | null,
+  areaUnits?: string | null,
+  dataType?: string | null,
+  deleted?: boolean | null,
+  densityUnits?: string | null,
+  elementType?: string | null,
+  energyUnits?: string | null,
+  filename?: string | null,
+  forceUnits?: string | null,
+  foreignDataId?: number | string | null,
+  frequencyUnits?: string | null,
+  id?: number | string | null,
+  lengthUnits?: string | null,
+  massUnits?: string | null,
+  microversionId?: number | string | null,
+  momentUnits?: string | null,
+  name?: string | null,
+  pressureUnits?: string | null,
+  prettyType?: string | null,
+  safeToShow?: boolean | null,
+  specifiedUnit?: string | null,
+  thumbnailInfo?: JsonValue | null,
+  thumbnails?: string | null,
+  timeUnits?: string | null,
+  type?: string | null,
+  unupdatable?: boolean | null,
+  volumeUnits?: string | null,
+  zip?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewMerge
+
+`workspaces.previewMerge`
+
+Show what a merge into a workspace would change.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.workspaces.previewMerge({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	sourceType: 'v',
+	sourceId: '405ba186c3a70e0227ab2941',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `sourceType` | `w \| v` | Yes | What sourceId is: a workspace (w) or a version (v). |
+| `sourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branchPointMicroversionId` | `number \| string \| null` | No | — |
+| `branchPointVersionId` | `number \| string \| null` | No | — |
+| `branchPointWorkspaceId` | `number \| string \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+| `isBranchPointAtStart` | `boolean \| null` | No | — |
+| `sourceMicroversionId` | `number \| string \| null` | No | — |
+| `targetMicroversionId` | `number \| string \| null` | No | — |
+| `upgradeInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  branchPointElementName?: string | null,
+  branchPointElementPath?: string[] | null,
+  dependentElementMergeInfo?: JsonValue | null,
+  elementDataType?: string | null,
+  elementId?: number | string | null,
+  elementType?: string | null,
+  mergeable?: boolean | null,
+  sourceElementName?: string | null,
+  sourceElementPath?: string[] | null,
+  sourceElementStatus?: string | null,
+  sourceLibraryVersion?: number | string | null,
+  sourceModifiedAt?: string | null,
+  sourceModifiedBy?: JsonValue | null,
+  sourceOutOfDate?: boolean | null,
+  targetElementName?: string | null,
+  targetElementPath?: string[] | null,
+  targetElementStatus?: string | null,
+  targetLibraryVersion?: number | string | null,
+  targetModifiedAt?: string | null,
+  targetModifiedBy?: JsonValue | null,
+  targetOutOfDate?: boolean | null,
+  versionCompatible?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="upgradeInfo full type">
+
+```text
+{
+  pendingSourceUpgrade?: JsonValue | null,
+  pendingTargetUpgrade?: JsonValue | null,
+  recommendedVersion?: number | string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`workspaces.restore`
+
+Set a workspace back to a version or to an earlier microversion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.workspaces.restore({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	vm: 'v',
+	vmid: '405ba186c3a70e0227ab2941',
+	body: { defaultRestoreStrategy: 'REPLACE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `vm` | `v \| m` | Yes | What vmid is: a version (v) or a microversion (m). |
+| `vmid` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultRestoreStrategy?: KEEP | REPLACE,
+  elementIdToStrategyOverride?: Record<string, KEEP | REPLACE>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newMicroversion` | `string \| null` | No | — |
+
+
+
+---
+

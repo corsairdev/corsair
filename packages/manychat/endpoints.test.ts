@@ -261,3 +261,61 @@ it('preserves the supplied bulk field name while rejecting blank selectors', asy
 		}).success,
 	).toBe(false);
 });
+it('reads a page and a contact that have no value for most fields', async () => {
+	const page = {
+		status: 'success',
+		data: {
+			id: 7,
+			name: 'Sample store',
+			category: null,
+			avatar_link: 'https://example.org/store.png',
+			username: null,
+			about: null,
+			description: null,
+			is_pro: true,
+			timezone: 'UTC',
+		},
+	};
+	wire.mockResolvedValueOnce(Response.json(page));
+	await expect(api.page.getInfo({})).resolves.toEqual(page);
+
+	const contact = {
+		status: 'success',
+		data: { id: '1', first_name: 'Ada', phone: null, email: null, tags: [] },
+	};
+	wire.mockResolvedValueOnce(Response.json(contact));
+	await expect(api.subscriber.getInfo({ subscriber_id: 1 })).resolves.toEqual(
+		contact,
+	);
+});
+it('keeps every digit of an Instagram id', async () => {
+	wire.mockResolvedValueOnce(
+		new Response(
+			'{"status":"success","data":{"id":"1","ig_id":17841400000000123,"custom_fields":[{"id":3,"name":"n","type":"number","value":10000000000000000}]}}',
+		),
+	);
+	await expect(
+		api.subscriber.getInfo({ subscriber_id: 1 }),
+	).resolves.toMatchObject({
+		data: {
+			ig_id: '17841400000000123',
+			// A number someone stored stays a number.
+			custom_fields: [{ id: 3, value: 1e16 }],
+		},
+	});
+});
+it('returns an empty list when a lookup finds nobody', async () => {
+	const none = { status: 'success', data: [] };
+	wire.mockResolvedValueOnce(Response.json(none));
+	await expect(
+		api.subscriber.findBySystemField({ phone: '+12025550101' }),
+	).resolves.toEqual(none);
+});
+it('names the field that did not fit, and never its value', async () => {
+	wire.mockResolvedValueOnce(
+		Response.json({ status: 'success', data: { id: 7, name: { odd: key } } }),
+	);
+	await expect(api.page.getInfo({})).rejects.toThrow(
+		/^Invalid Manychat response for page\.getInfo at data\.name\.$/,
+	);
+});

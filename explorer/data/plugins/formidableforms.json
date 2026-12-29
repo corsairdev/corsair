@@ -1,0 +1,3364 @@
+{
+  "id": "formidableforms",
+  "displayName": "Formidable Forms",
+  "description": "Build Formidable Forms forms on your WordPress site, set up their emails, read the entries people send in and manage their payments.",
+  "npmPackageName": "@corsair-dev/formidableforms",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 41,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "site_url", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "site_url": {
+        "required": true,
+        "label": "Site address",
+        "placeholder": "https://bakery.example.org"
+      },
+      "username": {
+        "required": true,
+        "label": "WordPress username",
+        "placeholder": "robin"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Application password",
+        "placeholder": "From Users > Profile > Application Passwords"
+      }
+    },
+    "check": {
+      "op": "forms.list",
+      "args": {
+        "page_size": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "formidableforms.api.applications.create",
+      "shortPath": "applications.create",
+      "description": "Creates an empty application. Forms, views and pages are put into it in WordPress. Needs Formidable Forms Pro.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the application"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.applications.get",
+      "shortPath": "applications.get",
+      "description": "Gives one application with how many forms, views and pages it has. Needs Formidable Forms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the application, from applications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "view_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.applications.list",
+      "shortPath": "applications.list",
+      "description": "Lists the applications. In Formidable an application groups forms, views and pages that belong together. Needs Formidable Forms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applications",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, form_count?: number | string | null, view_count?: number | string | null, page_count?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.applications.listItems",
+      "shortPath": "applications.listItems",
+      "description": "Lists the forms, views and pages in an application. Needs Formidable Forms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the application, from applications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "application_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "application_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, type?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.entries.delete",
+      "shortPath": "entries.delete",
+      "description": "Deletes an entry for good. Actions of add-ons that are set to run when an entry is deleted run as well.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the entry, from entries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.entries.get",
+      "shortPath": "entries.get",
+      "description": "Gives one entry with its answers, the user who sent it and the IP address. is_draft is 0 for a submitted entry, 1 for a draft and 4 for spam.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the entry, from entries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.entries.list",
+      "shortPath": "entries.list",
+      "description": "Lists what people sent in, the newest first, with their answers and IP addresses. Without a status it gives submitted entries and drafts, but no spam. The answers are in meta under the key of each field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only entries of this form. Left out, those of all forms"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "submitted | draft | spam",
+            "description": "Only entries with this status. Spam needs Formidable Forms 7.1"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "First day, in UTC"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, in UTC"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in the answers. Needs Formidable Forms Pro, and form_id"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of the page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 200. Left out, 50. A full page can have a next one"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "created_at | updated_at | id",
+            "description": "Left out, created_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ id?: string | number | null, item_key?: string | number | null, name?: string | number | null, ip?: string | number | null, meta?: JsonValue | null, form_id?: string | number | null, post_id?: string | number | null, user_id?: string | number | null, parent_item_id?: string | number | null, is_draft?: number | string | null, updated_by?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.entries.markSpam",
+      "shortPath": "entries.markSpam",
+      "description": "Moves a submitted entry to spam. It leaves the lists and numbers of the form. An administrator can bring it back in WordPress, and Formidable Forms Pro deletes old spam after a while. Needs Formidable Forms 7.1.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the entry, from entries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_draft",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Adds a field to a form. Visitors of a page with this form see the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Type of the field, such as text, textarea, name, email, phone, number, url, radio, checkbox, select, hidden or html. Dates, files and others need Formidable Forms Pro"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name above the field"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text below the field. For an html field this is its content"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it has to be filled in"
+          },
+          {
+            "key": "field_order",
+            "optional": true,
+            "type": "number",
+            "description": "Place in the form. Lower numbers come first, and the other fields keep their numbers"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "string",
+            "description": "What the field starts with. For a field with choices, the value of one of them"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown while the field is empty"
+          },
+          {
+            "key": "field_key",
+            "optional": true,
+            "type": "string",
+            "description": "Key of the field. Entries and emails name the field by it. A key that is taken on the site gets a number behind it"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ label: string, value: string, price?: string }[]",
+            "description": "The choices of a radio, checkbox or select field, in order"
+          },
+          {
+            "key": "field_options",
+            "optional": true,
+            "type": "{ classes?: string, max?: number, minnum?: number, maxnum?: number, step?: number, format?: string, blank?: string, invalid?: string, autocomplete?: string }",
+            "description": "Limits, texts and layout"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "field_order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "field_options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Deletes a field for good, with every answer people gave to it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the field, from fields.list"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Id or key of the form. When given, a field of another form is refused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "field_order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "field_options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.fields.list",
+      "shortPath": "fields.list",
+      "description": "Lists the fields of a form in their order, with their keys, choices and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ id?: string | number | null, field_key?: string | number | null, name?: string | number | null, description?: string | number | null, type?: string | number | null, default_value?: JsonValue | null, options?: JsonValue | null, field_order?: number | string | null, required?: number | string | null, field_options?: JsonValue | null, form_id?: string | number | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Choices with pictures, limits or an \"Other\" answer can only be changed in WordPress. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the field.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the field, from fields.list"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "A new type for the field. Settings the new type does not have go away"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name above the field"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text below the field. For an html field this is its content"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it has to be filled in"
+          },
+          {
+            "key": "field_order",
+            "optional": true,
+            "type": "number",
+            "description": "Place in the form. Lower numbers come first, and the other fields keep their numbers"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "string",
+            "description": "What the field starts with. For a field with choices, the value of one of them"
+          },
+          {
+            "key": "placeholder",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown while the field is empty"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ label: string, value: string, price?: string }[]",
+            "description": "The whole new list of choices, in order. Choices that are not in it are gone"
+          },
+          {
+            "key": "field_options",
+            "optional": true,
+            "type": "{ classes?: string, max?: number, minnum?: number, maxnum?: number, step?: number, format?: string, blank?: string, invalid?: string, autocomplete?: string }",
+            "description": "Limits, texts and layout. What you leave out stays"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "field_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_value",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "field_order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "field_options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.formActions.create",
+      "shortPath": "formActions.create",
+      "description": "Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on. A draft or a form in the trash that still has such a text of its own is refused, because Formidable would publish it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "email for an email, on_submit for a confirmation, or a type of an add-on such as api. Formidable also saves types whose add-on is missing, and those never run"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the action"
+          },
+          {
+            "key": "post_status",
+            "optional": true,
+            "type": "publish | draft",
+            "description": "publish switches it on, draft keeps it off. Left out, publish"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "(create | update | draft | delete | import | payment-success | payment-failed | payment-refunded | payment-processing | payment-future-cancel | payment-canceled)[]",
+            "description": "When it runs. Left out in a new action, create: when someone sends the form. The others need Formidable Forms Pro or a payment action"
+          },
+          {
+            "key": "email_to",
+            "optional": true,
+            "type": "string",
+            "description": "Email: who gets it, separated by commas. [default-email] is the administrator, and the key of an email field in square brackets is the address someone typed"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Email: who gets a copy"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string",
+            "description": "Email: who gets a hidden copy"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Email: the sender"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string",
+            "description": "Email: where answers go"
+          },
+          {
+            "key": "email_subject",
+            "optional": true,
+            "type": "string",
+            "description": "Email: the subject. Can hold the key of a field in square brackets"
+          },
+          {
+            "key": "email_message",
+            "optional": true,
+            "type": "string",
+            "description": "Email: the text, as HTML. [default-message] puts in all answers, and the key of a field in square brackets one of them"
+          },
+          {
+            "key": "plain_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email: sends it as plain text"
+          },
+          {
+            "key": "inc_user_info",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email: adds the IP address, the browser and the page"
+          },
+          {
+            "key": "success_action",
+            "optional": true,
+            "type": "message | redirect | page",
+            "description": "Confirmation: show a text, open another address or show a page of the site"
+          },
+          {
+            "key": "success_msg",
+            "optional": true,
+            "type": "string",
+            "description": "Confirmation: the text, as HTML"
+          },
+          {
+            "key": "success_url",
+            "optional": true,
+            "type": "string",
+            "description": "Confirmation: the address to open"
+          },
+          {
+            "key": "success_page_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Confirmation: id of the page to show"
+          },
+          {
+            "key": "show_form",
+            "optional": true,
+            "type": "boolean",
+            "description": "Confirmation: keeps the form on the page"
+          },
+          {
+            "key": "open_in_new_tab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Confirmation: opens the address in a new tab"
+          },
+          {
+            "key": "other_settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings of an action from an add-on. Take their names from formActions.get of such an action. Conditions only work with Formidable Forms Pro: without it, an action that has them never runs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.formActions.delete",
+      "shortPath": "formActions.delete",
+      "description": "Deletes an action for good. formActions.update with post_status draft only switches it off.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the action, from formActions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.formActions.get",
+      "shortPath": "formActions.get",
+      "description": "Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the action, from formActions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.formActions.list",
+      "shortPath": "formActions.list",
+      "description": "Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Only actions of this type, such as email or on_submit"
+          },
+          {
+            "key": "post_status",
+            "optional": true,
+            "type": "publish | draft",
+            "description": "publish is on, draft is off"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of the page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 200. Left out, 200. A full page can have a next one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_actions",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, form_id?: string | number | null, post_title?: string | number | null, post_status?: string | number | null, post_content?: JsonValue | null, created_at?: string | number | null, modified_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.formActions.update",
+      "shortPath": "formActions.update",
+      "description": "Changes an action, or switches it on or off. What you leave out stays. The next person who sends the form gets the change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the action, from formActions.list"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the action"
+          },
+          {
+            "key": "post_status",
+            "optional": true,
+            "type": "publish | draft",
+            "description": "publish switches it on, draft off"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "(create | update | draft | delete | import | payment-success | payment-failed | payment-refunded | payment-processing | payment-future-cancel | payment-canceled)[]",
+            "description": "When it runs. Left out in a new action, create: when someone sends the form. The others need Formidable Forms Pro or a payment action"
+          },
+          {
+            "key": "email_to",
+            "optional": true,
+            "type": "string",
+            "description": "Email: who gets it, separated by commas. [default-email] is the administrator, and the key of an email field in square brackets is the address someone typed"
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Email: who gets a copy"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string",
+            "description": "Email: who gets a hidden copy"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Email: the sender"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string",
+            "description": "Email: where answers go"
+          },
+          {
+            "key": "email_subject",
+            "optional": true,
+            "type": "string",
+            "description": "Email: the subject. Can hold the key of a field in square brackets"
+          },
+          {
+            "key": "email_message",
+            "optional": true,
+            "type": "string",
+            "description": "Email: the text, as HTML. [default-message] puts in all answers, and the key of a field in square brackets one of them"
+          },
+          {
+            "key": "plain_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email: sends it as plain text"
+          },
+          {
+            "key": "inc_user_info",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email: adds the IP address, the browser and the page"
+          },
+          {
+            "key": "success_action",
+            "optional": true,
+            "type": "message | redirect | page",
+            "description": "Confirmation: show a text, open another address or show a page of the site"
+          },
+          {
+            "key": "success_msg",
+            "optional": true,
+            "type": "string",
+            "description": "Confirmation: the text, as HTML"
+          },
+          {
+            "key": "success_url",
+            "optional": true,
+            "type": "string",
+            "description": "Confirmation: the address to open"
+          },
+          {
+            "key": "success_page_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Confirmation: id of the page to show"
+          },
+          {
+            "key": "show_form",
+            "optional": true,
+            "type": "boolean",
+            "description": "Confirmation: keeps the form on the page"
+          },
+          {
+            "key": "open_in_new_tab",
+            "optional": true,
+            "type": "boolean",
+            "description": "Confirmation: opens the address in a new tab"
+          },
+          {
+            "key": "other_settings",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings of an action from an add-on. Take their names from formActions.get of such an action. Conditions only work with Formidable Forms Pro: without it, an action that has them never runs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Creates a form with its fields. It shows on no page until someone puts it there, but anyone who has its preview link can open it. Formidable adds an email to the administrator of the site for each entry.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the form"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text above the form"
+          },
+          {
+            "key": "form_key",
+            "optional": true,
+            "type": "string",
+            "description": "Key of the form. A key that is taken gets a number behind it"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "published | draft",
+            "description": "A draft does not show on pages. Left out, published"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only people who are logged in to the site can use the form"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Lets people change their entry after sending. Needs Formidable Forms Pro"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ submit_value?: string, success_action?: message | redirect | page, success_msg?: string, success_url?: string, success_page_id?: number | string, show_form?: boolean, ajax_submit?: boolean, js_validate?: boolean, show_title?: boolean, show_description?: boolean, form_class?: string, custom_style?: number | string, antispam?: boolean }",
+            "description": "Settings of the form"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ type: string, name?: string, description?: string, required?: boolean, field_order?: number, default_value?: string, placeholder?: string, field_key?: string, options?: { label: string, value: string, price?: string }[], field_options?: { classes?: string, max?: number, minnum?: number, maxnum?: number, step?: number, format?: string, blank?: string, invalid?: string, autocomplete?: string } }[]",
+            "description": "The fields, in order. The button is added by itself"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.delete",
+      "shortPath": "forms.delete",
+      "description": "Deletes a form for good, with its fields, its emails and all its entries.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Gives one form with its settings. Its fields come from fields.list and its emails from formActions.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.getHtml",
+      "shortPath": "forms.getHtml",
+      "description": "Gives the HTML of a form as the site shows it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "renderedHtml",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "Lists the forms, the newest first. Forms in the trash and templates are not in it. The hidden forms behind repeaters are, and those belong to another form, so leave them in place.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only forms with this text in the name, the key or the description"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of the page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 200. Left out, 50. A full page can have a next one"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "created_at | name | id",
+            "description": "Left out, created_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "forms",
+            "optional": false,
+            "type": "{ id?: string | number | null, form_key?: string | number | null, name?: string | number | null, description?: string | number | null, status?: string | number | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.trash",
+      "shortPath": "forms.trash",
+      "description": "Puts a form in the trash, so it no longer shows on pages. forms.update with a status brings it back, with its entries. After 30 days, or as many as the site has set, Formidable deletes it for good with all its entries. When the site has its trash switched off, the next daily clean-up does.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.forms.update",
+      "shortPath": "forms.update",
+      "description": "Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the form when options are given.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the form"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text above the form"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "published | draft",
+            "description": "A draft no longer shows on pages"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "boolean",
+            "description": "Lets people change their entry after sending. Needs Formidable Forms Pro"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ submit_value?: string, success_action?: message | redirect | page, success_msg?: string, success_url?: string, success_page_id?: number | string, show_form?: boolean, ajax_submit?: boolean, js_validate?: boolean, show_title?: boolean, show_description?: boolean, form_class?: string, custom_style?: number | string, antispam?: boolean }",
+            "description": "Settings of the form"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_key",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parent_form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logged_in",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_template",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.payments.delete",
+      "shortPath": "payments.delete",
+      "description": "Deletes the record of a payment in Formidable. The money stays where it is: payments.refund pays it back. Needs an administrator.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the payment, from payments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "receipt_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "invoice_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paysys",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "begin_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expire_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.payments.get",
+      "shortPath": "payments.get",
+      "description": "Gives one payment with its amount, its status and its number at the payment service.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the payment, from payments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "receipt_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "invoice_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paysys",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "begin_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expire_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.payments.list",
+      "shortPath": "payments.list",
+      "description": "Lists the payments people made through forms, the newest first. Amounts are in the currency set in the payment action of the form. A site without a payment service has none.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only payments of this form"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "authorized | pending | complete | failed | refunded | canceled | processing",
+            "description": "Only payments with this status"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of the page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 200. Left out, 50. A full page can have a next one"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "created_at | amount | status | id",
+            "description": "Left out, created_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payments",
+            "optional": false,
+            "type": "{ id?: string | number | null, item_id?: string | number | null, action_id?: string | number | null, receipt_id?: string | number | null, invoice_id?: string | number | null, sub_id?: string | number | null, amount?: number | string | null, status?: string | number | null, paysys?: string | number | null, begin_date?: string | number | null, expire_date?: string | number | null, created_at?: string | number | null, test?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.payments.refund",
+      "shortPath": "payments.refund",
+      "description": "Pays a payment back in full through Stripe, Square or PayPal. A subscription it belongs to goes on: subscriptions.cancel ends that. Emails and other actions that are set for a refunded payment run as well.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the payment, from payments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "receipt_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "invoice_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paysys",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "begin_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "expire_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.site.getAiAccess",
+      "shortPath": "site.getAiAccess",
+      "description": "Says whether AI assistants may use Formidable Forms on this site, and where an administrator switches it on. Needs Formidable Forms 7.1.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "ready",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "blocked_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "can_enable",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "settings_url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.stats.get",
+      "shortPath": "stats.get",
+      "description": "Counts or adds up the answers to one or more fields, for example the total of a number field. Needs Formidable Forms Pro.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "total | count | average | median | star | maximum | minimum | unique | deviation",
+            "description": "What to work out. star is the average of a star rating, unique the number of different answers"
+          },
+          {
+            "key": "field_ids",
+            "optional": false,
+            "type": "(number | string)[]",
+            "description": "Ids or keys of the fields, from fields.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, number | string>"
+      }
+    },
+    {
+      "path": "formidableforms.api.styles.get",
+      "shortPath": "styles.get",
+      "description": "Gives one style with all its settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the style, from styles.list, or default for the default style"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "menu_order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.styles.list",
+      "shortPath": "styles.list",
+      "description": "Lists the styles, which set the colors, sizes and fonts of forms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many styles to list, up to 200. Left out, 20. There is no second page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "styles",
+            "optional": false,
+            "type": "{ id?: string | number | null, post_name?: string | number | null, name?: string | number | null, post_content?: JsonValue | null, menu_order?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.styles.update",
+      "shortPath": "styles.update",
+      "description": "Changes the name or the looks of a style. What you leave out stays. Every form with this style changes at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the style, from styles.list, or default for the default style"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the style"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "Record<string, string | number>",
+            "description": "The settings to change, with the names that styles.get shows. Colors are hex values"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "post_name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "post_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "menu_order",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.subscriptions.cancel",
+      "shortPath": "subscriptions.cancel",
+      "description": "Cancels a subscription at Stripe, Square or PayPal, so the customer is not charged again. It cannot be started again.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the subscription, from subscriptions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interval_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "time_interval",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fail_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_bill_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paysys",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Deletes the record of a subscription in Formidable. The customer is still charged: use subscriptions.cancel to stop that. Needs an administrator.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the subscription, from subscriptions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interval_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "time_interval",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fail_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_bill_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paysys",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Gives one subscription with its amount, its rhythm and the next day it is charged.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the subscription, from subscriptions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "action_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sub_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interval_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "time_interval",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "fail_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "next_bill_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paysys",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "test",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Lists the subscriptions people started through forms, the newest first. future_cancel means canceled, but running until the end of the paid time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only subscriptions of this form"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | active | future_cancel | canceled | void",
+            "description": "Only subscriptions with this status"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of the page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page, up to 200. Left out, 50. A full page can have a next one"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "created_at | amount | status | next_bill_date | id",
+            "description": "Left out, created_at"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ id?: string | number | null, item_id?: string | number | null, action_id?: string | number | null, sub_id?: string | number | null, amount?: number | string | null, first_amount?: number | string | null, interval_count?: number | string | null, time_interval?: string | number | null, fail_count?: number | string | null, end_count?: number | string | null, next_bill_date?: string | number | null, status?: string | number | null, paysys?: string | number | null, created_at?: string | number | null, test?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.views.create",
+      "shortPath": "views.create",
+      "description": "Creates a view of the entries of a form. It is private until views.update publishes it. Needs the Formidable Views add-on, 5.13 or later.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id or key of the form, from forms.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the view"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "all | grid | table",
+            "description": "all repeats a piece of HTML for each entry, grid makes cards and table makes a table. Left out, all"
+          },
+          {
+            "key": "table_options",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Fields to use as columns of a table, as ids. Then content is not needed"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "What is shown for each entry. For the type all this is HTML with the keys of fields in square brackets. For grid and table it is a JSON list of boxes, such as [{\"box\":1,\"name\":\"City\",\"content\":\"[city]\"}]"
+          },
+          {
+            "key": "before_content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML once before the entries, for the type all"
+          },
+          {
+            "key": "after_content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML once after the entries, for the type all"
+          },
+          {
+            "key": "detail_content",
+            "optional": true,
+            "type": "string",
+            "description": "What the page of a single entry shows, written like content"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most entries shown in all"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ where?: string[], where_is?: (= | != | > | < | >= | <= | LIKE | not LIKE | LIKE% | %LIKE)[], where_val?: string[], empty_msg?: string, page_size?: number, order_by?: string[], order?: (ASC | DESC | ASC_numeric | DESC_numeric)[] }",
+            "description": "Filters, order and pages. What you leave out stays"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "view_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "before_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "after_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "detail_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "date_field_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.views.get",
+      "shortPath": "views.get",
+      "description": "Gives one view with its content, its filters and its address. Needs the Formidable Views add-on, 5.13 or later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the view, from views.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "view_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "before_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "after_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "detail_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "date_field_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.views.list",
+      "shortPath": "views.list",
+      "description": "Lists the views. A view shows the entries of a form on the site. Needs the Formidable Views add-on, 5.13 or later.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Only views of this form"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "views",
+            "optional": false,
+            "type": "{ id?: string | number | null, form_id?: string | number | null, title?: string | number | null, slug?: string | number | null, status?: string | number | null, view_type?: string | number | null, url?: string | number | null, content?: JsonValue | null, before_content?: JsonValue | null, after_content?: JsonValue | null, detail_content?: JsonValue | null, limit?: number | string | null, date_field_id?: string | number | null, options?: JsonValue | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "formidableforms.api.views.update",
+      "shortPath": "views.update",
+      "description": "Changes a view or publishes it. What you leave out stays. A published view shows the entries it holds, with all they contain, to anyone who opens it. Needs the Formidable Views add-on, 5.13 or later.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Id of the view, from views.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the view"
+          },
+          {
+            "key": "post_status",
+            "optional": true,
+            "type": "publish | private",
+            "description": "publish opens it to everyone. private closes its own address, but a page that has the view on it still shows it"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "What is shown for each entry. For the type all this is HTML with the keys of fields in square brackets. For grid and table it is a JSON list of boxes, such as [{\"box\":1,\"name\":\"City\",\"content\":\"[city]\"}]"
+          },
+          {
+            "key": "before_content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML once before the entries, for the type all"
+          },
+          {
+            "key": "after_content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML once after the entries, for the type all"
+          },
+          {
+            "key": "detail_content",
+            "optional": true,
+            "type": "string",
+            "description": "What the page of a single entry shows, written like content"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most entries shown in all"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ where?: string[], where_is?: (= | != | > | < | >= | <= | LIKE | not LIKE | LIKE% | %LIKE)[], where_val?: string[], empty_msg?: string, page_size?: number, order_by?: string[], order?: (ASC | DESC | ASC_numeric | DESC_numeric)[] }",
+            "description": "Filters, order and pages. What you leave out stays"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "form_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "view_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "before_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "after_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "detail_content",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "date_field_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

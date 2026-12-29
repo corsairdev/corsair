@@ -1,0 +1,1497 @@
+---
+title: "Qonto API: Supplier Invoices"
+sidebarTitle: "Supplier Invoices"
+description: "Qonto API reference for Supplier Invoices: 6 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`supplierInvoices.get`
+
+Read one supplier invoice with its status, amounts and approvals.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.supplierInvoices.get({ id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  is_einvoice?: boolean | null,
+  has_discrepancies?: boolean | null,
+  e_invoice_type?: string | null,
+  has_duplicates?: boolean | null,
+  organization_id?: number | string | null,
+  supplier_id?: number | string | null,
+  self_invoice_id?: number | string | null,
+  issuer_name?: string | null,
+  file_name?: string | null,
+  invoice_number?: string | null,
+  supplier_name?: string | null,
+  vat_number?: string | null,
+  tin_number?: string | null,
+  description?: string | null,
+  total_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  total_amount_excluding_taxes?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  total_tax_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  taxes?: {
+    tax_amount?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    tax_rate?: string | null
+  }[] | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  payment_date?: string | null,
+  scheduled_date?: string | null,
+  status?: JsonValue | null,
+  iban?: string | null,
+  initiator_id?: number | string | null,
+  source_type?: string | null,
+  source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachment_id?: number | string | null,
+  display_attachment_id?: number | string | null,
+  is_attachment_invoice?: boolean | null,
+  attachment_category?: string | null,
+  is_attachment_non_financial?: boolean | null,
+  analyzed_at?: string | null,
+  matched_transactions_ids?: (number | string)[] | null,
+  matched_transactions?: {
+    subject_id?: number | string | null,
+    subject_type?: string | null,
+    transaction_id?: number | string | null
+  }[] | null,
+  transfer_ids?: (number | string | null)[] | null,
+  request_transfer?: {
+    id?: number | string | null,
+    initiator_id?: number | string | null
+  } | null,
+  einvoicing_lifecycle_events?: {
+    status_code?: number | string | null,
+    reason?: string | null,
+    reason_message?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  meta?: {
+    integration_type?: string | null,
+    connector?: string | null,
+    accounting_recorded_at?: string | null,
+    accounting_recorded_source?: string | null
+  } | null,
+  supplier_snapshot?: {
+    id?: number | string | null,
+    name?: string | null,
+    iban?: string | null,
+    tin?: string | null,
+    vat_number?: string | null,
+    email?: string | null,
+    currency?: string | null,
+    status?: string | null
+  } | null,
+  available_actions?: {
+    delete?: boolean | null,
+    archive?: boolean | null,
+    unarchive?: boolean | null,
+    pay?: boolean | null,
+    reasons?: {
+      pay?: string[] | null,
+      delete?: string[] | null,
+      archive?: string[] | null,
+      unarchive?: string[] | null
+    } | null
+  } | null,
+  declined_note?: string | null,
+  approval_workflow?: {
+    approver_ids?: (number | string)[] | null,
+    supplier_invoice_request_id?: number | string | null,
+    verified_by?: string | null,
+    last_approved_by?: string | null
+  } | null,
+  payable_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  total_amount_credit_notes?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  is_credit_note?: boolean | null,
+  has_suggested_credit_notes?: boolean | null,
+  related_invoices?: {
+    id?: number | string | null,
+    invoice_number?: string | null,
+    total_amount?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    attachment_id?: number | string | null,
+    file_name?: string | null
+  }[] | null,
+  suggested_transactions?: {
+    id?: number | string | null,
+    score?: string | null
+  }[] | null,
+  buyer?: {
+    name?: string | null,
+    tin?: string | null,
+    vat_number?: string | null,
+    address?: {
+      street_address?: string | null,
+      zip_code?: string | null,
+      city?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  seller?: {
+    name?: string | null,
+    tin?: string | null,
+    vat_number?: string | null,
+    address?: {
+      street_address?: string | null,
+      zip_code?: string | null,
+      city?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  payment_means?: {
+    payee_name?: string | null,
+    type?: string | null,
+    code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importFiles
+
+`supplierInvoices.importFiles`
+
+Add up to 20 supplier invoices from files or from attachments that are uploaded already. The reply lists the invoices and, separately, the errors. With a used idempotency_key Qonto answers with the earlier invoice. The plugin compares the names of the files that the reply shows. It cannot tell a used key when only what is in a file changed, or when an attachment_id did. When a name does not fit, it says so after the import and does not return the reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.supplierInvoices.importFiles({
+	supplier_invoices: [{ file: 'https://example.org/invoice.pdf', idempotency_key: 'example-supplierInvoices-importFiles-1-put-your-own-here' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_invoices` | `object[]` | Yes | — |
+| `skip_attachment_matcher` | `boolean` | No | true does not look for the transactions that belong to these invoices. |
+
+<AccordionGroup>
+<Accordion title="supplier_invoices full type">
+
+```text
+{
+  file?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  attachment_id?: string,
+  idempotency_key: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_invoices` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier_invoices full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  detail?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`supplierInvoices.list`
+
+List the supplier invoices, or search them.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.supplierInvoices.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `to_review \| to_pay \| to_approve \| awaiting_payment \| pending \| scheduled \| paid \| archived \| rejected \| discarded` | No | statuses to filter on. if provided multiple times, they will be parsed as an array |
+| `due_date` | `past_and_today \| future \| missing_date` | No | Due date filters for invoices. If provided multiple times, they will be parsed as an array |
+| `attachment_id` | `(number \| string)[]` | No | attachment ID array filters for invoices. |
+| `created_at_from` | `string` | No | RFC3339 format (e.g 2022-01-21T12:01:02Z) |
+| `created_at_to` | `string` | No | RFC3339 format (e.g 2022-01-21T12:01:02Z) |
+| `updated_at_from` | `string` | No | RFC3339 format (e.g 2022-01-21T12:01:02Z) |
+| `updated_at_to` | `string` | No | RFC3339 format (e.g 2022-01-21T12:01:02Z) |
+| `payment_date` | `today \| yesterday \| this_week \| past_week \| this_month \| past_month` | No | Filter payment dates by "friendly" values. |
+| `issue_date` | `today \| yesterday \| this_week \| past_week \| this_month \| past_month` | No | Filter issue dates by "friendly" values. |
+| `missing_data` | `boolean` | No | Filter supplier invoices with missing data |
+| `matched_transactions` | `boolean` | No | Filter invoices with matched transactions |
+| `marked_as_read` | `boolean` | No | Filter documents by their document-review status. `true` returns documents in Document Review's Resolved tab, and `false` returns documents in Document Review's To Review tab. If provided multiple times, values are parsed as an array. Omitting this filter returns documents from both Document Review and Supplier Invoices. |
+| `document_type` | `(duplicates \| non_financial_documents)[]` | No | Document type array filters for invoices. |
+| `approver_id` | `(number \| string)[]` | No | Approval workflow approver ID array filters for invoices. |
+| `exclude_credit_notes` | `boolean` | No | Exclude credit notes from the result |
+| `payable_amount` | `string` | No | Filter invoices by payable amount with operators lte/gte and currency with format payable_amount[lte]=lte:100.00:EUR |
+| `ids` | `(number \| string)[]` | No | Supplier invoice ID array filters. If provided multiple times, they will be parsed as an array. |
+| `supplier_id` | `(number \| string)[]` | No | Supplier ID array filters. If provided multiple times, they will be parsed as an array. |
+| `source` | `(email_forward \| e_invoicing \| supplier_invoices \| pay_by_invoice \| integration \| regate \| attachments_hub \| generic_upload \| pay_later)[]` | No | Source array filters. If provided multiple times, they will be parsed as an array. |
+| `attachment_category` | `(INVOICE \| EXPENSE_RECEIPT \| CARD_RECEIPT \| CREDIT_CARD_RECEIPT \| CREDIT_NOTE \| OTHER_FINANCIAL_DOCUMENT \| OTHER_NON_FINANCIAL_DOCUMENT)[]` | No | Attachment category array filters. If provided multiple times, they will be parsed as an array. |
+| `currency` | `string[]` | No | Currency array filters, as ISO 4217 codes (case-insensitive). If provided multiple times, they will be parsed as an array and invoices matching any of the currencies are returned. |
+| `query` | `string` | No | Full-text search query. To be associated with the `query_fields` param. |
+| `query_fields` | `string` | No | Fields to search in. To be associated with the `query` param. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort_by` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplier_invoices` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier_invoices full type">
+
+```text
+{
+  id?: number | string | null,
+  is_einvoice?: boolean | null,
+  has_discrepancies?: boolean | null,
+  e_invoice_type?: string | null,
+  has_duplicates?: boolean | null,
+  organization_id?: number | string | null,
+  supplier_id?: number | string | null,
+  self_invoice_id?: number | string | null,
+  issuer_name?: string | null,
+  file_name?: string | null,
+  invoice_number?: string | null,
+  supplier_name?: string | null,
+  vat_number?: string | null,
+  tin_number?: string | null,
+  description?: string | null,
+  total_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  total_amount_excluding_taxes?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  total_tax_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  taxes?: {
+    tax_amount?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    tax_rate?: string | null
+  }[] | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  payment_date?: string | null,
+  scheduled_date?: string | null,
+  status?: JsonValue | null,
+  iban?: string | null,
+  initiator_id?: number | string | null,
+  source_type?: string | null,
+  source?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  attachment_id?: number | string | null,
+  display_attachment_id?: number | string | null,
+  is_attachment_invoice?: boolean | null,
+  attachment_category?: string | null,
+  is_attachment_non_financial?: boolean | null,
+  analyzed_at?: string | null,
+  matched_transactions_ids?: (number | string)[] | null,
+  matched_transactions?: {
+    subject_id?: number | string | null,
+    subject_type?: string | null,
+    transaction_id?: number | string | null
+  }[] | null,
+  transfer_ids?: (number | string | null)[] | null,
+  request_transfer?: {
+    id?: number | string | null,
+    initiator_id?: number | string | null
+  } | null,
+  einvoicing_lifecycle_events?: {
+    status_code?: number | string | null,
+    reason?: string | null,
+    reason_message?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  meta?: {
+    integration_type?: string | null,
+    connector?: string | null,
+    accounting_recorded_at?: string | null,
+    accounting_recorded_source?: string | null
+  } | null,
+  supplier_snapshot?: {
+    id?: number | string | null,
+    name?: string | null,
+    iban?: string | null,
+    tin?: string | null,
+    vat_number?: string | null,
+    email?: string | null,
+    currency?: string | null,
+    status?: string | null
+  } | null,
+  available_actions?: {
+    delete?: boolean | null,
+    archive?: boolean | null,
+    unarchive?: boolean | null,
+    pay?: boolean | null,
+    reasons?: {
+      pay?: string[] | null,
+      delete?: string[] | null,
+      archive?: string[] | null,
+      unarchive?: string[] | null
+    } | null
+  } | null,
+  declined_note?: string | null,
+  approval_workflow?: {
+    approver_ids?: (number | string)[] | null,
+    supplier_invoice_request_id?: number | string | null,
+    verified_by?: string | null,
+    last_approved_by?: string | null
+  } | null,
+  payable_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  total_amount_credit_notes?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  is_credit_note?: boolean | null,
+  has_suggested_credit_notes?: boolean | null,
+  related_invoices?: {
+    id?: number | string | null,
+    invoice_number?: string | null,
+    total_amount?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    attachment_id?: number | string | null,
+    file_name?: string | null
+  }[] | null,
+  suggested_transactions?: {
+    id?: number | string | null,
+    score?: string | null
+  }[] | null,
+  buyer?: {
+    name?: string | null,
+    tin?: string | null,
+    vat_number?: string | null,
+    address?: {
+      street_address?: string | null,
+      zip_code?: string | null,
+      city?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  seller?: {
+    name?: string | null,
+    tin?: string | null,
+    vat_number?: string | null,
+    address?: {
+      street_address?: string | null,
+      zip_code?: string | null,
+      city?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  payment_means?: {
+    payee_name?: string | null,
+    type?: string | null,
+    code?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAsPaid
+
+`supplierInvoices.markAsPaid`
+
+Mark a supplier invoice as paid, today unless you give payment_date. No money moves. Undoing it sets it back to to_review, so approvals start again. The reply can still show the old state: read it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.supplierInvoices.markAsPaid({
+	id: 'a1b2c3',
+	body: {
+		supplier_invoice: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the supplier invoice to mark as paid |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  supplier_invoice: {
+    payment_date?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_einvoice` | `boolean \| null` | No | — |
+| `has_discrepancies` | `boolean \| null` | No | — |
+| `e_invoice_type` | `string \| null` | No | — |
+| `has_duplicates` | `boolean \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `supplier_id` | `number \| string \| null` | No | — |
+| `self_invoice_id` | `number \| string \| null` | No | — |
+| `issuer_name` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `supplier_name` | `string \| null` | No | — |
+| `vat_number` | `string \| null` | No | — |
+| `tin_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `total_amount` | `object \| null` | No | — |
+| `total_amount_excluding_taxes` | `object \| null` | No | — |
+| `total_tax_amount` | `object \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `issue_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `payment_date` | `string \| null` | No | — |
+| `scheduled_date` | `string \| null` | No | — |
+| `status` | `JsonValue \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `initiator_id` | `number \| string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachment_id` | `number \| string \| null` | No | — |
+| `display_attachment_id` | `number \| string \| null` | No | — |
+| `is_attachment_invoice` | `boolean \| null` | No | — |
+| `attachment_category` | `string \| null` | No | — |
+| `is_attachment_non_financial` | `boolean \| null` | No | — |
+| `analyzed_at` | `string \| null` | No | — |
+| `matched_transactions_ids` | `(number \| string)[] \| null` | No | — |
+| `matched_transactions` | `object[] \| null` | No | — |
+| `transfer_ids` | `(number \| string \| null)[] \| null` | No | — |
+| `request_transfer` | `object \| null` | No | — |
+| `einvoicing_lifecycle_events` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `supplier_snapshot` | `object \| null` | No | — |
+| `available_actions` | `object \| null` | No | — |
+| `declined_note` | `string \| null` | No | — |
+| `approval_workflow` | `object \| null` | No | — |
+| `payable_amount` | `object \| null` | No | — |
+| `total_amount_credit_notes` | `object \| null` | No | — |
+| `is_credit_note` | `boolean \| null` | No | — |
+| `has_suggested_credit_notes` | `boolean \| null` | No | — |
+| `related_invoices` | `object[] \| null` | No | — |
+| `suggested_transactions` | `object[] \| null` | No | — |
+| `buyer` | `object \| null` | No | — |
+| `seller` | `object \| null` | No | — |
+| `payment_means` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_amount_excluding_taxes full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_tax_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tax_rate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matched_transactions full type">
+
+```text
+{
+  subject_id?: number | string | null,
+  subject_type?: string | null,
+  transaction_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request_transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  initiator_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="einvoicing_lifecycle_events full type">
+
+```text
+{
+  status_code?: number | string | null,
+  reason?: string | null,
+  reason_message?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  integration_type?: string | null,
+  connector?: string | null,
+  accounting_recorded_at?: string | null,
+  accounting_recorded_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier_snapshot full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  email?: string | null,
+  currency?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  delete?: boolean | null,
+  archive?: boolean | null,
+  unarchive?: boolean | null,
+  pay?: boolean | null,
+  reasons?: {
+    pay?: string[] | null,
+    delete?: string[] | null,
+    archive?: string[] | null,
+    unarchive?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval_workflow full type">
+
+```text
+{
+  approver_ids?: (number | string)[] | null,
+  supplier_invoice_request_id?: number | string | null,
+  verified_by?: string | null,
+  last_approved_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payable_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_amount_credit_notes full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_invoices full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice_number?: string | null,
+  total_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  attachment_id?: number | string | null,
+  file_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suggested_transactions full type">
+
+```text
+{
+  id?: number | string | null,
+  score?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buyer full type">
+
+```text
+{
+  name?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    city?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  name?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    city?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_means full type">
+
+```text
+{
+  payee_name?: string | null,
+  type?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`supplierInvoices.reject`
+
+Reject a supplier invoice. A French e-invoice needs declined_reason_code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.supplierInvoices.reject({
+	id: 'a1b2c3',
+	body: {
+		supplier_invoice: { declined_note: 'This invoice is not valid' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the supplier invoice to reject |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  supplier_invoice: {
+    declined_note: string,
+    declined_reason_code?: TX_TVA_ERR | MONTANTTOTAL_ERR | CALCUL_ERR | NON_CONFORME | DOUBLON | DEST_ERR | TRANSAC_INC | EMMET_INC | CONTRAT_TERM | DOUBLE_FACT | CMD_ERR | ADR_ERR | REF_CT_ABSENT
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_einvoice` | `boolean \| null` | No | — |
+| `has_discrepancies` | `boolean \| null` | No | — |
+| `e_invoice_type` | `string \| null` | No | — |
+| `has_duplicates` | `boolean \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `supplier_id` | `number \| string \| null` | No | — |
+| `self_invoice_id` | `number \| string \| null` | No | — |
+| `issuer_name` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `supplier_name` | `string \| null` | No | — |
+| `vat_number` | `string \| null` | No | — |
+| `tin_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `total_amount` | `object \| null` | No | — |
+| `total_amount_excluding_taxes` | `object \| null` | No | — |
+| `total_tax_amount` | `object \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `issue_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `payment_date` | `string \| null` | No | — |
+| `scheduled_date` | `string \| null` | No | — |
+| `status` | `JsonValue \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `initiator_id` | `number \| string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachment_id` | `number \| string \| null` | No | — |
+| `display_attachment_id` | `number \| string \| null` | No | — |
+| `is_attachment_invoice` | `boolean \| null` | No | — |
+| `attachment_category` | `string \| null` | No | — |
+| `is_attachment_non_financial` | `boolean \| null` | No | — |
+| `analyzed_at` | `string \| null` | No | — |
+| `matched_transactions_ids` | `(number \| string)[] \| null` | No | — |
+| `matched_transactions` | `object[] \| null` | No | — |
+| `transfer_ids` | `(number \| string \| null)[] \| null` | No | — |
+| `request_transfer` | `object \| null` | No | — |
+| `einvoicing_lifecycle_events` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `supplier_snapshot` | `object \| null` | No | — |
+| `available_actions` | `object \| null` | No | — |
+| `declined_note` | `string \| null` | No | — |
+| `approval_workflow` | `object \| null` | No | — |
+| `payable_amount` | `object \| null` | No | — |
+| `total_amount_credit_notes` | `object \| null` | No | — |
+| `is_credit_note` | `boolean \| null` | No | — |
+| `has_suggested_credit_notes` | `boolean \| null` | No | — |
+| `related_invoices` | `object[] \| null` | No | — |
+| `suggested_transactions` | `object[] \| null` | No | — |
+| `buyer` | `object \| null` | No | — |
+| `seller` | `object \| null` | No | — |
+| `payment_means` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_amount_excluding_taxes full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_tax_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tax_rate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matched_transactions full type">
+
+```text
+{
+  subject_id?: number | string | null,
+  subject_type?: string | null,
+  transaction_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request_transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  initiator_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="einvoicing_lifecycle_events full type">
+
+```text
+{
+  status_code?: number | string | null,
+  reason?: string | null,
+  reason_message?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  integration_type?: string | null,
+  connector?: string | null,
+  accounting_recorded_at?: string | null,
+  accounting_recorded_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier_snapshot full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  email?: string | null,
+  currency?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  delete?: boolean | null,
+  archive?: boolean | null,
+  unarchive?: boolean | null,
+  pay?: boolean | null,
+  reasons?: {
+    pay?: string[] | null,
+    delete?: string[] | null,
+    archive?: string[] | null,
+    unarchive?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval_workflow full type">
+
+```text
+{
+  approver_ids?: (number | string)[] | null,
+  supplier_invoice_request_id?: number | string | null,
+  verified_by?: string | null,
+  last_approved_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payable_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_amount_credit_notes full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_invoices full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice_number?: string | null,
+  total_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  attachment_id?: number | string | null,
+  file_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suggested_transactions full type">
+
+```text
+{
+  id?: number | string | null,
+  score?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buyer full type">
+
+```text
+{
+  name?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    city?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  name?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    city?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_means full type">
+
+```text
+{
+  payee_name?: string | null,
+  type?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unmarkAsPaid
+
+`supplierInvoices.unmarkAsPaid`
+
+Set a paid supplier invoice back to to_review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.supplierInvoices.unmarkAsPaid({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the supplier invoice to unmark as paid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_einvoice` | `boolean \| null` | No | — |
+| `has_discrepancies` | `boolean \| null` | No | — |
+| `e_invoice_type` | `string \| null` | No | — |
+| `has_duplicates` | `boolean \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `supplier_id` | `number \| string \| null` | No | — |
+| `self_invoice_id` | `number \| string \| null` | No | — |
+| `issuer_name` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `supplier_name` | `string \| null` | No | — |
+| `vat_number` | `string \| null` | No | — |
+| `tin_number` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `total_amount` | `object \| null` | No | — |
+| `total_amount_excluding_taxes` | `object \| null` | No | — |
+| `total_tax_amount` | `object \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `issue_date` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `payment_date` | `string \| null` | No | — |
+| `scheduled_date` | `string \| null` | No | — |
+| `status` | `JsonValue \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `initiator_id` | `number \| string \| null` | No | — |
+| `source_type` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `attachment_id` | `number \| string \| null` | No | — |
+| `display_attachment_id` | `number \| string \| null` | No | — |
+| `is_attachment_invoice` | `boolean \| null` | No | — |
+| `attachment_category` | `string \| null` | No | — |
+| `is_attachment_non_financial` | `boolean \| null` | No | — |
+| `analyzed_at` | `string \| null` | No | — |
+| `matched_transactions_ids` | `(number \| string)[] \| null` | No | — |
+| `matched_transactions` | `object[] \| null` | No | — |
+| `transfer_ids` | `(number \| string \| null)[] \| null` | No | — |
+| `request_transfer` | `object \| null` | No | — |
+| `einvoicing_lifecycle_events` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `supplier_snapshot` | `object \| null` | No | — |
+| `available_actions` | `object \| null` | No | — |
+| `declined_note` | `string \| null` | No | — |
+| `approval_workflow` | `object \| null` | No | — |
+| `payable_amount` | `object \| null` | No | — |
+| `total_amount_credit_notes` | `object \| null` | No | — |
+| `is_credit_note` | `boolean \| null` | No | — |
+| `has_suggested_credit_notes` | `boolean \| null` | No | — |
+| `related_invoices` | `object[] \| null` | No | — |
+| `suggested_transactions` | `object[] \| null` | No | — |
+| `buyer` | `object \| null` | No | — |
+| `seller` | `object \| null` | No | — |
+| `payment_means` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_amount_excluding_taxes full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_tax_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  tax_rate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matched_transactions full type">
+
+```text
+{
+  subject_id?: number | string | null,
+  subject_type?: string | null,
+  transaction_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="request_transfer full type">
+
+```text
+{
+  id?: number | string | null,
+  initiator_id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="einvoicing_lifecycle_events full type">
+
+```text
+{
+  status_code?: number | string | null,
+  reason?: string | null,
+  reason_message?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  integration_type?: string | null,
+  connector?: string | null,
+  accounting_recorded_at?: string | null,
+  accounting_recorded_source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier_snapshot full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  iban?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  email?: string | null,
+  currency?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="available_actions full type">
+
+```text
+{
+  delete?: boolean | null,
+  archive?: boolean | null,
+  unarchive?: boolean | null,
+  pay?: boolean | null,
+  reasons?: {
+    pay?: string[] | null,
+    delete?: string[] | null,
+    archive?: string[] | null,
+    unarchive?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval_workflow full type">
+
+```text
+{
+  approver_ids?: (number | string)[] | null,
+  supplier_invoice_request_id?: number | string | null,
+  verified_by?: string | null,
+  last_approved_by?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payable_amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_amount_credit_notes full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_invoices full type">
+
+```text
+{
+  id?: number | string | null,
+  invoice_number?: string | null,
+  total_amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  attachment_id?: number | string | null,
+  file_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suggested_transactions full type">
+
+```text
+{
+  id?: number | string | null,
+  score?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="buyer full type">
+
+```text
+{
+  name?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    city?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  name?: string | null,
+  tin?: string | null,
+  vat_number?: string | null,
+  address?: {
+    street_address?: string | null,
+    zip_code?: string | null,
+    city?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_means full type">
+
+```text
+{
+  payee_name?: string | null,
+  type?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
