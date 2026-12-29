@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
-
-import { IntegrationLogo } from '@/components/integrations/integration-logo';
-import type { BuiltWithProject } from '@/lib/built-with';
+import { communityProjects } from '@/components/site/catalog/snapshots';
+import { CompanyDrawing } from '@/components/site/drawing/company-drawings';
+import { Cards, Steps } from '@/components/site/kit/kit';
+import { Chapter, Edition } from '@/components/site/shell/edition';
+import { Folio } from '@/components/site/shell/folio';
 import {
 	BUILT_WITH_REPO,
 	BUILT_WITH_SUBMIT,
@@ -15,8 +15,10 @@ import {
 	builtWithUsesMcp,
 	getBuiltWith,
 } from '@/lib/built-with';
-import { escapeJsonLd } from '@/lib/integration-seo';
 import { socialMetadata } from '@/lib/social-metadata';
+import type { Project } from './projects';
+import { Projects } from './projects';
+import './built-with.css';
 
 // Same window as the fetch in lib/built-with.ts (BUILT_WITH_REVALIDATE); Next needs a literal here.
 export const revalidate = 3600;
@@ -25,7 +27,7 @@ const PATH = '/built-with';
 const TITLE = 'Built with Corsair: apps and agents people made';
 
 export async function generateMetadata(): Promise<Metadata> {
-	const data = await getBuiltWith();
+	const data = (await getBuiltWith()) ?? communityProjects;
 	const count = data?.projects.length;
 	const description = `${count ? `${count} apps` : 'Apps'}, agents and tools built on Corsair by developers outside the team: Gmail and Calendar assistants, workspaces and team automation, each with its code.`;
 	return {
@@ -36,272 +38,159 @@ export async function generateMetadata(): Promise<Metadata> {
 	};
 }
 
-function ProjectCard({ project }: { project: BuiltWithProject }) {
-	const apps = builtWithApps(project);
-	const mcp = builtWithUsesMcp(project);
-	const shown = apps.slice(0, 5);
-	const more = apps.length - shown.length + builtWithMoreApps(project);
-	const repoUrl = `https://github.com/${project.repo}`;
-	const isRepo = project.url.replace(/\/$/, '') === repoUrl;
-	return (
-		<article className="flex flex-col overflow-hidden rounded-lg border border-foreground/10 bg-card">
-			{project.image ? (
-				// The title below is the link people and screen readers use; the picture is a larger target for the same page.
-				<a
-					href={project.url}
-					target="_blank"
-					rel="ugc noopener noreferrer"
-					tabIndex={-1}
-					aria-hidden="true"
-					className="block border-b border-foreground/10 bg-card"
-				>
-					<Image
-						src={project.image.src}
-						width={project.image.width}
-						height={project.image.height}
-						alt=""
-						sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-						className={
-							// GitHub's repo cards are 2:1 with text near the edges: shown whole. App screenshots fill the frame from the top.
-							project.image.width / project.image.height > 1.7
-								? 'aspect-[16/10] w-full object-contain'
-								: 'aspect-[16/10] w-full object-cover object-top'
-						}
-					/>
-				</a>
-			) : null}
-			<div className="flex flex-1 flex-col gap-3 p-5">
-				<div className="flex items-center justify-between gap-3">
-					<span className="inline-flex items-center gap-1.5">
-						{shown.map((id) => (
-							<IntegrationLogo
-								key={id}
-								id={id}
-								displayName={builtWithAppName(id)}
-								size={20}
-								className="rounded-[4px]"
-							/>
-						))}
-						{more > 0 ? (
-							<span className="text-[12px] text-foreground/40">+{more}</span>
-						) : null}
-						{mcp ? (
-							<span
-								aria-hidden="true"
-								title="Uses Corsair MCP"
-								className="rounded-[4px] border border-foreground/15 px-1.5 py-px font-[family-name:var(--font-code)] text-[10.5px] uppercase tracking-wider text-muted-foreground"
-							>
-								MCP
-							</span>
-						) : null}
-						<span className="sr-only">
-							Uses{' '}
-							{[
-								...apps.map(builtWithAppName),
-								...(mcp ? ['Corsair MCP'] : []),
-							].join(', ')}
-						</span>
-					</span>
-					<span className="font-[family-name:var(--font-code)] text-[11px] uppercase tracking-wider text-foreground/40">
-						{project.hosted ? 'Live app' : 'Open source'}
-					</span>
-				</div>
-				<h3 className="text-[17px] font-medium tracking-[-0.01em] text-foreground">
-					<a
-						href={project.url}
-						target="_blank"
-						rel="ugc noopener noreferrer"
-						className="text-foreground no-underline hover:underline"
-					>
-						{project.name}
-						<span className="sr-only"> (opens in a new tab)</span>
-					</a>
-				</h3>
-				<p className="flex-1 text-[14px] leading-relaxed text-muted-foreground">
-					{project.description}
-				</p>
-				<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
-					{project.author ? <span>{project.author}</span> : null}
-					{project.event ? (
-						<span className="rounded-full border border-primary/20 bg-primary/[0.06] px-2 py-0.5 text-primary/85">
-							{project.event}
-						</span>
-					) : null}
-					{isRepo ? null : (
-						<a
-							href={repoUrl}
-							target="_blank"
-							rel="ugc noopener noreferrer"
-							className="ml-auto font-medium text-primary no-underline hover:underline"
-						>
-							Code
-							<span className="sr-only">
-								{' '}
-								for {project.name} (opens in a new tab)
-							</span>
-						</a>
-					)}
-				</div>
-			</div>
-		</article>
-	);
-}
+// Every project here has public code, and that is what the list links to.
+const projectList = (projects: Project[]) => ({
+	'@type': 'ItemList',
+	numberOfItems: projects.length,
+	itemListElement: projects.map(({ name, line, url, code }, i) => ({
+		'@type': 'ListItem',
+		position: i + 1,
+		item: {
+			'@type': 'SoftwareSourceCode',
+			name,
+			description: line,
+			url,
+			codeRepository: code ?? url,
+		},
+	})),
+});
 
 export default async function BuiltWithPage() {
-	const data = await getBuiltWith();
+	const data = (await getBuiltWith()) ?? communityProjects;
 	const groups = data ? builtWithByCategory(data) : [];
-	const live = data?.projects.filter((p) => p.hosted).length ?? 0;
-
-	const jsonLd = data && {
-		'@context': 'https://schema.org',
-		'@type': 'CollectionPage',
-		name: 'Built with Corsair',
-		url: `https://corsair.dev${PATH}`,
-		isPartOf: {
-			'@type': 'WebSite',
-			name: 'Corsair',
-			url: 'https://corsair.dev',
-		},
-		mainEntity: {
-			'@type': 'ItemList',
-			numberOfItems: data.projects.length,
-			itemListElement: data.projects.map((p, index) => ({
-				'@type': 'ListItem',
-				position: index + 1,
-				item: {
-					'@type': 'SoftwareSourceCode',
-					name: p.name,
-					description: p.description,
-					url: p.url,
-					codeRepository: `https://github.com/${p.repo}`,
-				},
-			})),
-		},
-	};
-
+	const projects: Project[] = groups.flatMap(({ category, projects }) =>
+		projects.map((one) => {
+			const apps = builtWithApps(one);
+			const code = `https://github.com/${one.repo}`;
+			const more = builtWithMoreApps(one);
+			return {
+				id: one.id,
+				name: one.name,
+				category: builtWithCategorySlug(category.id),
+				line: one.description,
+				author: one.author,
+				url: one.url,
+				code: one.url.replace(/\/$/, '') === code ? undefined : code,
+				live: one.hosted,
+				apps: apps.slice(0, 5),
+				uses: [
+					...apps.map(builtWithAppName),
+					...(more ? [`${more} more apps`] : []),
+					...(builtWithUsesMcp(one) ? ['Corsair MCP'] : []),
+				].join(', '),
+				image: one.image,
+			};
+		}),
+	);
+	const live = projects.filter((one) => one.live).length;
+	const neurosync = projects.some((one) => one.id === 'neurosync');
 	return (
-		<main className="pb-20">
-			{jsonLd ? (
-				<script
-					type="application/ld+json"
-					dangerouslySetInnerHTML={{
-						__html: escapeJsonLd(JSON.stringify(jsonLd)),
-					}}
-				/>
-			) : null}
-			<section className="pt-10 pb-8 md:pt-14">
-				<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-					<h1 className="max-w-3xl font-[family-name:var(--font-sign)] text-[clamp(2rem,4.5vw,3rem)] leading-[1.08] tracking-[0.02em] text-foreground">
-						Built with Corsair
-					</h1>
-					<p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-						Apps, agents and tools that developers outside the Corsair team
-						built on Corsair. Each one links to its code, so you can see how it
-						connects Gmail, Calendar, Slack, GitHub and the rest. Many came out
-						of ChaiCode&apos;s Corsair hackathon in June 2026.
-					</p>
-					{data ? (
-						<p className="mt-4 font-[family-name:var(--font-code)] text-[13px] text-muted-foreground">
-							{data.projects.length} projects · {live} live apps ·{' '}
+		<Edition
+			title="Built with Corsair."
+			lead="Apps and agents that other people made. Open one to try it, or read its code to see how it works."
+			kind="CollectionPage"
+			extra={{ mainEntity: projectList(projects) }}
+			trail={[['Built with Corsair', PATH]]}
+			art={<CompanyDrawing kind="projects" />}
+			actions={
+				<>
+					<a className="as-start" href={BUILT_WITH_SUBMIT}>
+						Submit a project
+					</a>
+					<a className="as-copy" href={BUILT_WITH_REPO}>
+						View on GitHub
+					</a>
+				</>
+			}
+		>
+			<Folio
+				id="categories"
+				band
+				title={
+					projects.length
+						? `${projects.length} projects, ${live} you can open now.`
+						: 'See the list on GitHub.'
+				}
+				lead="Each one has public code. People outside our team made them all."
+				link={['The full list on GitHub', BUILT_WITH_REPO]}
+			>
+				{projects.length > 0 && (
+					<Projects
+						projects={projects}
+						categories={groups.map(({ category }) => ({
+							slug: builtWithCategorySlug(category.id),
+							title: category.title,
+							blurb: category.blurb,
+						}))}
+					/>
+				)}
+			</Folio>
+			{neurosync && (
+				<Chapter
+					id="inside"
+					title="How one of them reads an inbox."
+					intro={
+						<>
+							<p>
+								Neurosync turns a Gmail inbox into a list with summaries. Two
+								calls do the work.
+							</p>
 							<a
-								href={BUILT_WITH_REPO}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="text-primary no-underline hover:underline"
+								className="as-link"
+								href="https://github.com/sharmadipalidev/neurosync/blob/3d5ad788e3ae2334e4035fd65cb69d9ffdfd6cf9/src/server/api/routers/gmail.ts"
 							>
-								the list on GitHub
+								Read this file on GitHub
 							</a>
-						</p>
-					) : null}
-					{groups.length > 1 ? (
-						<nav
-							aria-label="Project categories"
-							className="mt-6 flex flex-wrap gap-2"
-						>
-							{groups.map(({ category, projects }) => (
-								<a
-									key={category.id}
-									href={`#${builtWithCategorySlug(category.id)}`}
-									className="rounded-full border border-foreground/10 bg-card px-3 py-1 text-[13px] font-medium text-muted-foreground no-underline transition-colors hover:border-foreground/25 hover:text-foreground"
-								>
-									{category.title}{' '}
-									<span className="text-foreground/40">{projects.length}</span>
-								</a>
-							))}
-						</nav>
-					) : null}
-				</div>
-			</section>
-
-			{data ? (
-				groups.map(({ category, projects }) => (
-					<section
-						key={category.id}
-						id={builtWithCategorySlug(category.id)}
-						className="scroll-mt-24 pt-6 pb-4"
-					>
-						<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-							<div className="border-b border-foreground/10 pb-3">
-								<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.35rem,2.6vw,1.75rem)] tracking-[0.02em] text-foreground">
-									{category.title}
-								</h2>
-								{category.blurb ? (
-									<p className="mt-1 text-[14px] text-muted-foreground">
-										{category.blurb}
-									</p>
-								) : null}
-							</div>
-							<div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-								{projects.map((project) => (
-									<ProjectCard key={project.id} project={project} />
-								))}
-							</div>
-						</div>
-					</section>
-				))
-			) : (
-				<section className="pt-4">
-					<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-						<p className="text-[15px] text-muted-foreground">
-							The list couldn&apos;t load just now. It&apos;s on GitHub at{' '}
-							<a href={BUILT_WITH_REPO} className="font-medium text-primary">
-								corsairdev/awesome-corsair
-							</a>
-							.
-						</p>
-					</div>
-				</section>
+						</>
+					}
+				>
+					<Steps
+						steps={[
+							{
+								title: 'Find the messages',
+								body: 'Gmail returns an ID for each one.',
+								call: { app: 'gmail', name: 'Gmail', call: 'messages.list' },
+							},
+							{
+								title: 'Open each message',
+								body: 'The ID gives the sender, the subject and the text.',
+								call: { app: 'gmail', name: 'Gmail', call: 'messages.get' },
+							},
+							{
+								title: 'Try it with a test inbox',
+								body: 'Send yourself an email with a subject you will know. Follow the project’s setup, then look for that subject in the list.',
+							},
+						]}
+					/>
+				</Chapter>
 			)}
-
-			<section className="pt-10">
-				<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-					<div className="rounded-lg border border-foreground/10 bg-card px-6 py-6 sm:px-8">
-						<p className="text-lg font-medium text-foreground">
-							Built something on Corsair?
-						</p>
-						<p className="mt-1.5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-							Add it with one pull request to the list on GitHub. A bot also
-							looks for new projects every three days, and a person checks each
-							one before it goes up.{' '}
-							<a
-								href={BUILT_WITH_SUBMIT}
-								target="_blank"
-								rel="noopener noreferrer"
-								className="font-medium text-primary no-underline hover:underline"
-							>
-								How to submit
-							</a>
-							{' · '}
-							<Link
-								href="/use-cases"
-								className="font-medium text-primary no-underline hover:underline"
-							>
-								Ideas for what to build
-							</Link>
-						</p>
-					</div>
-				</div>
-			</section>
-		</main>
+			<Folio
+				id="build"
+				band
+				title="Make your own."
+				lead="Start with an app you saw in a project. Connect one account and run your first call."
+			>
+				<Cards
+					wide
+					cards={[
+						{
+							href: '/integrations',
+							title: 'Find an app',
+							line: 'See what each app lets your code do.',
+						},
+						{
+							href: '/developers',
+							title: 'Developer guides',
+							line: 'Connect an account and run a first call.',
+						},
+						{
+							href: '/brand#badges',
+							title: 'Add a project badge',
+							line: 'Built with Corsair, for your README or site.',
+						},
+					]}
+				/>
+			</Folio>
+		</Edition>
 	);
 }

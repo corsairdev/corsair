@@ -1,185 +1,194 @@
-import Link from 'next/link';
-
 import { BlogProse } from '@/components/blog/blog-prose';
-import { CodeLine } from '@/components/site/reading/code-line';
-import {
-	ReadingCrumbs,
-	ReadingFrame,
-	ReadingSection,
-} from '@/components/site/reading/reading-frame';
+import { articleAction } from '@/components/site/blog/article-actions';
+import { Contents } from '@/components/site/blog/contents';
+import type { article } from '@/components/site/blog/journal';
+import { optionalPosts } from '@/components/site/blog/journal';
+import catalog from '@/components/site/catalog/catalog.json';
+import { AppMark } from '@/components/site/kit/app-mark';
+import { Cards } from '@/components/site/kit/kit';
+import { Edition } from '@/components/site/shell/edition';
+import { Folio } from '@/components/site/shell/folio';
 import { TrackedLink } from '@/components/site/tracked-link';
-import type { BlogPost } from '@/lib/blog';
-import { formatPostDate, getRelatedPosts } from '@/lib/blog';
+import { formatPostDate } from '@/lib/blog';
 import { appOfPostSlug } from '@/lib/blog-app';
 import { postImages } from '@/lib/blog-blocks';
-import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
+import { blogOutline, readingMinutes } from '@/lib/blog-outline';
 import {
 	buildBlogPostJsonLd,
 	faqsVisibleInBody,
 	postLastModified,
-	serializeJsonLd,
 } from '@/lib/blog-seo';
-import {
-	CHATGPT_LISTING_URL,
-	CLAIM_HREF,
-	hubMcpConnectUrl,
-	MCP_URL,
-} from '@/lib/site-links';
-import { getCatalogIntegrationsList } from '@/server/catalog-integration-cache';
+import { CLAIM_HREF, hubMcpConnectUrl } from '@/lib/site-links';
+import './article.css';
+
+const apps = catalog.apps.map(({ id, name }) => ({ id, displayName: name }));
+
+type Post = NonNullable<Awaited<ReturnType<typeof article>>>;
 
 /** A post's whole page, live or as a preview. */
-export async function BlogArticle({ post }: { post: BlogPost }) {
-	const jsonLd = buildBlogPostJsonLd({
-		slug: post.slug,
-		title: post.title,
-		description: post.metaDescription ?? post.description,
-		author: post.author,
-		publishedAt: post.publishedAt,
-		updatedAt: post.updatedAt,
-		keywords: post.keywords,
-		faqs: faqsVisibleInBody(post.faqs, post.body),
-		images: postImages(post),
-	});
-
-	const outline = blogOutline(post.body);
-	const minutes = readingMinutes(post.body);
-	// Many descriptions repeat the post's first paragraph; show it once.
-	const firstSentence = (text: string) => text.trim().split(/(?<=[.!?])\s/)[0];
-	const showLede =
-		post.description.trim() !== '' &&
-		(!post.body[0] ||
-			firstSentence(blockText(post.body[0])) !==
-				firstSentence(post.description));
-	const lastModified = postLastModified(post);
-	const updated =
-		formatPostDate(lastModified) !== formatPostDate(post.publishedAt)
-			? lastModified
-			: undefined;
-	const [more, apps] = await Promise.all([
-		getRelatedPosts(post.slug),
-		getCatalogIntegrationsList().catch(() => []),
-	]);
+export async function BlogArticle({ post }: { post: Post }) {
+	const [heading, exercise, action, href] = articleAction(post.slug);
+	const outline = 'body' in post ? blogOutline(post.body) : [];
+	const terms = (slug: string) =>
+		new Set(
+			slug
+				.split('-')
+				.filter(
+					(word) =>
+						word.length > 2 &&
+						![
+							'the',
+							'for',
+							'and',
+							'how',
+							'with',
+							'from',
+							'your',
+							'use',
+							'best',
+							'corsair',
+							'alternatives',
+						].includes(word),
+				),
+		);
+	const topics = terms(post.slug);
 	const app = appOfPostSlug(post.slug, apps);
-	const connectHref = app ? hubMcpConnectUrl(app.id) : CLAIM_HREF;
-
+	const score = (slug: string) =>
+		Array.from(terms(slug)).reduce(
+			(sum, word) => sum + (topics.has(word) ? (word === 'mcp' ? 1 : 3) : 0),
+			0,
+		);
+	// The closest in subject first, then the newest.
+	const posts = (await optionalPosts())
+		.filter((p) => p.slug !== post.slug)
+		.sort((a, b) => score(b.slug) - score(a.slug))
+		.slice(0, 3);
+	const words = 'body' in post ? readingMinutes(post.body) : 0;
+	const updated =
+		'body' in post && postLastModified(post).slice(0, 10) > post.publishedAt
+			? postLastModified(post)
+			: '';
 	return (
-		<main>
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-			/>
-			<ReadingFrame
-				toc={outline}
-				head={
-					<>
-						<ReadingCrumbs>
-							<Link href="/blog">Blog</Link>
-						</ReadingCrumbs>
-						<h1 className="reading-title">{post.title}</h1>
-						{showLede ? (
-							<p className="reading-lede">{post.description}</p>
-						) : null}
-						<p className="reading-facts">
+		<Edition
+			title={post.title}
+			lead={post.description}
+			kind="BlogPosting"
+			extra={{ headline: post.title, datePublished: post.publishedAt }}
+			data={
+				'body' in post
+					? buildBlogPostJsonLd({
+							...post,
+							description: post.metaDescription ?? post.description,
+							faqs: faqsVisibleInBody(post.faqs, post.body),
+							images: postImages(post),
+						})
+					: undefined
+			}
+			trail={[
+				['Blog', '/blog'],
+				[post.title, '/blog/' + post.slug],
+			]}
+			views={() => (
+				<div className="as-width ar">
+					<div className="ar-head">
+						<h1>{post.title}</h1>
+						<p>{post.description}</p>
+						<p className="ar-facts">
 							<span>{post.author}</span>
-							{/* One date: next to an update date, Google shows the older publish date. */}
+							{/* One date: next to an update, Google shows the older one. */}
 							<span>
-								{updated ? 'Updated ' : null}
-								<time dateTime={updated ?? post.publishedAt}>
-									{formatPostDate(updated ?? post.publishedAt)}
+								{updated && 'Updated '}
+								<time dateTime={updated || post.publishedAt}>
+									{formatPostDate(updated || post.publishedAt)}
 								</time>
 							</span>
-							<span>{minutes} min read</span>
+							<span>{words ? `${words} min read` : 'Excerpt'}</span>
 						</p>
-						{/* Most readers stop long before the card that ends the post. */}
-						<div className="reading-actions">
-							<TrackedLink
-								cta={{
-									surface: 'blog_top',
-									post: post.slug,
-									...(app ? { plugin: app.id } : {}),
-								}}
-								href={connectHref}
-								className="reading-button"
-								data-variant="primary"
-							>
-								<span>
-									<span>Connect</span>{' '}
-									{app ? (
-										<span translate="no">{app.displayName}</span>
-									) : (
-										<span>your apps</span>
-									)}{' '}
-									<span>free</span>
-								</span>
-							</TrackedLink>
-							<p className="reading-actions-note">
-								2,000+ apps in Claude, ChatGPT and Cursor. No server to run.
-							</p>
-						</div>
-					</>
-				}
-			>
-				<article className="reading-prose">
-					<BlogProse value={post.body} />
-				</article>
-				{/* The post's one action: the same address every app page gives. */}
-				<aside className="reading-plane mt-14 max-w-[580px]">
-					<p className="text-[17px] font-semibold text-[var(--read-ink)]">
-						Try it with your own agent
-					</p>
-					<p className="reading-copy mt-1.5">
-						Add this address to Claude, Cursor or Codex, then connect the apps
-						you use. In ChatGPT, install{' '}
-						<a
-							href={CHATGPT_LISTING_URL}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Corsair from its plugin directory
-						</a>{' '}
-						instead.
-					</p>
-					<CodeLine code={MCP_URL} />
-					<div className="mt-5">
+					</div>
+					{/* Most readers stop long before the end of a post. */}
+					<aside className="ar-start" aria-label="Start with Corsair">
+						{app && <AppMark id={app.id} />}
+						<strong>
+							{app
+								? `Use ${app.displayName} in Claude, ChatGPT and Cursor.`
+								: 'Use your apps in Claude, ChatGPT and Cursor.'}
+						</strong>
 						<TrackedLink
 							cta={{
-								surface: 'blog_end',
+								surface: 'blog_top',
 								post: post.slug,
 								...(app ? { plugin: app.id } : {}),
 							}}
-							href={connectHref}
-							className="reading-button"
-							data-variant="primary"
+							href={app ? hubMcpConnectUrl(app.id) : CLAIM_HREF}
+							className="as-start"
 						>
-							{app ? `Connect ${app.displayName}` : 'Get started'}
+							Connect {app ? app.displayName : 'your apps'} free
 						</TrackedLink>
-					</div>
-				</aside>
-				{more.length ? (
-					<ReadingSection id="more" title="Keep reading">
-						<ul className="reading-rows">
-							{more.map((other) => (
-								<li key={other.slug}>
-									<Link
-										href={`/blog/${other.slug}`}
-										className="group block py-5 no-underline"
-									>
-										<span className="block text-[17px] font-semibold leading-snug text-[var(--read-ink)] group-hover:underline">
-											{other.title}
-										</span>
-										<span className="mt-1.5 line-clamp-2 max-w-[62ch] text-[15px] leading-relaxed text-[var(--read-muted)]">
-											{other.description}
-										</span>
-									</Link>
-								</li>
-							))}
-						</ul>
-						<p className="reading-copy mt-6">
-							<Link href="/blog">All articles</Link>
-						</p>
-					</ReadingSection>
-				) : null}
-			</ReadingFrame>
-		</main>
+					</aside>
+					{outline.length > 1 && (
+						<div className="ar-beside">
+							<Contents
+								parts={outline.map(({ id, label }) => ({ id, label }))}
+							/>
+						</div>
+					)}
+					<article className="ar-text">
+						{outline.length > 1 && (
+							<details className="ar-jump" id="article-outline">
+								<summary>In this article</summary>
+								<nav aria-label="Article sections">
+									{outline.map(({ id, label }) => (
+										<a key={id} href={'#' + id}>
+											{label}
+										</a>
+									))}
+								</nav>
+							</details>
+						)}
+						{'body' in post ? (
+							<BlogProse value={post.body} />
+						) : (
+							<div className="blog-prose">
+								{post.excerpt.map((p) => (
+									<p key={p}>{p}</p>
+								))}
+								<a href={'https://corsair.dev/blog/' + post.slug}>
+									Read the full article
+								</a>
+							</div>
+						)}
+						<aside className="ar-after" aria-label="Next step">
+							<strong>{heading}</strong>
+							<p>{exercise}</p>
+							<TrackedLink
+								className="as-link"
+								href={href}
+								cta={{ surface: 'blog_end', post: post.slug }}
+							>
+								{action}
+							</TrackedLink>
+						</aside>
+					</article>
+				</div>
+			)}
+		>
+			<Folio
+				band
+				id="more"
+				title="Keep reading."
+				lead="More from the blog."
+				link={['All articles', '/blog']}
+			>
+				<Cards
+					wide
+					cards={posts.map((p) => ({
+						href: '/blog/' + p.slug,
+						title: p.title,
+						line: p.description,
+						note: formatPostDate(p.publishedAt),
+					}))}
+				/>
+			</Folio>
+		</Edition>
 	);
 }

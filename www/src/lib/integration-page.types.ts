@@ -5,7 +5,10 @@ export type IntegrationRiskLevel = 'read' | 'write' | 'destructive';
 export type IntegrationCapabilityAction = {
 	id: string;
 	label: string;
+	/** One line. */
 	description?: string;
+	/** The whole description, where a page has room for it. */
+	text?: string;
 	popular?: boolean;
 	riskLevel?: IntegrationRiskLevel;
 };

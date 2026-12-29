@@ -1,0 +1,340 @@
+/* An article: its parts on the left, the text on the middle line of the page,
+   and one way to start on the right. */
+.ah .ar {
+	--ar-side: 218px;
+	display: grid;
+	grid-template:
+		". head head" auto
+		"parts text start" auto / var(--ar-side) minmax(0, 700px) var(--ar-side);
+	justify-content: space-between;
+	column-gap: 40px;
+	padding-block: 56px 88px;
+}
+.ah .ar-head {
+	grid-area: head;
+	margin-bottom: 44px;
+}
+.ah .ah-edition .ar h1 {
+	max-width: 24ch;
+	font-size: clamp(2.25rem, 3.5vw, 3.25rem);
+	line-height: 1.1;
+	letter-spacing: -0.045em;
+}
+.ah .ar-head p {
+	max-width: 62ch;
+	margin-top: 20px;
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+.ah .ar-head .ar-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 22px;
+	font-size: var(--t7);
+	color: var(--dim);
+}
+.ah .ar-beside {
+	grid-area: parts;
+}
+.ah .ar-parts,
+.ah .ar-start {
+	position: sticky;
+	top: calc(var(--bar) + 32px);
+}
+
+/* The parts hang on a line, like the lists in the footer. */
+.ah .ar-parts {
+	display: grid;
+	gap: 11px;
+	overflow-y: auto;
+	max-height: calc(100vh - var(--bar) - 64px);
+	padding-left: 18px;
+	font-size: var(--t7);
+	line-height: 1.4;
+	color: var(--dim);
+	scrollbar-width: none;
+	background:
+		linear-gradient(var(--line), var(--line)) 0 0.7em / 1px calc(100% - 1.4em)
+		no-repeat;
+}
+.ah .ar-parts :is(a, strong) {
+	position: relative;
+}
+.ah .ar-parts :is(a, strong)::before {
+	content: "";
+	position: absolute;
+	top: 0.7em;
+	left: -18px;
+	width: 10px;
+	border-top: 1px solid var(--line);
+	transition: border-color 140ms;
+}
+.ah .ar-parts :is(strong, a:hover, a[aria-current]) {
+	color: var(--foreground);
+}
+.ah .ah-edition .ar-parts strong {
+	font-size: inherit;
+	letter-spacing: 0;
+	font-weight: 600;
+}
+.ah .ar-parts a[aria-current]::before {
+	border-top: 2px solid var(--pen);
+}
+.ah .ar-start {
+	grid-area: start;
+	display: grid;
+	gap: 14px;
+	align-self: start;
+	font-size: var(--t6);
+	line-height: 1.4;
+}
+.ah .ah-edition .ar-start strong {
+	font-size: inherit;
+	letter-spacing: -0.01em;
+	font-weight: 600;
+}
+.ah .ar-start .as-mark {
+	width: 30px;
+	height: 30px;
+}
+.ah .ar-start .as-start {
+	justify-self: start;
+	height: auto;
+	min-height: 44px;
+	padding: 9px 16px;
+	background: var(--foreground);
+	color: var(--background);
+	white-space: normal;
+}
+.ah .ar-start .as-start:hover {
+	background: var(--rust);
+	color: #fffaf2;
+}
+.ah .ar-jump {
+	display: none;
+}
+
+.ah .ar-text {
+	grid-area: text;
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+.ah .ar-text :is(h2, h3) {
+	scroll-margin-top: calc(var(--bar) + 28px);
+	font-weight: 600;
+	text-wrap: balance;
+}
+.ah .ah-edition .ar-text h2 {
+	margin: 2.1em 0 0.6em;
+	font-size: 1.875rem;
+	line-height: 1.2;
+	letter-spacing: -0.035em;
+}
+.ah .ah-edition .ar-text h3 {
+	margin: 1.7em 0 0.4em;
+	font-size: var(--t4);
+	line-height: 1.3;
+	letter-spacing: -0.02em;
+}
+.ah .ah-edition .blog-prose :is(p, li) {
+	max-width: none;
+	font-size: 1.0938rem;
+	line-height: 1.72;
+}
+.ah .ah-edition .blog-prose p {
+	margin: 0 0 1.25em;
+}
+.ah .ah-edition .blog-prose > :first-child {
+	margin-top: 0;
+}
+.ah .ah-edition .blog-prose :is(ul, ol) {
+	display: block;
+	margin: 0 0 1.5em;
+	padding-left: 1.35em;
+	list-style: disc outside;
+}
+.ah .ah-edition .blog-prose ol {
+	padding-left: 1.6em;
+	list-style: decimal outside;
+}
+.ah .ah-edition .blog-prose li {
+	display: list-item;
+	padding-left: 0.3em;
+}
+.ah .ah-edition .blog-prose li + li {
+	margin-top: 0.5em;
+}
+.ah .blog-prose li::marker {
+	font-variant-numeric: tabular-nums;
+	color: var(--pen);
+}
+.ah .ah-edition .blog-prose :is(p, li, td, th, blockquote) strong {
+	font-size: inherit;
+	font-weight: 600;
+	letter-spacing: inherit;
+}
+.ah .blog-prose a {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 4px;
+}
+.ah .blog-prose a:hover {
+	color: var(--pen);
+	text-decoration-color: currentColor;
+}
+.ah .blog-prose :is(p, li, td, th) code {
+	padding: 0.14em 0.36em;
+	border-radius: 3px;
+	background: var(--secondary);
+	font: 500 0.86em / 1.5 var(--font-code);
+	overflow-wrap: anywhere;
+}
+/* Mostly prompts to copy, so they lie on a card. */
+.ah .ah-edition .blog-prose blockquote {
+	margin: 0 0 1.5em;
+	padding: 18px 22px;
+	border: 1px solid var(--line);
+	border-radius: 3px;
+	background: var(--card-paper);
+	font-size: 1.0625rem;
+	line-height: 1.65;
+}
+.ah .blog-prose figure {
+	margin: 2em 0;
+}
+.ah .blog-prose > figure:first-child {
+	margin-top: 0;
+}
+.ah .blog-prose figure img {
+	display: block;
+	border-radius: 3px;
+}
+.ah .blog-prose figure > figcaption {
+	margin-top: 10px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--dim);
+}
+.ah .blog-prose .reading-table-scroll {
+	overflow-x: auto;
+	margin: 0 0 1.8em;
+	border: 1px solid var(--line);
+	border-radius: 3px;
+	background: var(--card-paper);
+}
+.ah .blog-prose .reading-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--t7);
+	line-height: 1.5;
+	font-variant-numeric: tabular-nums;
+}
+.ah .blog-prose .reading-table :is(th, td) {
+	padding: 12px 16px;
+	text-align: left;
+	vertical-align: top;
+}
+.ah .blog-prose .reading-table thead th {
+	border-bottom: 1px solid var(--foreground);
+	font-weight: 600;
+	vertical-align: bottom;
+}
+.ah .reading-table tbody tr + tr > * {
+	border-top: 1px solid var(--line);
+}
+.ah .reading-table tbody th {
+	font-weight: 600;
+}
+/* The one thing to try after reading. */
+.ah .ar-after {
+	margin-top: 3.5em;
+	padding: 26px 28px 28px;
+	border: 1.5px solid var(--foreground);
+	border-radius: 4px;
+	background: var(--card-paper);
+}
+.ah .ah-edition .ar-after strong {
+	font-size: var(--t4);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+.ah .ah-edition .ar-after p {
+	max-width: 62ch;
+	margin: 8px 0 0;
+	font-size: var(--t6);
+	line-height: 1.6;
+}
+@media (max-width: 1240px) {
+	.ah .ar {
+		grid-template:
+			"head" auto
+			"start" auto
+			"text" auto / minmax(0, 700px);
+		justify-content: center;
+		padding-block: 40px 56px;
+	}
+	.ah .ar-head {
+		margin-bottom: 26px;
+	}
+	.ah .ar-beside {
+		display: none;
+	}
+	.ah .ar-start {
+		position: static;
+		display: flex;
+		align-items: center;
+		margin-bottom: 30px;
+		padding-block: 16px;
+		border-block: 1px solid var(--line);
+	}
+	.ah .ar-start .as-start {
+		flex: none;
+		margin-left: auto;
+	}
+	.ah .ar-jump {
+		display: block;
+		margin-bottom: 28px;
+		padding-bottom: 16px;
+		border-bottom: 1px solid var(--line);
+	}
+	.ah .ar-jump summary {
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.ah .ar-jump nav {
+		display: grid;
+		margin-top: 8px;
+	}
+	.ah .ar-jump a {
+		padding-block: 8px;
+	}
+	.ah .ar-jump a:hover {
+		color: var(--pen);
+	}
+}
+@media (max-width: 620px) {
+	.ah .ar-head p {
+		margin-top: 14px;
+		font-size: 1.0625rem;
+	}
+	.ah .ah-edition .ar-text h2 {
+		font-size: 1.5rem;
+	}
+	.ah .ar-start {
+		flex-wrap: wrap;
+	}
+	.ah .ah-edition .ar-start strong {
+		font-size: inherit;
+		letter-spacing: -0.01em;
+		flex: 1;
+	}
+	.ah .ar-start .as-start {
+		width: 100%;
+		margin: 0;
+		text-align: center;
+	}
+	.ah .ar-after {
+		padding: 20px;
+	}
+}

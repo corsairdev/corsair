@@ -19,9 +19,7 @@ import { catalogFileIntegrations } from '@/server/catalog-file-integrations';
 // tsx compiles the components with the classic JSX runtime (the Next tsconfig
 // has jsx: preserve), so React must be global before they load.
 Object.assign(globalThis, { React });
-const { IntegrationsGrid } = await import(
-	'@/components/integrations/integrations-grid'
-);
+const { Pager } = await import('@/components/site/integrations/pager');
 
 const catalog = await catalogFileIntegrations();
 const listed = orderIntegrations(
@@ -45,15 +43,10 @@ function grown(times: number): IntegrationListItem[] {
 	return orderIntegrations(items);
 }
 
-/** The pager a page renders, without its cards (they need Next's image loader). */
+/** The pager a page renders. */
 function pagerLinks(total: number, page: number): string[] {
 	const html = renderToStaticMarkup(
-		React.createElement(IntegrationsGrid, {
-			items: [],
-			page,
-			pageCount: integrationsPageCount(total),
-			total,
-		}),
+		React.createElement(Pager, { page, total }),
 	);
 	return [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
 }

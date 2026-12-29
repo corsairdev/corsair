@@ -7,21 +7,35 @@
 export const META_DESCRIPTION_MAX = 160;
 
 /**
- * A description that fits a search result. Text over the limit is cut at the
- * last whole word and ends with an ellipsis; shorter text is returned as is.
+ * A description that fits a search result and never stops in the middle of a
+ * thought: the whole text, else its whole sentences, else its first clauses.
  */
 export function clampMetaDescription(
 	text: string,
 	max: number = META_DESCRIPTION_MAX,
 ): string {
 	const clean = text.replace(/\s+/g, ' ').trim();
-	if (clean.length <= max) {
-		return clean;
-	}
-	const cut = clean.slice(0, max - 1);
-	const lastSpace = cut.lastIndexOf(' ');
-	const words = lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut;
-	return `${words.replace(/[\s,;:.!?-]+$/, '')}…`;
+	if (clean.length <= max) return clean;
+	const start = clean.slice(0, max);
+	const sentences = clean.slice(0, max + 1).match(/^.*[.?!](?=\s)/)?.[0];
+	if (sentences && sentences.length >= max * 0.3) return sentences;
+	const clauses = start.match(/^.*(?=[,;:]\s)/)?.[0];
+	const words = start.slice(0, start.lastIndexOf(' '));
+	const kept =
+		clauses && clauses.length >= max * 0.5
+			? clauses
+			: words.length >= max * 0.5
+				? words
+				: start.slice(0, -1);
+	return kept.replace(/[\s,;:.!?-]+$/, '') + '.';
+}
+
+/** The first text that fits a search result, so write the best one first. */
+export function fitMetaDescription(...texts: string[]): string {
+	return (
+		texts.find((text) => text.length <= META_DESCRIPTION_MAX) ??
+		clampMetaDescription(texts[0])
+	);
 }
 
 /**

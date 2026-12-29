@@ -48,6 +48,16 @@ describe('parseBuiltWith', () => {
 		);
 	});
 
+	it('opens the new address of a page that went offline', () => {
+		const old = 'https://blog.xlap.top/post/tech/2026-08-10/corsair/';
+		const data = parseBuiltWith({
+			categories: [],
+			projects: [project({ url: old }), project({ id: 'other' })],
+		})!;
+		assert.match(data.projects[0]!.url, /^https:\/\/github\.com\/liuchaowen\//);
+		assert.equal(data.projects[1]!.url, 'https://p.example');
+	});
+
 	it('cleans fields of the wrong type instead of passing them to the page', () => {
 		const data = parseBuiltWith({
 			categories: [

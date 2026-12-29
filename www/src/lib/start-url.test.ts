@@ -23,6 +23,12 @@ describe('startUrl', () => {
 		assert.equal(startUrl('?step=pick'), CLAIM_HREF);
 	});
 
+	it('takes the visitor along, and nothing that is not an id', () => {
+		const id = '0198f1c2-7a3b-7c4d-8e5f-001122334455';
+		assert.equal(read('?ph_did=' + id).login.ph_did, id);
+		assert.equal(startUrl('?ph_did=me@example.com'), CLAIM_HREF);
+	});
+
 	it('opens one app’s own setup', () => {
 		const { login, me } = read('?apps=fal');
 		assert.deepEqual(me, { add: 'fal' });

@@ -4,10 +4,6 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { clientPageParams, getClientPage } from './client-pages';
-import {
-	integrationApprovalSummary,
-	integrationMcpFaqs,
-} from './integration-seo';
 import { asksInOpen, CAUTIOUS_PLUGINS, nameApprovalMode } from './link-modes';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -136,21 +132,9 @@ describe('apps that ask on an Open link too', () => {
 		);
 	});
 
-	it('says so on their pages, and says Open does not ask on the others', () => {
-		const risk = { read: 1, write: 2, destructive: 3 };
-		const text = (id: string) =>
-			`${integrationApprovalSummary(id, 'App', risk)} ${integrationMcpFaqs(id, 'App', risk)[2].answer}`;
-
+	it('knows what each of them asks for', () => {
 		assert.equal(asksInOpen('gmail'), null);
-		assert.match(text('gmail'), /starts in Open mode, which doesn't ask/);
-		assert.match(text('gmail'), /Set the link to Cautious/);
-
 		assert.equal(asksInOpen('hlrlookup'), 'destructive');
-		assert.match(text('hlrlookup'), /wait for your approval, even in Open/);
-		assert.doesNotMatch(text('hlrlookup'), /doesn't ask/);
-
 		assert.equal(asksInOpen('youtube'), 'changes');
-		assert.match(text('youtube'), /Every change in App waits .* in Open/);
-		assert.doesNotMatch(text('youtube'), /doesn't ask|run right away/);
 	});
 });

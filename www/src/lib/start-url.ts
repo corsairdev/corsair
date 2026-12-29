@@ -3,12 +3,17 @@ import { APP_URL, lugHandleProblem, normalizePluginIds } from './site-links';
 
 const APP_RE = /^[a-z0-9]{1,40}$/;
 const SKILL_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const VISITOR_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 // Hub reads this many too.
-const MAX_APPS = 8;
+export const MAX_APPS = 8;
+
+/** Sign in on Hub, then set up these apps. */
+export const setupHref = (apps: readonly string[]) =>
+	startUrl(new URLSearchParams({ apps: apps.join(',') }).toString());
 
 /**
- * Hub's sign-in with what a /start link carries: `apps` (or `plugins`), `skill`, `handle` and
- * the utm_* tags. Hub opens setup on them, so nobody picks an app twice.
+ * Hub's sign-in with what a /start link carries: `apps` (or `plugins`), `skill`, `handle`,
+ * the visitor's PostHog id (`ph_did`) and the utm_* tags. Hub opens setup on them, so nobody picks an app twice.
  */
 export function startUrl(search: string): string {
 	const from = new URLSearchParams(search);
@@ -32,5 +37,7 @@ export function startUrl(search: string): string {
 	if (known) login.set('handle', known);
 	if (apps.length) login.set('plugins', apps.join(','));
 	login.set('redirect', me.size ? `/me?${me}` : '/me');
+	const visitor = from.get('ph_did') ?? '';
+	if (VISITOR_RE.test(visitor)) login.set('ph_did', visitor);
 	return `${APP_URL}/login?${login}${campaignParams(campaignFrom(search))}`;
 }

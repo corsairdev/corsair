@@ -1,5 +1,6 @@
 export const DOCS_URL = 'https://docs.corsair.dev';
 export const GITHUB_URL = 'https://github.com/corsairdev/corsair';
+export const YC_URL = 'https://www.ycombinator.com/companies/corsair';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
 export const GITHUB_LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
 export const APP_URL = 'https://hub.corsair.dev';

@@ -1,5 +1,6 @@
-import { NotFoundPage } from '@/components/site/not-found-page';
+import type { Metadata } from 'next';
+import { NotFound } from '@/components/site/shell/not-found';
 
-export default function NotFound() {
-	return <NotFoundPage />;
-}
+export const metadata: Metadata = { title: 'Page not found' };
+
+export default NotFound;

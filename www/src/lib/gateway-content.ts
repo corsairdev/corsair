@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 
 import { APP_URL } from './site-links';
@@ -191,13 +192,20 @@ export function parseGatewayContent(data: unknown): GatewayContent {
 	return result.data;
 }
 
-/** Hub's lists, refreshed at most hourly. Throws when Hub can't be read, so a build never ships empty pages. */
-export async function getGatewayContent(): Promise<GatewayContent> {
-	const res = await fetch(GATEWAY_CONTENT_URL, { next: { revalidate: 3600 } });
-	if (!res.ok) {
-		throw new Error(
-			`gateway content: ${GATEWAY_CONTENT_URL} answered ${res.status}`,
-		);
-	}
-	return parseGatewayContent(await res.json());
-}
+// Cache only validated content. A malformed 200 must be retried on the next request.
+export const getGatewayContent = unstable_cache(
+	async (): Promise<GatewayContent> => {
+		const res = await fetch(GATEWAY_CONTENT_URL, {
+			cache: 'no-store',
+			signal: AbortSignal.timeout(8000),
+		});
+		if (!res.ok) {
+			throw new Error(
+				`gateway content: ${GATEWAY_CONTENT_URL} answered ${res.status}`,
+			);
+		}
+		return parseGatewayContent(await res.json());
+	},
+	['gateway-content', GATEWAY_CONTENT_URL, String(VERSION)],
+	{ revalidate: 3600 },
+);
