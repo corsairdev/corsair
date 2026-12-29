@@ -1,4 +1,7 @@
-import { connect } from 'node:net';
+import { execFileSync } from 'node:child_process';
+import type { AddressInfo, Socket } from 'node:net';
+import { connect, createServer } from 'node:net';
+import { createSecureContext, TLSSocket } from 'node:tls';
 import { createCorsair } from 'corsair/core';
 import type { OpenConnection } from './connection';
 import { packLogin, sendMailThrough, sendRaw, servers } from './connection';
@@ -836,6 +839,67 @@ BEGIN:VCALENDAR
 			expect(asked).toBe(1);
 			await expect(within(1_000)).rejects.toThrow('too slow');
 			expect(asked).toBe(1);
+		});
+
+		it.each([
+			['shows a certificate nobody vouches for', true, 429],
+			['offers no encryption', false, 400],
+		])('gives the login to no server that %s', async (_, encrypts, status) => {
+			const heard: string[] = [];
+			let named: string | undefined;
+			// Made here and gone after: a key in the repository would look like a leak.
+			const pem = execFileSync(
+				'openssl',
+				[
+					...['req', '-x509', '-nodes', '-newkey', 'rsa:2048', '-days', '1'],
+					...['-subj', '/CN=smtp.mail.me.com', '-keyout', '-', '-out', '-'],
+				],
+				{ encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+			);
+			const open: Socket[] = [];
+			const secureContext = createSecureContext({ key: pem, cert: pem });
+			const server = createServer((socket) => {
+				open.push(socket);
+				socket.on('error', () => {});
+				socket.write('220 hello\r\n');
+				const talk = (to: Socket, offer: string) => (line: Buffer) => {
+					heard.push(String(line).trim());
+					if (/^STARTTLS/.test(String(line))) {
+						if (!encrypts) return void to.write('502 not here\r\n');
+						socket.removeAllListeners('data');
+						socket.write('220 go on\r\n');
+						const safe = new TLSSocket(socket, {
+							isServer: true,
+							secureContext,
+							SNICallback: (name, done) => {
+								named = name;
+								done(null, secureContext);
+							},
+						});
+						safe.on('error', () => {});
+						safe.on('data', talk(safe, ''));
+					} else if (/^EHLO/.test(String(line)))
+						to.write(`250-hello\r\n${offer}250 AUTH PLAIN\r\n`);
+					else to.write('235 2.7.0 welcome\r\n');
+				};
+				socket.on('data', talk(socket, encrypts ? '250-STARTTLS\r\n' : ''));
+			}).listen(0, '127.0.0.1');
+			await new Promise((ready) => server.once('listening', ready));
+			Object.assign(servers.smtp, { host: real.smtp.host, requireTLS: true });
+			sendMailThrough(async () =>
+				connect((server.address() as AddressInfo).port, '127.0.0.1'),
+			);
+			const error = await send().catch((e: Error) => e);
+			for (const socket of open) socket.destroy();
+			server.close();
+			// Both below 500: nothing went out, and an approval is given back.
+			expect(error).toMatchObject({ status });
+			expect(heard.join('\n')).toMatch(/^EHLO/);
+			expect(heard.join('\n')).not.toMatch(/AUTH|MAIL FROM/);
+			if (encrypts) {
+				expect(heard).toContain('STARTTLS');
+				expect(named).toBe('smtp.mail.me.com');
+			}
 		});
 
 		it('connects directly again when it is taken away', async () => {
