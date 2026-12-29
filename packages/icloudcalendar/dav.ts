@@ -69,6 +69,9 @@ const count = (by: 1 | -1) => {
 	const operation = running.getStore();
 	if (operation) operation.changes += by;
 };
+/** A clear no. After a 5xx or a 408 the change may be there. */
+const saysNo = (status: number) =>
+	status >= 400 && status < 500 && status !== 408;
 /** iCloud said no to a change it was sent. */
 export const notTaken = () => count(-1);
 
@@ -300,7 +303,7 @@ export async function dav(key: string, request: DavRequest): Promise<DavReply> {
 		}
 		const revoked =
 			status === 403 && !request.signIn && !(await stillSignedIn(key));
-		if (write && status >= 400 && status < 500 && status !== 408) notTaken();
+		if (write && saysNo(status)) notTaken();
 		throw failure(
 			revoked ? { ...request, signIn: true } : request,
 			status,
@@ -439,13 +442,13 @@ export function multistatus(request: DavRequest, reply: DavReply): DavItem[] {
 				children: [],
 			};
 			const status = statusCode(childText(node, 'status'));
-			let refused = (status ?? 0) >= 400;
+			let refused = saysNo(status ?? 200);
 			for (const stat of node.children) {
 				if (stat.name !== 'propstat') continue;
 				const code = statusCode(childText(stat, 'status')) ?? 200;
 				if (code >= 200 && code < 300)
 					props.children.push(...(child(stat, 'prop')?.children ?? []));
-				else refused ||= code >= 400;
+				else refused ||= saysNo(code);
 			}
 			return {
 				href,

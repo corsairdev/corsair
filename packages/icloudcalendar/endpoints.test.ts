@@ -141,15 +141,22 @@ describe('account and calendars', () => {
 			status: 409,
 			message: expect.stringMatching(/did not change/),
 		});
-		// Naming no property is no answer: the change may be there.
-		icloud.queue.push(({ method }) =>
-			method === 'PROPPATCH'
-				? new Response('<multistatus xmlns="DAV:"/>', { status: 207 })
-				: null,
-		);
-		await expect(
-			api.calendars.update({ calendarId: 'work', name: 'x' }),
-		).rejects.toMatchObject({ status: 502 });
+		// Naming no property, or an error of its own, is no answer: the change may be there.
+		for (const unclear of [
+			'',
+			'<response><href>/x/</href><propstat><prop><displayname/></prop><status>HTTP/1.1 500 Internal Server Error</status></propstat></response>',
+		]) {
+			icloud.queue.push(({ method }) =>
+				method === 'PROPPATCH'
+					? new Response(`<multistatus xmlns="DAV:">${unclear}</multistatus>`, {
+							status: 207,
+						})
+					: null,
+			);
+			await expect(
+				api.calendars.update({ calendarId: 'work', name: 'x' }),
+			).rejects.toMatchObject({ status: 502 });
+		}
 	});
 
 	it('calendars.delete only deletes a calendar', async () => {
