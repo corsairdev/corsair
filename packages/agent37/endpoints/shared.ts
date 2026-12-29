@@ -110,19 +110,23 @@ export async function waitUntilReady<S extends z.ZodType>(
 		});
 	const deadline = Date.now() + wait.seconds * 1000;
 	let value = wait.first;
+	let retryAfter = 0;
 	for (;;) {
 		const state = wait.check(value);
 		if (state === true) return value;
 		if (state) throw fail(502, 'not_ready', `did not get ready: ${state}`);
 		const left = deadline - Date.now();
-		if (left <= 0) {
+		// At most half of what is left, so that one more read fits into the wait.
+		const pause = Math.max(retryAfter, Math.min(POLL_MS, left / 2));
+		if (pause >= left) {
 			throw fail(
 				504,
 				'wait_timeout',
-				`was not ready after ${wait.seconds} seconds`,
+				`was not ready within ${wait.seconds} seconds`,
 			);
 		}
-		await new Promise((done) => setTimeout(done, Math.min(POLL_MS, left)));
+		await new Promise((done) => setTimeout(done, pause));
+		retryAfter = 0;
 		try {
 			value = parseAnswer(
 				wait.schema,
@@ -130,14 +134,16 @@ export async function waitUntilReady<S extends z.ZodType>(
 					method: 'GET',
 					path: wait.path,
 					once: true,
-					timeoutMs: Math.max(1_000, Math.min(30_000, deadline - Date.now())),
+					timeoutMs: Math.max(1, Math.min(30_000, deadline - Date.now())),
 				}),
 			);
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
 			const { code } = error.body;
-			if (TRANSIENT.includes(error.status) && code !== 'unexpected_answer')
+			if (TRANSIENT.includes(error.status) && code !== 'unexpected_answer') {
+				retryAfter = error.retryAfter ?? 0;
 				continue;
+			}
 			throw fail(error.status, code, 'its status could not be read');
 		}
 	}

@@ -58,22 +58,39 @@ export const writeFile = defineOperation({
 				message: `the file has ${data.length} bytes and the limit is ${MAX_FILE_BYTES}. Nothing was written`,
 			});
 		}
-		// The parts go to a second file, which replaces the content of the first
-		// at the end: a write that breaks off leaves the old file as it was.
-		const names = `f=${quote(path)}; t="$f.${randomUUID()}"`;
+		// The parts go to a second file, which takes the place of the first at the
+		// end: a write that breaks off leaves the old file as it was. It starts as
+		// a copy, to keep the owner and mode. A link keeps pointing at its file.
+		const names = [
+			`f=${quote(path)}`,
+			'[ ! -L "$f" ] || f=$(readlink -f "$f") || exit 1',
+			'd="${f%/*}/"',
+			`t="$d.agent37-${randomUUID()}"`,
+		].join('; ');
+		const start = [
+			'mkdir -p "$d"',
+			'{ [ ! -e "$f" ] || { [ -f "$f" ] && [ -w "$f" ] && cp -p "$f" "$t" && : > "$t"; }; }',
+		];
 		const parts = Math.max(1, Math.ceil(data.length / PART_BYTES));
 		for (let i = 0; i < parts; i++) {
 			const part = data.subarray(i * PART_BYTES, (i + 1) * PART_BYTES);
 			const steps = [
-				...(i === 0 ? ['mkdir -p "$(dirname "$f")"'] : []),
+				...(i === 0 ? start : []),
 				`printf %s '${part.toString('base64')}' | base64 -d >> "$t"`,
-				...(i === parts - 1 ? ['cat "$t" > "$f"', 'rm -f "$t"'] : []),
+				...(i === parts - 1 ? ['mv -f "$t" "$f"'] : []),
 			];
 			const { exit_code } = parseAnswer(
 				ExecAnswer,
 				await callExec(key, id, {
 					command: `${names}; ${steps.join(' && ')} || { rm -f "$t"; exit 1; }`,
 					user,
+				}).catch(async (error) => {
+					// No result, so the parts that were sent before would stay.
+					if (i > 0) {
+						const command = `${names}; rm -f "$t"`;
+						await callExec(key, id, { command, user }, 30_000).catch(() => {});
+					}
+					throw error;
 				}),
 			);
 			if (exit_code !== 0) {
@@ -106,7 +123,9 @@ export const readFile = defineOperation({
 			`[ -f "$f" ] || exit ${NOT_FOUND}`,
 			's=$(wc -c < "$f") || exit 1',
 			`[ "$s" -le ${MAX_FILE_BYTES} ] || exit ${TOO_LARGE}`,
-			`head -c ${MAX_FILE_BYTES + 1} "$f" | base64 | tr -d '\\n'`,
+			// Not one pipeline: sh gives only the exit code of its last command.
+			'b=$(base64 < "$f") || exit 1',
+			`printf %s "$b" | tr -d '\\n'`,
 		].join('\n');
 		const { exit_code, stdout, truncated } = parseAnswer(
 			ExecAnswer,

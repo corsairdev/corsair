@@ -44,8 +44,10 @@ export const createTemplate = defineOperation({
 				body,
 			}),
 		);
+		// The bare name is the newest revision, which another save can replace.
+		const pin = first.revision ? `@${first.revision}` : '';
 		return waitUntilReady(key, {
-			path: `/v1/templates/${body.name}`,
+			path: `/v1/templates/${body.name}${pin}`,
 			schema: TemplateSchema,
 			first,
 			seconds: wait_seconds,

@@ -1,9 +1,13 @@
 import {
+	chmodSync,
 	existsSync,
+	lstatSync,
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
+	statSync,
+	symlinkSync,
 	writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,6 +17,7 @@ import { agent37EndpointsNested } from './endpoints';
 import { MAX_FILE_BYTES } from './endpoints/files';
 import { operationKey, operations } from './endpoints/operations';
 import type { Agent37Context } from './index';
+import type { Sent } from './tests/fake-agent37';
 import {
 	fakeAgent37,
 	INSTANCE,
@@ -197,6 +202,63 @@ describe('sandboxes', () => {
 		});
 	});
 
+	it('waits as long as a rate limit asks', async () => {
+		const provisioning = { ...INSTANCE, status: 'provisioning' };
+		const limited = {
+			status: 429,
+			body: { error: { code: 'rate_limited' } },
+			headers: { 'Retry-After': '60' },
+		};
+		const calls = fakeAgent37({
+			[`POST ${API}/instances`]: ok(provisioning, 201),
+			[`GET ${ONE}`]: [limited, ok(INSTANCE)],
+		});
+		const made = await sandboxes.create(ctx, { wait_seconds: 90 });
+		expect(made.status).toBe('running');
+		const pauses = jest.mocked(setTimeout).mock.calls.map(([, ms]) => ms);
+		expect(pauses).toContain(60_000);
+
+		calls.length = 0;
+		fakeAgent37({
+			[`POST ${API}/instances`]: ok(provisioning, 201),
+			[`GET ${ONE}`]: limited,
+		});
+		await expect(
+			sandboxes.create(ctx, { wait_seconds: 30 }),
+		).rejects.toMatchObject({
+			status: 504,
+			body: { code: 'wait_timeout', id: ID },
+		});
+	});
+
+	it('reads the status within the wait, also a short one', async () => {
+		const provisioning = { ...INSTANCE, status: 'provisioning' };
+		let now = 1_000_000;
+		jest.spyOn(Date, 'now').mockImplementation(() => now);
+		jest.mocked(setTimeout).mockImplementation(((
+			run: () => void,
+			ms: number,
+		) => {
+			now += ms;
+			setImmediate(run);
+			return 0;
+		}) as unknown as typeof setTimeout);
+		const reads: number[] = [];
+		fakeAgent37({
+			[`POST ${API}/instances`]: ok(provisioning, 201),
+			[`GET ${ONE}`]: () => {
+				reads.push(now - 1_000_000);
+				now += 300;
+				return ok(provisioning);
+			},
+		});
+		await expect(
+			sandboxes.create(ctx, { wait_seconds: 1 }),
+		).rejects.toMatchObject({ body: { code: 'wait_timeout', id: ID } });
+		expect(reads.length).toBeGreaterThan(0);
+		expect(Math.max(...reads)).toBeLessThan(1_000);
+	});
+
 	it('names the new sandbox when the first answer lacks its status', async () => {
 		fakeAgent37({ [`POST ${API}/instances`]: ok({ id: ID }, 201) });
 		await expect(sandboxes.create(ctx, {})).rejects.toMatchObject({
@@ -365,6 +427,76 @@ describe('files, with the commands run in a local sh', () => {
 		expect(readFileSync(path, 'utf8')).toBe('old');
 	});
 
+	// Runs the command with one of its tools replaced by one that fails.
+	const without = (tool: string) => (sent: Sent) =>
+		runLocally({
+			...sent,
+			body: {
+				...sent.body,
+				command: `${tool}() { return 1; }\n${sent.body?.command}`,
+			},
+		});
+
+	it('keeps the old file when the last step fails, and leaves no other', async () => {
+		fakeAgent37({ [EXEC]: without('mv') });
+		const path = join(dir, 'old');
+		writeFileSync(path, 'old');
+		await expect(
+			files.write(ctx, { id: ID, path, content: 'new' }),
+		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+		expect(readFileSync(path, 'utf8')).toBe('old');
+		expect(readdirSync(dir)).toEqual(['old']);
+	});
+
+	it('removes the parts when a later part gets no result', async () => {
+		const calls = fakeAgent37({
+			[EXEC]: [runLocally, refused(503, 'unavailable'), runLocally],
+		});
+		const path = join(dir, 'old');
+		writeFileSync(path, 'old');
+		await expect(
+			files.write(ctx, { id: ID, path, content: 'x'.repeat(100_000) }),
+		).rejects.toMatchObject({ status: 503 });
+		expect(calls).toHaveLength(3);
+		expect(readdirSync(dir)).toEqual(['old']);
+	});
+
+	it('replaces a file and keeps its mode and a link to it', async () => {
+		fakeAgent37({ [EXEC]: runLocally });
+		const path = join(dir, 'run.sh');
+		const link = join(dir, 'link');
+		writeFileSync(path, 'old');
+		chmodSync(path, 0o750);
+		symlinkSync(path, link);
+		await files.write(ctx, { id: ID, path: link, content: 'new' });
+		expect(readFileSync(path, 'utf8')).toBe('new');
+		expect(statSync(path).mode & 0o777).toBe(0o750);
+		expect(lstatSync(link).isSymbolicLink()).toBe(true);
+		expect(readdirSync(dir).sort()).toEqual(['link', 'run.sh']);
+	});
+
+	it('writes a file with a long name, and refuses a folder', async () => {
+		fakeAgent37({ [EXEC]: runLocally });
+		const path = join(dir, 'n'.repeat(250));
+		await files.write(ctx, { id: ID, path, content: 'x' });
+		expect(readFileSync(path, 'utf8')).toBe('x');
+		await expect(
+			files.write(ctx, { id: ID, path: dir, content: 'x' }),
+		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+		await expect(
+			files.write(ctx, { id: ID, path: `${dir}/new/`, content: 'x' }),
+		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+	});
+
+	it('does not take a failed read for an empty file', async () => {
+		fakeAgent37({ [EXEC]: without('base64') });
+		const path = join(dir, 'gone');
+		writeFileSync(path, 'text');
+		await expect(files.read(ctx, { id: ID, path })).rejects.toMatchObject({
+			body: { code: 'read_failed' },
+		});
+	});
+
 	it('refuses a file over the limit, before a write and on a read', async () => {
 		const calls = fakeAgent37({ [EXEC]: runLocally });
 		const path = join(dir, 'large');
@@ -402,7 +534,7 @@ describe('templates and ports', () => {
 	it('saves a template and waits until it is ready', async () => {
 		const calls = fakeAgent37({
 			[`POST ${ONE}/snapshot`]: ok(TEMPLATE, 201),
-			[`GET ${API}/templates/my-setup`]: [
+			[`GET ${API}/templates/my-setup@1`]: [
 				ok(TEMPLATE),
 				ok({ ...TEMPLATE, status: 'ready' }),
 			],
@@ -415,7 +547,10 @@ describe('templates and ports', () => {
 	it('names the template when it fails', async () => {
 		fakeAgent37({
 			[`POST ${ONE}/snapshot`]: ok(TEMPLATE, 201),
-			[`GET ${API}/templates/my-setup`]: ok({ ...TEMPLATE, status: 'failed' }),
+			[`GET ${API}/templates/my-setup@1`]: ok({
+				...TEMPLATE,
+				status: 'failed',
+			}),
 		});
 		await expect(
 			templates.create(ctx, { id: ID, name: 'my-setup' }),

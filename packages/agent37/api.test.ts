@@ -23,6 +23,7 @@ describeLive('agent37 live', () => {
 
 	it('creates, runs and deletes a sandbox through createCorsair', async () => {
 		const testDb = createTestDatabase();
+		const run = `live-${Date.now().toString(36)}-client`;
 		let id: string | undefined;
 		try {
 			await createIntegrationAndAccount(testDb.db, 'agent37', 'default');
@@ -38,7 +39,7 @@ describeLive('agent37 live', () => {
 				const made = await sandboxes
 					.create({
 						resources: { cpu: 2, memory: 4, disk: 2 },
-						metadata: { purpose: 'listing-swarm' },
+						metadata: { purpose: 'corsair-live-test', run },
 					})
 					.catch((error) => {
 						id = error.body?.id;
@@ -48,6 +49,11 @@ describeLive('agent37 live', () => {
 				const result = await sandboxes.exec({ id, command: 'echo hi' });
 				expect(result).toMatchObject({ exit_code: 0, stdout: 'hi\n' });
 			} finally {
+				// A create that got no answer has no id here, so look for the tag.
+				if (!id) {
+					const all = await sandboxes.list({ limit: 1000 });
+					id = all.sandboxes.find((s) => s.metadata?.run === run)?.id;
+				}
 				if (id) {
 					await sandboxes.delete({ id });
 					await expect(sandboxes.get({ id })).rejects.toMatchObject({

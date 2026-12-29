@@ -31,7 +31,7 @@ export async function runLive(
 	print: (line: string) => void,
 ): Promise<void> {
 	const run = `live-${Date.now().toString(36)}`;
-	const metadata = { purpose: 'listing-swarm', run };
+	const metadata = { purpose: 'corsair-live-test', run };
 	const template = `corsair-${run}`;
 	const alive = new Set<string>();
 	let templateSent = false;
@@ -163,8 +163,13 @@ export async function runLive(
 			'web server in background',
 		);
 		const { url } = await call('ports.publish', { id, port: 3000 });
-		const answers = async () =>
-			(await (await fetch(`${url}/note.txt`)).text()) === run;
+		const answers = async () => {
+			// The signal covers the body too, so a stalled answer can't hold up the
+			// cleanup.
+			const signal = AbortSignal.timeout(10_000);
+			const response = await fetch(`${url}/note.txt`, { signal });
+			return (await response.text()) === run;
+		};
 		await until('the public URL answers without a key', answers);
 
 		await call('sandboxes.sleep', { id });

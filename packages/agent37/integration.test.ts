@@ -77,4 +77,30 @@ describe('agent37 through createCorsair', () => {
 		});
 		expect(calls).toHaveLength(1);
 	});
+
+	it('uses the key option for the default account', async () => {
+		const calls = fakeAgent37({ [LIST]: ok({ data: [INSTANCE] }) });
+		const corsair = createCorsair({ plugins: [agent37({ key: KEY })] });
+		await corsair.agent37.api.sandboxes.list({});
+		expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${KEY}`);
+	});
+
+	it.each([
+		['another tenant', 'other', false],
+		['a named account', 'default', true],
+	])('never lends the key option to %s', async (_, tenantId, explicit) => {
+		const build = agent37({ key: KEY }).keyBuilder!;
+		const stored = async (key: string | null) =>
+			build(
+				{
+					authType: 'api_key',
+					tenantId,
+					hasExplicitAccount: explicit,
+					keys: { get_api_key: async () => key },
+				} as unknown as Parameters<typeof build>[0],
+				'endpoint',
+			);
+		await expect(stored(null)).rejects.toThrow(/auth-missing|api_key/);
+		await expect(stored('sk_live_own')).resolves.toBe('sk_live_own');
+	});
 });

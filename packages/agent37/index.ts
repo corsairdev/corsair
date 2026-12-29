@@ -100,7 +100,11 @@ export function agent37<const T extends Agent37PluginOptions>(
 			DEFAULT: options.errorHandlers?.DEFAULT ?? errorHandlers.DEFAULT,
 		},
 		keyBuilder: async (ctx: Agent37KeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
+			// The option is for the default account only. A named account never
+			// borrows it.
+			const isDefault =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			if (source === 'endpoint' && options.key && isDefault) {
 				return options.key;
 			}
 
