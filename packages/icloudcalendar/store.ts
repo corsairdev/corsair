@@ -8,6 +8,7 @@ import {
 	escapeXml,
 	ICloudCalendarError,
 	idFromHref,
+	markSaved,
 	mayHaveLanded,
 	multistatus,
 	segment,
@@ -159,6 +160,7 @@ export async function changeCalendar(key: string, id: string, look: Look) {
 			'iCloud did not change the calendar. It may be read-only for you.',
 			'refused',
 		);
+	markSaved();
 }
 
 export type StoredEvent = {
@@ -312,7 +314,7 @@ export async function deleteItem(
 	)
 		throw new ICloudCalendarError(
 			'iCloud deleted only a part of it. Look at what is left before you try again.',
-			'refused',
+			'partly_deleted',
 		);
 }
 

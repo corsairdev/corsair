@@ -391,7 +391,7 @@ export const contacts = {
 				reason: string;
 				contactId: string | null;
 			}[] = [];
-			let refusal: ApiError | ICloudContactsError | undefined;
+			let refusal: ApiError | undefined;
 			const add = async (card: Card) => {
 				const uid = randomUUID().toUpperCase();
 				const contactId = `${uid}.vcf`;
@@ -400,11 +400,7 @@ export const contacts = {
 					await save(key, 'contacts.import', contactId, made, null);
 					imported.push({ contactId, name: callIt(made), leftOut });
 				} catch (error) {
-					if (
-						!(error instanceof ApiError) &&
-						!(error instanceof ICloudContactsError)
-					)
-						throw error;
+					if (!(error instanceof ApiError)) throw error;
 					refusal ??= error;
 					failed.push({
 						name: callIt(card),

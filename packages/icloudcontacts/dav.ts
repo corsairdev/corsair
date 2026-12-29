@@ -11,14 +11,45 @@ const SERVICE = {
 	home: 'addressbook-home-set',
 } as const;
 
-/** A request the plugin refuses itself, or a reply it can't use. */
-export class ICloudContactsError extends Error {
+/**
+ * What each refusal answers with. Core reads a 4xx as "nothing was changed" and
+ * gives the owner's approval back; after a 5xx the call may have run.
+ */
+const REFUSALS = {
+	invalid: [400, 'Bad Request'],
+	no_contacts: [404, 'Not Found'],
+	not_found: [404, 'Not Found'],
+	changed: [409, 'Conflict'],
+	no_etag: [409, 'Conflict'],
+	too_large: [413, 'Too Large'],
+	bad_card: [422, 'Unprocessable'],
+	internal: [500, 'Plugin Error'],
+	bad_address: [502, 'Bad Gateway'],
+	bad_reply: [502, 'Bad Gateway'],
+	network: [504, 'No Answer'],
+} as const satisfies Record<string, readonly [number, string]>;
+
+/**
+ * A request the plugin refuses itself, or a reply it can't use. It is an
+ * ApiError because core and Hub hide the words of any other error.
+ */
+export class ICloudContactsError extends ApiError {
 	constructor(
 		message: string,
-		public readonly code: string,
+		public readonly code: keyof typeof REFUSALS,
 	) {
-		super(message);
-		this.name = 'ICloudContactsError';
+		const [status, statusText] = REFUSALS[code];
+		super(
+			{ method: 'POST', url: 'icloudcontacts' },
+			{
+				url: 'icloudcontacts',
+				ok: false,
+				status,
+				statusText,
+				body: { error: { code, message } },
+			},
+			message,
+		);
 	}
 }
 
@@ -86,7 +117,8 @@ function failure(
 	const { op, method, write, signIn } = request;
 	let message = `${SERVICE.name} answered ${status} to ${op}.`;
 	if (status === 401 || (signIn && status === 403))
-		message = `${SERVICE.name} refused the sign-in (${status}). Use the email or phone number you sign in to your Apple Account with (a phone number needs its country code), and an app-specific password from account.apple.com, not your normal Apple password. Changing your Apple password cancels every app-specific password.`;
+		// Under 200 characters: Hub shows no more.
+		message = `${SERVICE.name} refused the sign-in. Use your Apple Account email, or phone number with country code, and an app-specific password from account.apple.com. Changing your Apple password cancels it.`;
 	else if (status === 403 && request.headers?.['If-None-Match'])
 		// iCloud answers 403, not 412, to a card that is already there.
 		message = `${SERVICE.name} did not save this (403): a contact with this uid already exists, or iCloud could not read the card.`;
@@ -102,7 +134,7 @@ function failure(
 	return new ApiError(
 		// ApiRequestOptions lists the usual verbs only; the real DAV method is kept for whoever reads the error.
 		{ method: method as ApiError['request']['method'], url: op },
-		{ url: op, ok: false, status, statusText, body: message },
+		{ url: op, ok: false, status, statusText, body: { error: { message } } },
 		message,
 		{ retryAfter: detail.retryAfter },
 	);
@@ -133,8 +165,7 @@ async function readBytes(request: DavRequest, response: Response) {
  * unknown: callers pass what they caught, which JavaScript lets be anything.
  */
 export const mayHaveLanded = (error: unknown) =>
-	(error instanceof ICloudContactsError && error.code === 'network') ||
-	(error instanceof ApiError && (error.status >= 500 || error.status < 400));
+	error instanceof ApiError && (error.status >= 500 || error.status < 400);
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 

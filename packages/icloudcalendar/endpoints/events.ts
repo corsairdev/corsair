@@ -168,8 +168,8 @@ export async function search(
 			if (
 				error === tooMany ||
 				wanted.length === 1 ||
-				!(error instanceof ApiError || error instanceof ICloudCalendarError) ||
-				(error instanceof ApiError && [401, 429].includes(error.status))
+				!(error instanceof ApiError) ||
+				[401, 429].includes(error.status)
 			)
 				throw error;
 			failure ??= error;
@@ -522,7 +522,7 @@ export const events = {
 				reason: string;
 				eventId: string | null;
 			}[] = [];
-			let refusal: ApiError | ICloudCalendarError | undefined;
+			let refusal: ApiError | undefined;
 			await inBatches(parts, async (part) => {
 				const { title } = part;
 				// A uid can be anything, a file name can't. The same event always gets the same name.
@@ -540,11 +540,7 @@ export const events = {
 					);
 					imported.push({ eventId, title });
 				} catch (error) {
-					if (
-						!(error instanceof ApiError) &&
-						!(error instanceof ICloudCalendarError)
-					)
-						throw error;
+					if (!(error instanceof ApiError)) throw error;
 					refusal ??= error;
 					failed.push({
 						title,

@@ -1171,6 +1171,55 @@ describe('what the catalog says', () => {
 		expect(icloud.sent).toEqual([]);
 	});
 
+	it('says why with a status, so a refusal does not use up an approval', async () => {
+		icloud.put('home', 'bo.ics', invitation());
+		const refused = async (call: Promise<object>, status: number) => {
+			const error = await call.catch((thrown) => thrown);
+			expect(error).toBeInstanceOf(ApiError);
+			// Hub reads the words from here, and shows 200 characters.
+			expect(error.body.error.message).toBe(error.message);
+			expect(error.message.length).toBeLessThanOrEqual(200);
+			expect(error.status).toBe(status);
+		};
+		const invited = { calendarId: 'home', eventId: 'bo.ics' };
+		await refused(
+			api.events.list({ from: '2026-02-01', to: '2026-01-01' }),
+			400,
+		);
+		await refused(api.events.get({ ...invited, eventId: 'nope' }), 404);
+		await refused(api.events.update({ ...invited, title: 'Mine' }), 409);
+		jest.mocked(fetch).mockRejectedValue(new TypeError('fetch failed'));
+		await refused(api.events.delete(invited), 504);
+	});
+
+	it('says a wrong password was refused where Hub looks for it', async () => {
+		icloud.queue.push(() => new Response('Unauthorized', { status: 401 }));
+		await expect(api.calendars.list({})).rejects.toMatchObject({
+			status: 401,
+			body: {
+				error: {
+					message: expect.stringMatching(
+						/^.{0,40}refused the sign-in.{0,160}$/,
+					),
+				},
+			},
+		});
+	});
+
+	it('a change that was saved but not read back is no refusal', async () => {
+		icloud.queue.push(() =>
+			icloud.sent.at(-2)?.method === 'PROPPATCH'
+				? new Response('', { status: 404 })
+				: null,
+		);
+		await expect(
+			api.calendars.update({ calendarId: 'work', name: 'Office' }),
+		).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringMatching(/^The change was saved, /),
+		});
+	});
+
 	it('keeps ApiError as it is, for core and callers to read', async () => {
 		const error = await api.events
 			.get({ calendarId: 'home', eventId: 'nope' })
