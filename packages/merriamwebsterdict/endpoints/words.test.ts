@@ -108,8 +108,31 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 		expect(ctx.db.entries.upsertByEntityId).not.toHaveBeenCalled();
 	});
 
-	it('surfaces an invalid API key as a MerriamWebsterDictAPIError instead of a parsed result', async () => {
-		mockRequest.mockResolvedValue('Invalid API Key');
+	it('reads a refused key, which comes in a 200, as a 401 that names the dictionary', async () => {
+		mockRequest.mockResolvedValue(
+			'Invalid API key. Not subscribed for this reference.',
+		);
+
+		for (const [reference, name] of [
+			[undefined, 'Collegiate Dictionary'],
+			['sd3', 'Intermediate Dictionary'],
+		] as const) {
+			await expect(
+				get(createTestContext(reference) as never, { word: 'pencil' }),
+			).rejects.toMatchObject({
+				name: 'ApiError',
+				status: 401,
+				body: {
+					error: {
+						message: expect.stringContaining(`Invalid API key for the ${name}`),
+					},
+				},
+			});
+		}
+	});
+
+	it('surfaces any other text as a MerriamWebsterDictAPIError', async () => {
+		mockRequest.mockResolvedValue('Service unavailable');
 
 		await expect(
 			get(createTestContext() as never, { word: 'pencil' }),
