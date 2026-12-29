@@ -192,11 +192,36 @@ it('keeps keys and email addresses out of the error text', async () => {
 	});
 });
 
-it('waits past the point where SupaBird hands a long call to a job', async () => {
-	const timeout = jest.spyOn(AbortSignal, 'timeout');
-	answer({ job_id: 'job_1', status: 'running' }, 202);
-	await api.drafts.schedule({ id: 'd1', next_slot: true });
-	expect(timeout).toHaveBeenCalledWith(30_000);
+it('receives the job of a call answered after 25 seconds', async () => {
+	// AbortSignal.timeout ignores fake timers, so rebuild it on setTimeout.
+	jest.useFakeTimers();
+	jest.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+		const controller = new AbortController();
+		setTimeout(() => controller.abort(), ms);
+		return controller.signal;
+	});
+	jest.spyOn(globalThis, 'fetch').mockImplementation(
+		(_url, init) =>
+			new Promise((resolve, reject) => {
+				init?.signal?.addEventListener('abort', () =>
+					reject(new Error('aborted')),
+				);
+				setTimeout(() => {
+					resolve(
+						Response.json(
+							{ job_id: 'job_1', status: 'running' },
+							{ status: 202 },
+						),
+					);
+				}, 25_000);
+			}),
+	);
+	const result = expect(
+		api.drafts.schedule({ id: 'd1', next_slot: true }),
+	).resolves.toEqual({ job_id: 'job_1', status: 'running' });
+	await jest.advanceTimersByTimeAsync(25_000);
+	await result;
+	jest.useRealTimers();
 });
 
 it.each([
