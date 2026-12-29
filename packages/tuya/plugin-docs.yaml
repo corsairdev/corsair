@@ -1,20 +1,20 @@
 displayName: Tuya
 domain: tuya.com
 category: home
-description: "Control Tuya Smart and Smart Life devices through Tuya Cloud. Find smart plugs, lights and sensors, read their status and manage homes, rooms, groups and scenes."
+description: "Control Tuya Smart and Smart Life devices through Tuya Cloud, with one key from tuya.ai or your own developer project. Find smart plugs, lights and sensors, read their status and manage homes, rooms, groups and scenes."
 recommendedAuth: api_key
 connect:
   fields:
-    api_key: { required: true, label: Access Secret, placeholder: Client Secret from the Tuya cloud project overview }
-    client_id: { required: true, label: Access ID, placeholder: Client ID from the same project }
-    region: { required: true, label: Data center, placeholder: "us, us-east, eu, eu-west, in, sg or cn", example: eu }
+    api_key: { required: true, label: Tuya key, placeholder: "sk-… from tuya.ai, or a project's Access Secret", example: sk-EU0123456789abcdef0123456789abcdef }
+    client_id: { needed_for: a Tuya developer project, label: Access ID, placeholder: Client ID from the same project }
+    region: { needed_for: a Tuya developer project, label: Data center, placeholder: "us, us-east, eu, eu-west, in, sg or cn", example: eu }
   check:
     op: devices.list
     paid: true
     args: { page_size: 1 }
 factory:
   note: |
-    **Tuya requires three fields.** The single-key example above is incomplete for Tuya. For tenant `acme`, set the Access Secret, Access ID and data center from the same project in one command.
+    **The key above is a personal key from tuya.ai, which starts with `sk-`.** It needs nothing else. A Tuya developer project needs three fields. For tenant `acme`, set the Access Secret, Access ID and data center from the same project in one command.
 
     ```bash
     pnpm corsair setup --plugin=tuya --tenant=acme api_key="$TUYA_API_KEY" client_id="$TUYA_CLIENT_ID" region="$TUYA_REGION"
@@ -22,7 +22,26 @@ factory:
 
     Omit `--tenant=acme` in single-tenant mode. Setup saves each field separately. Avoid concurrent updates to the same account. If interrupted, run the full command again. Verify the saved account with the device read below before sending commands.
 overviewNote: |
-  ## Link your home
+  ## Choose a key
+
+  | | Personal key | Developer project |
+  | --- | --- | --- |
+  | For | Your own Tuya Smart or Smart Life home | Apps you build, or automations and groups |
+  | You enter | One key that starts with `sk-` | Access Secret, Access ID and data center |
+  | Devices | Find, control and rename them | Find, control and rename them |
+  | Also | Hourly energy use, camera photos and clips, weather, messages to yourself | Scenes, automations, timers, groups, logs and project spaces |
+
+  Each operation says which one it needs when it doesn't work with both.
+
+  ## Use a personal key
+
+  1. Sign in at [tuya.ai](https://tuya.ai/developer) with the Tuya Smart or Smart Life app that owns your devices, and create an API key.
+  2. Paste it as the key. Leave the Access ID and data center empty. The two letters after `sk-` tell Corsair which data center to use.
+  3. Call `devices.list`, then `devices.model` for the codes a device accepts, then `devices.setProperties`. Read `devices.properties` afterward: Tuya confirms that it accepted a command, not that the device acted.
+
+  The key reaches every home and device in that account. Tuya calls this API a trial and refuses more than about six calls a second. Corsair repeats a refused read, never a command. It doesn't unlock doors, stream live video or pair devices. Its [terms](https://www.tuya.ai/policies/service) allow private use only, so use a developer project for a commercial app.
+
+  ## Link your home to a developer project
 
   1. In [Tuya Cloud Development](https://platform.tuya.com/cloud/), create a project with the **Smart Home** development method. Pick the data center for your Tuya Smart or Smart Life account. For example, a US app account normally uses Western America. The region you enter in Corsair must match the project. Your project needs an active IoT Core plan.
   2. Authorize IoT Core, Authorization Token Management and Smart Home Basic Service.
@@ -254,3 +273,21 @@ apiExamples:
     args: {"device_id": "plug", "category": "night", "group_id": "timer1", "enabled": false}
   timers.update:
     args: {"device_id": "plug", "category": "night", "loops": "1111111", "time_zone": "+00:00", "timezone_id": "Etc/UTC", "instruct": [{"time": "22:00", "functions": [{"code": "switch_1", "value": false}]}], "group_id": "timer1"}
+  cameras.capture:
+    args: {"device_id": "camera", "capture_type": "PIC", "pic_count": 1}
+  cameras.result:
+    args: {"device_id": "camera", "capture_type": "PIC", "bucket": "ty-us-storage30", "image_object_key": "/path/to/photo.jpg", "encryption_key": "key-from-capture", "privacy_consent": true}
+  notifications.email:
+    args: {"subject": "Device offline", "content": "The living room AC went offline."}
+  notifications.push:
+    args: {"subject": "Security alert", "content": "The porch camera saw movement."}
+  notifications.sms:
+    args: {"message": "The front door opened."}
+  notifications.voice:
+    args: {"message": "The front door opened."}
+  statistics.available:
+    args: {}
+  statistics.hourly:
+    args: {"device_id": "plug", "code": "ele_usage", "statistic_type": "SUM", "start_time": "2026122300", "end_time": "2026122323"}
+  weather.get:
+    args: {"lat": 40.7128, "lon": -74.006, "hours": 3}

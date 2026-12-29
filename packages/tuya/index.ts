@@ -11,7 +11,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { credentials } from './client';
+import { credentials, isPersonalKey } from './client';
 import {
 	tuyaEndpointMeta,
 	tuyaEndpointSchemas,
@@ -36,7 +36,10 @@ export const tuyaAuthConfig = {
 
 export type TuyaPluginOptions = {
 	authType?: PickAuth<'api_key'>;
-	/** Access Secret, Access ID and data center for the implicit default account. */
+	/**
+	 * Credentials for the implicit default account: a personal key from tuya.ai on
+	 * its own, or a project's Access Secret with its Access ID and data center.
+	 */
 	key?: string;
 	clientId?: string;
 	region?: string;
@@ -63,7 +66,7 @@ export type TuyaPlugin<T extends TuyaPluginOptions> = CorsairPlugin<
 
 type KeyContext = KeyBuilderContext<TuyaPluginOptions, typeof tuyaAuthConfig>;
 
-async function projectKey(ctx: KeyContext) {
+async function resolveKey(ctx: KeyContext) {
 	let saved: (string | null | undefined)[] = [];
 	try {
 		if (ctx.keys)
@@ -85,8 +88,18 @@ async function projectKey(ctx: KeyContext) {
 		saved = [ctx.options.key, ctx.options.clientId, ctx.options.region];
 	}
 	const [secret, clientId, region] = saved;
+	// A personal key names its own data center. An Access ID or region left from an
+	// earlier project has nothing to do with it.
+	if (secret && isPersonalKey(secret.trim())) return secret.trim();
 	const project = credentials.safeParse({ secret, clientId, region });
-	if (!project.success) throw new AuthMissingError('tuya', 'api_key');
+	if (!project.success)
+		throw new AuthMissingError(
+			'tuya',
+			'api_key',
+			secret
+				? '[auth-missing:tuya:api_key] A Tuya project needs its Access Secret, Access ID and data center. A personal key from tuya.ai starts with "sk-" and needs nothing else.'
+				: undefined,
+		);
 	return JSON.stringify(project.data);
 }
 
@@ -112,6 +125,6 @@ export function tuya<const T extends TuyaPluginOptions>(
 		pluginWebhookMatcher: () => false,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: KeyContext, source) =>
-			source === 'endpoint' ? projectKey(ctx) : '',
+			source === 'endpoint' ? resolveKey(ctx) : '',
 	};
 }

@@ -73,7 +73,11 @@ function signed(
 
 it('covers every operation in the catalog and the docs', () => {
 	const paths = Object.keys(tuyaEndpointSchemas).sort();
-	expect(cases.map((c) => c.op).sort()).toEqual(paths);
+	// The rest exist only for a personal key. personal.test.ts covers them.
+	const personalOnly = paths.filter((path) =>
+		/^(weather|notifications|statistics|cameras)\./.test(path),
+	);
+	expect([...cases.map((c) => c.op), ...personalOnly].sort()).toEqual(paths);
 	expect(Object.keys(apiExamples).sort()).toEqual(paths);
 });
 it.each(cases)(

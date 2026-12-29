@@ -1,12 +1,31 @@
 ---
 title: "Tuya plugin"
 sidebarTitle: "Overview"
-description: "Control Tuya Smart and Smart Life devices through Tuya Cloud. Find smart plugs, lights and sensors, read their status and manage homes, rooms, groups and scenes."
+description: "Control Tuya Smart and Smart Life devices through Tuya Cloud, with one key from tuya.ai or your own developer project. Find smart plugs, lights and sensors, read their status and manage homes, rooms, groups and scenes."
 ---
 
 Use **Tuya** through Corsair: one client, typed API calls.
 
-## Link your home
+## Choose a key
+
+| | Personal key | Developer project |
+| --- | --- | --- |
+| For | Your own Tuya Smart or Smart Life home | Apps you build, or automations and groups |
+| You enter | One key that starts with `sk-` | Access Secret, Access ID and data center |
+| Devices | Find, control and rename them | Find, control and rename them |
+| Also | Hourly energy use, camera photos and clips, weather, messages to yourself | Scenes, automations, timers, groups, logs and project spaces |
+
+Each operation says which one it needs when it doesn't work with both.
+
+## Use a personal key
+
+1. Sign in at [tuya.ai](https://tuya.ai/developer) with the Tuya Smart or Smart Life app that owns your devices, and create an API key.
+2. Paste it as the key. Leave the Access ID and data center empty. The two letters after `sk-` tell Corsair which data center to use.
+3. Call `devices.list`, then `devices.model` for the codes a device accepts, then `devices.setProperties`. Read `devices.properties` afterward: Tuya confirms that it accepted a command, not that the device acted.
+
+The key reaches every home and device in that account. Tuya calls this API a trial and refuses more than about six calls a second. Corsair repeats a refused read, never a command. It doesn't unlock doors, stream live video or pair devices. Its [terms](https://www.tuya.ai/policies/service) allow private use only, so use a developer project for a commercial app.
+
+## Link your home to a developer project
 
 1. In [Tuya Cloud Development](https://platform.tuya.com/cloud/), create a project with the **Smart Home** development method. Pick the data center for your Tuya Smart or Smart Life account. For example, a US app account normally uses Western America. The region you enter in Corsair must match the project. Your project needs an active IoT Core plan.
 2. Authorize IoT Core, Authorization Token Management and Smart Home Basic Service.
@@ -50,7 +69,7 @@ Corsair treats each disclosure as `destructive` because it cannot be undone. Rea
 
 **What you get:**
 
-- 90 typed API operations
+- 99 typed API operations
 
 ## Setup
 
@@ -108,9 +127,9 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Tuya API key before the first call: `pnpm corsair setup --plugin=tuya --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Tuya credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
-**Tuya requires three fields.** The single-key example above is incomplete for Tuya. For tenant `acme`, set the Access Secret, Access ID and data center from the same project in one command.
+**The key above is a personal key from tuya.ai, which starts with `sk-`.** It needs nothing else. A Tuya developer project needs three fields. For tenant `acme`, set the Access Secret, Access ID and data center from the same project in one command.
 
 ```bash
 pnpm corsair setup --plugin=tuya --tenant=acme api_key="$TUYA_API_KEY" client_id="$TUYA_CLIENT_ID" region="$TUYA_REGION"
