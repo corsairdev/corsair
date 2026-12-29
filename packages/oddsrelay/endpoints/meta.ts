@@ -6,7 +6,7 @@ const read = (description: string) =>
 /** https://oddsrelay.io/docs. Every route reads. The ones that spend tokens say so, and none spends more than maxTokens. */
 export const meta = {
 	'sports.search': read(
-		"Find the key of a sport or competition by its name, such as premier league or nba. The other operations take it as sports, except historical.getOdds and historical.getClosing, which go by an event's sport_key: events.listStates shows it. One competition has many names at the bookmakers, and this gives each competition once. Costs no tokens.",
+		"Find the key of a sport or competition by its name, such as premier league or nba. The other operations take it as sports, except historical.getOdds and historical.getClosing, which go by an event's sport_key: events.listStates shows it for events that have started. One competition has many names at the bookmakers, and this gives each competition once. Costs no tokens.",
 	),
 	'sports.list': read(
 		'List every name of a sport or competition in a region with its key, 250 a page and over 1,000 in uk. To find one, sports.search is shorter. Costs no tokens.',

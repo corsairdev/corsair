@@ -35,12 +35,20 @@ function tooMuch(id: Id, cost: number, maxTokens: number) {
 	);
 }
 
-/** A market key of another board is no error to OddsRelay. It finds nothing, which looks like no prices at all. */
-const NOTHING =
-	'Nothing matched, so nothing was spent. Market keys differ from board to board: a total is over_under in odds.getRaw and in the past, and totals on standard and dutching. coverage.get lists them.';
-/** The Premier League of sports.search is soccer_english_premier_league, and most of its past prices are under soccer_premier_league. */
-const OTHER_NAME =
-	" Past prices go by an event's sport_key, which can differ from the key that sports.search gives. events.listStates takes that key and shows the sport_key of each event.";
+/** What an empty answer can mean. OddsRelay reports none of these as an error. */
+function nothing(id: Id, cost: number): string {
+	const past = id === 'historical.getOdds' || id === 'historical.getClosing';
+	return [
+		`Nothing matched${cost ? '' : ', so nothing was spent'}.`,
+		'Market keys differ from board to board: a total is over_under in odds.getRaw and in the past, and totals on standard and dutching. coverage.get lists them.',
+		// The Premier League is soccer_english_premier_league in sports.search, and most of its past prices are under soccer_premier_league.
+		...(past
+			? [
+					"Past prices go by an event's sport_key, which can differ from the key that sports.search gives. To see it, call events.listStates with that key, the state started and the day as commenceTimeFrom and commenceTimeTo.",
+				]
+			: []),
+	].join(' ');
+}
 
 const spent = (cost: number) =>
 	`It may have cost ${say(cost)} tokens all the same: look at usage.get before you send it again.`;
@@ -97,16 +105,12 @@ async function priced(
 		exchange({ id, key, path, query }),
 	);
 	const empty = Array.isArray(Object(data).data) && !Object(data).data.length;
+	// The quote stands in when the answer does not say what it cost.
+	const spentNow = tokens.cost ?? cost;
 	return {
 		...Object(data),
-		// The quote stands in when the answer does not say what it cost.
-		tokens: { ...tokens, cost: tokens.cost ?? cost },
-		...(empty && {
-			note:
-				id === 'historical.getOdds' || id === 'historical.getClosing'
-					? NOTHING + OTHER_NAME
-					: NOTHING,
-		}),
+		tokens: { ...tokens, cost: spentNow },
+		...(empty && { note: nothing(id, spentNow) }),
 	};
 }
 
@@ -167,7 +171,13 @@ const handlers: {
 				query: { tier, sports: sport, from: day, to: day, region },
 			}),
 		);
-		const file = files.data?.data.find(
+		if (!files.success)
+			throw refusal(
+				id,
+				502,
+				'the list of files could not be read, so nothing was bought.',
+			);
+		const file = files.data.data.find(
 			(one) => one.tier === tier && one.sport === sport && one.day === day,
 		);
 		if (!file)

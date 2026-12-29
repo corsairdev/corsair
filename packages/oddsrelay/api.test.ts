@@ -75,6 +75,27 @@ free('follows what happens to events', async () => {
 	expect(changes.meta.next_since).toMatch(/\.\d+$/);
 });
 
+/** Yesterday's events of competitions whose past prices are under another name than sports.search gives. */
+const renamed = async (sports: string[]) => {
+	const { data } = await api.events.listStates({
+		sports,
+		states: ['started'],
+		commenceTimeFrom: `${day(1)}T00:00:00Z`,
+		commenceTimeTo: `${day(0)}T00:00:00Z`,
+		region: 'uk',
+		limit: 1000,
+	});
+	return data.filter(
+		(one) => one.competition_key && one.competition_key !== one.sport_key,
+	);
+};
+
+free('shows the name that past prices are under', async () => {
+	const [one] = await renamed(['soccer']);
+	const same = await renamed([one!.competition_key!]);
+	expect(same.map((event) => event.sport_key)).toContain(one!.sport_key);
+});
+
 free('prices calls, and stops above the limit', async () => {
 	const args = { sports: ['soccer'], markets: ['h2h'], region: 'uk' as const };
 	const quoted = await api.odds.getRaw({ ...args, quote: true });
@@ -144,6 +165,24 @@ spends(
 			limit: 50,
 		});
 		expect(changes).toHaveProperty('data');
+	},
+	60_000,
+);
+
+spends(
+	'finds past prices under that name',
+	async () => {
+		const [one] = await renamed(['soccer']);
+		const closing = await api.historical.getClosing({
+			sports: [one!.sport_key!],
+			markets: ['h2h'],
+			region: 'uk',
+			date: day(1),
+			limit: 5,
+		});
+		if (!('data' in closing) || !Array.isArray(closing.data))
+			throw new Error('expected a page');
+		expect(closing.data.length).toBeGreaterThan(0);
 	},
 	60_000,
 );

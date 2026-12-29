@@ -400,6 +400,15 @@ describe('the operations that spend tokens', () => {
 			});
 		},
 	);
+	it('does not call an empty answer free when it may not have been', async () => {
+		answer(quote(24), Response.json({ meta: {}, data: [] }));
+		const got = await raw();
+		expect(got).toMatchObject({ tokens: { cost: 24 } });
+		expect(got).toHaveProperty(
+			'note',
+			expect.not.stringContaining('nothing was spent'),
+		);
+	});
 	it('lets fields through that OddsRelay adds later', async () => {
 		const body = {
 			meta: { region: 'uk', new_in_meta: 1 },
@@ -447,6 +456,13 @@ describe('historical.downloadFile', () => {
 			`${ORIGIN}/v2/historical/files?tier=closing&sports=tennis&from=2026-12-26&to=2026-12-26&region=uk`,
 			`${ORIGIN}/v2/historical/files/closing/tennis/2026-12-26.csv.gz?region=uk`,
 		]);
+	});
+	it('does not call a file missing when the list cannot be read', async () => {
+		answer(Response.json({ meta: { count: 1 }, data: null }));
+		expect(await caught(download())).toMatchObject({
+			status: 502,
+			message: expect.stringContaining('could not be read'),
+		});
 	});
 	it('says that a download that broke off is paid for', async () => {
 		const broken = new ReadableStream({
