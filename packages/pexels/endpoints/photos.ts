@@ -1,5 +1,5 @@
 import type { PexelsEndpoints } from '..';
-import { call } from './call';
+import { call, withId } from './call';
 import { download as downloadFile } from './file';
 import {
 	PexelsEndpointInputSchemas as Inputs,
@@ -36,7 +36,7 @@ export const get: PexelsEndpoints['photosGet'] = (ctx, input) =>
 			input: Inputs.photosGet,
 			output: Outputs.photosGet,
 		},
-		input,
+		withId('photoId', input),
 		({ photoId }) => ({ method: 'GET', path: `/v1/photos/${photoId}` }),
 		{ log: (_, photo) => ({ photoId: photo.id ?? undefined }) },
 	);
@@ -62,7 +62,7 @@ export const download: PexelsEndpoints['photosDownload'] = (ctx, input) =>
 			input: Inputs.photosDownload,
 			output: Outputs.photosDownload,
 		},
-		input,
+		withId('photoId', input),
 		({ photoId }) => ({ method: 'GET', path: `/v1/photos/${photoId}` }),
 		{
 			shape: async (raw, { size = 'original' }) => {
