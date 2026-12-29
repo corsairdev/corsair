@@ -172,6 +172,18 @@ export type ExternalScrapingRabbitPlugin<
 	T extends ScrapingRabbitPluginOptions,
 > = BaseScrapingRabbitPlugin<T>;
 
+/** Corsair throws for a tenant that never stored anything: that is a missing key too. */
+async function storedKey(ctx: ScrapingRabbitKeyBuilderContext) {
+	try {
+		return await ctx.keys.get_api_key();
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message)) {
+			return null;
+		}
+		throw error;
+	}
+}
+
 export function scrapingrabbit<const T extends ScrapingRabbitPluginOptions>(
 	incomingOptions: ScrapingRabbitPluginOptions &
 		T = {} as ScrapingRabbitPluginOptions & T,
@@ -192,7 +204,11 @@ export function scrapingrabbit<const T extends ScrapingRabbitPluginOptions>(
 		pluginWebhookMatcher: () => false,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: ScrapingRabbitKeyBuilderContext) => {
-			const key = options.key || (await ctx.keys.get_api_key());
+			// The configured key belongs to the default login only. Another tenant, or
+			// an account chosen by name, must never spend its credits.
+			const isDefaultLogin =
+				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			const key = (isDefaultLogin && options.key) || (await storedKey(ctx));
 			if (!key) throw new AuthMissingError('scrapingrabbit', 'api_key');
 			return key;
 		},

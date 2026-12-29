@@ -160,23 +160,70 @@ describe('a key that cannot be sent in a header', () => {
 	});
 });
 
-describe('the stored key', () => {
-	// Only the two fields keyBuilder reads: the full context needs a database.
-	const contextWith = (stored: string | null) =>
-		({
-			authType: 'api_key',
-			keys: { get_api_key: async () => stored },
-		}) as never;
+describe('which key a call uses', () => {
+	// Only the fields keyBuilder reads: the full context needs a database.
+	const keyFor = (
+		configured: string | undefined,
+		stored: string | null,
+		{ tenantId = 'default', hasExplicitAccount = false } = {},
+	) =>
+		scrapingrabbit({ key: configured }).keyBuilder?.(
+			{
+				authType: 'api_key',
+				tenantId,
+				hasExplicitAccount,
+				keys: { get_api_key: async () => stored },
+			} as never,
+			'endpoint',
+		);
+	const scoped = [
+		['another tenant', { tenantId: 'acme' }],
+		['an account chosen by name', { hasExplicitAccount: true }],
+	] as const;
 
-	it('is used when the plugin has no key of its own', async () => {
+	it('is the configured one for the default tenant', async () => {
+		await expect(keyFor('configured', 'stored')).resolves.toBe('configured');
+	});
+
+	it('is the stored one when none is configured', async () => {
+		await expect(keyFor(undefined, 'stored')).resolves.toBe('stored');
+	});
+
+	it.each(scoped)('is the stored one for %s', async (_, selection) => {
+		await expect(keyFor('configured', 'stored', selection)).resolves.toBe(
+			'stored',
+		);
+	});
+
+	it.each(scoped)(
+		'is never the configured one for %s',
+		async (_, selection) => {
+			await expect(
+				keyFor('configured', null, selection),
+			).rejects.toBeInstanceOf(AuthMissingError);
+		},
+	);
+
+	const keyAfter = (failure: Error) =>
+		scrapingrabbit().keyBuilder?.(
+			{ keys: { get_api_key: () => Promise.reject(failure) } } as never,
+			'endpoint',
+		);
+
+	it('is asked for when the tenant never stored anything', async () => {
 		await expect(
-			scrapingrabbit().keyBuilder?.(contextWith('stored-key'), 'endpoint'),
-		).resolves.toBe('stored-key');
+			keyAfter(new Error('No DEK found for account (tenant: "acme")')),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('is not reported missing when the store itself fails', async () => {
+		const failure = new Error('connection lost');
+		await expect(keyAfter(failure)).rejects.toBe(failure);
 	});
 
 	it('is asked for when missing', async () => {
-		await expect(
-			scrapingrabbit().keyBuilder?.(contextWith(null), 'endpoint'),
-		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(keyFor(undefined, null)).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
 	});
 });

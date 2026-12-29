@@ -33,7 +33,7 @@ it('documents every operation with an input its schema accepts', () => {
 		[docs.examples.read.path, docs.examples.read] as const,
 	];
 	for (const [operation, { args }] of examples) {
-		expect(schemas.get(operation)?.input.safeParse(args).error).toBeUndefined();
+		expect(schemas.get(operation)?.input.safeParse(args).success).toBe(true);
 	}
 });
 
