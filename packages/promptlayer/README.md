@@ -1,6 +1,6 @@
 # @corsair-dev/promptlayer
 
-Manage PromptLayer prompts, release labels, workflows, tools, skill collections and tables, and query request logs and traces.
+Deprecated: PromptLayer went offline on 20 December 2026 and closed, so calls made with this package fail. Revoke every API key you ever stored in PromptLayer. Use @corsair-dev/langfuse for prompts, traces, scores and datasets.
 
 ## Install
 
