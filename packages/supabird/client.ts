@@ -17,9 +17,9 @@ export type SupabirdRequest = {
 function describeError(error: ApiError): string {
 	const body = (error.body ?? {}) as { error?: unknown; message?: unknown };
 	const code = typeof body.error === 'string' ? body.error : '';
-	let message = `SupaBird ${[error.status, code].filter(Boolean).join(' ')}: ${
-		typeof body.message === 'string' ? body.message : error.message
-	}`;
+	// error.message holds the provider's reason and code, with keys and email
+	// addresses already removed by core; the raw body is never copied.
+	let message = `SupaBird ${error.status}: ${error.message}`;
 	if (code === 'plan_required') {
 		message +=
 			' SupaBird is a paid app with a free trial; API calls need a Pro or trial account.';

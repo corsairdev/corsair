@@ -157,7 +157,7 @@ it('sends nothing without exactly one time and one kind of content', async () =>
 });
 
 it.each([
-	[401, 'invalid_api_key', 'SupaBird 401 invalid_api_key'],
+	[401, 'invalid_api_key', 'SupaBird 401: Unauthorized: No. (invalid_api_key)'],
 	[402, 'plan_required', 'Pro or trial account'],
 	[409, 'social_set_required', 'socialSets.list'],
 ])('explains a %i', async (status, error, expected) => {
@@ -180,4 +180,14 @@ it('says where to look when a write may have gone through', async () => {
 		api.posts.schedule({ text: 'Hi', next_slot: true }),
 	).rejects.toThrow('check posts.listScheduled');
 	expect(calls).toHaveLength(1);
+});
+
+it('keeps keys and email addresses out of the error text', async () => {
+	answer(
+		{ error: 'invalid_request', message: 'sb_test of ann@example.com' },
+		400,
+	);
+	await expect(api.account.get({})).rejects.toMatchObject({
+		message: expect.not.stringMatching(/sb_test|ann@example\.com/),
+	});
 });
