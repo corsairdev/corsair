@@ -108,27 +108,171 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 		expect(ctx.db.entries.upsertByEntityId).not.toHaveBeenCalled();
 	});
 
-	it('reads a refused key, which comes in a 200, as a 401 that names the dictionary', async () => {
-		mockRequest.mockResolvedValue(
-			'Invalid API key. Not subscribed for this reference.',
+	/** Merriam-Webster with a key for one reference work: the others refuse it. */
+	const keyFor = (reference: string, reply: unknown[]) =>
+		mockRequest.mockImplementation(async (config: { BASE: string }) =>
+			config.BASE.endsWith(`/${reference}/json`)
+				? reply
+				: 'Invalid API key. Not subscribed for this reference.',
 		);
+	const asked = () =>
+		mockRequest.mock.calls.map(
+			([config]) => /references\/(\w+)\//.exec(config.BASE)?.[1],
+		);
+	const apple = { meta: { id: 'apple' }, shortdef: ['a fruit'] };
 
-		for (const [reference, name] of [
-			[undefined, 'Collegiate Dictionary'],
-			['sd3', 'Intermediate Dictionary'],
-		] as const) {
-			await expect(
-				get(createTestContext(reference) as never, { word: 'pencil' }),
-			).rejects.toMatchObject({
-				name: 'ApiError',
-				status: 401,
-				body: {
-					error: {
-						message: expect.stringContaining(`Invalid API key for the ${name}`),
-					},
+	it.each([
+		['collegiate', 'Collegiate Dictionary'],
+		['thesaurus', 'Collegiate Thesaurus'],
+		['learners', "Learner's Dictionary"],
+		['spanish', 'Spanish-English Dictionary'],
+		['medical', 'Medical Dictionary'],
+		['sd2', 'Elementary Dictionary'],
+		['sd3', 'Intermediate Dictionary'],
+		['sd4', 'School Dictionary'],
+		['ithesaurus', 'Intermediate Thesaurus'],
+	])(
+		'finds that a key is for %s, and asks only it from then on',
+		async (reference, dictionary) => {
+			keyFor(reference, [apple]);
+			const ctx = { ...createTestContext(), key: `key-${reference}` };
+			await expect(get(ctx as never, { word: 'apple' })).resolves.toMatchObject(
+				{
+					found: true,
+					dictionary,
 				},
-			});
-		}
+			);
+			expect(asked()).toHaveLength(reference === 'collegiate' ? 1 : 9);
+
+			mockRequest.mockClear();
+			await get(ctx as never, { word: 'apple' });
+			expect(asked()).toEqual([reference]);
+		},
+	);
+
+	it('looks again when the remembered dictionary no longer takes the key', async () => {
+		const ctx = { ...createTestContext(), key: 'moved' };
+		keyFor('sd4', [apple]);
+		await get(ctx as never, { word: 'apple' });
+		keyFor('collegiate', [apple]);
+		await expect(get(ctx as never, { word: 'apple' })).resolves.toMatchObject({
+			dictionary: 'Collegiate Dictionary',
+		});
+	});
+
+	it('reads a key no dictionary takes, refused in a 200, as a 401', async () => {
+		keyFor('none', []);
+		await expect(
+			get({ ...createTestContext(), key: 'bad' } as never, { word: 'apple' }),
+		).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 401,
+			body: {
+				error: {
+					message:
+						'Invalid API key: none of the Merriam-Webster dictionaries accepts it',
+				},
+			},
+		});
+	});
+
+	it('does not call a key wrong while one dictionary could not be asked', async () => {
+		mockRequest.mockImplementation(async (config: { BASE: string }) => {
+			if (config.BASE.includes('/medical/')) throw new Error('socket closed');
+			return 'Invalid API key. Not subscribed for this reference.';
+		});
+		await expect(
+			get({ ...createTestContext(), key: 'odd' } as never, { word: 'apple' }),
+		).rejects.toThrow('socket closed');
+	});
+
+	it('asks only the dictionary named in `reference`, and names it when it refuses', async () => {
+		keyFor('collegiate', [apple]);
+		await expect(
+			get(createTestContext('sd3') as never, { word: 'apple' }),
+		).rejects.toMatchObject({
+			status: 401,
+			message: expect.stringContaining(
+				'Invalid API key for the Intermediate Dictionary',
+			),
+		});
+		expect(asked()).toEqual(['sd3']);
+	});
+
+	it('gives synonyms and antonyms from a thesaurus, one list per meaning', async () => {
+		keyFor('thesaurus', [
+			{
+				meta: {
+					id: 'above',
+					src: 'coll_thes',
+					stems: ['above'],
+					syns: [['aloft', 'over', 'overhead']],
+					ants: [['below', 'beneath', 'under']],
+				},
+				hwi: { hw: 'above' },
+				fl: 'adverb',
+				shortdef: ['to or in a higher place'],
+			},
+			{ meta: { id: 'umpire', syns: [['judge']], ants: [] } },
+		]);
+		const { entries } = await get(
+			{ ...createTestContext(), key: 'thes' } as never,
+			{ word: 'above' },
+		);
+		expect(entries[0]).toMatchObject({
+			synonyms: [['aloft', 'over', 'overhead']],
+			antonyms: [['below', 'beneath', 'under']],
+		});
+		expect(entries[1]?.antonyms).toBeUndefined();
+	});
+
+	it("reads the Learner's Dictionary's phonetic pronunciation", async () => {
+		keyFor('learners', [
+			{
+				...apple,
+				hwi: {
+					hw: 'ap*ple',
+					prs: [{ ipa: 'ˈæpəl', sound: { audio: 'apple001' } }],
+				},
+			},
+		]);
+		const { entries } = await get(
+			{ ...createTestContext(), key: 'learn' } as never,
+			{ word: 'apple' },
+		);
+		expect(entries[0]).toMatchObject({
+			pronunciation: 'ˈæpəl',
+			audioUrl:
+				'https://media.merriam-webster.com/audio/prons/en/us/mp3/a/apple001.mp3',
+		});
+	});
+
+	it('gives the language of a Spanish-English entry, and the Spanish recording', async () => {
+		keyFor('spanish', [
+			{
+				meta: { id: 'hola', lang: 'es' },
+				hwi: { hw: 'hola', prs: [{ sound: { audio: 'hola001sp' } }] },
+				shortdef: ['hello, hi'],
+			},
+			{
+				meta: { id: 'language', lang: 'en' },
+				hwi: { hw: 'language', prs: [{ sound: { audio: 'langua01' } }] },
+			},
+		]);
+		const { entries } = await get(
+			{ ...createTestContext(), key: 'span' } as never,
+			{ word: 'hola' },
+		);
+		expect(entries.map((e) => [e.language, e.audioUrl])).toEqual([
+			[
+				'es',
+				'https://media.merriam-webster.com/audio/prons/es/me/mp3/h/hola001sp.mp3',
+			],
+			[
+				'en',
+				'https://media.merriam-webster.com/audio/prons/en/us/mp3/l/langua01.mp3',
+			],
+		]);
 	});
 
 	it('surfaces any other text as a MerriamWebsterDictAPIError', async () => {
