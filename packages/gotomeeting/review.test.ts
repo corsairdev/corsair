@@ -214,6 +214,18 @@ it.each([
 		' at data.0.email: expected string, received number',
 	],
 	[
+		'registrants.list',
+		{ data: [{ email: 123, firstName: 456, lastName: 'Private' }] },
+		' at data.0.email: expected string, received number;' +
+			' data.0.firstName: expected string, received number',
+	],
+	[
+		'meetings.get',
+		[{ duration: {}, passwordRequired: false }],
+		' at 0.duration: expected number or string, received object;' +
+			' 0.passwordRequired: expected string, received boolean',
+	],
+	[
 		'meetings.get',
 		[{ duration: '60', passwordRequired: false }],
 		' at 0.passwordRequired: expected string, received boolean',

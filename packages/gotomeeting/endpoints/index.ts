@@ -12,56 +12,59 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-// Where a reply differs from GoTo's docs: the field and the types, never a value.
-function difference(first: z.core.$ZodIssue) {
-	const path: PropertyKey[] = [];
-	let issue = first;
-	let expected: string[] = [];
-	for (;;) {
-		path.push(...issue.path);
-		if (issue.code !== 'invalid_union') break;
-		// GoTo has several forms for some replies. Take the one this reply comes
-		// closest to: it got past the outer type, then has the fewest differences.
-		const forms = issue.errors.filter((form) => form.length > 0);
-		const outer = (form: (typeof forms)[number]) =>
-			form[0]?.path.length ? 0 : 1;
-		const [closest] = [...forms].sort(
-			(a, b) => outer(a) - outer(b) || a.length - b.length,
+type Issue = z.core.$ZodIssue;
+const place = (issue?: Issue) => issue?.path.join('.');
+
+// Where a reply differs from GoTo's docs: the fields and the types, never a value.
+function found(
+	issue: Issue,
+	above: PropertyKey[] = [],
+): { path: PropertyKey[]; reason: string }[] {
+	const path = [...above, ...issue.path];
+	const reason = issue.message.replace(/^Invalid input: /, '');
+	if (issue.code !== 'invalid_union') return [{ path, reason }];
+	// GoTo has several forms for some replies. Take the one this reply comes
+	// closest to: it got past the outer type, then has the fewest differences.
+	const forms = issue.errors.filter((form) => form.length > 0);
+	const outer = (form: Issue[]) => (form[0]?.path.length ? 0 : 1);
+	const [closest] = [...forms].sort(
+		(a, b) => outer(a) - outer(b) || a.length - b.length,
+	);
+	if (!closest) return [{ path, reason }];
+	const tied = forms.filter(
+		(form) => outer(closest) || form.length === closest.length,
+	);
+	return closest.flatMap((inner) => {
+		// Tied forms that fail at the same place each accept something there.
+		const accepted = tied.flatMap((form) =>
+			form.flatMap((other) =>
+				other.code === 'invalid_type' && place(other) === place(inner)
+					? [other.expected]
+					: [],
+			),
 		);
-		if (!closest) break;
-		// Forms that fail at the same place each accept something there. Name it all.
-		const place = (form: (typeof forms)[number]) => form[0]?.path.join('.');
-		expected = forms.flatMap((form) =>
-			form[0]?.code === 'invalid_type' &&
-			place(form) === place(closest) &&
-			(outer(closest) || form.length === closest.length)
-				? [form[0].expected]
-				: [],
+		return found(inner, path).map((field) =>
+			accepted.length > 1
+				? {
+						...field,
+						reason: field.reason.replace(
+							/^expected \w+/,
+							'expected ' + [...new Set(accepted)].join(' or '),
+						),
+					}
+				: field,
 		);
-		const [inner] = closest;
-		if (!inner) break;
-		issue = inner;
-	}
-	let reason = issue.message.replace(/^Invalid input: /, '');
-	if (expected.length > 1)
-		reason = reason.replace(
-			/^expected \w+/,
-			'expected ' + expected.join(' or '),
-		);
-	return { path, reason };
+	});
 }
 
 // Up to five fields, each once however many rows have it.
 function differences(error: z.ZodError): string {
 	const fields = new Map<string, string>();
-	for (const issue of error.issues) {
-		const { path, reason } = difference(issue);
+	for (const { path, reason } of error.issues.flatMap((i) => found(i))) {
 		const field = path.filter((part) => typeof part !== 'number').join('.');
-		if (!fields.has(field))
-			fields.set(field, (path.length ? path.join('.') : '') + ': ' + reason);
-		if (fields.size === 5) break;
+		if (!fields.has(field)) fields.set(field, path.join('.') + ': ' + reason);
 	}
-	const list = [...fields.values()].join('; ');
+	const list = [...fields.values()].slice(0, 5).join('; ');
 	return (list.startsWith(':') ? '' : ' at ') + list;
 }
 
