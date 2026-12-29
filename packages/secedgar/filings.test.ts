@@ -167,6 +167,19 @@ it('says that filings can be in another file', async () => {
 		note: expect.stringContaining('No filing in this file matches'),
 	});
 });
+it('names the current 13G form when the old one finds nothing', async () => {
+	const recent = { ...table, form: ['SCHEDULE 13G/A', '10-K', '10-K'] };
+	answer({ cik: '1', filings: { recent, files: [] } });
+	await expect(
+		api.filings.list({ cik: '1', forms: ['SC 13G/A'] }),
+	).resolves.toMatchObject({
+		total: 0,
+		note: expect.stringContaining('SCHEDULE 13G/A'),
+	});
+	await expect(
+		api.filings.list({ cik: '1', forms: ['SCHEDULE 13G/A'] }),
+	).resolves.toMatchObject({ total: 1 });
+});
 it.each([
 	[
 		'filed_to is before filed_from',
