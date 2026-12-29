@@ -179,6 +179,11 @@ it.each([
 		' at 0.passwordRequired: expected string, received boolean',
 	],
 	[
+		'meetings.get',
+		[{ duration: {} }],
+		' at 0.duration: expected number or string, received object',
+	],
+	[
 		'registrants.list',
 		'Private',
 		': expected array or object, received string',

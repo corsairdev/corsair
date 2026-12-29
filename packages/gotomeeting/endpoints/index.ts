@@ -29,11 +29,15 @@ function difference(error: z.ZodError): string {
 			(a, b) => outer(a) - outer(b) || a.length - b.length,
 		);
 		if (!closest) break;
-		expected = outer(closest)
-			? forms.flatMap(([first]) =>
-					first?.code === 'invalid_type' ? [first.expected] : [],
-				)
-			: [];
+		// Forms that fail at the same place each accept something there. Name it all.
+		const place = (form: (typeof forms)[number]) => form[0]?.path.join('.');
+		expected = forms.flatMap((form) =>
+			form[0]?.code === 'invalid_type' &&
+			place(form) === place(closest) &&
+			(outer(closest) || form.length === closest.length)
+				? [form[0].expected]
+				: [],
+		);
 		issue = closest[0];
 	}
 	if (!issue) return '';
