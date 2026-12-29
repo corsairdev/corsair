@@ -4,6 +4,10 @@ import { ApiError, request } from 'corsair/http';
 
 export const SUPABIRD_API_BASE = 'https://api.supabird.io/v1';
 
+// A long call answers 202 with a job_id after about 20 seconds, which is also
+// core's default timeout.
+const TIMEOUT_MS = 30_000;
+
 export type SupabirdRequest = {
 	method: 'GET' | 'POST' | 'DELETE';
 	path: string;
@@ -47,6 +51,7 @@ export async function makeSupabirdRequest(
 		CREDENTIALS: 'omit',
 		TOKEN: apiKey,
 		HEADERS: { Accept: 'application/json' },
+		TIMEOUT: TIMEOUT_MS,
 	};
 	const requestOptions: ApiRequestOptions = {
 		method,

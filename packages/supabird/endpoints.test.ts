@@ -191,3 +191,10 @@ it('keeps keys and email addresses out of the error text', async () => {
 		message: expect.not.stringMatching(/sb_test|ann@example\.com/),
 	});
 });
+
+it('waits past the point where SupaBird hands a long call to a job', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	answer({ job_id: 'job_1', status: 'running' }, 202);
+	await api.drafts.schedule({ id: 'd1', next_slot: true });
+	expect(timeout).toHaveBeenCalledWith(30_000);
+});
