@@ -53,7 +53,11 @@ export async function IntegrationDetailPage({
 }) {
 	// The catalog's "Do I need API keys?" answer is built from a static list of sign-in apps, which can say one
 	// click for an app whose sign-in is off in production. Hub's answer replaces it when there is one.
-	const permissions = permissionsAnswer(connectMethod, integration.displayName);
+	const permissions = permissionsAnswer(
+		connectMethod,
+		integration.displayName,
+		integration.authTypes,
+	);
 	const catalogFaqs = permissions
 		? integration.faqs.map((faq) =>
 				faq.id === 'permissions' ? { ...faq, answer: permissions } : faq,
