@@ -1,0 +1,166 @@
+---
+title: "Teamwork Desk plugin"
+sidebarTitle: "Overview"
+description: "Answer customers in Teamwork Desk: tickets, replies, notes and drafts, customers and companies, tags, canned responses, time, reminders, help docs, ratings, SLAs and ticket events."
+---
+
+Use **Teamwork Desk** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
+
+Everything runs as the person who made the key, with their inboxes and permissions.
+
+messages.reply sends an email to the customer. messages.addNote is only for your team, and messages.saveDraft leaves a reply in the ticket for somebody to check and send. After a note the plugin looks at what Desk saved, and stops with a warning when it is not a note.
+
+Replies of an agent in Training Wheels can wait for a review before they go out.
+
+Desk acts on changes by itself: triggers can answer, assign or close a ticket, an inbox can send an auto-reply to a new ticket, and it can ask for a rating by email when a ticket is solved. triggers.list and inboxes.get show what is set up.
+
+Replies name other records by id and type. Ask for the records themselves with includes, such as customers or users: they come under included. Lists give a page at a time, and pagination.hasMorePages says whether there is more.
+
+A filter is an object, such as &#123;"state": "active"&#125; or &#123;"createdAt": &#123;"$gte": "2026-12-01"&#125;&#125;. The operators are $eq, $ne, $lt, $lte, $gt, $gte, $in, $nin, $contains, $and and $or.
+
+Deleted tickets stay in the trash for 30 days. Archived tickets, which are solved or closed ones that nobody touched for 120 days, cannot be changed any more and skip the trash. Desk takes 120 requests a minute.
+
+For events, an administrator adds a webhook in the settings of Desk, with the address, the events and a Secret Token. The same token goes into the webhook secret of this plugin: store it as webhook_signature for each account that gets events. The webhookSecret option counts only for the default account. Desk signs what an event says, but not its name, so read the record before you act on one.
+
+[Teamwork Desk API reference](https://apidocs.teamwork.com/docs/desk)
+
+**What you get:**
+
+- 138 typed API operations
+- 28 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/teamworkdesk better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/teamworkdesk better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/teamworkdesk better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/teamworkdesk better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { teamworkdesk } from '@corsair-dev/teamworkdesk';
+
+export const corsair = createCorsair({
+	plugins: [
+		teamworkdesk({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Teamwork Desk credentials for the selected tenant and account. Supply `api_key`, `site_name`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+teamworkdesk({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'teamworkdesk',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find the open tickets about invoices**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamworkdesk.api.tickets.search({
+	search: 'invoice',
+	statusIds: [1],
+	orderBy: 'updatedAt',
+	orderMode: 'desc',
+});
+```
+
+
+**Leave a draft answer for an agent to check**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamworkdesk.api.messages.saveDraft({ ticketId: 14427658, message: 'Hi Joe, your invoice for December is attached to your account page.' });
+```
+
+
+See the full list on the [API](/plugins/teamworkdesk/api) page.
+
+## Webhooks
+
+This plugin registers **28** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/teamworkdesk/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/teamworkdesk/api">
+    Every `teamworkdesk.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/teamworkdesk/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

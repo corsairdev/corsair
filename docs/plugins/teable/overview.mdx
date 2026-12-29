@@ -6,10 +6,13 @@ description: "Read and change the tables, records, fields, views, comments and a
 
 Use **Teable** through Corsair: one client, typed API calls.
 
-Connect in one of two ways.
+Three ways to connect:
 
-- **Personal access token.** In Teable, open Settings, then Developer tools, then Personal access tokens. Choose **Edit data** to work with records or **Build** to change tables, fields and automations. Inviting people and deleting spaces needs **Full access**. Teable shows the token once.
-- **OAuth app.** Under Developer tools, open **OAuth apps** and create an app with the redirect URL from Corsair. Teable doesn't let OAuth apps ask for rights on spaces, public view links or the change history. Those operations say that they need a personal access token.
+- **`managed`**: people sign in with Teable through Corsair Hub. There is no app to register.
+- **`api_key`**: a personal access token, for your own account only. In Teable, open Settings, then Developer tools, then Personal access tokens. Choose **Edit data** to work with records or **Build** to change tables, fields and automations. Inviting people and deleting spaces needs **Full access**. Teable shows the token once.
+- **`oauth_2`** (the default): the same sign-in with your own app. Under Developer tools, open **OAuth apps** and create an app with the redirect URL from Corsair.
+
+Teable doesn't let OAuth apps, Corsair's included, ask for rights on spaces, public view links or the change history. Those operations say that they need a personal access token.
 
 Start with bases.list, pass a base ID to tables.list, and a table ID to fields.list and records.list. In Teable's app a base is called a project. Records use field names unless you set `fieldKeyType` to `id`. Filters, sorting and grouping always take field IDs.
 
@@ -56,7 +59,7 @@ import { teable } from '@corsair-dev/teable';
 export const corsair = createCorsair({
 	plugins: [
 		teable({
-			authType: 'api_key',
+			authType: 'managed',
 		}),
 	],
 	database: new Database('corsair.db'),
@@ -75,7 +78,20 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+People sign in with Teable through Corsair Hub. There is no app to register, and Hub renews the token.
+
+```ts
+teable({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
 
 Before the first authenticated call, store the Teable credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
@@ -86,19 +102,6 @@ teable({
 ```
 
 More: [API Key](/concepts/api-key)
-
-</Tab>
-<Tab title="Managed OAuth">
-
-Managed sign-in requires a Corsair app registration and a Hub provider for teable. Until both are enabled, use your own OAuth app.
-
-```ts
-teable({
-	authType: 'managed',
-})
-```
-
-More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 <Tab title="OAuth 2.0">

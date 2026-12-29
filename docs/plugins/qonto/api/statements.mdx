@@ -1,0 +1,130 @@
+---
+title: "Qonto API: Statements"
+sidebarTitle: "Statements"
+description: "Qonto API reference for Statements: 2 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`statements.get`
+
+Read one statement with a link to its file. Each link opens the file for anyone for 30 minutes, so pass it on with care.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.statements.get({ id: '08544790-6305-4a85-8487-e035290bcee8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Unique identifier of the statement. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statement` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statement full type">
+
+```text
+{
+  id?: number | string | null,
+  bank_account_id?: number | string | null,
+  period?: string | null,
+  file?: {
+    file_name?: string | null,
+    file_content_type?: string | null,
+    file_size?: number | string | null,
+    file_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statements.list`
+
+List the monthly statements. Each link opens the file for anyone for 30 minutes, so pass it on with care.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.statements.list({ period_from: '01-2026', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_account_ids` | `(number \| string)[]` | No | Statements can be filtered by their `bank_account_id`. ⚠️ `ibans` and `bank_account_ids` are mutually exclusive and cannot be used together. |
+| `ibans` | `string[]` | No | Statements can be filtered by their `iban`. ⚠️ `ibans` and `bank_account_ids` are mutually exclusive and cannot be used together. |
+| `period_from` | `string` | No | A month such as 01-2026, or a date. |
+| `period_to` | `string` | No | A month such as 01-2026, or a date. |
+| `page` | `number` | No | Returned page (cf. Pagination). The default is 1. |
+| `per_page` | `number` | No | Number of statements per page (cf. Pagination). The default is 100. |
+| `sort_by` | `string` | No | Statements can be sorted by their `period` in 2 possible directions: `asc` (Ascending) / `desc` (Descending). The default is period:desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statements` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statements full type">
+
+```text
+{
+  id?: number | string | null,
+  bank_account_id?: number | string | null,
+  period?: string | null,
+  file?: {
+    file_name?: string | null,
+    file_content_type?: string | null,
+    file_size?: number | string | null,
+    file_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

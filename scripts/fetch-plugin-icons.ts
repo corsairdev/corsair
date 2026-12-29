@@ -105,11 +105,16 @@ async function onLightTile(bytes: Buffer): Promise<Buffer> {
  * inside the mark stays.
  */
 const PLUGIN_ICON_CLEAR_EDGE_WHITE = new Set([
+	'ensembl',
 	'freshsales',
+	'glpi',
 	'griptape',
 	'openalex',
+	'paperlessngx',
+	'plunk',
 	'recallai',
 	'taggun',
+	'workfront',
 ]);
 
 /** A channel value at or above this counts as background white. */
@@ -150,6 +155,33 @@ async function clearEdgeWhite(bytes: Buffer): Promise<Buffer> {
  * `pnpm import:plugin-icon`, reviewed, and served from there.
  */
 const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
+	// Small, missing or wrong from the logo service. These are the vendors' own, from their sites.
+	bandwidth:
+		'https://www.bandwidth.com/wp-content/uploads/2023/10/bandwidth-favicon.png',
+	impact: 'https://www.google.com/s2/favicons?domain=impact.com&sz=256',
+	bigmarker:
+		'https://d34b4nqkx8dihy.cloudfront.net/assets/touch/icon-144x144-4d9ac5b236a4e8cbec928f5de904b04e.png',
+	commas: 'https://commas.com/apple-touch-icon.png',
+	engagebay: 'https://www.google.com/s2/favicons?domain=engagebay.com&sz=256',
+	leadsquared:
+		'https://www.google.com/s2/favicons?domain=leadsquared.com&sz=256',
+	kvcore:
+		'https://boldtrail.com/wp-content/uploads/2024/06/boldtrail-website-icon-300x300.png',
+	qonto:
+		'https://qonto.com/blog/assets/apple-touch-icon-4d8a168a3ba8d53fa08beaf4d665da32d9a43f49b88fa9f08d3017e23663ef53.png',
+	// The logo service gave a picture with a white corner. This is the same picture without it.
+	fireflyiii:
+		'https://raw.githubusercontent.com/firefly-iii/firefly-iii/main/public/android-chrome-512x512.png',
+	// The logo service gave a house. This is the project's own picture on GitHub.
+	ensembl: 'https://avatars.githubusercontent.com/u/5832463?s=256&v=4',
+	// Mindee got a picture of a plug, the other two are 32 and 48 px.
+	mindee: 'https://avatars.githubusercontent.com/u/68231970?s=256&v=4',
+	karakeep: 'https://avatars.githubusercontent.com/u/202258986?s=256&v=4',
+	paperlessngx: 'https://avatars.githubusercontent.com/u/99562962?s=256&v=4',
+	// Their favicons are 32 px.
+	langflow: 'https://media.brand.dev/c204b826-e06d-44d2-ac77-278eee9c761e.png',
+	smallestai:
+		'https://media.brand.dev/ac05df47-aa8c-46ec-bcb1-3e1bd2324b7b.png',
 	// Use Buttondown’s larger mark and Quo’s current app icon.
 	buttondown: 'https://static-assets.buttondown.com/images/icons/icon@192.png',
 	quo: 'https://cdn.quo.com/favicon/android-chrome-512x512.png',
@@ -227,6 +259,9 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://upload.wikimedia.org/wikipedia/commons/8/8d/Calendar_Icon_%28macOS_27%29.png',
 	icloudcontacts:
 		'https://upload.wikimedia.org/wikipedia/commons/9/9c/Contacts_Icon_%28macOS_27%29.png',
+	// Commons has no current one of Mail. The App Store's, cut round ("ia") and not square ("bb").
+	icloudmail:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6e/20/b2/6e20b217-8f80-9b20-136f-50ee09e2937c/mailCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/256x256ia.png',
 	// Google's own Contacts product mark (the 192px branding PNG).
 	googlecontacts:
 		'https://www.gstatic.com/images/branding/product/2x/contacts_2022_96dp.png',

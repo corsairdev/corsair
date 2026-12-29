@@ -1,0 +1,333 @@
+---
+title: "authentik API reference"
+sidebarTitle: "API"
+description: "API reference for the authentik plugin in Corsair: every `authentik.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+authentik has 119 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/authentik/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/authentik/api/account#get) | `read` | Shows the user the token belongs to, with groups, roles and rights. |
+
+## Applications
+
+Reference: [Applications](/plugins/authentik/api/applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applications.addAccess`](/plugins/authentik/api/applications#addaccess) | `destructive` | Adds a rule for who may open an application: one group, user or policy. |
+| [`applications.checkAccess`](/plugins/authentik/api/applications#checkaccess) | `read` | Says whether a user may open an application, by working through its access rules now. |
+| [`applications.create`](/plugins/authentik/api/applications#create) | `destructive` | Adds an application. |
+| [`applications.delete`](/plugins/authentik/api/applications#delete) | `destructive` · irreversible | Deletes an application with its access rules and consents for good. |
+| [`applications.get`](/plugins/authentik/api/applications#get) | `read` | Shows an application. |
+| [`applications.list`](/plugins/authentik/api/applications#list) | `read` | Lists all applications the token may see. |
+| [`applications.listAccess`](/plugins/authentik/api/applications#listaccess) | `read` | Lists the rules for who may open an application: groups, users and policies. |
+| [`applications.listForUser`](/plugins/authentik/api/applications#listforuser) | `read` | Lists the applications a user may open, without hidden ones. |
+| [`applications.removeAccess`](/plugins/authentik/api/applications#removeaccess) | `destructive` | Removes an access rule, so whom it let in may lose access. |
+| [`applications.update`](/plugins/authentik/api/applications#update) | `destructive` | Changes an application. |
+| [`applications.updateAccess`](/plugins/authentik/api/applications#updateaccess) | `destructive` | Changes an access rule. |
+
+## Blueprints
+
+Reference: [Blueprints](/plugins/authentik/api/blueprints)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blueprints.apply`](/plugins/authentik/api/blueprints#apply) | `destructive` | Applies a blueprint again. |
+| [`blueprints.list`](/plugins/authentik/api/blueprints#list) | `read` | Lists blueprints, the files that set up flows, groups and other parts of authentik, and whether each went through. |
+
+## Brands
+
+Reference: [Brands](/plugins/authentik/api/brands)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`brands.list`](/plugins/authentik/api/brands#list) | `read` | Lists brands: which domain shows which title and logo, and which flows it uses for signing in, out and recovery. |
+
+## Certificates
+
+Reference: [Certificates](/plugins/authentik/api/certificates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`certificates.delete`](/plugins/authentik/api/certificates#delete) | `destructive` · irreversible | Deletes a certificate and its private key for good. |
+| [`certificates.generate`](/plugins/authentik/api/certificates#generate) | `write` | Makes a new self-signed certificate with a private key, which stays in authentik. |
+| [`certificates.get`](/plugins/authentik/api/certificates#get) | `read` | Shows a certificate with its public part as PEM text and what uses it, as far as the token may see that. |
+| [`certificates.list`](/plugins/authentik/api/certificates#list) | `read` | Lists certificates with the day they end. |
+
+## Consents
+
+Reference: [Consents](/plugins/authentik/api/consents)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`consents.list`](/plugins/authentik/api/consents#list) | `read` | Lists which users agreed to share their data with which applications. |
+| [`consents.revoke`](/plugins/authentik/api/consents#revoke) | `destructive` | Takes back a consent, so the user is asked again next time. |
+
+## Events
+
+Reference: [Events](/plugins/authentik/api/events)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`events.get`](/plugins/authentik/api/events#get) | `read` | Shows an event with its details. |
+| [`events.getTopApplications`](/plugins/authentik/api/events#gettopapplications) | `read` | Shows which applications people signed in to most, with the number of sign-ins and of different users. |
+| [`events.getVolume`](/plugins/authentik/api/events#getvolume) | `read` | Counts events by kind over the last days, in steps. |
+| [`events.list`](/plugins/authentik/api/events#list) | `read` | Lists what happened in authentik, newest first: sign-ins, failed ones, changes, mails and errors. |
+
+## Flows
+
+Reference: [Flows](/plugins/authentik/api/flows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`flows.get`](/plugins/authentik/api/flows#get) | `read` | Shows a flow. |
+| [`flows.list`](/plugins/authentik/api/flows#list) | `read` | Lists flows. |
+| [`flows.listStages`](/plugins/authentik/api/flows#liststages) | `read` | Lists the steps of a flow in their order, with the policies that decide whether a step is shown. |
+
+## Grants
+
+Reference: [Grants](/plugins/authentik/api/grants)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`grants.list`](/plugins/authentik/api/grants#list) | `read` | Lists the OAuth access or refresh tokens applications hold for users, without the tokens themselves. |
+| [`grants.revoke`](/plugins/authentik/api/grants#revoke) | `destructive` · irreversible | Deletes an access or refresh token, so the application can no longer use it for this user. |
+
+## Groups
+
+Reference: [Groups](/plugins/authentik/api/groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`groups.addMember`](/plugins/authentik/api/groups#addmember) | `destructive` | Puts a user in a group, with all its roles and access. |
+| [`groups.create`](/plugins/authentik/api/groups#create) | `write` | Adds an empty group without rights of its own. |
+| [`groups.delete`](/plugins/authentik/api/groups#delete) | `destructive` · irreversible | Deletes a group for good. |
+| [`groups.get`](/plugins/authentik/api/groups#get) | `read` | Shows a group with its roles, the groups above and below it, and its first 100 direct members. |
+| [`groups.list`](/plugins/authentik/api/groups#list) | `read` | Lists or searches groups, with the number of direct members. |
+| [`groups.removeMember`](/plugins/authentik/api/groups#removemember) | `destructive` | Takes a user out of a group, so they lose what it gave them. |
+| [`groups.update`](/plugins/authentik/api/groups#update) | `destructive` | Changes a group. |
+
+## Invitations
+
+Reference: [Invitations](/plugins/authentik/api/invitations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invitations.create`](/plugins/authentik/api/invitations#create) | `destructive` | Makes an invitation, with which somebody can make their own account through an enrollment flow. |
+| [`invitations.delete`](/plugins/authentik/api/invitations#delete) | `destructive` · irreversible | Deletes an invitation for good, so its link stops working. |
+| [`invitations.getLink`](/plugins/authentik/api/invitations#getlink) | `destructive` | Gives the link of an invitation. |
+| [`invitations.list`](/plugins/authentik/api/invitations#list) | `read` | Lists invitations to make an account. |
+| [`invitations.sendEmail`](/plugins/authentik/api/invitations#sendemail) | `destructive` | Emails the link of an invitation to people. |
+
+## Mappings
+
+Reference: [Mappings](/plugins/authentik/api/mappings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`mappings.get`](/plugins/authentik/api/mappings#get) | `read` | Shows a property mapping with its Python. |
+| [`mappings.list`](/plugins/authentik/api/mappings#list) | `read` | Lists property mappings: small pieces of Python that say what applications are told about people, or what is taken over from a source. |
+| [`mappings.test`](/plugins/authentik/api/mappings#test) | `destructive` | Runs a property mapping for a user now and shows its result or error, without the values users.get hides. |
+
+## Notification Rules
+
+Reference: [Notification Rules](/plugins/authentik/api/notification-rules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notificationRules.create`](/plugins/authentik/api/notification-rules#create) | `destructive` | Has authentik tell a group about certain events from now on, by the ways given, such as email. |
+| [`notificationRules.delete`](/plugins/authentik/api/notification-rules#delete) | `destructive` · irreversible | Deletes a notification rule for good, so nobody is told by it any more. |
+| [`notificationRules.get`](/plugins/authentik/api/notification-rules#get) | `read` | Shows a notification rule with the events it looks for. |
+| [`notificationRules.list`](/plugins/authentik/api/notification-rules#list) | `read` | Lists the rules for who is told about which events. |
+| [`notificationRules.update`](/plugins/authentik/api/notification-rules#update) | `destructive` | Changes who is told and how. |
+
+## Notifications
+
+Reference: [Notifications](/plugins/authentik/api/notifications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notifications.list`](/plugins/authentik/api/notifications#list) | `read` | Lists the notifications authentik shows the user of the token, newest first. |
+| [`notifications.markAllRead`](/plugins/authentik/api/notifications#markallread) | `write` | Marks all notifications of the user of the token as read. |
+
+## Notification Transports
+
+Reference: [Notification Transports](/plugins/authentik/api/notification-transports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notificationTransports.list`](/plugins/authentik/api/notification-transports#list) | `read` | Lists the ways notifications go out: inside authentik, by email, or to a webhook such as Slack. |
+| [`notificationTransports.test`](/plugins/authentik/api/notification-transports#test) | `destructive` | Sends a test notification for the user of the token. |
+
+## Outposts
+
+Reference: [Outposts](/plugins/authentik/api/outposts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`outposts.addProvider`](/plugins/authentik/api/outposts#addprovider) | `destructive` | Has an outpost serve a provider, so its application is reachable through it at once. |
+| [`outposts.getHealth`](/plugins/authentik/api/outposts#gethealth) | `read` | Shows the running copies of an outpost: when each was last seen, its version and whether that is out of date. |
+| [`outposts.list`](/plugins/authentik/api/outposts#list) | `read` | Lists outposts, the parts of authentik that run next to applications for proxy, LDAP, RADIUS and remote desktops, with their providers. |
+| [`outposts.removeProvider`](/plugins/authentik/api/outposts#removeprovider) | `destructive` | Takes a provider off an outpost, so its application is no longer reachable through it. |
+
+## Permissions
+
+Reference: [Permissions](/plugins/authentik/api/permissions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`permissions.list`](/plugins/authentik/api/permissions#list) | `read` | Lists or searches the rights authentik knows. |
+
+## Policies
+
+Reference: [Policies](/plugins/authentik/api/policies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`policies.get`](/plugins/authentik/api/policies#get) | `read` | Shows a policy with its settings, also the Python of an expression policy. |
+| [`policies.list`](/plugins/authentik/api/policies#list) | `read` | Lists policies. |
+| [`policies.test`](/plugins/authentik/api/policies#test) | `destructive` | Runs a policy for a user now and says whether it lets them pass. |
+
+## Providers
+
+Reference: [Providers](/plugins/authentik/api/providers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`providers.createOAuth2`](/plugins/authentik/api/providers#createoauth2) | `destructive` | Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. |
+| [`providers.createProxy`](/plugins/authentik/api/providers#createproxy) | `destructive` | Adds a proxy provider, which puts a sign-in in front of an application that has none. |
+| [`providers.createSaml`](/plugins/authentik/api/providers#createsaml) | `destructive` | Adds a SAML provider for an application that is not there yet. |
+| [`providers.delete`](/plugins/authentik/api/providers#delete) | `destructive` · irreversible | Deletes a provider for good, with its client id, secret and grants. |
+| [`providers.get`](/plugins/authentik/api/providers#get) | `read` | Shows a provider with its settings. |
+| [`providers.getSamlMetadata`](/plugins/authentik/api/providers#getsamlmetadata) | `read` | Gives the SAML metadata as XML to put into the application, with the public certificate. |
+| [`providers.getSetupUrls`](/plugins/authentik/api/providers#getsetupurls) | `read` | Shows the addresses to put into the application for an OpenID Connect provider: issuer, authorize, token, user info, keys and logout. |
+| [`providers.getSyncStatus`](/plugins/authentik/api/providers#getsyncstatus) | `read` | Shows whether a provider that sends users to another system is at it now, and how the last run went. |
+| [`providers.list`](/plugins/authentik/api/providers#list) | `read` | Lists providers. |
+| [`providers.previewClaims`](/plugins/authentik/api/providers#previewclaims) | `read` | Shows what an application would be told about a user by an OpenID Connect or SAML provider. |
+| [`providers.syncObject`](/plugins/authentik/api/providers#syncobject) | `destructive` | Sends one user or group to the other system now, where it is added or changed. |
+| [`providers.updateOAuth2`](/plugins/authentik/api/providers#updateoauth2) | `destructive` | Changes an OpenID Connect provider at once for everybody who signs in with it. |
+| [`providers.updateProxy`](/plugins/authentik/api/providers#updateproxy) | `destructive` | Changes a proxy provider at once for everybody who uses it. |
+| [`providers.updateSaml`](/plugins/authentik/api/providers#updatesaml) | `destructive` | Changes a SAML provider at once for everybody who signs in with it. |
+
+## Reputation
+
+Reference: [Reputation](/plugins/authentik/api/reputation)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reputation.list`](/plugins/authentik/api/reputation#list) | `read` | Lists reputation scores. |
+| [`reputation.reset`](/plugins/authentik/api/reputation#reset) | `destructive` · irreversible | Deletes a score, so that username and IP address start again at zero, for example after somebody mistyped their password too often. |
+
+## Roles
+
+Reference: [Roles](/plugins/authentik/api/roles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`roles.addMember`](/plugins/authentik/api/roles#addmember) | `destructive` | Gives a role with all its rights to a user. |
+| [`roles.addPermission`](/plugins/authentik/api/roles#addpermission) | `destructive` | Gives a right to everybody with a role, everywhere or only for one record. |
+| [`roles.create`](/plugins/authentik/api/roles#create) | `write` | Adds a role without rights. |
+| [`roles.delete`](/plugins/authentik/api/roles#delete) | `destructive` · irreversible | Deletes a role for good. |
+| [`roles.get`](/plugins/authentik/api/roles#get) | `read` | Shows a role. |
+| [`roles.list`](/plugins/authentik/api/roles#list) | `read` | Lists roles. |
+| [`roles.listPermissions`](/plugins/authentik/api/roles#listpermissions) | `read` | Lists what a role may do everywhere, or with onSingleObjects what it may do with single records. |
+| [`roles.removeMember`](/plugins/authentik/api/roles#removemember) | `destructive` | Takes a role from a user. |
+| [`roles.removePermission`](/plugins/authentik/api/roles#removepermission) | `destructive` | Takes a right from a role. |
+| [`roles.rename`](/plugins/authentik/api/roles#rename) | `destructive` | Gives a role another name. |
+
+## Schedules
+
+Reference: [Schedules](/plugins/authentik/api/schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`schedules.list`](/plugins/authentik/api/schedules#list) | `read` | Lists what authentik does again and again, when it runs next and how it went last. |
+| [`schedules.run`](/plugins/authentik/api/schedules#run) | `destructive` | Runs a schedule now, on top of its usual times. |
+
+## Server
+
+Reference: [Server](/plugins/authentik/api/server)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`server.getLicense`](/plugins/authentik/api/server#getlicense) | `read` | Shows the state of the enterprise license, until when it is valid and how many internal and external users it covers. |
+| [`server.getVersion`](/plugins/authentik/api/server#getversion) | `read` | Shows the version of authentik, the newest one it knows of, and whether it or an outpost is out of date. |
+
+## Sessions
+
+Reference: [Sessions](/plugins/authentik/api/sessions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sessions.end`](/plugins/authentik/api/sessions#end) | `destructive` | Signs a user out of one browser. |
+| [`sessions.endAll`](/plugins/authentik/api/sessions#endall) | `destructive` | Signs a user out of authentik in every browser. |
+| [`sessions.list`](/plugins/authentik/api/sessions#list) | `read` | Lists who is signed in to authentik in a browser, with address, place and device. |
+
+## Sources
+
+Reference: [Sources](/plugins/authentik/api/sources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sources.get`](/plugins/authentik/api/sources#get) | `read` | Shows a source, without its secrets. |
+| [`sources.getSyncStatus`](/plugins/authentik/api/sources#getsyncstatus) | `read` | Shows whether users are being taken over from a directory now, and how the last run went. |
+| [`sources.list`](/plugins/authentik/api/sources#list) | `read` | Lists where users come from: LDAP and other directories, and sign-ins with Google, GitHub, SAML and the like. |
+
+## Stages
+
+Reference: [Stages](/plugins/authentik/api/stages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`stages.list`](/plugins/authentik/api/stages#list) | `read` | Lists the steps flows are made of, with the flows that use each. |
+
+## Tasks
+
+Reference: [Tasks](/plugins/authentik/api/tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tasks.get`](/plugins/authentik/api/tasks#get) | `read` | Shows a background task with its log. |
+| [`tasks.getSummary`](/plugins/authentik/api/tasks#getsummary) | `read` | Counts background tasks by outcome. |
+| [`tasks.list`](/plugins/authentik/api/tasks#list) | `read` | Lists what authentik does in the background, newest first, such as sending mail, syncing users and applying blueprints. |
+| [`tasks.retry`](/plugins/authentik/api/tasks#retry) | `destructive` | Runs a failed background task again. |
+
+## Tokens
+
+Reference: [Tokens](/plugins/authentik/api/tokens)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tokens.create`](/plugins/authentik/api/tokens#create) | `destructive` | Makes an API token or app password with which a program can act as a user. |
+| [`tokens.delete`](/plugins/authentik/api/tokens#delete) | `destructive` · irreversible | Deletes a token for good. |
+| [`tokens.list`](/plugins/authentik/api/tokens#list) | `read` | Lists API tokens, app passwords and the like, with their users and when they end. |
+
+## Users
+
+Reference: [Users](/plugins/authentik/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.create`](/plugins/authentik/api/users#create) | `destructive` | Adds a user, without a password and without an email to them. |
+| [`users.createServiceAccount`](/plugins/authentik/api/users#createserviceaccount) | `destructive` | Adds a user for a program, with an app password. |
+| [`users.delete`](/plugins/authentik/api/users#delete) | `destructive` · irreversible | Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. |
+| [`users.deleteDevice`](/plugins/authentik/api/users#deletedevice) | `destructive` · irreversible | Removes a second factor from a user for good, for example after a lost phone. |
+| [`users.disable`](/plugins/authentik/api/users#disable) | `destructive` | Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. |
+| [`users.enable`](/plugins/authentik/api/users#enable) | `destructive` | Lets a disabled user sign in again, with all groups and roles they had. |
+| [`users.get`](/plugins/authentik/api/users#get) | `read` | Shows a user with groups, roles and attributes. |
+| [`users.list`](/plugins/authentik/api/users#list) | `read` | Lists or searches users. |
+| [`users.listDevices`](/plugins/authentik/api/users#listdevices) | `read` | Lists the second factors of a user: authenticator apps, security keys and passkeys, recovery codes, phones. |
+| [`users.listPaths`](/plugins/authentik/api/users#listpaths) | `read` | Lists the folders users are in. |
+| [`users.sendRecoveryEmail`](/plugins/authentik/api/users#sendrecoveryemail) | `destructive` | Emails a user a link to choose a new password. |
+| [`users.setPassword`](/plugins/authentik/api/users#setpassword) | `destructive` | Sets a new password for a user, who is not told. |
+| [`users.update`](/plugins/authentik/api/users#update) | `destructive` | Changes a user. |

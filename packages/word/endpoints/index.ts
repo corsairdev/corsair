@@ -49,6 +49,21 @@ function checkOutput(key: keyof WordEndpointInputs, result: unknown): unknown {
 	return result;
 }
 
+/** Where a problem is, as edits[1].text. The names under `values` are the caller's own data, so they stay out. */
+function placeOf(path: PropertyKey[]): string {
+	const end = path.indexOf('values');
+	const known = end < 0 ? path : path.slice(0, end + 1);
+	return known.length === 0
+		? 'input'
+		: known
+				.map((key, i) =>
+					typeof key === 'number'
+						? `[${key}]`
+						: `${i > 0 ? '.' : ''}${String(key)}`,
+				)
+				.join('');
+}
+
 /**
  * Core hands a call's arguments straight to the handler, so each handler
  * checks them against its schema first: a JavaScript caller passing
@@ -79,11 +94,8 @@ function checked<K extends keyof WordEndpointInputs & keyof WordEndpoints>(
 		const parsed = schema.safeParse(input);
 		if (!parsed.success) {
 			const problems = parsed.error.issues
-				.map(
-					// Only the top-level field name: deeper path parts can be caller
-					// data, such as a placeholder name in values.
-					(issue) => `${String(issue.path[0] ?? 'input')}: ${issue.message}`,
-				)
+				.slice(0, 5)
+				.map((issue) => `${placeOf(issue.path)}: ${issue.message}`)
 				.join('; ');
 			throw new WordAPIError(`Invalid input. ${problems}`, 'invalid');
 		}

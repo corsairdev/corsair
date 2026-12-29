@@ -178,6 +178,7 @@ async function call(
 		if (e instanceof ApiError && e.status === 403)
 			throw new WebhookSubscribeError(
 				'missing_scope',
+				undefined,
 				'Project webhook management permission required',
 			);
 		if (
@@ -213,6 +214,7 @@ async function subscribe(
 	if (!project.safeParse(resource).success)
 		throw new WebhookSubscribeError(
 			'not_supported',
+			undefined,
 			'Provide a project ID as resource',
 		);
 	const project_id = Number(resource);
@@ -289,6 +291,7 @@ async function subscribe(
 		await remove(ctx, { resource, vendorId });
 		throw new WebhookSubscribeError(
 			'not_supported',
+			undefined,
 			'This project requires dashboard setup to retrieve its one-time webhook signing secret',
 		);
 	}

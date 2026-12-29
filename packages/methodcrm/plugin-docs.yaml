@@ -1,0 +1,177 @@
+displayName: Method CRM
+domain: method.me
+description: 'Read and change the records of a Method CRM account: customers, leads, contacts, estimates, invoices, activities, custom tables and files.'
+category: crm
+docsUrl: https://developer.method.me
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Method registers OAuth apps by email. Write to api@method.me with the subject "REST API | OAuth2 Client Request", your Corsair redirect URL, the application type
+    and your Method account name. You get a client ID and a client secret back.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for methodcrm. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: account.get
+overviewNote: 'To make an API key, sign in to Method as an admin, open the blue circle at the top right, choose Integrations, then API, and press New next to API keys. Method
+  shows the key once. It has the rights of the user it belongs to, and works for one entity of a multi-entity account. There is no read-only key, so it can do all that its
+  admin can.
+
+
+  Everything in Method is a record in a table. Start with tables.list and tables.getFields: many accounts have tables and fields of their own. Method ignores a field name it
+  does not know, so the plugin compares the names first and refuses a wrong one. That takes one more call for each write, and one for each kind of line.
+
+
+  A customer, lead or vendor and its contacts are separate records. leads.create makes a lead, which stays in Method. records.create with the table Customer makes a customer,
+  which goes to QuickBooks or Xero.
+
+
+  records.query returns 10 records unless you set `top`, 100 at most. Name the fields you need in `select`, or each record can have hundreds. Method allows 100 calls a minute
+  and a number a day that depends on the licenses.
+
+
+  Scopes for an OAuth application: `openid`, `profile`, `email`, `api`, `offline_access`.'
+examples:
+  read:
+    path: account.get
+    title: Read which user and account this connection belongs to
+    args: {}
+  write:
+    path: leads.create
+    title: Create a lead
+    args:
+      body:
+        Name: Jane Smith
+        FirstName: Jane
+        LastName: Smith
+        Email: jane.smith@example.com
+        Phone: 555-123-4567
+        LeadStatus: Open
+        AssignedTo_RecordID: 4
+        IsActive: true
+apiExamples:
+  tables.getFields:
+    args:
+      table: Invoice
+  records.query:
+    args:
+      table: Contacts
+      select:
+      - RecordID
+      - FirstName
+      - LastName
+      - Phone
+      - Email
+      filter: FirstName eq 'Amy'
+      orderby: RecordID desc
+      top: 2
+  records.get:
+    args:
+      table: Contacts
+      recordId: 5
+  records.count:
+    args:
+      table: Contacts
+      filter: BillAddressCountry eq 'Canada'
+  leads.create:
+    args:
+      body:
+        Name: Jane Smith
+        FirstName: Jane
+        LastName: Smith
+        Email: jane.smith@example.com
+        Phone: 555-123-4567
+        LeadStatus: Open
+        AssignedTo_RecordID: 4
+        IsActive: true
+  contacts.create:
+    args:
+      body:
+        Email: david@landscaping.com
+        FirstName: David
+        LastName: Henderson
+        Phone: '1112223333'
+        Entity_RecordID: 22
+  contacts.update:
+    args:
+      recordId: 5
+      body:
+        LastName: Anderson
+        Note: LastName modified and set active
+        IsActive: true
+  activities.create:
+    args:
+      body:
+        ActivityType_RecordID: 3
+        Comments: Interested in a quote for spring landscaping.
+        Contacts_RecordID: 31
+        Entity_RecordID: 22
+        AssignedTo_RecordID: 4
+        ActivityStatus_RecordID: 1
+        DueDateStart: '2026-06-17T14:30:00'
+  activities.update:
+    args:
+      recordId: 5
+      body:
+        Comments: Called back, wants a visit
+        ActivityStatus_RecordID: 2
+  records.create:
+    args:
+      table: Invoice
+      body:
+        Customer_RecordID: 1234
+        TxnDate: 2026-05-26T00:00Z
+        __InvoiceLine:
+        - Item_RecordID: 88
+          Quantity: 1
+          Rate: 400
+        - Item_RecordID: 88
+          Quantity: 3
+          Rate: 500
+  records.update:
+    args:
+      table: Invoice
+      recordId: 5
+      body:
+        TxnDate: 2026-05-26T00:00Z
+        __InvoiceLine:
+        - RecordID: 91
+          Quantity: 2
+        - Item_RecordID: 92
+          Quantity: 2
+          Rate: 100
+  records.delete:
+    args:
+      table: Contacts
+      recordId: 5
+  records.sync:
+    args:
+      table: Invoice
+      recordId: 10
+  files.list:
+    args:
+      table: Contacts
+      recordId: 4
+  files.getUrl:
+    args:
+      fileId: 9a14f324-59df-44b5-af1e-c7689b891b54
+  files.setAttachToEmail:
+    args:
+      fileId: 9a14f324-59df-44b5-af1e-c7689b891b54
+      body:
+        tableName: Contacts
+        recordId: 4
+        attachToEmail: false
+  files.delete:
+    args:
+      fileId: 9a14f324-59df-44b5-af1e-c7689b891b54
+  files.upload:
+    args:
+      table: Contacts
+      recordId: 4
+      file: https://example.org/report.pdf
+  files.download:
+    args:
+      fileId: 9a14f324-59df-44b5-af1e-c7689b891b54

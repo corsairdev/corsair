@@ -102,7 +102,8 @@ describe('failures', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error).toMatchObject({ status });
 		expect(String(error)).toMatch(new RegExp(`answered ${status}\\. [A-Z].+`));
-		expect(sent).toHaveBeenCalledTimes(1);
+		// A server error is tried again twice, since the SEC's search often works the next time.
+		expect(sent).toHaveBeenCalledTimes(status >= 500 ? 3 : 1);
 	});
 	it('keeps the wait time of a 429 and retries only short waits', async () => {
 		const error = (seconds: string) => {

@@ -1,0 +1,523 @@
+---
+title: "OneLogin API: Policies"
+sidebarTitle: "Policies"
+description: "OneLogin API reference for Policies: 6 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`policies.create`
+
+Create a security policy. It counts for nobody before a person, a group or an app gets it. These take the second factor away from everybody who has the policy: otp_auth_enabled false, an empty authentication_factor_ids, and ip_addresses, where nobody is asked for one. password_redirect_url sends people to that address to type a new password. This needs the Custom Security Policies feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.policies.create({
+	body: {
+		kind: 'user',
+		name: 'Contractors',
+		minimum_password_length: 12,
+		mfa_registration_enabled: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  kind: user | app,
+  name: string,
+  minimum_password_length?: number,
+  password_complexity_requirements?: number,
+  passwords_remembered?: number,
+  password_expiration_days?: number,
+  invite_expiration_time_value?: number,
+  invite_expiration_time_unit?: number,
+  maximum_invalid_login_attempts?: number,
+  lock_effective_minutes?: number,
+  session_timeout_minutes?: number,
+  session_timeout_by_fixed_time_value?: number,
+  session_timeout_by_fixed_time_unit?: number,
+  authentication_factor_ids?: number[],
+  reset_password_authentication_factor_ids?: number[],
+  ip_addresses?: string[],
+  mfa_registration_enabled?: boolean,
+  voluntary_mfa_registration_enabled?: boolean,
+  ip_addr_restriction?: string,
+  ignore_xff?: boolean,
+  browser_cert_required?: boolean,
+  self_install_cert?: boolean,
+  third_party_device_trust?: boolean,
+  gdt_required?: boolean,
+  trusted_device_login_enabled?: boolean,
+  trusted_device_login_mfa_allowed?: boolean,
+  browser_pki_expiration?: number,
+  new_portal_setting?: required | allowed | forbidden,
+  allow_add_company_app?: boolean,
+  allow_add_personal_app?: boolean,
+  enable_browser_extensions?: boolean,
+  disable_browser_password_manager?: boolean,
+  enable_email_hint?: boolean,
+  social_sign_in?: boolean,
+  google?: boolean,
+  facebook?: boolean,
+  linkedin?: boolean,
+  twitter?: boolean,
+  euba_enabled?: boolean,
+  euba_risk_threshold?: number,
+  enable_smart_access?: boolean,
+  smart_access_risk_threshold?: number,
+  force_authn?: boolean,
+  app_otp_offset_enabled?: boolean,
+  app_otp_offset?: number,
+  app_force_authn_offset?: number,
+  admin_policy_id?: number | null,
+  profile_policy_id?: number | null,
+  secure_area_otp_timeout_minutes?: number,
+  terms_and_conditions?: {
+    enabled: boolean,
+    content: string
+  },
+  otp_auth_enabled?: boolean,
+  preferred_auth_state_machine?: number,
+  dynamic_blacklist_attributes?: string[],
+  enforce_account_password_blacklist?: boolean,
+  enforce_compromised_credentials_check?: boolean,
+  password_redirect_enabled?: boolean,
+  password_redirect_url?: string,
+  password_redirect_message?: string,
+  enable_password_change?: boolean,
+  enable_unlock_via_password_reset?: boolean,
+  enable_email_password_reset?: boolean,
+  enable_sms_password_reset?: boolean,
+  enable_question_password_reset?: boolean,
+  require_security_questions?: boolean,
+  session_timeout_by_inactivity_value?: number,
+  session_timeout_by_inactivity_unit?: number,
+  session_timeout_type?: number,
+  persistent_session_enabled?: boolean,
+  otp_config?: number,
+  otp_trigger_condition?: number,
+  otp_security_token_expiration_days?: number,
+  user_phone_update_allowed?: boolean,
+  disable_protect_push_notifications?: boolean,
+  disable_protect_push_recovery?: boolean,
+  enable_number_match?: boolean,
+  secure_admin?: boolean,
+  secure_profile?: boolean,
+  track_inactive_users?: boolean,
+  enable_system_use_notification?: boolean,
+  system_use_notification?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  error?: boolean | null,
+  code?: number | string | null,
+  type?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  is_default?: boolean | null,
+  minimum_password_length?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`policies.delete`
+
+Delete a security policy. People, groups and apps that had it fall back to the default one. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.policies.delete({ policy_id: 'example-policy-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`policies.get`
+
+Read one security policy with its settings. Settings of the other kind are missing, which does not mean that they are off.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.policies.get({ policy_id: '3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  error?: boolean | null,
+  code?: number | string | null,
+  type?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  is_default?: boolean | null,
+  minimum_password_length?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`policies.list`
+
+List the security policies, in short. policies.get shows the settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.policies.list({ kind: 'user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `user \| app` | No | — |
+| `name` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  error?: boolean | null,
+  code?: number | string | null,
+  type?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  is_default?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`policies.setDefault`
+
+Make a user policy the default. It counts at once for everybody without a policy of their own, so a strict one can lock them out, and one without a second factor leaves them with the password alone. Read it first with policies.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.policies.setDefault({ policy_id: 'example-policy-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  error?: boolean | null,
+  code?: number | string | null,
+  type?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  is_default?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`policies.update`
+
+Change a security policy for everybody who has it, at once. Fields you leave out stay, but a list you send replaces the saved one. An IP restriction or a factor nobody has can lock people out, so check it first. These take the second factor away from everybody who has the policy: otp_auth_enabled false, an empty authentication_factor_ids, and ip_addresses, where nobody is asked for one. password_redirect_url sends people to that address to type a new password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.policies.update({
+	policy_id: 'example-policy-id',
+	body: { minimum_password_length: 12 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  minimum_password_length?: number,
+  password_complexity_requirements?: number,
+  passwords_remembered?: number,
+  password_expiration_days?: number,
+  invite_expiration_time_value?: number,
+  invite_expiration_time_unit?: number,
+  maximum_invalid_login_attempts?: number,
+  lock_effective_minutes?: number,
+  session_timeout_minutes?: number,
+  session_timeout_by_fixed_time_value?: number,
+  session_timeout_by_fixed_time_unit?: number,
+  authentication_factor_ids?: number[],
+  reset_password_authentication_factor_ids?: number[],
+  ip_addresses?: string[],
+  mfa_registration_enabled?: boolean,
+  voluntary_mfa_registration_enabled?: boolean,
+  ip_addr_restriction?: string,
+  ignore_xff?: boolean,
+  browser_cert_required?: boolean,
+  self_install_cert?: boolean,
+  third_party_device_trust?: boolean,
+  gdt_required?: boolean,
+  trusted_device_login_enabled?: boolean,
+  trusted_device_login_mfa_allowed?: boolean,
+  browser_pki_expiration?: number,
+  new_portal_setting?: required | allowed | forbidden,
+  allow_add_company_app?: boolean,
+  allow_add_personal_app?: boolean,
+  enable_browser_extensions?: boolean,
+  disable_browser_password_manager?: boolean,
+  enable_email_hint?: boolean,
+  social_sign_in?: boolean,
+  google?: boolean,
+  facebook?: boolean,
+  linkedin?: boolean,
+  twitter?: boolean,
+  euba_enabled?: boolean,
+  euba_risk_threshold?: number,
+  enable_smart_access?: boolean,
+  smart_access_risk_threshold?: number,
+  force_authn?: boolean,
+  app_otp_offset_enabled?: boolean,
+  app_otp_offset?: number,
+  app_force_authn_offset?: number,
+  admin_policy_id?: number | null,
+  profile_policy_id?: number | null,
+  secure_area_otp_timeout_minutes?: number,
+  terms_and_conditions?: {
+    enabled: boolean,
+    content: string
+  },
+  otp_auth_enabled?: boolean,
+  preferred_auth_state_machine?: number,
+  dynamic_blacklist_attributes?: string[],
+  enforce_account_password_blacklist?: boolean,
+  enforce_compromised_credentials_check?: boolean,
+  password_redirect_enabled?: boolean,
+  password_redirect_url?: string,
+  password_redirect_message?: string,
+  enable_password_change?: boolean,
+  enable_unlock_via_password_reset?: boolean,
+  enable_email_password_reset?: boolean,
+  enable_sms_password_reset?: boolean,
+  enable_question_password_reset?: boolean,
+  require_security_questions?: boolean,
+  session_timeout_by_inactivity_value?: number,
+  session_timeout_by_inactivity_unit?: number,
+  session_timeout_type?: number,
+  persistent_session_enabled?: boolean,
+  otp_config?: number,
+  otp_trigger_condition?: number,
+  otp_security_token_expiration_days?: number,
+  user_phone_update_allowed?: boolean,
+  disable_protect_push_notifications?: boolean,
+  disable_protect_push_recovery?: boolean,
+  enable_number_match?: boolean,
+  secure_admin?: boolean,
+  secure_profile?: boolean,
+  track_inactive_users?: boolean,
+  enable_system_use_notification?: boolean,
+  system_use_notification?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  error?: boolean | null,
+  code?: number | string | null,
+  type?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  kind?: string | null,
+  is_default?: boolean | null,
+  minimum_password_length?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

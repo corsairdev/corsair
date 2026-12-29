@@ -1,0 +1,321 @@
+---
+title: "Proxmox VE API: Backups"
+sidebarTitle: "Backups"
+description: "Proxmox VE API reference for Backups: 6 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`backups.create`
+
+Makes a backup of a guest now. Older backups stay. Mode stop shuts the guest down for a moment, and suspend pauses it. It fails when the storage keeps only so many and they are all there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.backups.create({ vmid: 900101, storage: 'local' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `storage` | `string` | Yes | Storage for it, from storages.list with takes backup |
+| `mode` | `snapshot \| suspend \| stop` | No | snapshot lets the guest run, suspend pauses it, stop shuts it down for the start of the backup. snapshot if left out. A container on a storage without snapshots is paused for a moment in any case |
+| `compression` | `zstd \| gzip \| lzo \| none` | No | zstd if left out |
+| `protected` | `boolean` | No | true guards it against deleting |
+| `notes` | `string` | No | Notes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `file_id` | `string \| number \| null` | No | — |
+| `size_bytes` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`backups.delete`
+
+Deletes a backup. A protected one is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.backups.delete({ file_id: 'local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Id of the backup, from backups.list |
+| `node` | `string` | No | Node where the backup is, if each node has a storage of this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number \| null` | No | — |
+| `vmid` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getConfig
+
+`backups.getConfig`
+
+Reads how the guest in a backup was set up. Passwords are shown as [hidden].
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.backups.getConfig({ file_id: 'local:backup/vzdump-qemu-101-2026_12_01-03_00_00.vma.zst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Backup, from backups.list |
+| `node` | `string` | No | Node where the backup is, if each node has a storage of this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number \| null` | No | — |
+| `vmid` | `number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `template` | `boolean \| number \| string \| null` | No | — |
+| `disks` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `settings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="disks full type">
+
+```text
+{
+  slot?: string | number | null,
+  use?: string | number | null,
+  storage?: string | number | null,
+  volume?: string | number | null,
+  size?: string | number | null,
+  in_backups?: boolean | number | string | null,
+  mount_path?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  slot?: string | number | null,
+  model?: string | number | null,
+  mac?: string | number | null,
+  bridge?: string | number | null,
+  firewall?: boolean | number | string | null,
+  connected?: boolean | number | string | null,
+  name?: string | number | null,
+  ipv4?: string | number | null,
+  gateway4?: string | number | null,
+  ipv6?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  setting?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`backups.list`
+
+Lists the backups in all storages, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.backups.list({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | No | Only backups of this guest |
+| `storage` | `string` | No | Only this storage |
+| `node` | `string` | No | Only storages of this node |
+| `limit` | `number` | No | Most backups to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `backups` | `object[] \| null` | No | — |
+| `unread_storages` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+  file_id?: string | number | null,
+  storage?: string | number | null,
+  node?: string | number | null,
+  size_bytes?: number | string | null,
+  created_at?: string | number | null,
+  vmid?: number | string | null,
+  notes?: string | number | null,
+  protected?: boolean | number | string | null,
+  kind?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`backups.restore`
+
+Makes a guest from a backup: a new one, or in the place of a present one, which LOSES ALL ITS DISKS with overwrite. A copy has the same addresses and names inside as its original, so change those before both run. start_at_boot in the answer says whether it will also start together with the node.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.backups.restore({
+	file_id: 'local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst',
+	overwrite: false,
+	vmid: 900104,
+	start: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Backup, from backups.list |
+| `overwrite` | `boolean` | Yes | true DELETES THE PRESENT GUEST with this vmid and all its disks first. false makes a new guest |
+| `vmid` | `number` | No | Id for the new guest, or the guest to overwrite. The next free one if left out, for a new guest |
+| `guest_name` | `string \| string` | No | Present name of the guest to overwrite, to make sure that it is the right one. The backup has to be of a guest with the same name |
+| `privileged` | `true` | No | true says that the backup is of a privileged container, whose root is ROOT ON THE NODE TOO, if it breaks out. Needed for such a backup |
+| `storage` | `string` | No | Storage for the disks. A container needs it. The storages in the backup if left out |
+| `new_mac_addresses` | `boolean` | No | Whether the network cards get new addresses. If left out, they do when the original guest is still there |
+| `start` | `boolean` | No | true starts it afterwards. false if left out. Not while the original runs |
+| `node` | `string` | No | Node for a new guest. Needed when several can reach the backup, otherwise the one where it is |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `backup_of` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `start_at_boot` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`backups.update`
+
+Changes the notes of a backup, or whether it is protected against deleting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.backups.update({ file_id: 'local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst', notes: 'Before the update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Id of the backup, from backups.list |
+| `notes` | `string` | No | Notes. An empty text takes them away |
+| `protected` | `boolean` | No | true guards it against deleting, also by backup jobs |
+| `node` | `string` | No | Node where the backup is, if each node has a storage of this name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `size_bytes` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `vmid` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `protected` | `boolean \| number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

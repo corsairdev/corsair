@@ -1,0 +1,262 @@
+---
+title: "impact.com API: Brand Notes"
+sidebarTitle: "Brand Notes"
+description: "impact.com API reference for Brand Notes: 5 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandNotes.create`
+
+Write a note about a partner, with a file if you like. MediaId is the ID of the partner.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandNotes.create({
+	CampaignId: 'example-campaign-id',
+	body: { MediaId: 999999999, Content: 'Call before the sale', Type: 'PHONE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | The ID of the campaign this note belongs to. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  MediaId: number | string,
+  Content?: string,
+  Attachment?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  Type?: EMAIL | IM | NONE | PHONE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`brandNotes.delete`
+
+Delete a note. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandNotes.delete({ CampaignId: 'example-campaign-id', NoteId: 'example-note-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `NoteId` | `number \| string` | Yes | The unique identifier for the note to delete. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandNotes.get`
+
+Read one note about a partner.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandNotes.get({ CampaignId: '1017', NoteId: '401' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `NoteId` | `number \| string` | Yes | The unique identifier for the note. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `MediaId` | `number \| string \| null` | No | — |
+| `MediaName` | `string \| null` | No | — |
+| `Creator` | `string \| null` | No | — |
+| `CreationDate` | `string \| null` | No | — |
+| `ModificationDate` | `string \| null` | No | — |
+| `Content` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `Attachments` | `string[] \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`brandNotes.list`
+
+List the notes about the partners of a program.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandNotes.list({ CampaignId: '1017', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | The ID of the campaign to retrieve notes from. |
+| `MediaId` | `number \| string` | No | Filter notes for a specific partner account ID. |
+| `StartDate` | `string` | No | Filter for notes created on or after this date (ISO 8601). |
+| `EndDate` | `string` | No | Filter for notes created on or before this date (ISO 8601). |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Notes` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Notes full type">
+
+```text
+{
+  Id?: number | string | null,
+  MediaId?: number | string | null,
+  MediaName?: string | null,
+  Creator?: string | null,
+  CreationDate?: string | null,
+  ModificationDate?: string | null,
+  Content?: string | null,
+  Type?: string | null,
+  Attachments?: string[] | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`brandNotes.update`
+
+Change a note or add a file to it. Fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandNotes.update({
+	CampaignId: 'example-campaign-id',
+	NoteId: 'example-note-id',
+	body: { Content: 'Call after the sale' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `NoteId` | `number \| string` | Yes | The unique identifier for the note to update. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Content?: string,
+  Type?: EMAIL | IM | NONE | PHONE,
+  AttachmentsAdd?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+

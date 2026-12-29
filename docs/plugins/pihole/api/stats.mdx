@@ -1,0 +1,291 @@
+---
+title: "Pi-hole API: Stats"
+sidebarTitle: "Stats"
+description: "Pi-hole API reference for Stats: 6 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## queryTypes
+
+`stats.queryTypes`
+
+Counts the queries by type, such as A, AAAA and HTTPS.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.stats.queryTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `Record<string, string \| number>` | Yes | — |
+
+
+
+---
+
+## recentlyBlocked
+
+`stats.recentlyBlocked`
+
+Lists the domains blocked last, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.stats.recentlyBlocked({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many. 1 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## summary
+
+`stats.summary`
+
+Counts the queries, blocked queries, domains and clients of the last 24 hours or of a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.stats.summary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object \| null` | No | — |
+| `clients` | `object \| null` | No | — |
+| `gravity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  total?: number | string | null,
+  blocked?: number | string | null,
+  percent_blocked?: number | string | null,
+  unique_domains?: number | string | null,
+  forwarded?: number | string | null,
+  cached?: number | string | null,
+  frequency?: number | string | null,
+  types?: Record<string, string | number> | null,
+  status?: Record<string, string | number> | null,
+  replies?: Record<string, string | number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+  active?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gravity full type">
+
+```text
+{
+  domains_being_blocked?: number | string | null,
+  last_update?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topClients
+
+`stats.topClients`
+
+Ranks the clients that asked most, or were blocked most. It shows how much each device on the network does, so treat it as personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.stats.topClients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked` | `boolean` | No | true ranks by blocked queries, false or left out by all queries |
+| `count` | `number` | No | How many. 10 if left out |
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+| `total_queries` | `number \| string \| null` | No | — |
+| `blocked_queries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  ip?: string | number | null,
+  count?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topDomains
+
+`stats.topDomains`
+
+Ranks the domains asked for most, allowed or blocked.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.stats.topDomains({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked` | `boolean` | No | true ranks blocked queries, false or left out the allowed ones |
+| `count` | `number` | No | How many. 10 if left out |
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domains` | `object[] \| null` | No | — |
+| `total_queries` | `number \| string \| null` | No | — |
+| `blocked_queries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  domain?: string | number | null,
+  count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upstreams
+
+`stats.upstreams`
+
+Counts the queries answered by each upstream server, by the cache and by the blocklist.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.stats.upstreams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the period. Give until too. Reads the long-term database, which can be slow |
+| `until` | `string` | No | End of the period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upstreams` | `object[] \| null` | No | — |
+| `total_queries` | `number \| string \| null` | No | — |
+| `forwarded_queries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upstreams full type">
+
+```text
+{
+  ip?: string | number | null,
+  name?: string | number | null,
+  port?: number | string | null,
+  count?: number | string | null,
+  statistics?: {
+    response?: number | string | null,
+    variance?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

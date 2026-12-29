@@ -21,8 +21,8 @@ const ASKS: Record<string, string[]> = {
 	fitbit: [
 		'How many steps did I take each day last week?',
 		'Show my sleep records for the last 3 nights.',
-		'Which devices are paired to my account?',
-		'Log 500 ml of water for today.',
+		'What was my resting heart rate each day this week?',
+		'List my workouts from last month and tell me which was the longest.',
 	],
 	github: [
 		'List open pull requests in acme/website and summarize what each one changes.',
@@ -54,11 +54,52 @@ const ASKS: Record<string, string[]> = {
 		'How long did I sleep last night?',
 		'Show my body measurements.',
 	],
+	kalshi: [
+		'Find Kalshi markets on the next Fed rate decision and show the odds.',
+		'Show 30 days of price history for the market on the next Fed rate decision.',
+		'Which of my open positions closes first?',
+		'List my resting orders and how much cash they hold.',
+	],
 	googledrive: [
 		'Find files in my Drive with "budget" in the name.',
 		'Read the Launch plan doc and list its open questions.',
 		'Create a folder called Client notes.',
 		'Share the Launch plan doc with maria@example.com as a viewer.',
+	],
+	splitwise: [
+		'Who owes me money on Splitwise, and how much?',
+		'Add a $64 dinner to the Lisbon trip group and split it equally.',
+		"List last month's expenses in the Flat 4B group.",
+		'Show the balances in the Lisbon trip group.',
+	],
+	linear: [
+		'List my open Linear issues by priority, and mark the ones with no update this week.',
+		'Create a Linear issue in the Platform team for the login bug and assign it to Maria Lopez.',
+		'Summarize the current cycle of the Platform team: done, in progress and blocked.',
+		'Find Linear issues that mention checkout and were closed last month.',
+	],
+	outlook: [
+		'Find unread Outlook emails from the last 2 days that need a reply and summarize them.',
+		'Draft an email to Maria Lopez that moves our call to Friday. Do not send it.',
+		'Show my Outlook meetings for next week and tell me where I have a free half hour.',
+		'Create a folder called Invoices and move the emails with an invoice into it.',
+	],
+	googlesheets: [
+		'Find my spreadsheet called Q1 budget and tell me the three largest costs.',
+		'Add a row to the Leads tab of Sales 2027: Maria Lopez, Acme, maria@example.com.',
+		'Create a spreadsheet called Trip costs with columns for date, item and amount, and a total at the bottom.',
+		'Freeze the header row of my Sales 2027 sheet, make it bold and show the amounts as dollars.',
+	],
+	quickbooks: [
+		'Which customers owe me money in QuickBooks, and how many days late is each invoice?',
+		'Compare profit and loss for last month with the month before, and tell me what changed most.',
+		'Create a QuickBooks invoice for Acme: 10 hours of consulting at $120. Do not send it.',
+		'List the bills that are due in the next 14 days, with the total.',
+	],
+	squarespace: [
+		'Which product variants have five or fewer units left? Skip the ones with unlimited stock.',
+		'List my products that have no images, with the link to each one.',
+		'Which orders are still waiting to be fulfilled? Show the oldest first.',
 	],
 };
 

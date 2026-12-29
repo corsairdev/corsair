@@ -25,7 +25,7 @@ if (!token) {
  * plugin option. `www` is the default; set `WRIKE_HOST` for a regional one.
  */
 const hostEnv = process.env.WRIKE_HOST;
-const hostKeys: WrikeHostOption[] = ['www', 'eu', 'us2'];
+const hostKeys: WrikeHostOption[] = ['www', 'eu', 'us2', 'ap'];
 if (hostEnv !== undefined && !hostKeys.includes(hostEnv as WrikeHostOption)) {
 	throw new Error(
 		`WRIKE_HOST must be one of ${hostKeys.join(', ')}; got ${hostEnv}`,

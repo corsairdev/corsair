@@ -1,0 +1,2089 @@
+---
+title: "awork API: Tasks"
+sidebarTitle: "Tasks"
+description: "awork API reference for Tasks: 30 `awork.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [awork API reference](/plugins/awork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addChecklistItem
+
+`tasks.addChecklistItem`
+
+Add an item to the checklist of a task. With isDone true, automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.tasks.addChecklistItem({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', name: 'Collect references' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `name` | `string` | Yes | What to do |
+| `isDone` | `boolean` | No | Whether it is done already |
+| `order` | `number` | No | Place in the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `isDone` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addComment
+
+`tasks.addComment`
+
+Write a comment on a task. The people who follow it can get a notification, and so do those it mentions. ~[task] and ~[workspace] in the text notify everyone there. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.addComment({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', message: '<p>The client likes the new design</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `message` | `string` | Yes | The comment. Simple HTML is fine. ~[userId:...] with an ID from users.list mentions a person |
+| `inReplyToCommentId` | `string` | No | The comment it answers |
+| `isHiddenForConnectUsers` | `boolean` | No | true hides it from people of other workspaces who work on this through awork Connect |
+| `previews` | `string[]` | No | Links to show a preview of |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `plainFormattedMessage` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `entityType` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `inReplyToCommentId` | `string \| number \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `previews` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## addDependency
+
+`tasks.addDependency`
+
+Say that one task comes before another one. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.tasks.addDependency({ predecessorId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', successorId: '5f0c2f6e-3f0b-4d57-9f0e-000000000022' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `predecessorId` | `string` | Yes | The task that comes first |
+| `successorId` | `string` | Yes | The task that comes after it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `predecessorId` | `string \| number \| null` | No | — |
+| `successorId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`tasks.addTags`
+
+Add tags to a task. A tag that does not exist yet is made. The other tags stay. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.tasks.addTags({
+	taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002',
+	tags: [{ name: 'Design', color: 'purple' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `tags` | `object[]` | Yes | The tags, each with a name and if you like a color: red, coral, yellow, green, teal, arctic, blue, azure, purple or violet |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  color?: red | coral | yellow | green | teal | arctic | blue | azure | purple | violet
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## copy
+
+`tasks.copy`
+
+Copy a task with its subtasks. Comments, files and history are not copied. awork does not say whether people on the task are told about the copy. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.copy({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `taskIdentifier` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `baseType` | `string \| number \| null` | No | — |
+| `isPrio` | `boolean \| number \| string \| null` | No | — |
+| `startOn` | `string \| number \| null` | No | — |
+| `dueOn` | `string \| number \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `taskStatusId` | `string \| number \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `primaryTaskListId` | `string \| number \| null` | No | — |
+| `isSubtask` | `boolean \| number \| string \| null` | No | — |
+| `numberOfSubtasks` | `number \| string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `checklistItemsCount` | `number \| string \| null` | No | — |
+| `checklistItemsDoneCount` | `number \| string \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `taskStatus` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  plannedEffort?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Make a task in a project, or a private task when projectId is left out. Give people the task with tasks.setAssignees. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.tasks.create({ name: 'Create logo concept', projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', dueOn: '2026-12-18T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | Project ID, from projects.list. Leave it out for a private task |
+| `name` | `string` | Yes | Name of the task |
+| `description` | `string \| null` | No | What there is to do. Simple HTML is fine |
+| `isPrio` | `boolean` | No | Whether it is a priority |
+| `startOn` | `string \| null` | No | When work starts |
+| `dueOn` | `string \| null` | No | When it is due |
+| `plannedDuration` | `number \| null` | No | Planned time in seconds |
+| `deriveDatesFromSubtasks` | `boolean` | No | true lets the dates follow those of the subtasks |
+| `typeOfWorkId` | `string` | No | Type of work ID, from typesOfWork.list. The first one if left out |
+| `taskStatusId` | `string` | No | Status ID, from projects.listTaskStatuses. The first one to do if left out |
+| `parentId` | `string` | No | Makes it a subtask of this task |
+| `taskListIds` | `string[]` | No | Task lists to put it on, from taskLists.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `taskIdentifier` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `baseType` | `string \| number \| null` | No | — |
+| `isPrio` | `boolean \| number \| string \| null` | No | — |
+| `startOn` | `string \| number \| null` | No | — |
+| `dueOn` | `string \| number \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `taskStatusId` | `string \| number \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `primaryTaskListId` | `string \| number \| null` | No | — |
+| `isSubtask` | `boolean \| number \| string \| null` | No | — |
+| `numberOfSubtasks` | `number \| string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `checklistItemsCount` | `number \| string \| null` | No | — |
+| `checklistItemsDoneCount` | `number \| string \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `taskStatus` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  plannedEffort?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete tasks. Tracked time stays without a task, or is deleted too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.tasks.delete({
+	taskIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000002'],
+	deleteTimeTrackings: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskIds` | `string[]` | Yes | Task IDs |
+| `deleteTimeTrackings` | `boolean` | Yes | true deletes the tracked time too, also what was invoiced. false keeps it, without its project and task |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteChecklistItem
+
+`tasks.deleteChecklistItem`
+
+Delete an item from the checklist of a task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.tasks.deleteChecklistItem({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', checklistItemId: '5f0c2f6e-3f0b-4d57-9f0e-000000000012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `checklistItemId` | `string` | Yes | Checklist item ID, from tasks.listChecklist |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteComment
+
+`tasks.deleteComment`
+
+Delete a comment on a task, with the answers to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.tasks.deleteComment({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', commentId: '5f0c2f6e-3f0b-4d57-9f0e-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `commentId` | `string` | Yes | Comment ID, from the list of comments |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFile
+
+`tasks.deleteFile`
+
+Delete a file of a task with all its versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.tasks.deleteFile({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', fileId: '5f0c2f6e-3f0b-4d57-9f0e-000000000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `fileId` | `string` | Yes | File ID, from projects.listFiles or tasks.listFiles |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get one task with status, people, dates, planned and tracked time in seconds, lists and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.get({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `taskIdentifier` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `baseType` | `string \| number \| null` | No | — |
+| `isPrio` | `boolean \| number \| string \| null` | No | — |
+| `startOn` | `string \| number \| null` | No | — |
+| `dueOn` | `string \| number \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `taskStatusId` | `string \| number \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `primaryTaskListId` | `string \| number \| null` | No | — |
+| `isSubtask` | `boolean \| number \| string \| null` | No | — |
+| `numberOfSubtasks` | `number \| string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `checklistItemsCount` | `number \| string \| null` | No | — |
+| `checklistItemsDoneCount` | `number \| string \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `taskStatus` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  plannedEffort?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByKey
+
+`tasks.getByKey`
+
+Get one task by its short key, such as WEB-42.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.getByKey({ taskIdentifier: 'WEB-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskIdentifier` | `string \| number` | Yes | Key of the project and number of the task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `taskIdentifier` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `baseType` | `string \| number \| null` | No | — |
+| `isPrio` | `boolean \| number \| string \| null` | No | — |
+| `startOn` | `string \| number \| null` | No | — |
+| `dueOn` | `string \| number \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `taskStatusId` | `string \| number \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `primaryTaskListId` | `string \| number \| null` | No | — |
+| `isSubtask` | `boolean \| number \| string \| null` | No | — |
+| `numberOfSubtasks` | `number \| string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `checklistItemsCount` | `number \| string \| null` | No | — |
+| `checklistItemsDoneCount` | `number \| string \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `taskStatus` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  plannedEffort?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks of all projects you can see. Narrow it with filterby. Times are in seconds. Without the right to see the planning of a project, awork gives only tasks assigned to you.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  taskIdentifier?: string | number | null,
+  description?: string | number | null,
+  baseType?: string | number | null,
+  isPrio?: boolean | number | string | null,
+  startOn?: string | number | null,
+  dueOn?: string | number | null,
+  plannedDuration?: number | string | null,
+  trackedDuration?: number | string | null,
+  taskStatusId?: string | number | null,
+  typeOfWorkId?: string | number | null,
+  projectId?: string | number | null,
+  userId?: string | number | null,
+  parentId?: string | number | null,
+  primaryTaskListId?: string | number | null,
+  isSubtask?: boolean | number | string | null,
+  numberOfSubtasks?: number | string | null,
+  isRecurring?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null,
+  checklistItemsCount?: number | string | null,
+  checklistItemsDoneCount?: number | string | null,
+  commentCount?: number | string | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null,
+  updatedOn?: string | number | null,
+  closedOn?: string | number | null,
+  taskStatus?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  typeOfWork?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  project?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  assignees?: {
+    id: string | number,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    plannedEffort?: number | string | null
+  }[] | null,
+  lists?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  customFields?: {
+    customFieldDefinitionId: string | number,
+    textValue?: string | number | null,
+    numberValue?: number | string | null,
+    booleanValue?: boolean | number | string | null,
+    dateValue?: string | number | null,
+    selectionOptionIdValue?: string | number | null,
+    userIdValue?: string | number | null,
+    clientIdValue?: string | number | null,
+    selectionOptionIdsValue?: (string | number)[] | null,
+    userIdsValue?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByProject
+
+`tasks.listByProject`
+
+List the tasks of one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listByProject({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  taskIdentifier?: string | number | null,
+  description?: string | number | null,
+  baseType?: string | number | null,
+  isPrio?: boolean | number | string | null,
+  startOn?: string | number | null,
+  dueOn?: string | number | null,
+  plannedDuration?: number | string | null,
+  trackedDuration?: number | string | null,
+  taskStatusId?: string | number | null,
+  typeOfWorkId?: string | number | null,
+  projectId?: string | number | null,
+  userId?: string | number | null,
+  parentId?: string | number | null,
+  primaryTaskListId?: string | number | null,
+  isSubtask?: boolean | number | string | null,
+  numberOfSubtasks?: number | string | null,
+  isRecurring?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null,
+  checklistItemsCount?: number | string | null,
+  checklistItemsDoneCount?: number | string | null,
+  commentCount?: number | string | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null,
+  updatedOn?: string | number | null,
+  closedOn?: string | number | null,
+  taskStatus?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  typeOfWork?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  project?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  assignees?: {
+    id: string | number,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    plannedEffort?: number | string | null
+  }[] | null,
+  lists?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  customFields?: {
+    customFieldDefinitionId: string | number,
+    textValue?: string | number | null,
+    numberValue?: number | string | null,
+    booleanValue?: boolean | number | string | null,
+    dateValue?: string | number | null,
+    selectionOptionIdValue?: string | number | null,
+    userIdValue?: string | number | null,
+    clientIdValue?: string | number | null,
+    selectionOptionIdsValue?: (string | number)[] | null,
+    userIdsValue?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByUser
+
+`tasks.listByUser`
+
+List the project tasks assigned to one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listByUser({ userId: '5f0c2f6e-3f0b-4d57-9f0e-000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, from users.list. users.me gives your own |
+| `inProgress` | `boolean` | No | false adds tasks of projects that are not running. Only running ones if left out |
+| `assignedOnFrom` | `string` | No | Only tasks assigned on or after this moment |
+| `assignedOnTo` | `string` | No | Only tasks assigned up to this moment |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  taskIdentifier?: string | number | null,
+  description?: string | number | null,
+  baseType?: string | number | null,
+  isPrio?: boolean | number | string | null,
+  startOn?: string | number | null,
+  dueOn?: string | number | null,
+  plannedDuration?: number | string | null,
+  trackedDuration?: number | string | null,
+  taskStatusId?: string | number | null,
+  typeOfWorkId?: string | number | null,
+  projectId?: string | number | null,
+  userId?: string | number | null,
+  parentId?: string | number | null,
+  primaryTaskListId?: string | number | null,
+  isSubtask?: boolean | number | string | null,
+  numberOfSubtasks?: number | string | null,
+  isRecurring?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null,
+  checklistItemsCount?: number | string | null,
+  checklistItemsDoneCount?: number | string | null,
+  commentCount?: number | string | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null,
+  updatedOn?: string | number | null,
+  closedOn?: string | number | null,
+  taskStatus?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  typeOfWork?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  project?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  assignees?: {
+    id: string | number,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    plannedEffort?: number | string | null
+  }[] | null,
+  lists?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  customFields?: {
+    customFieldDefinitionId: string | number,
+    textValue?: string | number | null,
+    numberValue?: number | string | null,
+    booleanValue?: boolean | number | string | null,
+    dateValue?: string | number | null,
+    selectionOptionIdValue?: string | number | null,
+    userIdValue?: string | number | null,
+    clientIdValue?: string | number | null,
+    selectionOptionIdsValue?: (string | number)[] | null,
+    userIdsValue?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChecklist
+
+`tasks.listChecklist`
+
+List the checklist of a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listChecklist({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  isDone?: boolean | number | string | null,
+  order?: number | string | null,
+  taskId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listComments
+
+`tasks.listComments`
+
+List the comments on a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listComments({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  message?: string | number | null,
+  plainFormattedMessage?: string | number | null,
+  entityId?: string | number | null,
+  entityType?: string | number | null,
+  userId?: string | number | null,
+  inReplyToCommentId?: string | number | null,
+  isHiddenForConnectUsers?: boolean | number | string | null,
+  createdOn?: string | number | null,
+  updatedOn?: string | number | null,
+  previews?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDependencies
+
+`tasks.listDependencies`
+
+List which tasks have to come before and after a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listDependencies({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  predecessorId?: string | number | null,
+  successorId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFiles
+
+`tasks.listFiles`
+
+List the files of a task. Get the content with files.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listFiles({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  fileName?: string | number | null,
+  description?: string | number | null,
+  mimeType?: string | number | null,
+  projectId?: string | number | null,
+  taskId?: string | number | null,
+  isCommentFile?: boolean | number | string | null,
+  externalProvider?: string | number | null,
+  externalFileUrl?: string | number | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPrivate
+
+`tasks.listPrivate`
+
+List your own private tasks, which belong to no project.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listPrivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  taskIdentifier?: string | number | null,
+  description?: string | number | null,
+  baseType?: string | number | null,
+  isPrio?: boolean | number | string | null,
+  startOn?: string | number | null,
+  dueOn?: string | number | null,
+  plannedDuration?: number | string | null,
+  trackedDuration?: number | string | null,
+  taskStatusId?: string | number | null,
+  typeOfWorkId?: string | number | null,
+  projectId?: string | number | null,
+  userId?: string | number | null,
+  parentId?: string | number | null,
+  primaryTaskListId?: string | number | null,
+  isSubtask?: boolean | number | string | null,
+  numberOfSubtasks?: number | string | null,
+  isRecurring?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null,
+  checklistItemsCount?: number | string | null,
+  checklistItemsDoneCount?: number | string | null,
+  commentCount?: number | string | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null,
+  updatedOn?: string | number | null,
+  closedOn?: string | number | null,
+  taskStatus?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  typeOfWork?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  project?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  assignees?: {
+    id: string | number,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    plannedEffort?: number | string | null
+  }[] | null,
+  lists?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  customFields?: {
+    customFieldDefinitionId: string | number,
+    textValue?: string | number | null,
+    numberValue?: number | string | null,
+    booleanValue?: boolean | number | string | null,
+    dateValue?: string | number | null,
+    selectionOptionIdValue?: string | number | null,
+    userIdValue?: string | number | null,
+    clientIdValue?: string | number | null,
+    selectionOptionIdsValue?: (string | number)[] | null,
+    userIdsValue?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`tasks.listTags`
+
+List the tags of a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.tasks.listTags({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeDependency
+
+`tasks.removeDependency`
+
+Undo that one task comes before another one. Both tasks stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.removeDependency({ taskDependencyId: '5f0c2f6e-3f0b-4d57-9f0e-000000000013' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskDependencyId` | `string` | Yes | Dependency ID, from tasks.listDependencies |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTags
+
+`tasks.removeTags`
+
+Take tags off a task. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.removeTags({
+	taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002',
+	names: ['Design'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `names` | `string[]` | Yes | Names of the tags |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setAssignees
+
+`tasks.setAssignees`
+
+Set who works on a task. The list replaces the people on it now, and people who are added can get a notification. In a project that has not started, they are told when it starts. An empty list leaves nobody on it. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.setAssignees({
+	taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002',
+	userIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000003', '5f0c2f6e-3f0b-4d57-9f0e-000000000021'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `userIds` | `string[]` | Yes | Everyone who should be on the task: IDs from users.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setCustomFields
+
+`tasks.setCustomFields`
+
+Set custom fields of a task. The earlier value of each field you give is replaced, other fields stay. customFields.list shows the fields with their kind and choices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.setCustomFields({
+	taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002',
+	values: [{ customFieldDefinitionId: '5f0c2f6e-3f0b-4d57-9f0e-000000000017', textValue: 'Business critical' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `values` | `object[]` | Yes | One entry for each field: customFieldDefinitionId and one value that fits the kind of the field. An empty selectionOptionIdsValue clears a field with several choices |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  customFieldDefinitionId: string,
+  textValue?: string,
+  numberValue?: number,
+  booleanValue?: boolean,
+  dateValue?: string,
+  selectionOptionIdValue?: string,
+  selectionOptionIdsValue?: string[],
+  userIdValue?: string,
+  userIdsValue?: string[],
+  clientIdValue?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`tasks.setStatus`
+
+Give tasks another status, such as done. People who follow them can get a notification. The tasks have to be in the project the status belongs to. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.setStatus({
+	taskIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000002', '5f0c2f6e-3f0b-4d57-9f0e-000000000022'],
+	statusId: '5f0c2f6e-3f0b-4d57-9f0e-000000000020',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskIds` | `string[]` | Yes | Task IDs |
+| `statusId` | `string` | Yes | Status ID, from projects.listTaskStatuses |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task. What you leave out stays. null clears a value. The status, the people, the tags and the custom fields have operations of their own. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.update({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', description: '<p>Three drafts</p>', dueOn: '2026-12-18T17:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `name` | `string` | No | The new name |
+| `description` | `string \| null` | No | What there is to do. Simple HTML is fine |
+| `isPrio` | `boolean` | No | Whether it is a priority |
+| `startOn` | `string \| null` | No | When work starts |
+| `dueOn` | `string \| null` | No | When it is due |
+| `plannedDuration` | `number \| null` | No | Planned time in seconds |
+| `deriveDatesFromSubtasks` | `boolean` | No | true lets the dates follow those of the subtasks |
+| `primaryTaskListId` | `string \| null` | No | The list its planned time counts for. The task has to be on it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `taskIdentifier` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `baseType` | `string \| number \| null` | No | — |
+| `isPrio` | `boolean \| number \| string \| null` | No | — |
+| `startOn` | `string \| number \| null` | No | — |
+| `dueOn` | `string \| number \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `taskStatusId` | `string \| number \| null` | No | — |
+| `typeOfWorkId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `primaryTaskListId` | `string \| number \| null` | No | — |
+| `isSubtask` | `boolean \| number \| string \| null` | No | — |
+| `numberOfSubtasks` | `number \| string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `checklistItemsCount` | `number \| string \| null` | No | — |
+| `checklistItemsDoneCount` | `number \| string \| null` | No | — |
+| `commentCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `taskStatus` | `object \| null` | No | — |
+| `typeOfWork` | `object \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `lists` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfWork full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  plannedEffort?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChecklistItem
+
+`tasks.updateChecklistItem`
+
+Tick off an item of a checklist, or change its text or place. What you leave out stays. Automations of the project can start, and they can email people or assign the task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.updateChecklistItem({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', checklistItemId: '5f0c2f6e-3f0b-4d57-9f0e-000000000012', isDone: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `checklistItemId` | `string` | Yes | Checklist item ID, from tasks.listChecklist |
+| `isDone` | `boolean` | No | true ticks it off |
+| `name` | `string` | No | The new text |
+| `order` | `number` | No | Place in the list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `isDone` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateComment
+
+`tasks.updateComment`
+
+Change the text of a comment on a task. New mentions can notify people. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.tasks.updateComment({ taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002', commentId: '5f0c2f6e-3f0b-4d57-9f0e-000000000007', message: '<p>The client likes the new design</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `commentId` | `string` | Yes | Comment ID, from the list of comments |
+| `message` | `string` | No | The new text. Simple HTML is fine. ~[userId:...] with an ID from users.list mentions a person |
+| `isHiddenForConnectUsers` | `boolean` | No | true hides it from people of other workspaces who work on this through awork Connect |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `plainFormattedMessage` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `entityType` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `inReplyToCommentId` | `string \| number \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `previews` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## uploadFile
+
+`tasks.uploadFile`
+
+Add a file to a task. Everyone who can see the task can open it.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.tasks.uploadFile({
+	taskId: '5f0c2f6e-3f0b-4d57-9f0e-000000000002',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task ID, from tasks.list or tasks.listByProject |
+| `file` | `string \| object` | Yes | The file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `mimeType` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `isCommentFile` | `boolean \| number \| string \| null` | No | — |
+| `externalProvider` | `string \| number \| null` | No | — |
+| `externalFileUrl` | `string \| number \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+
+
+
+---
+

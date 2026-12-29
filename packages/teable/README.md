@@ -129,7 +129,7 @@ pnpm add @corsair-dev/teable
 
 ## Auth
 
-Auth: API key, OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+Your own Teable OAuth app by default. Use `teable({ authType: 'managed' })` to let people sign in with Teable through Corsair Hub, with no app to register, or `teable({ authType: 'api_key' })` for a personal access token.
 
 ## Webhooks
 

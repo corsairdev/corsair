@@ -1,0 +1,210 @@
+---
+title: "Dittofeed API: Users"
+sidebarTitle: "Users"
+description: "Dittofeed API reference for Users: 4 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`users.count`
+
+Count the users that match.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.users.count({
+	segmentFilter: ['f323222e-162a-4ec9-814e-9785282d97db'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `(string \| number)[]` | No | Only these users. |
+| `segmentFilter` | `string[]` | No | Only users in all of these segments, by id. |
+| `subscriptionGroupFilter` | `string[]` | No | Only users subscribed to these groups, by id. |
+| `userPropertyFilter` | `object[]` | No | Only users with one of these values. |
+
+<AccordionGroup>
+<Accordion title="userPropertyFilter full type">
+
+```text
+{
+  id: string | number,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete users with their events, properties and segments. Who had unsubscribed is forgotten too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dittofeed.api.users.delete({
+	userIds: ['u-ana-1798182605'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `(string \| number)[]` | Yes | Ids of the users. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`users.list`
+
+List users with their properties and segments. userCount is always 0 here, see users.count.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.users.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many, 10 without it. |
+| `cursor` | `string` | No | nextCursor or previousCursor of the last reply. |
+| `direction` | `after \| before` | No | before goes back from the cursor. |
+| `userIds` | `(string \| number)[]` | No | Only these users. |
+| `segmentFilter` | `string[]` | No | Only users in all of these segments, by id. |
+| `subscriptionGroupFilter` | `string[]` | No | Only users subscribed to these groups, by id. |
+| `userPropertyFilter` | `object[]` | No | Only users with one of these values. |
+| `includeSubscriptions` | `boolean` | No | Also give the subscription groups of each user. |
+| `sortBy` | `string` | No | Id of a user property that has an index. The user id without it. |
+| `sortOrder` | `asc \| desc` | No | — |
+| `exclusiveCursor` | `boolean` | No | Leave out the user at the cursor when going back. |
+
+<AccordionGroup>
+<Accordion title="userPropertyFilter full type">
+
+```text
+{
+  id: string | number,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+| `previousCursor` | `string \| number \| null` | No | — |
+| `userCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  properties?: Record<string, {
+    name?: string | number | null,
+    value?: JsonValue | null
+  }> | null,
+  segments?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    subscribed?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptions
+
+`users.listSubscriptions`
+
+List all subscription groups and whether a user is subscribed to each.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.users.listSubscriptions({ userId: 'u-ana-1798182605' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | Yes | Id of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `subscriptionGroups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptionGroups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isSubscribed?: boolean | number | string | null,
+  channel?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -496,6 +496,22 @@ it('sees a refusal that comes with 200, also where the reference shows no reply'
 		mock.mockRestore();
 	}
 });
+it('hides a path that is gone once the address is read', async () => {
+	for (const saved of [
+		'https://example.org/private/..',
+		'https://example.org/private/%2e%2e/',
+		'https://example.org\\private\\..',
+	]) {
+		reply(
+			Response.json([
+				{ id: 'a', webhookUrl: saved, eventName: 'REVIEW_CREATED' },
+			]),
+		);
+		expect(await app.birdeye.api.subscriptions.list({})).toMatchObject([
+			{ webhookUrl: 'https://example.org/***' },
+		]);
+	}
+});
 it('hides the path of a hook address, which is a key in itself', async () => {
 	reply(
 		Response.json([

@@ -1,0 +1,2563 @@
+{
+  "id": "directus",
+  "displayName": "Directus",
+  "description": "Work with the data and content in your Directus: find, count and change items, prepare versions, bring back saved states, manage files, collections, fields and users, and start automations.",
+  "npmPackageName": "@corsair-dev/directus",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 55,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://cms.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Token of a user",
+        "placeholder": "From User Directory > the user > Token"
+      }
+    },
+    "check": {
+      "op": "account.getMe"
+    }
+  },
+  "api": [
+    {
+      "path": "directus.api.account.getMe",
+      "shortPath": "account.getMe",
+      "description": "Shows the user the token belongs to, with the role, and whether it may use the app and is an administrator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string }"
+          },
+          {
+            "key": "admin_access",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "app_access",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.activity.list",
+      "shortPath": "activity.list",
+      "description": "Lists who did what in Directus, newest first: create, update and delete with the item, and sign-ins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions on action, collection, item, timestamp and user, such as {\"action\":{\"_eq\":\"delete\"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {\"author\":{\"last_name\":{\"_eq\":\"Example\"}}}, and $NOW(-7 days) is a date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activity",
+            "optional": false,
+            "type": "{ id: string | number, action?: string | number | null, timestamp?: string | number | null, collection?: string | number | null, item?: string | number | null, user?: { id?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, email?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Makes a new, empty collection with its fields. Only administrators can see it until permissions are given in Directus. Needs an administrator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name, in small letters, such as opening_hours"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "singleton",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for one that holds a single item, such as settings"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "boolean",
+            "description": "true gives items random ids. Left out, they are counted from 1"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "boolean",
+            "description": "true adds a field status with draft, published and archived. New items are drafts"
+          },
+          {
+            "key": "versioning",
+            "optional": true,
+            "type": "boolean",
+            "description": "true switches on content versioning, see versions.create"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ field: string, type: string | text | integer | bigInteger | float | decimal | boolean | date | dateTime | time | timestamp | json | csv | uuid | hash, note?: string, required?: boolean, default?: string | number | boolean, choices?: string[] }[]",
+            "description": "Its fields. The id is made by itself"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "singleton",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "versioning",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archive_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archive_value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unarchive_value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it or list its items are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Shows how a collection is built: its fields with type and allowed values, its links to other collections, and whether visitors may read it. Read this before adding or changing items. Its status field is archive_field, and unarchive_value is the value of a draft.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "singleton",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "versioning",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archive_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archive_value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unarchive_value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sort_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "public",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ field: string, type?: string | number | null, note?: string | number | null, primary?: boolean | number | string | null, required?: boolean | number | string | null, unique?: boolean | number | string | null, readonly?: boolean | number | string | null, default?: JsonValue | null, choices?: JsonValue[] | null, link?: { kind: one | many | any, collection?: string | number | null, field?: string | number | null, collections?: string[] | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "Lists the collections with their notes. singleton marks one that holds a single item, folder one that only groups others. Needs a token that may use the app or is an administrator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ collection: string, note?: string | number | null, folder?: boolean | number | string | null, singleton?: boolean | number | string | null, hidden?: boolean | number | string | null, versioning?: boolean | number | string | null, archive_field?: string | number | null, archive_value?: string | number | null, unarchive_value?: string | number | null, sort_field?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Writes a comment on an item, for people who work in Directus. Nobody is emailed: a mention with @ and an id is refused, use notifications.send.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the comment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Lists the comments people wrote on an item, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id: string, comment?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.fields.create",
+      "shortPath": "fields.create",
+      "description": "Adds a field to a collection. Items that are there get the default or no value. Needs an administrator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field, such as subtitle"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string | text | integer | bigInteger | float | decimal | boolean | date | dateTime | time | timestamp | json | csv | uuid | hash",
+            "description": "string is one line, text is long, timestamp a moment with time zone, dateTime one without, csv a list of words, hash a value nobody can read back"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Hint people see below the field"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether people have to fill it in, in the app. Directus takes items without it from anywhere else"
+          },
+          {
+            "key": "default",
+            "optional": true,
+            "type": "string | number | boolean",
+            "description": "Value when none is given"
+          },
+          {
+            "key": "choices",
+            "optional": true,
+            "type": "string[]",
+            "description": "Values to choose from in the app. Directus does not refuse others"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": false,
+            "type": "{ collection: string, field: string, type?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.fields.createLink",
+      "shortPath": "fields.createLink",
+      "description": "Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps. When it stops in between, collections.get shows whether the link is there, and if not, the same call again adds it. Needs an administrator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection that gets the field"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field, such as author"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string | directus_users | directus_files",
+            "description": "Collection it points to. directus_users for people, directus_files for files"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Hint people see below the field"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether people have to fill it in, in the app. Directus takes items without it from anywhere else"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": false,
+            "type": "{ collection: string, field: string, type?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.fields.delete",
+      "shortPath": "fields.delete",
+      "description": "Deletes a field with its values in every item for good. A list in another collection that shows this link goes too. The status field is refused, and so is a field that a rule of a policy uses. Needs an administrator.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.fields.update",
+      "shortPath": "fields.update",
+      "description": "Changes how a field works for everybody: its hint, whether it is required, hidden or read-only, and the values to choose from. The stored values stay. Needs an administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "field",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null",
+            "description": "Hint people see below the field, or null for none"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether people have to fill it in, in the app. Directus takes items without it from anywhere else"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "true hides it in the app"
+          },
+          {
+            "key": "readonly",
+            "optional": true,
+            "type": "boolean",
+            "description": "true stops people from changing it in the app"
+          },
+          {
+            "key": "choices",
+            "optional": true,
+            "type": "string[]",
+            "description": "All values to choose from in the app. Directus does not refuse others"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field",
+            "optional": false,
+            "type": "{ collection: string, field: string, type?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Deletes a file for good. Its address stops working, and items that point to it lose it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.download",
+      "shortPath": "files.download",
+      "description": "Downloads a file, up to 50 MB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.get",
+      "shortPath": "files.get",
+      "description": "Shows what is known about a file. files.download gives its content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.list",
+      "shortPath": "files.list",
+      "description": "Lists or searches the files, with title, type, size in bytes and folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in title, description and file name. Each has to be in one of them"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"published\"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {\"author\":{\"last_name\":{\"_eq\":\"Example\"}}}, and $NOW(-7 days) is a date"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Only files in this folder, not in the ones below it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ id: string }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.replace",
+      "shortPath": "files.replace",
+      "description": "Puts another content in place of the one a file has. Its address stays, so every page that shows it shows the new one. The old content is gone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the file"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The new file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.update",
+      "shortPath": "files.update",
+      "description": "Changes the title, description, tags, download name or folder of a file. Sites that show these show the change at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the file"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What the file shows. Many sites use it as the text for a picture"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the folder, or null for none"
+          },
+          {
+            "key": "filename_download",
+            "optional": true,
+            "type": "string",
+            "description": "Name the file is saved under when somebody downloads it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Uploads a file. It gets the address /assets/<id>, which everyone can open where visitors may read files. A page that lists this folder shows it at once. Automations set up in Directus can run on this and send emails.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What the file shows. Many sites use it as the text for a picture"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags"
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Id of the folder, from folders.list"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.flows.list",
+      "shortPath": "flows.list",
+      "description": "Lists the automations with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flows",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, description?: string | number | null, status?: string | number | null, trigger?: string | number | null, collections?: string[] | null, scope?: string[] | null, method?: string | number | null, schedule?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.flows.run",
+      "shortPath": "flows.run",
+      "description": "Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the token, the headers of the request and the settings of the server. It can hold whatever the automation reads, so start only one you trust.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the automation, from flows.list"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "For a manual automation: the collection it is started in, one of its collections"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "For a manual automation: ids of the items it is started for"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values it is given. For a manual automation, the answers to what it asks"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "started",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Adds a folder for files.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string",
+            "description": "Id of the folder it goes in. Left out, the top"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, parent?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Deletes an empty folder. One with files or folders in it is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the folder"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "Lists the folders of the file library with the folder each is in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in the name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, parent?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.folders.update",
+      "shortPath": "folders.update",
+      "description": "Renames a folder or moves it with all that is in it. The addresses of files stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the folder"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the folder to move it into, or null for the top"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, parent?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.aggregate",
+      "shortPath": "items.aggregate",
+      "description": "Counts items, or adds up, averages or compares their numbers, for all or for each group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most groups. Left out, 100"
+          },
+          {
+            "key": "aggregate",
+            "optional": false,
+            "type": "{ count?: string[], countDistinct?: string[], sum?: string[], avg?: string[], min?: string[], max?: string[] }",
+            "description": "What to work out, each with its fields, such as {\"count\":[\"*\"],\"sum\":[\"price\"]}"
+          },
+          {
+            "key": "groupBy",
+            "optional": true,
+            "type": "string[]",
+            "description": "Work it out for each value of these fields. A date can be grouped as month(date_created)"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"published\"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {\"author\":{\"last_name\":{\"_eq\":\"Example\"}}}, and $NOW(-7 days) is a date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{}[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.create",
+      "shortPath": "items.create",
+      "description": "Adds an item. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields of the item. A link to one record takes its id. A list of records that belong to this one takes new ones as objects, such as {\"tags\":[{\"tags_id\":3}]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.createLive",
+      "shortPath": "items.createLive",
+      "description": "Adds one or more items, up to 100, all or none, also where visitors can see them at once. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Fields of each item. A link to one record takes its id. A list of records that belong to this one takes new ones as objects, such as {\"tags\":[{\"tags_id\":3}]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.createMany",
+      "shortPath": "items.createMany",
+      "description": "Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]",
+            "description": "Fields of each item. A link to one record takes its id. A list of records that belong to this one takes new ones as objects, such as {\"tags\":[{\"tags_id\":3}]}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.delete",
+      "shortPath": "items.delete",
+      "description": "Deletes an item for good. Records that point to it lose the link or are deleted with it, as each relation is set up.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.deleteMany",
+      "shortPath": "items.deleteMany",
+      "description": "Deletes up to 100 items for good, all or none. Records that point to them lose the link or are deleted with them, as each relation is set up.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of the items, up to 100, from items.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.get",
+      "shortPath": "items.get",
+      "description": "Reads one item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields. A field of a linked record is written author.last_name, and all of them author.*. Left out, every field, with linked records as ids"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string",
+            "description": "Key of a version, such as draft, to read the item with the changes kept in it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.list",
+      "shortPath": "items.list",
+      "description": "Lists or searches the items of a collection, with how many match in all.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"published\"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {\"author\":{\"last_name\":{\"_eq\":\"Example\"}}}, and $NOW(-7 days) is a date"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields. A field of a linked record is written author.last_name, and all of them author.*. Left out, every field, with linked records as ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{}[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.update",
+      "shortPath": "items.update",
+      "description": "Changes an item. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. An item that somebody publishes at the same moment is a draft again afterwards. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as {\"create\":[{\"tags_id\":3}]}; change or delete the others with items.update and items.delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.updateLive",
+      "shortPath": "items.updateLive",
+      "description": "Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as {\"create\":[{\"tags_id\":3}]}; change or delete the others with items.update and items.delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.items.updateMany",
+      "shortPath": "items.updateMany",
+      "description": "Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of the items, up to 100, from items.list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change in all of them. A link to one record takes its id. A list of records that belong to this one takes only additions, as {\"create\":[{\"tags_id\":3}]}; change or delete the others with items.update and items.delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.notifications.send",
+      "shortPath": "notifications.send",
+      "description": "Sends a user a notification in Directus, and by email unless they switched that off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipient",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text, in Markdown"
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "Collection of the item it is about"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of the item it is about"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sent",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.revisions.get",
+      "shortPath": "revisions.get",
+      "description": "Reads one saved state of an item: data is all that was kept, delta what changed then.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the revision, from revisions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "activity",
+            "optional": true,
+            "type": "{ action?: string | number | null, timestamp?: string | number | null, user?: { id?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, email?: string | number | null } | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{} | null"
+          },
+          {
+            "key": "delta",
+            "optional": false,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.revisions.list",
+      "shortPath": "revisions.list",
+      "description": "Lists the saved states of an item, newest first, with who saved each and when.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revisions",
+            "optional": false,
+            "type": "{ id: string | number, collection: string, item: string, version?: string | number | null, activity?: { action?: string | number | null, timestamp?: string | number | null, user?: { id?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, email?: string | number | null } | null } | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.revisions.restore",
+      "shortPath": "revisions.restore",
+      "description": "Puts the values of a saved state back into its item, where visitors can see them at once. Fields the saved state does not hold, records linked in lists and hidden values stay as they are now. restored names the fields that changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the revision, from revisions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          },
+          {
+            "key": "restored",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "Lists the roles with their policies and which of them make an administrator. admin_access is left out where the token may not see every policy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ id: string, name?: string | number | null, admin_access?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.singletons.get",
+      "shortPath": "singletons.get",
+      "description": "Reads a collection that holds a single item, such as the settings of a site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields. A field of a linked record is written author.last_name, and all of them author.*. Left out, every field, with linked records as ids"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.singletons.update",
+      "shortPath": "singletons.update",
+      "description": "Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from collections.list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as {\"create\":[{\"tags_id\":3}]}; change or delete the others with items.update and items.delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{} | null"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.users.create",
+      "shortPath": "users.create",
+      "description": "Adds a user who can sign in at once with the password. Nobody is emailed; users.invite lets people choose their own password.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address to sign in with"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "Password to sign in with"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Id of the role, from roles.list. It decides what the person may do. Left out, nothing"
+          },
+          {
+            "key": "administrator",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Job title"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Place"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "About the person"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the app for them, such as de-DE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a user for good. Items that name the person lose the name. users.update with suspended keeps both. The user of this connection is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.users.get",
+      "shortPath": "users.get",
+      "description": "Shows one user with email, status and role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.users.invite",
+      "shortPath": "users.invite",
+      "description": "Emails someone an invitation to Directus with a role. Somebody who was invited before gets the new role, and Directus sends the email again. The role is looked up afterwards; that the email went out is not confirmed. Somebody who has an account is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the role, from roles.list. It decides what the person may do"
+          },
+          {
+            "key": "administrator",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invited",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists or searches the users with email, status and role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for in names and email addresses. Each has to be in one of them"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"published\"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {\"author\":{\"last_name\":{\"_eq\":\"Example\"}}}, and $NOW(-7 days) is a date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: string }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes a user: email, password, role, status or details. suspended stops the person from signing in, and a new password or email signs them out everywhere. The user of this connection is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the user, from users.list"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "New email address to sign in with"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "New password"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null",
+            "description": "Id of the role, from roles.list. It decides what the person may do. null takes the role away"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | suspended | archived",
+            "description": "active, or one of the two that cannot sign in"
+          },
+          {
+            "key": "administrator",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused, and so is a new password or email where the token may not see the policies of the user"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Last name"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Job title"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Place"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "About the person"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the app for them, such as de-DE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.versions.compare",
+      "shortPath": "versions.compare",
+      "description": "Shows what a version changes: changes holds its fields, main the item as it is now. mainHash is needed for versions.promote.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the version, from versions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "outdated",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "mainHash",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "main",
+            "optional": false,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.versions.create",
+      "shortPath": "versions.create",
+      "description": "Starts a version of an item, to prepare changes that are not on the site until versions.promote. Only in a collection with content versioning.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Short name used in addresses, such as draft or spring-sale"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name people see"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ id: string, key: string, name?: string | number | null, collection: string, item?: string | number | null, date_created?: string | number | null, date_updated?: string | number | null, user_created?: string | number | null, user_updated?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.versions.delete",
+      "shortPath": "versions.delete",
+      "description": "Deletes a version and the changes in it for good. The item stays.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the version, from versions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "Lists the versions of an item: changes kept beside it that are not on the site yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the item"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ id: string, key: string, name?: string | number | null, collection: string, item?: string | number | null, date_created?: string | number | null, date_updated?: string | number | null, user_created?: string | number | null, user_updated?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.versions.promote",
+      "shortPath": "versions.promote",
+      "description": "Puts the changes of a version into the item, where visitors can see them at once. The version stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the version, from versions.list"
+          },
+          {
+            "key": "mainHash",
+            "optional": false,
+            "type": "string",
+            "description": "mainHash from versions.compare. When the item changed since, nothing happens"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "directus.api.versions.save",
+      "shortPath": "versions.save",
+      "description": "Keeps changes in a version, beside the ones it has. The item itself stays as it is.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the version, from versions.list"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A link to one record takes its id. A list of records that belong to this one takes only additions, as {\"create\":[{\"tags_id\":3}]}; change or delete the others with items.update and items.delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ id: string, key: string, name?: string | number | null, collection: string, item?: string | number | null, date_created?: string | number | null, date_updated?: string | number | null, user_created?: string | number | null, user_updated?: string | number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -27,6 +27,10 @@ describe('appOfPostSlug', () => {
 		assert.equal(appOfPostSlug('constructor', apps), null);
 	});
 
+	it('names no app for a comparison of two', () => {
+		assert.equal(appOfPostSlug('grafana-vs-gmail', apps), null);
+	});
+
 	it('names no app that is deprecated', () => {
 		assert.equal(appOfPostSlug('twitterapi-io-mcp', apps), null);
 	});

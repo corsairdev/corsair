@@ -1,0 +1,2446 @@
+---
+title: "awork webhooks"
+sidebarTitle: "Webhooks"
+description: "awork incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The awork plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/awork/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `absence`
+  - `added` (`absence.added`)
+  - `deleted` (`absence.deleted`)
+  - `updated` (`absence.updated`)
+- `company`
+  - `added` (`company.added`)
+  - `deleted` (`company.deleted`)
+  - `typeChanged` (`company.typeChanged`)
+  - `updated` (`company.updated`)
+- `project`
+  - `added` (`project.added`)
+  - `commentAdded` (`project.commentAdded`)
+  - `deleted` (`project.deleted`)
+  - `memberAdded` (`project.memberAdded`)
+  - `memberRemoved` (`project.memberRemoved`)
+  - `statusChanged` (`project.statusChanged`)
+  - `typeChanged` (`project.typeChanged`)
+  - `updated` (`project.updated`)
+- `task`
+  - `added` (`task.added`)
+  - `assigneeAdded` (`task.assigneeAdded`)
+  - `assigneeRemoved` (`task.assigneeRemoved`)
+  - `commentAdded` (`task.commentAdded`)
+  - `deleted` (`task.deleted`)
+  - `statusChanged` (`task.statusChanged`)
+  - `typeChanged` (`task.typeChanged`)
+  - `updated` (`task.updated`)
+- `taskList`
+  - `added` (`taskList.added`)
+  - `deleted` (`taskList.deleted`)
+  - `updated` (`taskList.updated`)
+- `timeEntry`
+  - `added` (`timeEntry.added`)
+  - `deleted` (`timeEntry.deleted`)
+  - `typeChanged` (`timeEntry.typeChanged`)
+  - `updated` (`timeEntry.updated`)
+- `user`
+  - `activationChanged` (`user.activationChanged`)
+  - `added` (`user.added`)
+  - `deleted` (`user.deleted`)
+  - `statusChanged` (`user.statusChanged`)
+  - `updated` (`user.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Absence
+
+### Added
+
+`absence.added`
+
+Someone will be away, such as on holiday.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `absence_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        absence: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`absence.deleted`
+
+An absence was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `absence_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        absence: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`absence.updated`
+
+An absence changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `absence_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        absence: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Company
+
+### Added
+
+`company.added`
+
+A company was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `company_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        company: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`company.deleted`
+
+A company was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `company_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        company: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Type Changed
+
+`company.typeChanged`
+
+A company got another type.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `company_type_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        company: {
+            typeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`company.updated`
+
+A company changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `company_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        company: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Project
+
+### Added
+
+`project.added`
+
+A project was made.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Added
+
+`project.commentAdded`
+
+Someone commented on a project. Get the text with projects.listComments.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project_comment_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            commentAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`project.deleted`
+
+A project was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Added
+
+`project.memberAdded`
+
+A person was added to a project.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `projectmember_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            memberAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Member Removed
+
+`project.memberRemoved`
+
+A person was taken out of a project.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `projectmember_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            memberRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`project.statusChanged`
+
+A project got another status.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project_status_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Type Changed
+
+`project.typeChanged`
+
+A project got another type.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project_type_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            typeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`project.updated`
+
+A project changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `project_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        project: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Added
+
+`task.added`
+
+A task was made.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Assignee Added
+
+`task.assigneeAdded`
+
+A person was put on a task.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskassignment_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            assigneeAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Assignee Removed
+
+`task.assigneeRemoved`
+
+A person was taken off a task.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskassignment_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            assigneeRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Added
+
+`task.commentAdded`
+
+Someone commented on a task. Get the text with tasks.listComments.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task_comment_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            commentAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`task.deleted`
+
+A task was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`task.statusChanged`
+
+A task got another status, such as done.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task_status_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Type Changed
+
+`task.typeChanged`
+
+A task got another type of work.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task_type_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            typeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`task.updated`
+
+A task changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `task_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        task: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task List
+
+### Added
+
+`taskList.added`
+
+A task list was made.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `tasklist_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        taskList: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`taskList.deleted`
+
+A task list was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `tasklist_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        taskList: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`taskList.updated`
+
+A task list changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `tasklist_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        taskList: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Time Entry
+
+### Added
+
+`timeEntry.added`
+
+Time was recorded, or a timer started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `timetracking_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        timeEntry: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`timeEntry.deleted`
+
+A time entry was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `timetracking_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        timeEntry: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Type Changed
+
+`timeEntry.typeChanged`
+
+A time entry got another type of work.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `timetracking_type_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        timeEntry: {
+            typeChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`timeEntry.updated`
+
+A time entry changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `timetracking_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        timeEntry: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## User
+
+### Activation Changed
+
+`user.activationChanged`
+
+A person was activated or deactivated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user_activation_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        user: {
+            activationChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Added
+
+`user.added`
+
+A person was added to the workspace.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user_added` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        user: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`user.deleted`
+
+A person was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user_deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        user: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Changed
+
+`user.statusChanged`
+
+The status of a person changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user_status_changed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        user: {
+            statusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`user.updated`
+
+The details of a person changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `user_updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `entityType` | `string \| null` | Yes | — |
+| `time` | `string \| null` | Yes | — |
+| `link` | `string \| null` | Yes | — |
+| `actorId` | `string \| null` | Yes | — |
+| `projectId` | `string \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `userId` | `string \| null` | Yes | — |
+| `companyId` | `string \| null` | Yes | — |
+| `statusId` | `string \| null` | Yes | — |
+| `changed` | `string[] \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: absence_added | absence_updated | absence_deleted | company_added | company_updated | company_type_changed | company_deleted | project_added | project_updated | project_status_changed | project_type_changed | project_deleted | project_comment_added | projectmember_added | projectmember_deleted | task_added | task_updated | task_status_changed | task_type_changed | task_deleted | task_comment_added | taskassignment_added | taskassignment_deleted | tasklist_added | tasklist_updated | tasklist_deleted | timetracking_added | timetracking_updated | timetracking_type_changed | timetracking_deleted | user_added | user_updated | user_status_changed | user_activation_changed | user_deleted,
+  id: string,
+  entityType: string | null,
+  time: string | null,
+  link: string | null,
+  actorId: string | null,
+  projectId: string | null,
+  taskId: string | null,
+  userId: string | null,
+  companyId: string | null,
+  statusId: string | null,
+  changed?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+awork({
+    webhookHooks: {
+        user: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

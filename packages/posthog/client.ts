@@ -1,4 +1,8 @@
-import type { ApiRequestOptions, OpenAPIConfig } from 'corsair/http';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
 import {
 	ApiError,
 	BaseWebhookHandler,
@@ -167,10 +171,11 @@ function assertSafeHostForPersonalKey(host: string): void {
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
-// The two query endpoints take a POST but only read: `/query/` (HogQL and
-// the other query kinds) and `/logs/query/`. Matched on the path template.
+// These endpoints take a POST but only read: `/query/` (HogQL and the other
+// query kinds), `/logs/query/`, and the two error tracking queries. Matched on
+// the path template.
 const READ_ONLY_POST_PATH =
-	/^\/api\/(?:projects|environments)\/\{project_id\}\/(?:logs\/)?query\/$/;
+	/^\/api\/(?:projects|environments)\/\{project_id\}\/(?:(?:logs\/)?query|error_tracking\/query\/issue(?:_events)?)\/$/;
 
 /** True for a request that changes nothing in PostHog. */
 export function isReadRequest(method: HttpMethod, path: string): boolean {
@@ -200,6 +205,22 @@ export type PostHogApiOptions = {
 	query?: PostHogQuery;
 	/** Overrides the connection's project for this call. */
 	projectId?: string | number;
+	/** Resolves with the file's bytes instead of parsed JSON. */
+	binary?: boolean;
+	/**
+	 * Fails at once when PostHog's limit is reached. For recordings it can ask
+	 * for a wait of several minutes, longer than a caller can sit through.
+	 */
+	noWait?: boolean;
+};
+
+/** Reads PostHog's Retry-After for the error, and never waits for it. */
+const NO_WAIT_RATE_LIMIT: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
 };
 
 async function sendPostHogRequest<T>(
@@ -211,9 +232,11 @@ async function sendPostHogRequest<T>(
 		// JSON request body; each endpoint's input schema has already checked its fields.
 		body?: Record<string, unknown>;
 		query?: PostHogQuery;
+		binary?: boolean;
+		noWait?: boolean;
 	},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, binary, noWait } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: base,
@@ -235,10 +258,15 @@ async function sendPostHogRequest<T>(
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
 		query,
+		...(binary ? { responseType: 'binary' as const } : {}),
 	};
 
 	try {
-		return await request<T>(config, requestOptions);
+		return await request<T>(
+			config,
+			requestOptions,
+			noWait ? { rateLimitConfig: NO_WAIT_RATE_LIMIT } : undefined,
+		);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw new PostHogAPIError(error.message, String(error.status), {
@@ -292,6 +320,7 @@ async function resolveProjectId(
 	credentials: PostHogCredentials,
 	use: ProjectUse,
 	override?: string | number,
+	noWait?: boolean,
 ): Promise<string> {
 	if (override !== undefined) {
 		const projectId = String(override);
@@ -300,7 +329,7 @@ async function resolveProjectId(
 	}
 	if (credentials.projectId) return credentials.projectId;
 	if (isOAuthAccessToken(credentials.key)) {
-		if (use === 'read') return currentProjectFor(credentials);
+		if (use === 'read') return currentProjectFor(credentials, noWait);
 		throw new PostHogAPIError(
 			use === 'capture'
 				? CAPTURE_PROJECT_ID_REQUIRED_MESSAGE
@@ -313,21 +342,24 @@ async function resolveProjectId(
 
 /**
  * The person's current project (`team.id` from `/api/users/@me/`), looked up
- * once per OAuth token. A 401 is passed on so the token can be refreshed;
- * any other failure gives the usual "need the project id" error.
+ * once per OAuth token. A 401 is passed on so the token can be refreshed, and
+ * a 429 because it says how long to wait; any other failure gives the usual "need the project id" error.
  */
 async function currentProjectFor(
 	credentials: PostHogCredentials,
+	noWait?: boolean,
 ): Promise<string> {
 	const known = currentProjects.get(credentials.key);
 	if (known) return known;
 
-	let lookup = currentProjectLookups.get(credentials.key);
+	// A caller that waits out a limit doesn't share a lookup with one that won't.
+	const lookupKey = `${noWait ? 'no-wait' : 'wait'}:${credentials.key}`;
+	let lookup = currentProjectLookups.get(lookupKey);
 	if (!lookup) {
-		lookup = lookUpCurrentProject(credentials).finally(() => {
-			currentProjectLookups.delete(credentials.key);
+		lookup = lookUpCurrentProject(credentials, noWait).finally(() => {
+			currentProjectLookups.delete(lookupKey);
 		});
-		currentProjectLookups.set(credentials.key, lookup);
+		currentProjectLookups.set(lookupKey, lookup);
 	}
 	return lookup;
 }
@@ -336,15 +368,21 @@ type PostHogMe = { team?: { id?: number | string | null } | null };
 
 async function lookUpCurrentProject(
 	credentials: PostHogCredentials,
+	noWait?: boolean,
 ): Promise<string> {
 	let me: PostHogMe;
 	try {
 		me = await makePostHogApiRequest<PostHogMe>(
 			{ key: credentials.key, host: credentials.host },
 			'/api/users/@me/',
+			{ noWait },
 		);
 	} catch (error) {
-		if (error instanceof PostHogAPIError && error.status === 401) throw error;
+		if (
+			error instanceof PostHogAPIError &&
+			(error.status === 401 || error.status === 429)
+		)
+			throw error;
 		throw new PostHogAPIError(PROJECT_ID_REQUIRED_MESSAGE, 'project_id', {
 			cause: error instanceof Error ? error : undefined,
 		});
@@ -380,7 +418,12 @@ export async function makePostHogApiRequest<T>(
 		? path.replace(
 				'{project_id}',
 				encodeURIComponent(
-					await resolveProjectId(credentials, use, projectOverride),
+					await resolveProjectId(
+						credentials,
+						use,
+						projectOverride,
+						requestOptions.noWait,
+					),
 				),
 			)
 		: path;

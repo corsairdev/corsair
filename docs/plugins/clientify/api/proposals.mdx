@@ -1,0 +1,175 @@
+---
+title: "Clientify API: Proposals"
+sidebarTitle: "Proposals"
+description: "Clientify API reference for Proposals: 2 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`proposals.get`
+
+Read one proposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.proposals.get({
+	proposal_id: 101,
+	fields: ['id', 'name', 'status', 'created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proposal_id` | `number \| string` | Yes | A unique integer value identifying this proposal. |
+| `fields` | `string[]` | No | Which fields to return. Clientify needs this list. It names id, name, status, created and more. Defaults to ["id","name","status","created"]. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `amount` | `string \| null` | No | — |
+| `currency` | `JsonValue \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `contact` | `Record<string, string \| number \| string \| null> \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `company` | `Record<string, string \| number \| string \| null> \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `deal` | `Record<string, string \| number \| string> \| null` | No | — |
+| `deal_id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `paid_at` | `string \| null` | No | — |
+| `rejected_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  product_id?: number | string | null,
+  name?: string | null,
+  quantity?: string | null,
+  unit_price?: string | null,
+  discount_percentage?: string | null,
+  discount_flat?: string | null,
+  package?: {
+    id?: number | string | null,
+    name?: string | null,
+    is_selected?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`proposals.list`
+
+List the proposals, the newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.proposals.list({
+	page: 1,
+	page_size: 25,
+	fields: ['id', 'name', 'status', 'created'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `number` | No | Filter by CRM company ID. |
+| `contact` | `number` | No | Filter by CRM contact ID. |
+| `deal` | `number` | No | Filter by deal ID. |
+| `ordering` | `string` | No | Order by 'created', 'amount' or 'expiration_date'. Prefix with '-' for descending. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `status` | `approved \| draft \| emited \| expired \| open \| payed \| rejected \| sent` | No | draft Draft, open Open, approved Approved, payed Payed, rejected Rejected, expired Expired, emited Emited, sent Sent. |
+| `fields` | `string[]` | No | Which fields to return. Clientify needs this list. It names id, name, status, created and more. Defaults to ["id","name","status","created"]. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  status?: string | null,
+  amount?: string | null,
+  currency?: JsonValue | null,
+  expiration_date?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  contact?: Record<string, string | number | string | null> | null,
+  contact_id?: number | string | null,
+  company?: Record<string, string | number | string | null> | null,
+  company_id?: number | string | null,
+  deal?: Record<string, string | number | string> | null,
+  deal_id?: number | string | null,
+  owner?: number | string | null,
+  owner_id?: number | string | null,
+  products?: {
+    id?: number | string | null,
+    product_id?: number | string | null,
+    name?: string | null,
+    quantity?: string | null,
+    unit_price?: string | null,
+    discount_percentage?: string | null,
+    discount_flat?: string | null,
+    package?: {
+      id?: number | string | null,
+      name?: string | null,
+      is_selected?: boolean | null
+    } | null
+  }[] | null,
+  accepted_at?: string | null,
+  paid_at?: string | null,
+  rejected_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

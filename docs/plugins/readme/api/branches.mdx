@@ -1,0 +1,846 @@
+---
+title: "ReadMe API: Branches"
+sidebarTitle: "Branches"
+description: "ReadMe API reference for Branches: 6 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Create a branch to work on, or a new version of the docs. Readers do not see a branch before somebody merges it in ReadMe, but everybody with its link can open it. A new version is hidden unless privacy.view says otherwise: public shows it to readers, and default makes it the one readers land on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.branches.create({
+	body: { name: '2.0_new-guide' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  base?: string | null,
+  display_name?: string,
+  privacy?: {
+    view: default | hidden | public
+  },
+  release_stage?: beta | release,
+  state?: current | deprecated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    ai_translation?: {
+      status?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null
+    } | null,
+    base?: string | null,
+    display_name?: string | null,
+    i18n?: {
+      lang?: string | null,
+      parsed_version?: string | null
+    } | null,
+    name?: string | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    release_stage?: string | null,
+    sha?: string | null,
+    source?: string | null,
+    state?: string | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  type?: string | null
+} | {
+  data?: {
+    base?: {
+      ai_translation?: {
+        status?: string | null,
+        started_at?: string | null,
+        completed_at?: string | null
+      } | null,
+      base?: string | null,
+      display_name?: string | null,
+      i18n?: {
+        lang?: string | null,
+        parsed_version?: string | null
+      } | null,
+      name?: string | null,
+      privacy?: {
+        view?: string | null
+      } | null,
+      release_stage?: string | null,
+      sha?: string | null,
+      source?: string | null,
+      state?: string | null,
+      updated_at?: string | null,
+      uri?: string | null
+    } | null,
+    href?: {
+      external?: {
+        diff?: string | null,
+        view?: string | null
+      } | null
+    } | null,
+    name?: string | null,
+    sha?: string | null,
+    updated_at?: string | null,
+    uri?: string | null,
+    review?: {
+      branch?: {
+        uri?: string | null,
+        name?: string | null
+      } | null,
+      status?: string | null,
+      reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      ready_at?: string | null,
+      ready_by?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      created_by?: {
+        email?: string | null,
+        name?: string | null,
+        is_external?: boolean | null
+      } | null,
+      merged_at?: string | null,
+      contributors?: {
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        updated_at?: string | null
+      }[] | null,
+      branch_history?: {
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        date?: string | null,
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null
+      }[] | null,
+      tagged_reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        requested_at?: string | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        last_requested_at?: string | null,
+        last_requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        has_new_changes?: boolean | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      report?: {
+        id?: number | string | null
+      } | null,
+      project?: string | null,
+      notification_settings?: {
+        branch_topic_key?: string | null
+      } | null,
+      summary?: {
+        short?: string | null,
+        medium?: string | null,
+        long?: string | null,
+        updated_at?: string | null
+      } | null,
+      source?: string | null
+    } | null,
+    share?: {
+      key?: string | null
+    } | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`branches.delete`
+
+Delete a branch with what was written on it. require_no_changes true deletes it only when nothing in it is unmerged, false deletes unmerged work too. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.branches.delete({ branch: '2.0_new-guide', require_no_changes: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | A branch, such as 2.0_new-guide. |
+| `require_no_changes` | `boolean` | Yes | true: refuse when the branch has changes that are not in its version. false: delete them too. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteVersion
+
+`branches.deleteVersion`
+
+Delete a whole version of the docs with all its pages, for all readers. branches.list shows the versions, and the one with privacy.view default is what everybody lands on. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.branches.deleteVersion({ branch: '1.0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The number of the version, such as 1.0. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`branches.get`
+
+Read one version or branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.branches.get({ branch: '2.0_new-guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    ai_translation?: {
+      status?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null
+    } | null,
+    base?: string | null,
+    display_name?: string | null,
+    i18n?: {
+      lang?: string | null,
+      parsed_version?: string | null
+    } | null,
+    name?: string | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    release_stage?: string | null,
+    sha?: string | null,
+    source?: string | null,
+    state?: string | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  type?: string | null
+} | {
+  data?: {
+    base?: {
+      ai_translation?: {
+        status?: string | null,
+        started_at?: string | null,
+        completed_at?: string | null
+      } | null,
+      base?: string | null,
+      display_name?: string | null,
+      i18n?: {
+        lang?: string | null,
+        parsed_version?: string | null
+      } | null,
+      name?: string | null,
+      privacy?: {
+        view?: string | null
+      } | null,
+      release_stage?: string | null,
+      sha?: string | null,
+      source?: string | null,
+      state?: string | null,
+      updated_at?: string | null,
+      uri?: string | null
+    } | null,
+    href?: {
+      external?: {
+        diff?: string | null,
+        view?: string | null
+      } | null
+    } | null,
+    name?: string | null,
+    sha?: string | null,
+    updated_at?: string | null,
+    uri?: string | null,
+    review?: {
+      branch?: {
+        uri?: string | null,
+        name?: string | null
+      } | null,
+      status?: string | null,
+      reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      ready_at?: string | null,
+      ready_by?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      created_by?: {
+        email?: string | null,
+        name?: string | null,
+        is_external?: boolean | null
+      } | null,
+      merged_at?: string | null,
+      contributors?: {
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        updated_at?: string | null
+      }[] | null,
+      branch_history?: {
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        date?: string | null,
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null
+      }[] | null,
+      tagged_reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        requested_at?: string | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        last_requested_at?: string | null,
+        last_requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        has_new_changes?: boolean | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      report?: {
+        id?: number | string | null
+      } | null,
+      project?: string | null,
+      notification_settings?: {
+        branch_topic_key?: string | null
+      } | null,
+      summary?: {
+        short?: string | null,
+        medium?: string | null,
+        long?: string | null,
+        updated_at?: string | null
+      } | null,
+      source?: string | null
+    } | null,
+    share?: {
+      key?: string | null
+    } | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`branches.list`
+
+List the versions of the docs. With prefix, such as v2.0, list the branches of that version: then page, per_page, search and changes work too.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.branches.list({ prefix: 'v2.0', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `created \| review_status \| semver \| updated` | No | The sort that should be used for the returned collection. A paginated branch list (`page` or `per_page`) sorted by `review_status` is returned most recently updated first instead. The default is semver. |
+| `prefix` | `string` | No | An optional prefix in the format of `v2.0` used to list all branches with this prefix. |
+| `page` | `number` | No | Used to specify further pages (starts at 1). Only applies alongside `prefix`; omit both `page` and `per_page` to get every branch. |
+| `per_page` | `number` | No | Number of branches to include per page (up to 100, defaults to 10 when `page` is set). |
+| `search` | `string` | No | Optional case-insensitive search against branch names, or a review status (`draft`, `ready`, `in review`, `approved`). Only applies alongside `prefix`. |
+| `changes` | `ahead \| none` | No | Pass `ahead` to omit branches that have been merged and fallen behind their version, or `none` to return only branches with no commits ahead of their version. Only applies alongside `prefix`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: number | string | null,
+  data?: {
+    ai_translation?: {
+      status?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null
+    } | null,
+    base?: string | null,
+    display_name?: string | null,
+    i18n?: {
+      lang?: string | null,
+      parsed_version?: string | null
+    } | null,
+    name?: string | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    release_stage?: string | null,
+    sha?: string | null,
+    source?: string | null,
+    state?: string | null,
+    updated_at?: string | null,
+    uri?: string | null
+  }[] | null,
+  type?: string | null
+} | {
+  total?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  paging?: {
+    next?: string | null,
+    previous?: string | null,
+    first?: string | null,
+    last?: string | null
+  } | null,
+  data?: {
+    base?: {
+      ai_translation?: {
+        status?: string | null,
+        started_at?: string | null,
+        completed_at?: string | null
+      } | null,
+      base?: string | null,
+      display_name?: string | null,
+      i18n?: {
+        lang?: string | null,
+        parsed_version?: string | null
+      } | null,
+      name?: string | null,
+      privacy?: {
+        view?: string | null
+      } | null,
+      release_stage?: string | null,
+      sha?: string | null,
+      source?: string | null,
+      state?: string | null,
+      updated_at?: string | null,
+      uri?: string | null
+    } | null,
+    href?: {
+      external?: {
+        diff?: string | null,
+        view?: string | null
+      } | null
+    } | null,
+    name?: string | null,
+    sha?: string | null,
+    updated_at?: string | null,
+    uri?: string | null,
+    review?: {
+      branch?: {
+        uri?: string | null,
+        name?: string | null
+      } | null,
+      status?: string | null,
+      reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      ready_at?: string | null,
+      ready_by?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      created_by?: {
+        email?: string | null,
+        name?: string | null,
+        is_external?: boolean | null
+      } | null,
+      merged_at?: string | null,
+      contributors?: {
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        updated_at?: string | null
+      }[] | null,
+      branch_history?: {
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        date?: string | null,
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null
+      }[] | null,
+      tagged_reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        requested_at?: string | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        last_requested_at?: string | null,
+        last_requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        has_new_changes?: boolean | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      report?: {
+        id?: number | string | null
+      } | null,
+      project?: string | null,
+      notification_settings?: {
+        branch_topic_key?: string | null
+      } | null,
+      summary?: {
+        short?: string | null,
+        medium?: string | null,
+        long?: string | null,
+        updated_at?: string | null
+      } | null,
+      source?: string | null
+    } | null,
+    share?: {
+      key?: string | null
+    } | null
+  }[] | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`branches.update`
+
+Rename a branch, or change a version. privacy.view decides whether readers see a version, and default moves everybody to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.branches.update({
+	branch: '2.0_new-guide',
+	body: { name: '2.0_newer-guide' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  display_name?: string,
+  privacy?: {
+    view: default | hidden | public
+  },
+  release_stage?: beta | release,
+  state?: current | deprecated
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    ai_translation?: {
+      status?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null
+    } | null,
+    base?: string | null,
+    display_name?: string | null,
+    i18n?: {
+      lang?: string | null,
+      parsed_version?: string | null
+    } | null,
+    name?: string | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    release_stage?: string | null,
+    sha?: string | null,
+    source?: string | null,
+    state?: string | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  type?: string | null
+} | {
+  data?: {
+    base?: {
+      ai_translation?: {
+        status?: string | null,
+        started_at?: string | null,
+        completed_at?: string | null
+      } | null,
+      base?: string | null,
+      display_name?: string | null,
+      i18n?: {
+        lang?: string | null,
+        parsed_version?: string | null
+      } | null,
+      name?: string | null,
+      privacy?: {
+        view?: string | null
+      } | null,
+      release_stage?: string | null,
+      sha?: string | null,
+      source?: string | null,
+      state?: string | null,
+      updated_at?: string | null,
+      uri?: string | null
+    } | null,
+    href?: {
+      external?: {
+        diff?: string | null,
+        view?: string | null
+      } | null
+    } | null,
+    name?: string | null,
+    sha?: string | null,
+    updated_at?: string | null,
+    uri?: string | null,
+    review?: {
+      branch?: {
+        uri?: string | null,
+        name?: string | null
+      } | null,
+      status?: string | null,
+      reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null,
+      ready_at?: string | null,
+      ready_by?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      created_by?: {
+        email?: string | null,
+        name?: string | null,
+        is_external?: boolean | null
+      } | null,
+      merged_at?: string | null,
+      contributors?: {
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        updated_at?: string | null
+      }[] | null,
+      branch_history?: {
+        action?: string | null,
+        is_ai_reviewer?: boolean | null,
+        date?: string | null,
+        user?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null
+      }[] | null,
+      tagged_reviewers?: {
+        user?: {
+          email?: string | null,
+          id?: number | string | null,
+          name?: string | null
+        } | null,
+        requested_at?: string | null,
+        requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        last_requested_at?: string | null,
+        last_requested_by?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        has_new_changes?: boolean | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      report?: {
+        id?: number | string | null
+      } | null,
+      project?: string | null,
+      notification_settings?: {
+        branch_topic_key?: string | null
+      } | null,
+      summary?: {
+        short?: string | null,
+        medium?: string | null,
+        long?: string | null,
+        updated_at?: string | null
+      } | null,
+      source?: string | null
+    } | null,
+    share?: {
+      key?: string | null
+    } | null
+  } | null,
+  type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

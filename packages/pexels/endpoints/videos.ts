@@ -1,5 +1,5 @@
 import type { PexelsEndpoints } from '..';
-import { call } from './call';
+import { call, withId } from './call';
 import { download as downloadFile, isTooLarge, MAX_FILE_BYTES } from './file';
 import type { Video } from './types';
 import {
@@ -32,7 +32,7 @@ export const get: PexelsEndpoints['videosGet'] = (ctx, input) =>
 			input: Inputs.videosGet,
 			output: Outputs.videosGet,
 		},
-		input,
+		withId('videoId', input),
 		({ videoId }) => ({ method: 'GET', path: `/v1/videos/videos/${videoId}` }),
 		{ log: (_, video) => ({ videoId: video.id ?? undefined }) },
 	);
@@ -119,7 +119,7 @@ export const download: PexelsEndpoints['videosDownload'] = (ctx, input) =>
 			input: Inputs.videosDownload,
 			output: Outputs.videosDownload,
 		},
-		input,
+		withId('videoId', input),
 		({ videoId }) => ({ method: 'GET', path: `/v1/videos/videos/${videoId}` }),
 		{
 			shape: async (raw, { videoFileId }) => {

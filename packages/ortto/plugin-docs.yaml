@@ -1,0 +1,405 @@
+displayName: Ortto
+domain: ortto.com
+description: Manage people, accounts, tags, audiences and activities in Ortto, send emails and SMS, and read campaigns,
+  reports and knowledge base articles.
+category: marketing
+readmeAuthLine: 'In Ortto, add a data source of the kind Custom API, finish its setup and copy the private API key.
+  If your account is kept in Europe or Australia, set the region to eu or au: Settings, Privacy, Security & GDPR,
+  Data Hosting shows it. A key works only in its own region.'
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: abc123
+    region:
+      label: Region
+      placeholder: us
+      example: eu
+      needed_for: Accounts kept in Europe (eu) or Australia (au)
+  check:
+    op: audiences.list
+    args:
+      limit: 1
+overviewNote: 'In Ortto, add a data source of the kind Custom API, finish its setup and copy the private API key.
+  If your account is kept in Europe or Australia, set the region to eu or au: Settings, Privacy, Security & GDPR,
+  Data Hosting shows it. A key works only in its own region.
+
+
+  Ortto names each field by type and source: str::email, phn::phone, str:cm:job-title for a custom one. personFields.list
+  and accountFields.list show yours. A decimal or currency field takes its value times 1000, so 15.30 is 15300.
+  A plain number field takes the number itself, such as 60 employees.
+
+
+  Ortto subscribes new people to email by itself. The field bol::p sets that permission, also for people who exist:
+  "bol::p": false unsubscribes them, and true subscribes someone again who opted out. To add new people as not subscribed,
+  send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. people.update
+  never creates anyone and refuses the permission fields.
+
+
+  Transactional emails also go to people who unsubscribed. For transactional SMS the pages of Ortto disagree: one
+  says the same, the other that an SMS to someone who is not subscribed is accepted and not sent. So text only people
+  who agreed. Ortto deletes archived people for good after 29 days.
+
+
+  A multi_select field keeps its old choices beside the new ones. To replace them, send null for it first, then
+  the new choices.
+
+
+  Ortto sends journeys and playbooks by itself when someone changes, gets a tag or does something. A change here
+  can start one. An account journey messages everyone in the account.
+
+
+  Replies about several people have one line for each, in your order. Read its status: invalid and suppressed mean
+  that this person was not saved. With async true Ortto can answer only that the change is queued, without a status
+  for anyone. Leave async out when you need to know.
+
+
+  People count towards the contact limit of the plan. With auto-upgrade on, Ortto moves an account that is over
+  it for 7 days to the next plan and bills it.
+
+
+  Lists go on with next_offset or cursor_id while has_more is true. No call lists archived accounts, so keep the
+  ids of the ones you archive.
+
+
+  [Ortto API reference](https://help.ortto.com/a-250-api-reference)'
+examples:
+  read:
+    path: people.list
+    title: Find a person by email
+    args:
+      fields:
+      - str::first
+      - str::last
+      - str::email
+      filter:
+        $str::is:
+          field_id: str::email
+          value: ana@example.com
+  write:
+    path: people.update
+    title: Set the job title of a person
+    args:
+      people:
+      - fields:
+          str::email: ana@example.com
+          str:cm:job-title: Engineer
+      merge_by:
+      - str::email
+apiExamples:
+  people.list:
+    args:
+      fields:
+      - str::first
+      - str::email
+      filter:
+        $str::is:
+          field_id: str::email
+          value: ana@example.com
+  people.getByIds:
+    args:
+      contact_ids:
+      - 0066cc4c16dfd264d0e99b00
+      - 00668d816ce2d34c550fe300
+      fields:
+      - str::email
+  people.getSubscriptions:
+    args:
+      people:
+      - email: chris@example.com
+  people.listActivities:
+    args:
+      person_id: 0066accc0f626f3d5b8d9000
+  people.update:
+    args:
+      people:
+      - fields:
+          str::email: ana@example.com
+          str:cm:job-title: Engineer
+        tags:
+        - VIP
+      merge_by:
+      - str::email
+  people.merge:
+    args:
+      people:
+      - fields:
+          str::email: ana@example.com
+          str::first: Ana
+          bol::p: false
+      merge_by:
+      - str::email
+      merge_strategy: 3
+  people.archive:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+  people.restore:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+  people.delete:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+  accounts.archive:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+  accounts.restore:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+  accounts.delete:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+  accounts.list:
+    args:
+      fields:
+      - str:o:name
+      q: acme
+  accounts.getByIds:
+    args:
+      account_ids:
+      - 10668b9d5c7d7d6dd895e100
+      - 1066276f1272c7d821defc00
+      fields:
+      - str:o:name
+  accounts.merge:
+    args:
+      accounts:
+      - fields:
+          str:o:name: Ortto
+          int:o:employees: 60
+          str:o:industry: SaaS
+          str:o:website: https://ortto.com
+          geo:o:city:
+            name: San Francisco
+          str:o:address: 1390 Market St
+          geo:o:region:
+            name: California
+          geo:o:country:
+            name: United States
+          str:o:postal: '94102'
+          str:o:source: API
+      - fields:
+          str:o:name: My Online Store
+          int:o:employees: 200
+          str:o:industry: E-commerce
+          str:o:website: https://www.myonlinestore.studio
+          geo:o:city:
+            name: San Francisco
+          str:o:address: 9000 O'Dea Ave
+          geo:o:region:
+            name: California
+          geo:o:country:
+            name: USA
+          str:o:postal: '94123'
+          str:o:source: API
+      merge_by:
+      - str:o:name
+  accounts.addPeople:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+      - 006046baa37f2e24cc56f122
+      accounts_id: 106051701f79e14b592cee00
+  accounts.removePeople:
+    args:
+      inclusion_ids:
+      - 00609384fa6de6e7a8d89d01
+      - 006046baa37f2e24cc56f122
+      accounts_id: 106051701f79e14b592cee00
+  personFields.list:
+    args: {}
+  personFields.create:
+    args:
+      type: text
+      name: apiCreateTextField
+  personFields.addOptions:
+    args:
+      field_id: str:cm:brand
+      add_values:
+      - Nike
+      - Adidas
+      track_changes: false
+  personFields.removeOptions:
+    args:
+      field_id: str:cm:brand
+      remove_values:
+      - Nike
+      - Adidas
+      track_changes: false
+  personFields.replaceOptions:
+    args:
+      field_id: str:cm:brand
+      replace_values:
+      - Nike
+      - Adidas
+      track_changes: false
+  accountFields.list:
+    args: {}
+  accountFields.create:
+    args:
+      type: text
+      name: apiCreateTextField
+  accountFields.addOptions:
+    args:
+      field_id: str:oc:brand
+      add_values:
+      - Nike
+      - Adidas
+  accountFields.removeOptions:
+    args:
+      field_id: str:oc:brand
+      remove_values:
+      - Nike
+      - Adidas
+  accountFields.replaceOptions:
+    args:
+      field_id: str:oc:brand
+      replace_values:
+      - Nike
+      - Adidas
+  tags.list:
+    args:
+      q: vip
+  audiences.list:
+    args:
+      search_term: subscribers
+  audiences.setSubscriptions:
+    args:
+      audience_id: 61380ac92593ecf2de4fd705
+      people:
+      - email: person1@example.com
+        subscribed: true
+      - email: person2@example.com
+        subscribed: false
+  activities.create:
+    args:
+      activities:
+      - activity_id: act:cm:flight-booked
+        person_id: 00671822e88c13e21abf2302
+        attributes:
+          str:cm:destination: London
+  activities.createWithPerson:
+    args:
+      activities:
+      - activity_id: act:cm:flight-booked
+        fields:
+          str::email: ana@example.com
+          bol::p: false
+        attributes:
+          str:cm:destination: London
+      merge_by:
+      - str::email
+      merge_strategy: 3
+  activityDefinitions.create:
+    args:
+      name: act1
+  activityDefinitions.replace:
+    args:
+      activity_field_id: act:cm:act1
+      name: act1
+      icon_id: happy-illustration-icon
+      track_conversion_value: false
+      touch: false
+      filterable: true
+      visible_in_feeds: false
+      display_style:
+        type: activity_attribute
+        title: ''
+        attribute_name: attr1
+        attribute_field_id: str:cm:attr1
+      attributes:
+      - name: attr1
+        display_type: text
+      - name: attr2
+        display_type: integer
+        field_id: ''
+      - name: attr3
+        display_type: single_select
+        field_id: do-not-map
+      - name: attr4
+        display_type: single_select
+        field_id: str:cm:cfieldsin
+      - name: attr5
+        display_type: text
+        field_id: str::first
+      state: live
+  activityDefinitions.archive:
+    args:
+      activity_field_id: act:cm:act1
+  account.getSchema:
+    args:
+      namespaces:
+      - cm
+  campaigns.listSent:
+    args:
+      start:
+        year: 2024
+        month: 3
+      end:
+        year: 2024
+        month: 4
+      timezone: Australia/Sydney
+  campaigns.getReport:
+    args:
+      campaign_id: 660f29e1c6e6a097e7b0ac9f
+  assets.getEmailHtml:
+    args:
+      asset_id: 63f3f1d0ae7e17e725033fe3
+  assets.getSms:
+    args:
+      asset_id: 63f3f1d0ae7e17e725033fe3
+  articles.list:
+    args:
+      q: refund
+  articles.get:
+    args:
+      id: 650cf26b8bdeb4e9fbb12567
+  conversations.create:
+    args:
+      fields:
+        str::first: Joe
+        str::last: Citizen
+        str::email: some@email.com
+      merge_by:
+      - str::email
+      conversation:
+        subject: Question about pricing
+        messages:
+        - type: text
+          body: Do you provide discounts for multi-year commitments?
+        - type: html
+          body: <html>Do you provide <b>discounts</b> for <i>multi-year</i> commitments?</html>
+  messages.sendEmail:
+    args:
+      asset:
+        from_email: jenny@example.com
+        from_name: Jenny
+        subject: Your booking
+        html_body: <p>See you on Friday.</p>
+      emails:
+      - fields:
+          str::email: ana@example.com
+      merge_by:
+      - str::email
+      non_transactional: false
+      skip_non_existing: true
+  messages.sendSms:
+    args:
+      asset:
+        sms_body: See you on Friday.
+      smses:
+      - fields:
+          phn::phone:
+            c: '1'
+            n: '4155550100'
+      merge_by:
+      - phn::phone
+      non_transactional: false
+      skip_non_existing: true

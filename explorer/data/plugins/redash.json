@@ -1,0 +1,3167 @@
+{
+  "id": "redash",
+  "displayName": "Redash",
+  "description": "Work with your Redash: find and run queries, read their results, run SQL on your data sources, build charts and dashboards, set schedules and alerts, and manage users, groups and access.",
+  "npmPackageName": "@corsair-dev/redash",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 78,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "analytics",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://redash.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From your profile in Redash"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "redash.api.account.get",
+      "shortPath": "account.get",
+      "description": "Shows the user the key belongs to, with groups and rights, and the version of Redash.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: number[] | null, permissions: string[] }"
+          },
+          {
+            "key": "admin",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.activity.list",
+      "shortPath": "activity.list",
+      "description": "Lists what people did in Redash, newest first: runs with their text, views, changes and sign-ins. Only for administrators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ user_name?: string | number | null, action?: string | number | null, object_type?: string | number | null, object_id?: JsonValue | null, created_at?: string | number | null, query?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.create",
+      "shortPath": "alerts.create",
+      "description": "Makes an alert that watches one value in the result of a query. It is checked each time the query runs, so the query needs a schedule: queries.setSchedule. Nobody gets a message before alerts.subscribe.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "column",
+            "optional": false,
+            "type": "string",
+            "description": "Column of the result to look at"
+          },
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "first | min | max",
+            "description": "Which row counts: the first, or the one with the smallest or largest value. Left out, first"
+          },
+          {
+            "key": "operator",
+            "optional": false,
+            "type": "> | >= | < | <= | == | !=",
+            "description": "How the value in the result has to compare with value for the alert to go off"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number | string",
+            "description": "What to compare with. A text only goes with == and !="
+          },
+          {
+            "key": "remindEverySeconds",
+            "optional": true,
+            "type": "number",
+            "description": "While it stays triggered, send again after this many seconds. 0 sends once until it is fine again. Left out, 0"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Own subject of the message, with {{ALERT_NAME}}, {{ALERT_STATUS}}, {{QUERY_NAME}} or {{QUERY_RESULT_VALUE}}"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "Own text of the message, with the same names"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, state?: string | number | null, queryId?: number | string | null, queryName?: string | number | null, column?: string | number | null, selector?: string | number | null, operator?: string | number | null, value?: JsonValue | null, muted?: boolean | number | string | null, remindEverySeconds?: number | string | null, last_triggered_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.delete",
+      "shortPath": "alerts.delete",
+      "description": "Deletes an alert with its subscriptions for good.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Shows an alert: what it watches, its state and the text it sends.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, state?: string | number | null, queryId?: number | string | null, queryName?: string | number | null, column?: string | number | null, selector?: string | number | null, operator?: string | number | null, value?: JsonValue | null, muted?: boolean | number | string | null, remindEverySeconds?: number | string | null, last_triggered_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "Lists the alerts on queries of the data sources this user has a group for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": true,
+            "type": "number",
+            "description": "Only alerts on this query"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "ok | triggered | unknown",
+            "description": "Only these. unknown means it was never checked, or the column was not in the result"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alerts",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, state?: string | number | null, queryId?: number | string | null, queryName?: string | number | null, column?: string | number | null, selector?: string | number | null, operator?: string | number | null, value?: JsonValue | null, muted?: boolean | number | string | null, remindEverySeconds?: number | string | null, last_triggered_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.listSubscribers",
+      "shortPath": "alerts.listSubscribers",
+      "description": "Lists who or what gets the messages of an alert: a user by email, or a destination such as a Slack channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ id: number, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, destination?: { id: number, name?: string | number | null, type?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.mute",
+      "shortPath": "alerts.mute",
+      "description": "Keeps an alert from sending messages until alerts.unmute. It is still checked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.subscribe",
+      "shortPath": "alerts.subscribe",
+      "description": "Sends the messages of an alert to a destination from now on, or by email to the user the key belongs to. When that is so already, nothing changes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          },
+          {
+            "key": "destinationId",
+            "optional": true,
+            "type": "number",
+            "description": "Id of the destination, from destinations.list. Left out, the user the key belongs to"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "{ id: number, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, destination?: { id: number, name?: string | number | null, type?: string | number | null } | null }"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.unmute",
+      "shortPath": "alerts.unmute",
+      "description": "Lets a muted alert send messages again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.unsubscribe",
+      "shortPath": "alerts.unsubscribe",
+      "description": "Ends one subscription of an alert, so that this user or destination gets no more messages.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the subscription, from alerts.listSubscribers"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.alerts.update",
+      "shortPath": "alerts.update",
+      "description": "Changes an alert. What is left out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the alert, from alerts.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "column",
+            "optional": true,
+            "type": "string",
+            "description": "Column of the result to look at"
+          },
+          {
+            "key": "selector",
+            "optional": true,
+            "type": "first | min | max",
+            "description": "Which row counts: the first, or the one with the smallest or largest value"
+          },
+          {
+            "key": "operator",
+            "optional": true,
+            "type": "> | >= | < | <= | == | !=",
+            "description": "How the value in the result has to compare with value for the alert to go off"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | string",
+            "description": "What to compare with. A text only goes with == and !="
+          },
+          {
+            "key": "remindEverySeconds",
+            "optional": true,
+            "type": "number",
+            "description": "While it stays triggered, send again after this many seconds. 0 sends once until it is fine again"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null",
+            "description": "Own subject of the message, with {{ALERT_NAME}}, {{ALERT_STATUS}}, {{QUERY_NAME}} or {{QUERY_RESULT_VALUE}}. null brings back the standard one"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string | null",
+            "description": "Own text of the message, with the same names. null brings back the standard one"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alert",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, state?: string | number | null, queryId?: number | string | null, queryName?: string | number | null, column?: string | number | null, selector?: string | number | null, operator?: string | number | null, value?: JsonValue | null, muted?: boolean | number | string | null, remindEverySeconds?: number | string | null, last_triggered_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.archive",
+      "shortPath": "dashboards.archive",
+      "description": "Archives a dashboard, so that it is gone from the lists. dashboards.restore brings it back. A public link still works after this, which public in the answer shows: dashboards.unshare ends it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.create",
+      "shortPath": "dashboards.create",
+      "description": "Makes an empty dashboard as a draft.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.favorite",
+      "shortPath": "dashboards.favorite",
+      "description": "Marks a dashboard as a favorite of the user the key belongs to.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.fork",
+      "shortPath": "dashboards.fork",
+      "description": "Copies a dashboard with its widgets into a new draft of the user the key belongs to. The copy shows the same queries, so a dashboard with one this user may not see is refused. Redash 10 cannot do this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.get",
+      "shortPath": "dashboards.get",
+      "description": "Shows a dashboard with its widgets and where they are, on a page 12 wide. public says whether anybody can open it with a link. Rows come from queries.getResult.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.list",
+      "shortPath": "dashboards.list",
+      "description": "Lists or searches dashboards by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name"
+          },
+          {
+            "key": "show",
+            "optional": true,
+            "type": "all | mine | favorites",
+            "description": "Left out, all"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only dashboards with all these tags"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "name | -name | created_at | -created_at",
+            "description": "Order, with - for the other way round. Left out, newest first"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboards",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.listTags",
+      "shortPath": "dashboards.listTags",
+      "description": "Lists the tags of dashboards and how often each is used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ name: string, count: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.restore",
+      "shortPath": "dashboards.restore",
+      "description": "Takes a dashboard out of the archive.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.share",
+      "shortPath": "dashboards.share",
+      "description": "Makes a public link to a dashboard. Anybody who has it sees all results on the dashboard and can have its queries run again, without signing in. When there is a link already, that one comes back. Before Redash 26.9 the link also gives away the text and the keys of its queries, and those keys work on after dashboards.unshare.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.unfavorite",
+      "shortPath": "dashboards.unfavorite",
+      "description": "Takes a dashboard off the favorites of the user the key belongs to.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.unshare",
+      "shortPath": "dashboards.unshare",
+      "description": "Ends every public link to a dashboard for good. A new one gets another address.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dashboards.update",
+      "shortPath": "dashboards.update",
+      "description": "Changes the name, tags or state of a dashboard. What is left out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "All tags it should have. An empty list removes them"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean",
+            "description": "true shows it in the lists of others, false makes it a draft"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether one filter works for all widgets with the same column"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboard",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, public?: boolean | number | string | null, widgets?: { id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dataSources.get",
+      "shortPath": "dataSources.get",
+      "description": "Shows a data source: kind, language, whether it is paused, and for administrators its host and the groups that may use it. Passwords and keys are left out, and so is a host or database with more than a name in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSource",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, syntax?: string | number | null, paused?: boolean | number | string | null, pause_reason?: string | number | null, view_only?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dataSources.getSchema",
+      "shortPath": "dataSources.getSchema",
+      "description": "Lists the tables of a data source with their columns, as Redash last read them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only tables with this text in the name"
+          },
+          {
+            "key": "refresh",
+            "optional": true,
+            "type": "boolean",
+            "description": "true reads them from the database again, which can take a while"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Tables on one page. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many tables to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tables",
+            "optional": false,
+            "type": "{ name: string, columns: { name: string, type?: string | number | null }[] }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dataSources.list",
+      "shortPath": "dataSources.list",
+      "description": "Lists the databases and services Redash can query for this user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSources",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, syntax?: string | number | null, paused?: boolean | number | string | null, pause_reason?: string | number | null, view_only?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dataSources.pause",
+      "shortPath": "dataSources.pause",
+      "description": "Stops all new runs on a data source for everybody, also the ones on a schedule, until dataSources.resume. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string",
+            "description": "Why. People who try to run a query see it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSource",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, syntax?: string | number | null, paused?: boolean | number | string | null, pause_reason?: string | number | null, view_only?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dataSources.resume",
+      "shortPath": "dataSources.resume",
+      "description": "Lets queries run on a paused data source again. Scheduled queries that came due in the meantime run at once, and their alerts can send messages. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSource",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, syntax?: string | number | null, paused?: boolean | number | string | null, pause_reason?: string | number | null, view_only?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.dataSources.test",
+      "shortPath": "dataSources.test",
+      "description": "Checks whether Redash can reach a data source, with a small query that changes nothing. Only for administrators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.destinations.list",
+      "shortPath": "destinations.list",
+      "description": "Lists the places alerts can send to, such as Slack channels and webhooks. Their addresses and keys are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "destinations",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.addMember",
+      "shortPath": "groups.addMember",
+      "description": "Puts a user in a group, which opens its data sources to them at once. In the group admin they can do everything in Redash. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Makes an empty group without data sources. Only for administrators.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, permissions?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Deletes a group for good. Its members lose the data sources they only had through it. Only for administrators.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Lists the groups with their rights. Administrators see all, others their own.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, permissions?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.listDataSources",
+      "shortPath": "groups.listDataSources",
+      "description": "Lists the data sources a group can use. view_only means its members see results and run saved queries, but cannot write any. Only for administrators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSources",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, syntax?: string | number | null, paused?: boolean | number | string | null, pause_reason?: string | number | null, view_only?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.listMembers",
+      "shortPath": "groups.listMembers",
+      "description": "Lists the users in a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.removeAccess",
+      "shortPath": "groups.removeAccess",
+      "description": "Takes a data source away from a group. Its members no longer see queries and results of it, unless another group has it. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Takes a user out of a group. They lose the data sources they only had through it. The user the key belongs to stays in the group admin. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.rename",
+      "shortPath": "groups.rename",
+      "description": "Renames a group. The groups admin and default cannot be renamed. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, permissions?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.groups.setAccess",
+      "shortPath": "groups.setAccess",
+      "description": "Decides what a group can do with a data source, at once for all its members. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the group, from groups.list"
+          },
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          },
+          {
+            "key": "access",
+            "optional": false,
+            "type": "full | view",
+            "description": "full lets members run any text on it, view shows results and runs saved queries, also ones that change data"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSource",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, type?: string | number | null, syntax?: string | number | null, paused?: boolean | number | string | null, pause_reason?: string | number | null, view_only?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.jobs.cancel",
+      "shortPath": "jobs.cancel",
+      "description": "Stops a run that waits or is under way. When somebody else started the same text at that time, they share the run and it stops for them too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the run, as jobId in the answer of queries.run or sql.run"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Shows how a run is going, and gives the rows when it is done. Redash forgets a run after some hours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the run, as jobId in the answer of queries.run or sql.run"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most rows to give back. Left out, 100"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "done | running | failed"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ranQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resultId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name: string, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "retrieved_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "runtime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.archive",
+      "shortPath": "queries.archive",
+      "description": "Archives a query. Its alert is deleted, its visualizations disappear from every dashboard and its schedule ends, for good. queries.restore only brings back the query itself. Redash cannot do this while the query has two or more alerts.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.create",
+      "shortPath": "queries.create",
+      "description": "Saves a new query as a draft, without running it. queries.run runs it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the query, in the language of the data source. {{name}} stands for a parameter"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it shows"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ name: string, title?: string, type: text | text-pattern | number | enum | query | date | datetime-local | datetime-with-seconds | date-range | datetime-range | datetime-range-with-seconds, value?: string | number | string[] | { start: string, end: string }, options?: string[], queryId?: number, multiple?: none | single | double, regex?: string }[]",
+            "description": "What people can fill in"
+          },
+          {
+            "key": "autoLimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "Redash adds LIMIT 1000 to a SELECT that has no limit, where the data source allows it. Left out, true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.favorite",
+      "shortPath": "queries.favorite",
+      "description": "Marks a query as a favorite of the user the key belongs to.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.fork",
+      "shortPath": "queries.fork",
+      "description": "Copies a query with its visualizations into a new draft of the user the key belongs to. Schedule and alerts are not copied.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.get",
+      "shortPath": "queries.get",
+      "description": "Shows a query: text, parameters, schedule, visualizations and who made it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.getResult",
+      "shortPath": "queries.getResult",
+      "description": "Gives the rows of the last saved result of a query, without running it. retrieved_at says how old they are. For a query with parameters it is the last run with their saved values, and Redash 10 keeps none of these.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most rows to give back. Left out, 100"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "done | running | failed"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ranQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resultId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name: string, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "retrieved_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "runtime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.list",
+      "shortPath": "queries.list",
+      "description": "Lists or searches queries, without their text. A search looks at name, description and text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Words to look for"
+          },
+          {
+            "key": "show",
+            "optional": true,
+            "type": "all | mine | favorites | archived",
+            "description": "Left out, all but the archived ones"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only queries with all these tags"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "name | -name | created_at | -created_at | executed_at | -executed_at | runtime | -runtime | schedule | -schedule | created_by | -created_by",
+            "description": "Order, with - for the other way round. Left out, newest first, and for a search best match first"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.listTags",
+      "shortPath": "queries.listTags",
+      "description": "Lists the tags of queries and how often each is used.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ name: string, count: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.restore",
+      "shortPath": "queries.restore",
+      "description": "Takes a query out of the archive. Its alert, its schedule and its places on dashboards do not come back.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.run",
+      "shortPath": "queries.run",
+      "description": "Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. This text is sent along and runs. In three cases Redash takes the saved one, and the answer says when that was changed at the same moment: for a user who may only view the data source, for a parameter of type text-pattern, and for a dropdown whose choices cannot be read. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, string | number | string[] | { start: string, end: string }>",
+            "description": "Values of the parameters, such as {\"country\":\"India\",\"period\":{\"start\":\"2026-01-01\",\"end\":\"2026-01-31\"}}. A list goes to one that takes several. A number or date that is left out has the value saved in the query. The others go into the text as they are and can change what it does, so each of them has to be here"
+          },
+          {
+            "key": "maxAgeSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "Take a saved result when it is not older than this. Left out, it is run anew"
+          },
+          {
+            "key": "waitSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait for the rows. Left out, 15. When it takes longer, the answer has status running and a jobId for jobs.get"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most rows to give back. Left out, 100"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "done | running | failed"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ranQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resultId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name: string, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "retrieved_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "runtime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.setSchedule",
+      "shortPath": "queries.setSchedule",
+      "description": "Has Redash run a query again and again, from now on. Each run does what the text saved at that time says: a later queries.update, or a change by somebody in Redash, changes what runs. It puts load on the database and checks the alerts of the query. A query that never ran starts within a minute. Redash 10 never starts one without a saved result, so that is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "Record<string, string | number | string[] | { start: string, end: string }>",
+            "description": "The saved values each run has, as queries.get shows them: all but numbers and dates have to be here. queries.update changes them"
+          },
+          {
+            "key": "everySeconds",
+            "optional": false,
+            "type": "number",
+            "description": "Seconds between two runs, such as 3600 for each hour, 86400 for each day or 604800 for each week"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string",
+            "description": "Time of day in UTC, such as 08:00. Only for whole days"
+          },
+          {
+            "key": "weekday",
+            "optional": true,
+            "type": "Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday",
+            "description": "Day of the week. Only for whole weeks, and with time"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "First day without runs, in UTC, such as 2099-12-31. Left out, it goes on"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.stopSchedule",
+      "shortPath": "queries.stopSchedule",
+      "description": "Takes the schedule off a query, so it only runs when somebody asks. Its alerts are then only checked after such a run.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.unfavorite",
+      "shortPath": "queries.unfavorite",
+      "description": "Takes a query off the favorites of the user the key belongs to.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.queries.update",
+      "shortPath": "queries.update",
+      "description": "Changes a query. What is left out stays. A new text or data source counts at once for its schedule, its alerts and every dashboard that shows it, also public ones. Redash keeps no older text to go back to.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Text of the query, in the language of the data source. {{name}} stands for a parameter"
+          },
+          {
+            "key": "dataSourceId",
+            "optional": true,
+            "type": "number",
+            "description": "Id of another data source, from dataSources.list"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "What it shows. null clears it"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "All tags it should have. An empty list removes them"
+          },
+          {
+            "key": "parameters",
+            "optional": true,
+            "type": "{ name: string, title?: string, type: text | text-pattern | number | enum | query | date | datetime-local | datetime-with-seconds | date-range | datetime-range | datetime-range-with-seconds, value?: string | number | string[] | { start: string, end: string }, options?: string[], queryId?: number, multiple?: none | single | double, regex?: string }[]",
+            "description": "All parameters it should have. queries.get shows the present ones in the same form"
+          },
+          {
+            "key": "autoLimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "Redash adds LIMIT 1000 to a SELECT that has no limit, where the data source allows it"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean",
+            "description": "true shows it in the lists of others, false makes it a draft"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, url: string, description?: string | number | null, query?: string | number | null, data_source_id?: number | string | null, schedule?: JsonValue | null, parameters?: { name: string, type?: string | number | null }[] | null, autoLimit?: boolean | number | string | null, tags?: string[] | null, is_draft?: boolean | number | string | null, is_archived?: boolean | number | string | null, created_at?: string | number | null, updated_at?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null, visualizations?: { id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.results.get",
+      "shortPath": "results.get",
+      "description": "Gives rows of a saved result, for example the next ones of a long one. Results no query needs are deleted after some days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resultId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the result, as resultId in the answer of a run"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most rows to give back. Left out, 100"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "done | running | failed"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ranQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resultId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name: string, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "retrieved_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "runtime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.server.getStatus",
+      "shortPath": "server.getStatus",
+      "description": "Shows how many queries, results, dashboards and widgets there are, how many runs wait in each queue, and when the schedules were last looked at. Only for administrators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "queries",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dashboards",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "widgets",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "queues",
+            "optional": false,
+            "type": "{ name: string, waiting?: number | string | null }[]"
+          },
+          {
+            "key": "last_schedule_check",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.snippets.create",
+      "shortPath": "snippets.create",
+      "description": "Adds a snippet for everybody.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "string",
+            "description": "Word people type in the editor to get the snippet"
+          },
+          {
+            "key": "snippet",
+            "optional": false,
+            "type": "string",
+            "description": "The text it puts in"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snippet",
+            "optional": false,
+            "type": "{ id: number, trigger?: string | number | null, description?: string | number | null, snippet?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.snippets.delete",
+      "shortPath": "snippets.delete",
+      "description": "Deletes a snippet for everybody, for good. Queries it was used in stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snippetId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the snippet, from snippets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.snippets.list",
+      "shortPath": "snippets.list",
+      "description": "Lists the snippets: pieces of query text everybody can put in by typing a word.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snippets",
+            "optional": false,
+            "type": "{ id: number, trigger?: string | number | null, description?: string | number | null, snippet?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.snippets.update",
+      "shortPath": "snippets.update",
+      "description": "Changes a snippet. What is left out stays. Queries it was used in do not change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snippetId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the snippet, from snippets.list"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string",
+            "description": "Word people type in the editor to get the snippet"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string",
+            "description": "The text it puts in"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "snippet",
+            "optional": false,
+            "type": "{ id: number, trigger?: string | number | null, description?: string | number | null, snippet?: string | number | null, user?: { id: number, name?: string | number | null, email?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.sql.run",
+      "shortPath": "sql.run",
+      "description": "Runs a text on a data source without saving it as a query, and gives the rows. It runs with the rights Redash has in that database: Redash does not stop a text that changes or deletes data, and there is no undo. For a data source of the kind URL or JSON, the server of Redash calls the address in the text, and for Python or Script it runs code there.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataSourceId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the data source, from dataSources.list"
+          },
+          {
+            "key": "sql",
+            "optional": false,
+            "type": "string",
+            "description": "What to run, in the language of the data source: SQL for most, JSON or something else for others. syntax in dataSources.get tells"
+          },
+          {
+            "key": "autoLimit",
+            "optional": true,
+            "type": "boolean",
+            "description": "Redash adds LIMIT 1000 to a SELECT that has no limit, where the data source allows it. Left out, true"
+          },
+          {
+            "key": "maxAgeSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "Take a saved result when it is not older than this. Left out, it is run anew"
+          },
+          {
+            "key": "waitSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long to wait for the rows. Left out, 15. When it takes longer, the answer has status running and a jobId for jobs.get"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most rows to give back. Left out, 100"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many rows to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "done | running | failed"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ranQuery",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resultId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{ name: string, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "retrieved_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "runtime",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.deletePending",
+      "shortPath": "users.deletePending",
+      "description": "Deletes a user who was invited and never signed in. Their link stops working. Only for administrators.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.disable",
+      "shortPath": "users.disable",
+      "description": "Locks a user out of Redash. Their queries, dashboards, schedules and alerts stay and go on. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.enable",
+      "shortPath": "users.enable",
+      "description": "Lets a disabled user into Redash again, with the groups they had. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.get",
+      "shortPath": "users.get",
+      "description": "Shows a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.invite",
+      "shortPath": "users.invite",
+      "description": "Adds a user to the group default and emails them a link to sign in. emailed says whether Redash could send it. If not, an administrator finds the link on the page of the user in Redash. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }"
+          },
+          {
+            "key": "emailed",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists or searches the users with their groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name or email address"
+          },
+          {
+            "key": "show",
+            "optional": true,
+            "type": "all | active | pending | disabled",
+            "description": "pending were invited and never signed in. Left out, all but the disabled ones"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "name | -name | active_at | -active_at | created_at | -created_at",
+            "description": "Order, with - for the other way round. Left out, newest first"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 25"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.resendInvite",
+      "shortPath": "users.resendInvite",
+      "description": "Emails the invitation again to a user who has not used it. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, name?: string | number | null, email?: string | number | null, groups?: JsonValue[] | null, is_disabled?: boolean | number | string | null, is_invitation_pending?: boolean | number | string | null, active_at?: string | number | null, created_at?: string | number | null }"
+          },
+          {
+            "key": "emailed",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.users.sendPasswordReset",
+      "shortPath": "users.sendPasswordReset",
+      "description": "Emails a user a link to choose a new password. The old one works until then. Only for administrators.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the user, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.visualizations.create",
+      "shortPath": "visualizations.create",
+      "description": "Adds a chart, counter or other view of the result to a query. widgets.add puts it on a dashboard.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "CHART | TABLE | COUNTER | PIVOT | COHORT | FUNNEL | DETAILS | MAP | CHOROPLETH | WORD_CLOUD | SANKEY | SUNBURST_SEQUENCE | BOXPLOT",
+            "description": "Kind of view"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings. For CHART such as {\"globalSeriesType\":\"line\",\"columnMapping\":{\"month\":\"x\",\"revenue\":\"y\"}}, where the type is column, line, area, pie, scatter, bubble, heatmap or box, and a column can also be series. For COUNTER such as {\"counterColName\":\"revenue\",\"rowNumber\":1}. For the others, queries.get shows how one made in Redash looks"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visualization",
+            "optional": false,
+            "type": "{ id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.visualizations.delete",
+      "shortPath": "visualizations.delete",
+      "description": "Deletes a visualization for good. It disappears from every dashboard.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visualizationId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the visualization, from queries.get"
+          },
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.visualizations.update",
+      "shortPath": "visualizations.update",
+      "description": "Changes a visualization on every dashboard that shows it, also public ones. What is left out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visualizationId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the visualization, from queries.get"
+          },
+          {
+            "key": "queryId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the query, from queries.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description. null clears it"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Settings to change, by their names on the top level, each whole. The others stay"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "visualization",
+            "optional": false,
+            "type": "{ id: number, type?: string | number | null, name?: string | number | null, description?: string | number | null, options?: JsonValue | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.widgets.add",
+      "shortPath": "widgets.add",
+      "description": "Puts a visualization or a text on a dashboard. Everybody who can open the dashboard sees it at once, with a public link anybody. Without column and row it goes to the first free place.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          },
+          {
+            "key": "queryId",
+            "optional": true,
+            "type": "number",
+            "description": "For a visualization: id of its query"
+          },
+          {
+            "key": "visualizationId",
+            "optional": true,
+            "type": "number",
+            "description": "Id of the visualization, from queries.get. The one of type TABLE shows the rows"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "For a text: what it says, in Markdown"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "Width, of 12"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Height in rows of 50 pixels"
+          },
+          {
+            "key": "column",
+            "optional": true,
+            "type": "number",
+            "description": "Left edge, 0 to 11"
+          },
+          {
+            "key": "row",
+            "optional": true,
+            "type": "number",
+            "description": "Top edge in rows, from 0"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widget",
+            "optional": false,
+            "type": "{ id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.widgets.remove",
+      "shortPath": "widgets.remove",
+      "description": "Takes a widget off a dashboard. A text is lost, a visualization stays with its query.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the widget, from dashboards.get"
+          },
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redash.api.widgets.update",
+      "shortPath": "widgets.update",
+      "description": "Moves or resizes a widget, or changes its text. What is left out stays. Widgets it would cover move down when somebody opens the dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the widget, from dashboards.get"
+          },
+          {
+            "key": "dashboardId",
+            "optional": false,
+            "type": "number",
+            "description": "Id of the dashboard, from dashboards.list"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "New text, in Markdown. Only for a text"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "Width, of 12"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Height in rows of 50 pixels"
+          },
+          {
+            "key": "column",
+            "optional": true,
+            "type": "number",
+            "description": "Left edge, 0 to 11"
+          },
+          {
+            "key": "row",
+            "optional": true,
+            "type": "number",
+            "description": "Top edge in rows, from 0"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widget",
+            "optional": false,
+            "type": "{ id: number, kind: string, text?: string | number | null, column?: number | string | null, row?: number | string | null, width?: number | string | null, height?: number | string | null, visualization?: { id: number, type?: string | number | null, name?: string | number | null, queryId?: number | string | null, queryName?: string | number | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,1655 @@
+{
+  "id": "openstreetmap",
+  "displayName": "OpenStreetMap",
+  "description": "Edit OpenStreetMap with your own account: places, paths, notes and GPS traces, with the reads an edit needs.",
+  "npmPackageName": "@corsair-dev/openstreetmap",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 44,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://wiki.openstreetmap.org/wiki/API_v0.6",
+  "category": "data",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "sign_in_note": "OpenStreetMap provides this for editing the map, so it needs an OpenStreetMap account, also for reading. What you change is public at once."
+  },
+  "api": [
+    {
+      "path": "openstreetmap.api.changesets.close",
+      "shortPath": "changesets.close",
+      "description": "Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.comment",
+      "shortPath": "changesets.comment",
+      "description": "Write a public comment on a closed changeset. The mapper gets it by email, and it can't be deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ text: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset",
+            "optional": false,
+            "type": "{ id: number, created_at?: string, closed_at?: string, open?: boolean, user?: string, uid?: number, changes_count?: number, comments_count?: number, tags?: Record<string, string>, comments?: { id?: number, date?: string, uid?: number, user?: string, text?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.get",
+      "shortPath": "changesets.get",
+      "description": "Read one changeset. include_discussion true adds the comments on it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "include_discussion",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changeset",
+            "optional": false,
+            "type": "{ id: number, created_at?: string, closed_at?: string, open?: boolean, user?: string, uid?: number, changes_count?: number, comments_count?: number, tags?: Record<string, string>, comments?: { id?: number, date?: string, uid?: number, user?: string, text?: string }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.getChanges",
+      "shortPath": "changesets.getChanges",
+      "description": "Read what a changeset changed, as an osmChange XML document with create, modify and delete.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.list",
+      "shortPath": "changesets.list",
+      "description": "Find changesets, newest first: by mapper, area or time. Each is a group of edits with a comment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "{ west: number, south: number, east: number, north: number }"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Opened at or after this time."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Opened before this time. Only beside from."
+          },
+          {
+            "key": "open",
+            "optional": true,
+            "type": "true"
+          },
+          {
+            "key": "closed",
+            "optional": true,
+            "type": "true"
+          },
+          {
+            "key": "changesets",
+            "optional": true,
+            "type": "(number | string)[]",
+            "description": "Only these."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "newest | oldest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 when it is left out. For more, take the created_at of the last one as to, with an early from."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "changesets",
+            "optional": false,
+            "type": "{ id: number, created_at?: string, closed_at?: string, open?: boolean, user?: string, uid?: number, changes_count?: number, comments_count?: number, tags?: Record<string, string>, comments?: { id?: number, date?: string, uid?: number, user?: string, text?: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.listComments",
+      "shortPath": "changesets.listComments",
+      "description": "List comments on changesets, newest first, by their author or time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only beside from."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "comments",
+            "optional": false,
+            "type": "{ id?: number, date?: string, uid?: number, user?: string, text?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.open",
+      "shortPath": "changesets.open",
+      "description": "Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Such as survey, local knowledge or the name of an aerial photo. Never another map: that is not allowed."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Such as {\"amenity\":\"cafe\",\"name\":\"Blue Door\"}. The wiki of OpenStreetMap says which tags mean what."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.subscribe",
+      "shortPath": "changesets.subscribe",
+      "description": "Get an email for new comments on a changeset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.unsubscribe",
+      "shortPath": "changesets.unsubscribe",
+      "description": "Get no more emails for comments on a changeset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "openstreetmap.api.changesets.upload",
+      "shortPath": "changesets.upload",
+      "description": "Create, change and delete up to 50 elements of the public map in one go: all of it works or nothing does, apart from deletes that skip_used leaves out. Best for a new way with its new nodes. Edit by hand only: changes to many places need the agreement of the community first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "create",
+            "optional": true,
+            "type": "({ type: node, id: number, lat: number, lon: number, tags?: Record<string, string> } | { type: way, id: number, nodes: (number | string | number)[], tags: Record<string, string> } | { type: relation, id: number, members: { type: node | way | relation, ref: number | string | number, role?: string }[], tags: Record<string, string> })[]"
+          },
+          {
+            "key": "modify",
+            "optional": true,
+            "type": "({ type: node, id: number | string, version: number, lat: number, lon: number, tags: Record<string, string> } | { type: way, id: number | string, version: number, nodes: (number | string | number)[], tags: Record<string, string> } | { type: relation, id: number | string, version: number, members: { type: node | way | relation, ref: number | string | number, role?: string }[], tags: Record<string, string> })[]"
+          },
+          {
+            "key": "delete",
+            "optional": true,
+            "type": "({ type: node, id: number | string, version: number, lat: number, lon: number } | { type: way | relation, id: number | string, version: number })[]"
+          },
+          {
+            "key": "skip_used",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out deletes of elements that others still use or that are gone already. The reply marks them with skipped. Without it the whole upload is refused."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ type: string, old_id?: number, new_id?: number, new_version?: number, skipped?: true }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.create",
+      "shortPath": "elements.create",
+      "description": "Put a new point, line, area or group on the public map. Look with map.getArea first whether it is there already. Everybody sees it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Your open changeset, from changesets.open."
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ type: node, lat: number, lon: number, tags?: Record<string, string> } | { type: way, nodes: (number | string)[], tags: Record<string, string> } | { type: relation, members: { type: node | way | relation, ref: number | string, role?: string }[], tags: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.delete",
+      "shortPath": "elements.delete",
+      "description": "Delete an element from the public map, only when the thing is really gone. It is refused while others use it: elements.listWays and elements.listRelations show them. The history keeps it, and a new version can bring it back. Everybody sees it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Your open changeset, from changesets.open."
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ type: node, id: number | string, version: number, lat: number, lon: number } | { type: way | relation, id: number | string, version: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.get",
+      "shortPath": "elements.get",
+      "description": "Read one element of the map with its tags, version and last editor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "node | way | relation",
+            "description": "node is a point, way a line or an area, relation a group such as a bus route."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.getFull",
+      "shortPath": "elements.getFull",
+      "description": "Read a way or relation together with the elements in it, so that you have its shape.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "way | relation"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.getHistory",
+      "shortPath": "elements.getHistory",
+      "description": "Read all versions of an element: who changed what and when.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "node | way | relation",
+            "description": "node is a point, way a line or an area, relation a group such as a bus route."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.getNodes",
+      "shortPath": "elements.getNodes",
+      "description": "Read up to 200 nodes by ID. A deleted one comes back with visible false. When one never existed, the whole call is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodes",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.getRelations",
+      "shortPath": "elements.getRelations",
+      "description": "Read up to 200 relations by ID. A deleted one comes back with visible false. When one never existed, the whole call is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relations",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.getVersion",
+      "shortPath": "elements.getVersion",
+      "description": "Read an old version of an element.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "node | way | relation",
+            "description": "node is a point, way a line or an area, relation a group such as a bus route."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.getWays",
+      "shortPath": "elements.getWays",
+      "description": "Read up to 200 ways by ID. A deleted one comes back with visible false. When one never existed, the whole call is refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ways",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.listRelations",
+      "shortPath": "elements.listRelations",
+      "description": "List the relations an element belongs to, such as bus routes. Look here before you delete something.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "node | way | relation",
+            "description": "node is a point, way a line or an area, relation a group such as a bus route."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.listWays",
+      "shortPath": "elements.listWays",
+      "description": "List the ways that use a node.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.elements.update",
+      "shortPath": "elements.update",
+      "description": "Change an element of the public map. It replaces the whole element: read it with elements.get, change what is wrong, and send all of it with its version. Everybody sees it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changeset_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Your open changeset, from changesets.open."
+          },
+          {
+            "key": "element",
+            "optional": false,
+            "type": "{ type: node, id: number | string, version: number, lat: number, lon: number, tags: Record<string, string> } | { type: way, id: number | string, version: number, nodes: (number | string)[], tags: Record<string, string> } | { type: relation, id: number | string, version: number, members: { type: node | way | relation, ref: number | string, role?: string }[], tags: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.map.getArea",
+      "shortPath": "map.getArea",
+      "description": "Read everything in a small area: points, lines, areas and what they are. At most 50,000 points. Take a smaller area when it is refused. Wherever you show the data, credit © OpenStreetMap contributors. Data you change or build on it may only be passed on under the same license (ODbL).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bbox",
+            "optional": false,
+            "type": "{ west: number, south: number, east: number, north: number }",
+            "description": "An area in degrees, at most 0.25 square degrees. A few streets are about 0.01 wide."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attribution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "license",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "copyright",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "elements",
+            "optional": false,
+            "type": "{ type: string, id: number, lat?: number, lon?: number, version?: number, visible?: boolean, changeset?: number, timestamp?: string, user?: string, uid?: number, tags?: Record<string, string>, nodes?: number[], members?: { type: string, ref: number, role: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.close",
+      "shortPath": "notes.close",
+      "description": "Close a note, once the map has been corrected or the note turned out to be wrong. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Public: what was done."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Feature"
+          },
+          {
+            "key": "geometry",
+            "optional": false,
+            "type": "{ coordinates: number[] }"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.comment",
+      "shortPath": "notes.comment",
+      "description": "Write a public comment on an open note. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Public. It can't be deleted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Feature"
+          },
+          {
+            "key": "geometry",
+            "optional": false,
+            "type": "{ coordinates: number[] }"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Leave a public note on the map for mappers, when you know that something is wrong but can't fix it. Say what you saw and when, without personal data. It can't be deleted. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ lat: number, lon: number, text: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Feature"
+          },
+          {
+            "key": "geometry",
+            "optional": false,
+            "type": "{ coordinates: number[] }"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Read one note with its comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Feature"
+          },
+          {
+            "key": "geometry",
+            "optional": false,
+            "type": "{ coordinates: number[] }"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "Read the notes in an area: what people report as wrong or missing on the map.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bbox",
+            "optional": false,
+            "type": "{ west: number, south: number, east: number, north: number }",
+            "description": "An area in degrees, at most 25 square degrees."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 when it is left out."
+          },
+          {
+            "key": "closed",
+            "optional": true,
+            "type": "number",
+            "description": "How many days a note may be closed: 0 for open ones only, -1 for all. The default is 7."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FeatureCollection"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ type: Feature, geometry: { coordinates: number[] }, properties: { id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.reopen",
+      "shortPath": "notes.reopen",
+      "description": "Open a closed note again, when the map is still wrong. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Public: what is still wrong."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Feature"
+          },
+          {
+            "key": "geometry",
+            "optional": false,
+            "type": "{ coordinates: number[] }"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.search",
+      "shortPath": "notes.search",
+      "description": "Search notes by words, author, area or time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "bbox",
+            "optional": true,
+            "type": "{ west: number, south: number, east: number, north: number }",
+            "description": "An area in degrees, at most 25 square degrees."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Only beside from."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "created_at | updated_at",
+            "description": "Also the time that from and to look at."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "newest | oldest"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "100 when it is left out."
+          },
+          {
+            "key": "closed",
+            "optional": true,
+            "type": "number",
+            "description": "How many days a note may be closed: 0 for open ones only, -1 for all. The default is 7."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "FeatureCollection"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ type: Feature, geometry: { coordinates: number[] }, properties: { id: number, status: string, date_created?: string, closed_at?: string | null, comments: { date?: string, user?: string, action?: string, text?: string | null }[] } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.subscribe",
+      "shortPath": "notes.subscribe",
+      "description": "Get an email for new comments on a note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "openstreetmap.api.notes.unsubscribe",
+      "shortPath": "notes.unsubscribe",
+      "description": "Get no more emails for comments on a note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "openstreetmap.api.server.getCapabilities",
+      "shortPath": "server.getCapabilities",
+      "description": "Read the limits of the server and whether reading and editing work now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "api",
+            "optional": false,
+            "type": "{ status?: { api: string } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.server.getPermissions",
+      "shortPath": "server.getPermissions",
+      "description": "List what this connection may do: allow_write_api for edits, allow_write_notes for notes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.traces.delete",
+      "shortPath": "traces.delete",
+      "description": "Delete a GPS trace of yours. It cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "openstreetmap.api.traces.download",
+      "shortPath": "traces.download",
+      "description": "Download a GPS trace as a GPX file: a public one, or one of yours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.traces.get",
+      "shortPath": "traces.get",
+      "description": "Read the name, description and visibility of a GPS trace: a public one, or one of yours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, description?: string | null, visibility?: string, pending?: boolean, timestamp?: string, user?: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.traces.listMine",
+      "shortPath": "traces.listMine",
+      "description": "List the GPS traces you uploaded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traces",
+            "optional": false,
+            "type": "{ id: number, name?: string | null, description?: string | null, visibility?: string, pending?: boolean, timestamp?: string, user?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.traces.listPoints",
+      "shortPath": "traces.listPoints",
+      "description": "Read the GPS points people recorded in a small area, 5,000 a page, as GPX.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bbox",
+            "optional": false,
+            "type": "{ west: number, south: number, east: number, north: number }",
+            "description": "An area in degrees, at most 0.25 square degrees. A few streets are about 0.01 wide."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "From 0, which is the default. Go on until no points come."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "openstreetmap.api.traces.upload",
+      "shortPath": "traces.upload",
+      "description": "Upload a GPS trace as a GPX file. Others can see where and when somebody was: ask the person first. identifiable shows your name with it, trackable only the points with their times. What you choose also becomes the default of the account for later uploads. The server reads the file afterwards: traces.get says pending until then, and a file without times has no points.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, description: string, tags?: string, visibility: identifiable | trackable }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.users.get",
+      "shortPath": "users.get",
+      "description": "Read the public profile of a mapper: since when, how many edits, and whether they are blocked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, display_name: string, account_created?: string, description?: string | null, changesets?: { count: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.users.getMe",
+      "shortPath": "users.getMe",
+      "description": "Read your own profile, with your home area, languages and unread messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: number, display_name: string, account_created?: string, description?: string | null, changesets?: { count: number } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.users.list",
+      "shortPath": "users.list",
+      "description": "Read the public profiles of up to 100 mappers. Those who left are missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ user: { id: number, display_name: string, account_created?: string, description?: string | null, changesets?: { count: number } } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "openstreetmap.api.users.listMyBlocks",
+      "shortPath": "users.listMyBlocks",
+      "description": "List blocks on your account. A blocked account can't edit until its owner reads the message on openstreetmap.org.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_blocks",
+            "optional": false,
+            "type": "{ id: number, ends_at?: string, needs_view?: boolean }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

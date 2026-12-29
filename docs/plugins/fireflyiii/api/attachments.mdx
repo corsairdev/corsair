@@ -1,0 +1,279 @@
+---
+title: "Firefly III API: Attachments"
+sidebarTitle: "Attachments"
+description: "Firefly III API reference for Attachments: 6 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachments.delete`
+
+Deletes an attached file for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.attachments.delete({ attachmentId: '900011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number` | Yes | Id of the file, from attachments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`attachments.download`
+
+Downloads an attached file.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.attachments.download({ attachmentId: '11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number` | Yes | Id of the file, from attachments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Reads what a file is attached to, its name, type and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.attachments.get({ attachmentId: '11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number` | Yes | Id of the file, from attachments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `attachable_id` | `string \| number \| null` | No | — |
+| `attachable_type` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`attachments.list`
+
+Lists attached files.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.attachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  attachable_id?: string | number | null,
+  attachable_type?: string | number | null,
+  hash?: string | number | null,
+  filename?: string | number | null,
+  mime?: string | number | null,
+  size?: number | string | null,
+  title?: string | number | null,
+  notes?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`attachments.update`
+
+Changes the name, title or notes of an attached file. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.attachments.update({ attachmentId: '900011', notes: 'Paid by card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string \| number` | Yes | Id of the file, from attachments.list |
+| `filename` | `string` | No | New name of the file |
+| `title` | `string` | No | New title |
+| `notes` | `string` | No | New notes. Markdown works |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `attachable_id` | `string \| number \| null` | No | — |
+| `attachable_type` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Attaches a file, such as a receipt, to a transaction split, account, bill, budget, category, piggy bank, tag or recurring transaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.attachments.upload({
+	attachable_type: 'TransactionJournal',
+	attachable_id: '900018',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachable_type` | `TransactionJournal \| Account \| Bill \| Budget \| Category \| PiggyBank \| Tag \| Recurrence` | Yes | Kind of record it belongs to. TransactionJournal is a split |
+| `attachable_id` | `string \| number` | Yes | Id of that record. For a split, its transaction_journal_id |
+| `filename` | `string` | No | Name of the file. If left out, its own |
+| `title` | `string` | No | Title |
+| `notes` | `string` | No | Notes. Markdown works |
+| `file` | `string \| object` | Yes | The file, such as a PDF or a picture |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `attachable_id` | `string \| number \| null` | No | — |
+| `attachable_type` | `string \| number \| null` | No | — |
+| `hash` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+
+
+
+---
+

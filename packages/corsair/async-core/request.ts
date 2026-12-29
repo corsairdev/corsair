@@ -268,6 +268,15 @@ const sendRequest = async (
 
 	onCancel(() => controller.abort());
 
+	// `fetch` refuses this too, but a fake one in a test does not, and its words
+	// don't say that nothing was sent. Still a TypeError, as callers read that.
+	const method = request.method?.toUpperCase();
+	if ((method === 'GET' || method === 'HEAD') && request.body != null) {
+		throw new TypeError(
+			`A ${method} request cannot have a body, so nothing was sent.`,
+		);
+	}
+
 	return await fetch(url, request);
 };
 

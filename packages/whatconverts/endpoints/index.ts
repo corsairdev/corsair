@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { call } from '../client';
 import type { WhatConvertsContext } from '../index';
+import { inputError } from './input-error';
 import * as r from './resources';
 
 const id = z.union([z.int().positive(), z.string().regex(/^[1-9]\d*$/)]);
@@ -180,10 +181,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid WhatConverts request. Check the operation parameters.',
-			);
+		if (!parsed.success) throw inputError('WhatConverts', input, parsed.error);
 		const result = output.safeParse(await run(ctx.key, parsed.data));
 		if (!result.success)
 			throw new Error(

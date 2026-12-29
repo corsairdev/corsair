@@ -1,0 +1,152 @@
+---
+title: "impact.com API: Agency Compliance"
+sidebarTitle: "Agency Compliance"
+description: "impact.com API reference for Agency Compliance: 3 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getResults
+
+`agencyCompliance.getResults`
+
+Read the result for each page once the check is COMPLETED.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.agencyCompliance.getResults({ Id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | The submission ID returned in the `QueuedUri` of the create response. |
+
+
+
+**Output:** `Record<string, JsonValue>[] \| Record<string, JsonValue>`
+
+
+---
+
+## getStatus
+
+`agencyCompliance.getStatus`
+
+Read how far a check of pages is.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.agencyCompliance.getStatus({ Id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | Yes | The submission ID returned in the `QueuedUri` of the create response (e.g., `content_api_1603459292102`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `JobId` | `number \| string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Source` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Success` | `number \| string \| null` | No | — |
+| `PartialSuccess` | `number \| string \| null` | No | — |
+| `Error` | `number \| string \| null` | No | — |
+| `ResponseUri` | `string \| null` | No | — |
+
+
+
+---
+
+## submit
+
+`agencyCompliance.submit`
+
+Have pages checked for the rules of a program. With Monitored true impact.com keeps checking them, as often as Cadence says. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus. Keep it, because no list shows it again. A reply without one was accepted too, so do not send it again: ask impact.com.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.agencyCompliance.submit({
+	body: {
+		Context: { Type: 'PAGE', Source: 'CONTENT_API' },
+		Contents: [{
+			AdvertiserId: 999999999,
+			CampaignId: 999999999,
+			Url: 'https://example.org/page',
+			Type: 'PAGE',
+			Reason: 'Reason',
+			Source: 'CONTENT_API',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Context: {
+    Type: PAGE,
+    Source: CONTENT_API
+  },
+  Contents: {
+    AdvertiserId: number | string,
+    CampaignId: number | string,
+    Url: string,
+    Type: PAGE,
+    Reason: string,
+    Source: CONTENT_API,
+    PartnerId?: number | string,
+    ContentLabels?: string,
+    Products?: string,
+    Keywords?: {
+      Name: string,
+      Status: APPROVED | NOT_APPROVED,
+      Function: MONITORED | NOT_MONITORED | CHANGE_DETECTION | DISCOVERY
+    }[],
+    Language?: string,
+    PaidLink?: boolean,
+    Monitored?: boolean,
+    Cadence?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `QueuedUri` | `string \| null` | No | — |
+
+
+
+---
+

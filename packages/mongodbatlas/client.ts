@@ -6,6 +6,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { requestGetWithBody } from './get-with-body';
 
 /**
  * MongoDB Atlas Administration API v2 (https://cloud.mongodb.com/api/atlas/v2).
@@ -478,6 +479,14 @@ export async function makeMongoDBAtlasRequest(
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
+		if (options.method === 'GET' && options.body !== undefined) {
+			return await requestGetWithBody(
+				`${MONGODBATLAS_API_BASE}${target}`,
+				config,
+				requestOptions,
+				MONGODBATLAS_RATE_LIMIT_CONFIG,
+			);
+		}
 		return await request<unknown>(config, requestOptions, {
 			rateLimitConfig: MONGODBATLAS_RATE_LIMIT_CONFIG,
 		});

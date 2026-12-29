@@ -156,7 +156,7 @@ pnpm add @corsair-dev/resend
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+A Resend API key by default. Use `resend({ authType: 'managed' })` to let people sign in with Resend through Corsair Hub, or `resend({ authType: 'oauth_2' })` for your own Resend OAuth client.
 
 ## Webhooks
 

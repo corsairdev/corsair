@@ -12,6 +12,62 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+type Issue = z.core.$ZodIssue;
+const place = (issue?: Issue) => issue?.path.join('.');
+
+// Where a reply differs from GoTo's docs: the fields and the types, never a value.
+function found(
+	issue: Issue,
+	above: PropertyKey[] = [],
+): { path: PropertyKey[]; reason: string }[] {
+	const path = [...above, ...issue.path];
+	const reason = issue.message.replace(/^Invalid input: /, '');
+	if (issue.code !== 'invalid_union') return [{ path, reason }];
+	// GoTo has several forms for some replies. Take the one this reply comes
+	// closest to: it got past the outer type, then has the fewest differences.
+	const forms = issue.errors.filter((form) => form.length > 0);
+	const outer = (form: Issue[]) => (form[0]?.path.length ? 0 : 1);
+	const [closest] = [...forms].sort(
+		(a, b) => outer(a) - outer(b) || a.length - b.length,
+	);
+	if (!closest) return [{ path, reason }];
+	const tied = forms.filter(
+		(form) => outer(closest) || form.length === closest.length,
+	);
+	return closest.flatMap((inner) => {
+		// Tied forms that fail at the same place each accept something there.
+		const accepted = tied.flatMap((form) =>
+			form.flatMap((other) =>
+				other.code === 'invalid_type' && place(other) === place(inner)
+					? [other.expected]
+					: [],
+			),
+		);
+		return found(inner, path).map((field) =>
+			accepted.length > 1
+				? {
+						...field,
+						reason: field.reason.replace(
+							/^expected \w+/,
+							'expected ' + [...new Set(accepted)].join(' or '),
+						),
+					}
+				: field,
+		);
+	});
+}
+
+// Up to five fields, each once however many rows have it.
+function differences(error: z.ZodError): string {
+	const fields = new Map<string, string>();
+	for (const { path, reason } of error.issues.flatMap((i) => found(i))) {
+		const field = path.filter((part) => typeof part !== 'number').join('.');
+		if (!fields.has(field)) fields.set(field, path.join('.') + ': ' + reason);
+	}
+	const list = [...fields.values()].slice(0, 5).join('; ');
+	return (list.startsWith(':') ? '' : ' at ') + list;
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<GoToMeetingContext, Input<K>, Output<K>> {
@@ -45,7 +101,9 @@ function operation<K extends Id>(
 			throw new Error(
 				'Invalid or empty GoToMeeting ' +
 					id +
-					' response.' +
+					' response' +
+					differences(output.error) +
+					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
 			);
 		// The schema selected by this ID validated the result, but indexing widened the union.
