@@ -1,5 +1,7 @@
+import { connect } from 'node:net';
 import { createCorsair } from 'corsair/core';
-import { servers } from './connection';
+import type { OpenConnection } from './connection';
+import { sendMailThrough, servers } from './connection';
 import { EMAIL, FakeICloud, PASSWORD } from './fake-icloud';
 import { icloudmail } from './index';
 
@@ -766,6 +768,44 @@ BEGIN:VCALENDAR
 		expect(cloud.delivered[0]?.raw).toMatch(
 			/text\/calendar;[^:]*method=REQUEST/,
 		);
+	});
+
+	describe('through a connection of the host', () => {
+		afterEach(() => sendMailThrough(null));
+		const send = () =>
+			api().messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' });
+
+		it('sends through it, and never around it', async () => {
+			const { port } = servers.smtp;
+			const asked: Parameters<OpenConnection>[0][] = [];
+			// Nothing listens there, so only the host's connection can work.
+			servers.smtp.port = 1;
+			sendMailThrough(async (server) => {
+				asked.push(server);
+				return connect(port, '127.0.0.1');
+			});
+			await expect(send()).resolves.toMatchObject({ savedToSent: true });
+			expect(asked).toEqual([{ host: '127.0.0.1', port: 1 }]);
+			expect(cloud.delivered).toHaveLength(1);
+		});
+
+		it('says that nothing was sent when it does not open', async () => {
+			sendMailThrough(() => Promise.reject(new Error('proxy secret-token')));
+			const error = await send().catch((e: Error) => e);
+			expect(error).toMatchObject({
+				status: 429,
+				message: expect.stringContaining('Nothing was sent'),
+			});
+			expect(JSON.stringify(error)).not.toContain('secret-token');
+			expect(cloud.delivered).toHaveLength(0);
+		});
+
+		it('connects directly again when it is taken away', async () => {
+			sendMailThrough(() => Promise.reject(new Error('gone')));
+			sendMailThrough(null);
+			await send();
+			expect(cloud.delivered).toHaveLength(1);
+		});
 	});
 
 	it('does not call a busy server a wrong password', async () => {

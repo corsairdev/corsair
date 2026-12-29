@@ -133,7 +133,8 @@ export function icloudmail<const T extends ICloudMailPluginOptions>(
 	};
 }
 
-export { ICloudMailError } from './connection';
+export type { OpenConnection } from './connection';
+export { ICloudMailError, sendMailThrough } from './connection';
 export {
 	iCloudMailEndpointInputSchemas,
 	iCloudMailEndpointOutputSchemas,
