@@ -90,63 +90,56 @@ export async function lookupWord(
 ): Promise<MWLookup> {
 	const chosen = resolveMerriamWebsterDictReference(reference);
 	if (chosen) {
-		const body = await ask(chosen, word, apiKey);
-		if (body === REFUSED) {
-			throw keyRefusal(
-				word,
-				`Invalid API key for the ${referenceName(chosen)}, and Merriam-Webster gives each dictionary its own key`,
-			);
-		}
-		return { reference: chosen, body };
+		const answer = await ask(chosen, word, apiKey);
+		if (answer) return answer;
+		throw keyRefusal(
+			word,
+			`Invalid API key for the ${referenceName(chosen)}, and Merriam-Webster gives each dictionary its own key`,
+		);
 	}
 
 	const id = hashOf(apiKey);
 	const first = known.get(id) ?? DEFAULT_MERRIAMWEBSTERDICT_REFERENCE;
-	const found = await ask(first, word, apiKey);
-	if (found !== REFUSED) return remember(id, first, found);
+	const answer = await ask(first, word, apiKey);
+	if (answer) return remember(id, answer);
 	known.delete(id);
 
 	const others = MERRIAMWEBSTERDICT_REFERENCES.filter((r) => r !== first);
-	const asked = await Promise.allSettled(
-		others.map((other) => ask(other, word, apiKey)),
-	);
-	for (const [i, answer] of asked.entries()) {
-		if (answer.status === 'fulfilled' && answer.value !== REFUSED)
-			return remember(id, others[i]!, answer.value);
-	}
-	// One that didn't answer may be the one the key is for.
-	const failed = asked.find((answer) => answer.status === 'rejected');
-	if (failed) throw failed.reason;
-	throw keyRefusal(
+	const refusal = keyRefusal(
 		word,
 		'Invalid API key: none of the Merriam-Webster dictionaries accepts it',
 	);
+	const taken = await Promise.any(
+		others.map(async (other) => {
+			const found = await ask(other, word, apiKey);
+			if (found) return found;
+			throw refusal;
+		}),
+	).catch((error: AggregateError) => {
+		// One that didn't answer may be the one the key is for, so its error counts first.
+		throw error.errors.find((reason) => reason !== refusal) ?? refusal;
+	});
+	return remember(id, taken);
 }
 
-function remember(
-	id: string,
-	reference: MerriamWebsterDictReference,
-	body: unknown,
-): MWLookup {
-	if (known.size >= MAX_KNOWN) known.clear();
-	known.set(id, reference);
-	return { reference, body };
+function remember(id: string, answer: MWLookup): MWLookup {
+	if (!known.has(id) && known.size >= MAX_KNOWN) known.clear();
+	known.set(id, answer.reference);
+	return answer;
 }
-
-const REFUSED = Symbol('refused');
 
 /**
  * GET /api/v3/references/{reference}/json/{word}?key=
  *
  * Merriam-Webster always responds with HTTP 200:
- * - A key it doesn't take for this reference: a line of text (`REFUSED`).
+ * - A key it doesn't take for this reference: a line of text (null here).
  * - An unknown word: a JSON array of suggestion strings.
  */
 async function ask(
 	reference: MerriamWebsterDictReference,
 	word: string,
 	apiKey: string,
-): Promise<unknown> {
+): Promise<MWLookup | null> {
 	const requestOptions: ApiRequestOptions = {
 		method: 'GET',
 		url: `/${encodeURIComponent(word)}`,
@@ -167,8 +160,8 @@ async function ask(
 		throw new MerriamWebsterDictAPIError('Unknown error');
 	}
 
-	if (typeof body !== 'string') return body;
-	if (/invalid api key/i.test(body)) return REFUSED;
+	if (typeof body !== 'string') return { reference, body };
+	if (/invalid api key/i.test(body)) return null;
 	throw new MerriamWebsterDictAPIError(body);
 }
 

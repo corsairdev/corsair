@@ -18,7 +18,8 @@ export const errorHandlers = {
 				retryAfterMs = error.retryAfter;
 			}
 			return {
-				maxRetries: 5,
+				// Core has retried it three times already.
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},

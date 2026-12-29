@@ -1,5 +1,7 @@
-import { request } from 'corsair/http';
+import { createCorsair } from 'corsair/core';
+import { ApiError, request } from 'corsair/http';
 import { buildAudioUrl, MerriamWebsterDictAPIError } from '../client';
+import { merriamwebsterdict as plugin } from '../index';
 import { get } from './words';
 
 jest.mock('corsair/http', () => {
@@ -184,6 +186,61 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 		await expect(
 			get({ ...createTestContext(), key: 'odd' } as never, { word: 'apple' }),
 		).rejects.toThrow('socket closed');
+	});
+
+	it('answers as soon as one dictionary takes the key', async () => {
+		mockRequest.mockImplementation(async (config: { BASE: string }) => {
+			if (config.BASE.includes('/sd4/')) return [apple];
+			if (config.BASE.includes('/medical/')) return new Promise(() => {});
+			return 'Invalid API key. Not subscribed for this reference.';
+		});
+		await expect(
+			get({ ...createTestContext(), key: 'slow' } as never, { word: 'apple' }),
+		).resolves.toMatchObject({ dictionary: 'School Dictionary' });
+	});
+
+	it('does not repeat the search after a rate limit', async () => {
+		const limited = new ApiError(
+			{ method: 'GET', url: '/apple' },
+			{
+				url: '/apple',
+				ok: false,
+				status: 429,
+				statusText: 'Too Many Requests',
+				body: undefined,
+			},
+			'Too Many Requests',
+		);
+		mockRequest.mockImplementation(async (config: { BASE: string }) => {
+			if (config.BASE.includes('/medical/')) throw limited;
+			return 'Invalid API key. Not subscribed for this reference.';
+		});
+		const { merriamwebsterdict } = createCorsair({
+			plugins: [plugin({ key: 'limited' })],
+		});
+		await expect(
+			merriamwebsterdict.api.words.get({ word: 'apple' }),
+		).rejects.toMatchObject({ status: 429 });
+		expect(asked()).toHaveLength(9);
+	});
+
+	it('keeps what it knows when a known key is used again at the limit', async () => {
+		// A module of its own, so its memory starts empty.
+		await jest.isolateModulesAsync(async () => {
+			const http = await import('corsair/http');
+			const { lookupWord } = await import('../client');
+			const wire = http.request as jest.Mock;
+			wire.mockImplementation(async (config: { BASE: string }) =>
+				config.BASE.includes('/sd2/')
+					? [apple]
+					: 'Invalid API key. Not subscribed for this reference.',
+			);
+			for (let n = 0; n < 1000; n++) await lookupWord('apple', `many-${n}`);
+			await lookupWord('apple', 'many-999');
+			wire.mockClear();
+			await lookupWord('apple', 'many-998');
+			expect(wire).toHaveBeenCalledTimes(1);
+		});
 	});
 
 	it('asks only the dictionary named in `reference`, and names it when it refuses', async () => {
