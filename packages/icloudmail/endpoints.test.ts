@@ -1,7 +1,7 @@
 import { connect } from 'node:net';
 import { createCorsair } from 'corsair/core';
 import type { OpenConnection } from './connection';
-import { sendMailThrough, servers } from './connection';
+import { packLogin, sendMailThrough, sendRaw, servers } from './connection';
 import { EMAIL, FakeICloud, PASSWORD } from './fake-icloud';
 import { icloudmail } from './index';
 
@@ -798,6 +798,44 @@ BEGIN:VCALENDAR
 			});
 			expect(JSON.stringify(error)).not.toContain('secret-token');
 			expect(cloud.delivered).toHaveLength(0);
+		});
+
+		it('leaves a draft free to send again when it throws outright', async () => {
+			const { messageId } = await api().drafts.create({
+				to: 'bo@example.com',
+				text: 'Once',
+			});
+			sendMailThrough(() => {
+				throw new Error('no proxy');
+			});
+			await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+				status: 429,
+			});
+			sendMailThrough(null);
+			await api().drafts.send({ messageId });
+			expect(cloud.delivered).toHaveLength(1);
+		});
+
+		it('waits for it no longer than the call has time', async () => {
+			let asked = 0;
+			sendMailThrough(() => {
+				asked++;
+				return new Promise(() => {});
+			});
+			const within = (left: number) =>
+				sendRaw(
+					packLogin({ email: EMAIL, password: PASSWORD }),
+					'messages.send',
+					{ from: EMAIL, to: ['bo@example.com'] },
+					Buffer.from('Subject: Hi\r\n\r\nx'),
+					left,
+				);
+			const start = Date.now();
+			await expect(within(10_200)).rejects.toThrow('Nothing was sent');
+			expect(Date.now() - start).toBeLessThan(2_000);
+			expect(asked).toBe(1);
+			await expect(within(1_000)).rejects.toThrow('too slow');
+			expect(asked).toBe(1);
 		});
 
 		it('connects directly again when it is taken away', async () => {

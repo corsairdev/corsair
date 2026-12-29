@@ -373,13 +373,15 @@ export function sendMailThrough(open: OpenConnection | null) {
 }
 
 /** The host's own connection to the SMTP server, or undefined to connect directly. */
-async function carried(op: string): Promise<Socket | undefined> {
+async function carried(op: string, ms: number): Promise<Socket | undefined> {
 	if (!openSmtp) return undefined;
-	const opening = openSmtp({
-		host: servers.smtp.host,
-		port: servers.smtp.port,
-	});
-	const socket = await within(CONNECT_MS, opening).catch(() => undefined);
+	const open = openSmtp;
+	const { host, port } = servers.smtp;
+	// Within a promise, so that a function that throws outright has only failed to open.
+	const opening = (async () => open({ host, port }))();
+	const socket = await within(Math.min(CONNECT_MS, ms), opening).catch(
+		() => undefined,
+	);
 	if (socket) return socket;
 	// One that opens after all has nobody left to use it.
 	opening.then(
@@ -407,16 +409,18 @@ export async function sendRaw(
 	const { default: SMTPConnection } = await import(
 		'nodemailer/lib/smtp-connection'
 	);
+	const spare = left - (CALL_MS - LAST_SEND_MS);
 	const asked = Date.now();
-	const socket = await carried(op);
-	left -= Date.now() - asked;
-	if (left < CALL_MS - LAST_SEND_MS) {
+	const socket = spare < 0 ? undefined : await carried(op, spare);
+	const took = Date.now() - asked;
+	if (took > spare) {
 		socket?.destroy();
 		throw new ICloudMailError(
 			`iCloud Mail was too slow for ${op}.${NOT_SENT} Try again.`,
 			'not_sent',
 		);
 	}
+	left -= took;
 	const connection = new SMTPConnection({
 		...servers.smtp,
 		...(socket
