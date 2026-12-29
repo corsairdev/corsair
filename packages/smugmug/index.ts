@@ -1229,14 +1229,20 @@ export function smugmug<const T extends SmugMugPluginOptions>(
 			if (source !== 'endpoint') return '';
 			if (options.key) return storedCredentials(options.key);
 			if (!ctx.keys) throw new AuthMissingError('smugmug', 'api_key');
-			const apiKey = await ctx.keys.get_api_key();
+			// Asked for together, so they come from one read of the account: a
+			// reconnect in between can't pair an old token with a new secret.
+			const [apiKey, api_secret, access_token, access_token_secret] =
+				await Promise.all([
+					ctx.keys.get_api_key(),
+					storedValue(() => ctx.keys?.get_api_secret?.()),
+					storedValue(() => ctx.keys?.get_access_token?.()),
+					storedValue(() => ctx.keys?.get_access_token_secret?.()),
+				]);
 			if (!apiKey) throw new AuthMissingError('smugmug', 'api_key');
 			return storedCredentials(apiKey, {
-				api_secret: await storedValue(() => ctx.keys?.get_api_secret?.()),
-				access_token: await storedValue(() => ctx.keys?.get_access_token?.()),
-				access_token_secret: await storedValue(() =>
-					ctx.keys?.get_access_token_secret?.(),
-				),
+				api_secret,
+				access_token,
+				access_token_secret,
 			});
 		},
 	} satisfies InternalSmugMugPlugin;

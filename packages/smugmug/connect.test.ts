@@ -47,6 +47,28 @@ describe('the four fields of the connect form', () => {
 		},
 	);
 
+	it('are asked for together, so one read of the account answers all four', async () => {
+		let waiting = 0;
+		let together = 0;
+		const get = async (value: string) => {
+			together = Math.max(together, ++waiting);
+			await new Promise((resolve) => setTimeout(resolve, 1));
+			waiting--;
+			return value;
+		};
+		// unknown: as above, only the four getters are needed.
+		const ctx = {
+			keys: {
+				get_api_key: () => get('key'),
+				get_api_secret: () => get('secret'),
+				get_access_token: () => get('token'),
+				get_access_token_secret: () => get('token-secret'),
+			},
+		} as unknown as SmugMugKeyBuilderContext;
+		await smugmug().keyBuilder?.(ctx, 'endpoint');
+		expect(together).toBe(4);
+	});
+
 	it('still take the JSON an earlier version asked for', async () => {
 		expect(await build({ api_key: JSON.stringify(four) })).toEqual(four);
 	});
