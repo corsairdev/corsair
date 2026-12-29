@@ -29,7 +29,7 @@ Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
 
 ## For AI agents: `googlecalendarmcp`
 
-Google asks AI agents to reach Google Calendar through its own MCP server. This package has a second plugin for that, which needs `corsair` 0.2.210 or newer. `googlecalendarmcp()` has the operations of `googlecalendar()` under the same names and with the same inputs, and calls `https://calendarmcp.googleapis.com/mcp/v1`. Use `googlecalendar()` for your own interface and `googlecalendarmcp()` for an agent.
+Google asks AI agents to reach Google Calendar through its own MCP server. This package has a second plugin for that, which needs `corsair` 0.2.229 or newer. `googlecalendarmcp()` has the operations of `googlecalendar()` under the same names and with the same inputs, and calls `https://calendarmcp.googleapis.com/mcp/v1`. Use `googlecalendar()` for your own interface and `googlecalendarmcp()` for an agent.
 
 ```ts
 import { googlecalendarmcp } from '@corsair-dev/googlecalendar/mcp';

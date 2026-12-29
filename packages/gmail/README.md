@@ -47,7 +47,7 @@ Handles 1 webhook event. See the reference for payloads and `webhookHooks`.
 
 ## For AI agents: `gmailmcp`
 
-Google asks AI agents to reach Gmail through its own MCP server. This package has a second plugin for that, which needs `corsair` 0.2.210 or newer. `gmailmcp()` has the operations of `gmail()` under the same names and with the same inputs, and calls `https://gmailmcp.googleapis.com/mcp/v1`. Use `gmail()` for your own interface and `gmailmcp()` for an agent.
+Google asks AI agents to reach Gmail through its own MCP server. This package has a second plugin for that, which needs `corsair` 0.2.229 or newer. `gmailmcp()` has the operations of `gmail()` under the same names and with the same inputs, and calls `https://gmailmcp.googleapis.com/mcp/v1`. Use `gmail()` for your own interface and `gmailmcp()` for an agent.
 
 ```ts
 import { gmailmcp } from '@corsair-dev/gmail/mcp';
