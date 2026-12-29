@@ -67,11 +67,11 @@ export function ShutDownAppPage({
 								</span>
 							</TrackedLink>
 							<Link
-								href={app.compareHref}
+								href={app.more.href}
 								className="reading-button"
 								data-variant="outline"
 							>
-								Compare the alternatives
+								{app.more.label}
 							</Link>
 						</div>
 					</>

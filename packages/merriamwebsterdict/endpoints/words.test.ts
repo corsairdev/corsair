@@ -172,7 +172,7 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 			body: {
 				error: {
 					message:
-						'Invalid API key: none of the Merriam-Webster dictionaries accepts it',
+						'Invalid API key, none of the Merriam-Webster dictionaries accepts it',
 				},
 			},
 		});

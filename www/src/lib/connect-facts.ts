@@ -23,6 +23,10 @@ const CHECKED_LATER: Record<string, string> = {
 	googlesheets: '28 December 2026',
 	quickbooks: '28 December 2026',
 	squarespace: '28 December 2026',
+	googlecalendar: '29 December 2026',
+	googledrive: '29 December 2026',
+	jira: '29 December 2026',
+	stripe: '29 December 2026',
 };
 
 /** Goes with every sentence that says Cautious mode asks first: a new link does not. */
@@ -348,6 +352,97 @@ const FACTS: Record<string, ConnectFact[]> = {
 			text: `In Cautious mode, Corsair asks you before your agent creates or fulfills an order, or deletes a product. Changing products, stock and discounts runs at once. ${STARTS_OPEN}`,
 		},
 	],
+	googlecalendar: [
+		{
+			label: 'Calendar in Claude',
+			text: 'Claude has its own Google Calendar connector. If you need only your calendar in Claude, use it.',
+			source: 'https://claude.com/marketplace/plugins/google-calendar',
+		},
+		{
+			label: 'Other AI apps',
+			text: "To use Google's Calendar server, you first make a Google Cloud project and an OAuth client. With Corsair, you sign in to Google once for all your AI apps.",
+			source:
+				'https://developers.google.com/workspace/calendar/api/guides/configure-mcp-server',
+		},
+		{
+			label: 'Which calendar',
+			text: "Your main one, unless you name another by its ID, which is often an email address. Your agent can't list your calendars.",
+		},
+		{
+			label: 'With web pages',
+			text: 'In the same chat your agent can read web pages, with no extra sign-in. Ask who you meet tomorrow and what each company does. Reading pages uses Corsair credits, and the Free plan has 1,000 a month.',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent deletes an event. Creating and changing events run at once. ${STARTS_OPEN}`,
+		},
+	],
+	googledrive: [
+		{
+			label: 'Drive in Claude',
+			text: 'Claude has its own Google Drive connector. If you need only Drive in Claude, use it.',
+			source: 'https://claude.com/marketplace/plugins/google-drive',
+		},
+		{
+			label: 'Other AI apps',
+			text: "To use Google's Drive server, you first make a Google Cloud project and an OAuth client. With Corsair, you sign in to Google once for all your AI apps.",
+			source:
+				'https://developers.google.com/workspace/drive/api/guides/configure-mcp-server',
+		},
+		{
+			label: 'Upload size',
+			text: 'Up to 25 MB for each file. An Excel, Word or PowerPoint file can become a Google Sheet, Doc or Slides file on the way in.',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent deletes a file, a folder or a shared drive for good. Sharing a file and moving it to the trash run at once. ${STARTS_OPEN}`,
+		},
+	],
+	jira: [
+		{
+			label: "Atlassian's own server",
+			text: 'Atlassian runs one at https://mcp.atlassian.com/v2/mcp for Jira, Confluence, Bitbucket and its other apps. If you need only those, use it. Corsair adds Jira to one link with the rest of your apps.',
+			source:
+				'https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/',
+		},
+		{
+			label: 'Old address',
+			text: "If your client still has Atlassian's address with /v1/ in it, change it to /v2/. On 1 March 2027 the old one switches to the new tools, and some clients must clear their saved sign-in.",
+			source:
+				'https://support.atlassian.com/atlassian-ai-gateway/docs/how-to-upgrade-from-atlassian-mcp-v1-to-atlassian-mcp-v2/',
+		},
+		{
+			label: 'What is missing',
+			text: "Through Corsair your agent can't log time, fill in custom fields or download attachments. Atlassian's server logs time and downloads attachments.",
+			source:
+				'https://support.atlassian.com/atlassian-ai-gateway/docs/supported-tools/',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent deletes an issue or a comment. Creating and changing issues run at once. ${STARTS_OPEN}`,
+		},
+	],
+	stripe: [
+		{
+			label: "Stripe's own server",
+			text: 'Stripe runs one at https://mcp.stripe.com, and you sign in with your Stripe account. If you need only Stripe, use it. Corsair adds Stripe to one link with your other apps.',
+			source: 'https://docs.stripe.com/mcp',
+		},
+		{
+			label: 'From 11 January 2027',
+			text: "Stripe's own server takes only its sign-in or an agent API key. Other keys, with full or limited access, stop working there. Corsair calls Stripe's API, not that server.",
+			source: 'https://docs.stripe.com/mcp',
+		},
+		{
+			label: 'Which key',
+			text: 'In Corsair you paste an API key. In Stripe, make a key with only the permissions your agent needs, and Stripe refuses the rest. It starts with rk_, and Stripe used to call it a restricted key.',
+			source: 'https://docs.stripe.com/keys/restricted-api-keys',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent refunds a payment, cancels a subscription, sends an invoice or makes a payout. Creating a customer, a charge or a subscription runs at once. ${STARTS_OPEN}`,
+		},
+	],
 };
 
 export function connectFacts(id: string): ConnectFact[] {
@@ -356,4 +451,11 @@ export function connectFacts(id: string): ConnectFact[] {
 
 export function connectFactsChecked(id: string): string {
 	return CHECKED_LATER[id] ?? CHECKED;
+}
+
+/** For the sitemap: a day only where the page text really changed, so Google can trust it. */
+export function connectFactsLastModified(id: string): Date | undefined {
+	return connectFacts(id).length
+		? new Date(`${connectFactsChecked(id)} UTC`)
+		: undefined;
 }

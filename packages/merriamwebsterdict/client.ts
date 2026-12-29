@@ -105,9 +105,10 @@ export async function lookupWord(
 	if (answer) return answer;
 	known.delete(id);
 
+	// No colon after "key": Corsair hides what follows one, as it could be the key.
 	const refusal = keyRefusal(
 		word,
-		'Invalid API key: none of the Merriam-Webster dictionaries accepts it',
+		'Invalid API key, none of the Merriam-Webster dictionaries accepts it',
 	);
 	const failures: unknown[] = [];
 	const first = DEFAULT_MERRIAMWEBSTERDICT_REFERENCE;
