@@ -126,23 +126,29 @@ async function findPublicServer(key: string): Promise<string> {
 			},
 			() => 0,
 		);
-		// 403, 404 and 429 come after the key was accepted.
-		if (status >= 200 && status < 500 && status !== 401) return base;
+		// 403 and 404 come after the key was accepted. A 429 can come before.
+		if ((status >= 200 && status < 300) || status === 403 || status === 404)
+			return base;
 		refused.push(status);
 	}
 	const request = { method: 'GET', url: '/assets/' } as const;
-	const unknownKey = refused.every((status) => status === 401);
-	const [status, statusText, detail] = unknownKey
+	const [status, statusText, detail] = refused.every((code) => code === 401)
 		? ([
 				401,
 				'Unauthorized',
 				'Neither the Global nor the EU server of KoboToolbox knows this key.',
 			] as const)
-		: ([
-				503,
-				'Service Unavailable',
-				'A KoboToolbox server did not answer, so the server of this key could not be found.',
-			] as const);
+		: refused.includes(429)
+			? ([
+					429,
+					'Too Many Requests',
+					'KoboToolbox gets too many requests right now, so the server of this key could not be found. Try again in a minute.',
+				] as const)
+			: ([
+					503,
+					'Service Unavailable',
+					'A KoboToolbox server did not answer, so the server of this key could not be found.',
+				] as const);
 	throw new ApiError(
 		request,
 		{ url: '/assets/', status, statusText, ok: false, body: { detail } },

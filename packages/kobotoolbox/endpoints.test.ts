@@ -384,6 +384,27 @@ describe('the server of a key', () => {
 		).rejects.toMatchObject({ status: 503 });
 	});
 
+	it('is not taken from a server that only asks to wait', async () => {
+		const list = () => endpointFor('assets.list')(with_('busy-key'), {});
+		reply(429, undefined);
+		reply(200, { results: [] });
+		reply(200, { results: [] });
+		await list();
+		expect(origins()).toEqual([GLOBAL, EU, EU]);
+	});
+
+	it('stays unknown when one server asks to wait and the other refuses', async () => {
+		const list = () => endpointFor('assets.list')(with_('waiting-key'), {});
+		reply(429, undefined);
+		reply(401, invalid);
+		await expect(list()).rejects.toMatchObject({ status: 429 });
+		// Nothing was remembered, so the next call asks again.
+		reply(200, { results: [] });
+		reply(200, { results: [] });
+		await list();
+		expect(origins()).toEqual([GLOBAL, EU, GLOBAL, GLOBAL]);
+	});
+
 	it('is not looked for when an origin is stored', async () => {
 		reply(200, { results: [] });
 		await endpointFor('assets.list')(with_('stored-key', EU), {});
