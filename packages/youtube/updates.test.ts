@@ -278,6 +278,10 @@ describe('search.youtube', () => {
 			{ q: 'cats', videoDuration: 'long', type: 'video' },
 		],
 		[{ forMine: true }, { forMine: true, type: 'video' }],
+		[
+			{ q: 'cats', forMine: false },
+			{ q: 'cats', forMine: false },
+		],
 	])('sends %j', async (input, query) => {
 		await search(ctx, input);
 		expect(sent().query).toEqual({ part: 'snippet', ...query });

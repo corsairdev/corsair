@@ -1,4 +1,7 @@
-import { YoutubeEndpointInputSchemas } from './endpoints/types';
+import {
+	YoutubeEndpointInputSchemas,
+	YoutubeEndpointOutputSchemas,
+} from './endpoints/types';
 import { update, upload } from './endpoints/videos';
 
 const SOON = new Date(Date.now() + 86_400_000).toISOString();
@@ -254,6 +257,14 @@ describe('videos.update', () => {
 			},
 			paidProductPlacementDetails: { hasPaidProductPlacement: true },
 		});
+	});
+
+	it('answers with the settings it changed', () => {
+		const status = { license: 'youtube', selfDeclaredMadeForKids: true };
+		expect(
+			YoutubeEndpointOutputSchemas.videosUpdate.parse({ id: 'vid1', status })
+				.status,
+		).toEqual(status);
 	});
 
 	it('takes a time only with its time zone', () => {

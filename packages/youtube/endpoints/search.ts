@@ -28,9 +28,7 @@ export const youtube: YoutubeEndpoints['searchYouTube'] = async (
 			part: part ?? 'snippet',
 			type:
 				type ??
-				(VIDEO_FILTERS.some((name) => input[name] !== undefined)
-					? 'video'
-					: undefined),
+				(VIDEO_FILTERS.some((name) => input[name]) ? 'video' : undefined),
 		},
 	});
 

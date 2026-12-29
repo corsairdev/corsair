@@ -448,28 +448,8 @@ const VideosUpdateInputSchema = z.object({
 	...videoSettings,
 });
 
-const VideosUpdateResponseSchema = z
-	.object({
-		id: z.string().optional(),
-		etag: z.string().optional(),
-		kind: z.string().optional(),
-		snippet: VideoSnippetSchema.optional(),
-		status: z
-			.object({
-				privacyStatus: z.string().optional(),
-				uploadStatus: z.string().optional(),
-				publishAt: z.string().optional(),
-				containsSyntheticMedia: z.boolean().optional(),
-			})
-			.optional(),
-		statistics: z
-			.object({
-				viewCount: z.string().optional(),
-				likeCount: z.string().optional(),
-			})
-			.optional(),
-	})
-	.loose();
+// Only the parts the update sent.
+const VideosUpdateResponseSchema = VideoResourceSchema;
 
 const VideoFileSchema = z.object({
 	name: z.string().optional(),
