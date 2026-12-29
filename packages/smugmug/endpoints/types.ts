@@ -87,14 +87,6 @@ const UserAlbumsInputSchema = z
 		...pagination,
 	})
 	.strict();
-const UserImageSearchInputSchema = z
-	.object({
-		nickname: id,
-		q: z.string().min(1),
-		Order: z.enum(['Popular', 'Oldest', 'Newest']).optional(),
-		...pagination,
-	})
-	.strict();
 const UserMediaListInputSchema = z
 	.object({
 		nickname: id,
@@ -641,8 +633,6 @@ export const SmugMugEndpointInputSchemas = {
 	userRecentImages: UserListInputSchema,
 	userGeoMedia: UserMediaListInputSchema,
 	userPopularMedia: UserPopularMediaInputSchema,
-	userImageSearch: UserImageSearchInputSchema,
-	userFeaturedAlbums: UserListInputSchema,
 	userTopKeywords: UserTopKeywordsInputSchema,
 	userFeatures: UserActionInputSchema,
 	userSiteSettings: UserActionInputSchema,
@@ -762,8 +752,6 @@ export const SmugMugEndpointOutputSchemas = {
 	userRecentImages: resourceResponse('Image', true),
 	userGeoMedia: resourceResponse('Image', true),
 	userPopularMedia: resourceResponse('Image', true),
-	userImageSearch: resourceResponse('Image', true),
-	userFeaturedAlbums: resourceResponse('Album', true),
 	userTopKeywords: resourceResponse('UserTopKeywords', false),
 	userFeatures: resourceResponse(),
 	userSiteSettings: resourceResponse('SiteSettings', false),

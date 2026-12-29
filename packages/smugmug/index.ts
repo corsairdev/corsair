@@ -70,8 +70,6 @@ const smugMugEndpointsNested = {
 		recentImages: User.recentImages,
 		geoMedia: User.geoMedia,
 		popularMedia: User.popularMedia,
-		imageSearch: User.imageSearch,
-		featuredAlbums: User.featuredAlbums,
 		topKeywords: User.topKeywords,
 		features: User.features,
 		siteSettings: User.siteSettings,
@@ -232,14 +230,6 @@ export const smugmugEndpointSchemas = {
 	'user.popularMedia': {
 		input: SmugMugEndpointInputSchemas.userPopularMedia,
 		output: SmugMugEndpointOutputSchemas.userPopularMedia,
-	},
-	'user.imageSearch': {
-		input: SmugMugEndpointInputSchemas.userImageSearch,
-		output: SmugMugEndpointOutputSchemas.userImageSearch,
-	},
-	'user.featuredAlbums': {
-		input: SmugMugEndpointInputSchemas.userFeaturedAlbums,
-		output: SmugMugEndpointOutputSchemas.userFeaturedAlbums,
 	},
 	'user.topKeywords': {
 		input: SmugMugEndpointInputSchemas.userTopKeywords,
@@ -711,14 +701,6 @@ const smugMugEndpointMeta = {
 	'user.popularMedia': {
 		riskLevel: 'read',
 		description: 'List popular user images with an optional media type.',
-	},
-	'user.imageSearch': {
-		riskLevel: 'read',
-		description: "Search the photos and videos on one user's site by words.",
-	},
-	'user.featuredAlbums': {
-		riskLevel: 'read',
-		description: 'List the albums a user features on their site.',
 	},
 	'user.topKeywords': {
 		riskLevel: 'read',

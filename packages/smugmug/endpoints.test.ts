@@ -90,9 +90,9 @@ beforeEach(() => {
 	mockedRequest.mockReset().mockImplementation(async (_key, options) => {
 		if (options.path.endsWith('!children'))
 			return { ...response, Response: { ...response.Response, Node: [] } };
-		if (/!(featured)?albums$/.test(options.path))
+		if (options.path.endsWith('!albums'))
 			return { ...response, Response: { ...response.Response, Album: [] } };
-		if (/!(recentimages|popularmedia|geomedia|imagesearch)$/.test(options.path))
+		if (/!(recentimages|popularmedia|geomedia)$/.test(options.path))
 			return { ...response, Response: { ...response.Response, Image: [] } };
 		return response;
 	});
@@ -665,13 +665,6 @@ describe('documented request routes', () => {
 			MediaType: 'Videos',
 			count: 5,
 		});
-		await User.imageSearch(ctx, {
-			nickname: 'ada',
-			q: 'surf & sand',
-			Order: 'Newest',
-			count: 5,
-		});
-		await User.featuredAlbums(ctx, { nickname: 'ada', count: 5 });
 		await User.topKeywords(ctx, {
 			nickname: 'ada',
 			NodeURI: '/api/v2/node/node-1',
@@ -730,7 +723,7 @@ describe('documented request routes', () => {
 		});
 		await Task.get(ctx, { taskId: 'task-1' });
 
-		expect(mockedRequest).toHaveBeenCalledTimes(31);
+		expect(mockedRequest).toHaveBeenCalledTimes(29);
 		expect(mockedRequest.mock.calls.map(([, options]) => options)).toEqual([
 			{
 				method: 'GET',
@@ -756,16 +749,6 @@ describe('documented request routes', () => {
 				method: 'GET',
 				path: '/api/v2/user/ada!popularmedia',
 				query: { MediaType: 'Videos', count: 5 },
-			},
-			{
-				method: 'GET',
-				path: '/api/v2/user/ada!imagesearch',
-				query: { q: 'surf & sand', Order: 'Newest', count: 5 },
-			},
-			{
-				method: 'GET',
-				path: '/api/v2/user/ada!featuredalbums',
-				query: { count: 5 },
 			},
 			{
 				method: 'GET',
@@ -847,7 +830,7 @@ describe('documented request routes', () => {
 	it('keeps endpoint groups, schema registrations, and metadata synchronized', () => {
 		const plugin = smugmug();
 		const endpointIds = Object.keys(smugmugEndpointSchemas).sort();
-		expect(endpointIds).toHaveLength(118);
+		expect(endpointIds).toHaveLength(116);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(
 			endpointIds,
 		);

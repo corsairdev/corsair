@@ -35,8 +35,6 @@ Each listed method/path was checked against SmugMug's [static API reference](htt
 | `user.recentImages` | `GET /api/v2/user/{nickname}!recentimages` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!recentimages?_verbosity=3) |
 | `user.geoMedia` | `GET /api/v2/user/{nickname}!geomedia` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!geomedia?_verbosity=3) |
 | `user.popularMedia` | `GET /api/v2/user/{nickname}!popularmedia` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!popularmedia?_verbosity=3) |
-| `user.imageSearch` | `GET /api/v2/user/{nickname}!imagesearch` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!imagesearch?_verbosity=3) |
-| `user.featuredAlbums` | `GET /api/v2/user/{nickname}!featuredalbums` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!featuredalbums?_verbosity=3) |
 | `user.topKeywords` | `GET /api/v2/user/{nickname}!topkeywords` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!topkeywords?_verbosity=3) |
 | `user.features` | `GET /api/v2/user/{nickname}!features` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!features?_verbosity=3) |
 | `user.siteSettings` | `GET /api/v2/user/{nickname}!sitesettings` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!sitesettings?_verbosity=3) |

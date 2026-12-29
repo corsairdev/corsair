@@ -7,6 +7,8 @@ const stored = (values: Record<string, string | null>) => {
 			(field) => [`get_${field}`, async () => values[field] ?? null],
 		),
 	);
+	// unknown: the full context also needs a database-backed key manager, and the
+	// key builder only calls these four getters.
 	return { keys } as unknown as SmugMugKeyBuilderContext;
 };
 const build = async (values: Record<string, string | null>) =>
