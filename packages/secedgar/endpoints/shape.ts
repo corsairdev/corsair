@@ -69,7 +69,7 @@ function listNote(a: ListInput, found: number, days: string[]) {
 	return found
 		? {}
 		: {
-				note: `No filing in this file matches. ${where} Forms have to be written as the SEC does, such as 10-K, DEF 14A or SC 13G/A.`,
+				note: `No filing in this file matches. ${where} Forms have to be written as the SEC does, such as 10-K, DEF 14A or SCHEDULE 13G/A (SC 13G/A on filings before late 2024).`,
 			};
 }
 export function listFilings(a: ListInput): Request {
