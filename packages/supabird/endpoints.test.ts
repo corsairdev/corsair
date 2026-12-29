@@ -1,4 +1,4 @@
-import { createCorsair } from 'corsair/core';
+import { AuthMissingError, createCorsair } from 'corsair/core';
 import { supabird, supabirdEndpointSchemas } from './index';
 
 const app = createCorsair({
@@ -224,3 +224,18 @@ it.each([
 		await expect(run()).rejects.toThrow(`check ${checkWith}`);
 	},
 );
+
+it('uses the key of the account a call names, never the configured one', async () => {
+	const { keyBuilder } = supabird({ key: 'sb_default' });
+	const key = (hasExplicitAccount: boolean, stored: string | null) =>
+		keyBuilder!(
+			{
+				hasExplicitAccount,
+				keys: { get_api_key: async () => stored },
+			} as never,
+			'endpoint',
+		);
+	await expect(key(false, 'sb_account')).resolves.toBe('sb_default');
+	await expect(key(true, 'sb_account')).resolves.toBe('sb_account');
+	await expect(key(true, null)).rejects.toThrow(AuthMissingError);
+});
