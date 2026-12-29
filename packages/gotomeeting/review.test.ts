@@ -154,3 +154,28 @@ it.each(['webinars.create', 'webinars.schedule'] as const)(
 		expect(accepts({ ...sequence, recurrencePattern: 'yearly' })).toBe(false);
 	},
 );
+
+it.each([
+	[
+		[{ subject: 'Private plan', passwordRequired: false }],
+		' at 0.passwordRequired: expected string, received boolean',
+	],
+	[null, ': expected array, received null'],
+	[
+		[{ meetingId: { private: 'Private plan' } }],
+		' at 0.meetingId: expected string, received object',
+	],
+])(
+	'names the field GoTo answered differently, not its value',
+	async (body, where) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json(body));
+		const error = await Promise.resolve(
+			// Only the key and the arguments are read here.
+			endpoints.meetings.upcoming({ key: 'k' } as never, {}),
+		).catch((e: unknown) => e);
+		expect(String(error)).toContain(`meetings.upcoming response${where}.`);
+		expect(String(error)).not.toMatch(/private/i);
+	},
+);

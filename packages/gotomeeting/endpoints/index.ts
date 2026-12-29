@@ -12,6 +12,21 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+// Where a reply differs from GoTo's docs: the field and the types, never a value.
+function difference(error: z.ZodError): string {
+	const path: PropertyKey[] = [];
+	let issue = error.issues[0];
+	while (issue) {
+		path.push(...issue.path);
+		const inner = issue.code === 'invalid_union' ? issue.errors[0]?.[0] : null;
+		if (!inner) break;
+		issue = inner;
+	}
+	if (!issue) return '';
+	const reason = issue.message.replace(/^Invalid input: /, '');
+	return (path.length ? ' at ' + path.join('.') : '') + ': ' + reason;
+}
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<GoToMeetingContext, Input<K>, Output<K>> {
@@ -45,7 +60,9 @@ function operation<K extends Id>(
 			throw new Error(
 				'Invalid or empty GoToMeeting ' +
 					id +
-					' response.' +
+					' response' +
+					difference(output.error) +
+					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
 			);
 		// The schema selected by this ID validated the result, but indexing widened the union.
