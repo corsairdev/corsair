@@ -19,6 +19,8 @@ const company = {
 	name: 'Acme',
 };
 
+// The endpoints read only `key` and `db` from the context, so each test passes just
+// those two, cast to the full context type.
 describe('Intercom contacts endpoints', () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
@@ -27,7 +29,7 @@ describe('Intercom contacts endpoints', () => {
 
 	describe('attachToCompany', () => {
 		it('sends the company id as `id` in the request body', async () => {
-			const ctx = { key: 'test-token', db: {} } as any;
+			const ctx = { key: 'test-token', db: {} } as never;
 
 			await Contacts.attachToCompany(ctx, {
 				contact_id: 'contact-1',
@@ -43,7 +45,7 @@ describe('Intercom contacts endpoints', () => {
 		});
 
 		it('does not send `company_id` in the request body', async () => {
-			const ctx = { key: 'test-token', db: {} } as any;
+			const ctx = { key: 'test-token', db: {} } as never;
 
 			await Contacts.attachToCompany(ctx, {
 				contact_id: 'contact-1',
@@ -60,7 +62,7 @@ describe('Intercom contacts endpoints', () => {
 			const ctx = {
 				key: 'test-token',
 				db: { companies: { upsertByEntityId } },
-			} as any;
+			} as never;
 
 			const result = await Contacts.attachToCompany(ctx, {
 				contact_id: 'contact-1',
@@ -74,7 +76,7 @@ describe('Intercom contacts endpoints', () => {
 
 	describe('detachFromCompany', () => {
 		it('sends the company id in the URL path', async () => {
-			const ctx = { key: 'test-token', db: {} } as any;
+			const ctx = { key: 'test-token', db: {} } as never;
 
 			await Contacts.detachFromCompany(ctx, {
 				contact_id: 'contact-1',
