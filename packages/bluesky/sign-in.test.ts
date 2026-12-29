@@ -11,6 +11,11 @@ describe('signing in to Bluesky', () => {
 		[' @ada.example.org ', 'ada.example.org'],
 		['https://bsky.app/profile/ada.bsky.social', 'ada.bsky.social'],
 		['https://bsky.app/profile/ada.bsky.social/post/3k', 'ada.bsky.social'],
+		[
+			'https://bsky.app/profile/ada.bsky.social?utm_source=share',
+			'ada.bsky.social',
+		],
+		['https://bsky.app/profile/ada.bsky.social#top', 'ada.bsky.social'],
 		['ada@example.org', 'ada@example.org'],
 		['did:plc:abc123', 'did:plc:abc123'],
 	])('reads "%s" as %s', (typed, handle) => {

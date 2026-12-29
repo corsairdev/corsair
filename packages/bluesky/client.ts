@@ -41,7 +41,7 @@ export function signInHandle(typed: string): string {
 	return typed
 		.trim()
 		.replace(/^https?:\/\/(?:www\.)?bsky\.app\/profile\//i, '')
-		.replace(/\/.*$/, '')
+		.replace(/[/?#].*$/, '')
 		.replace(/^@+/, '');
 }
 
