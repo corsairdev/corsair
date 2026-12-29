@@ -1,0 +1,344 @@
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { createKeyBuilder } from './client';
+import { martllm, martllmEndpointSchemas } from './index';
+import { smoke } from './smoke';
+
+const key = 'mart_unit_key';
+const api = createCorsair({
+	plugins: [martllm({ key, permissions: { mode: 'open' } })],
+}).martllm.api;
+
+const jobId = '0b9c7d4e-3f1a-4c2b-9e8d-7a6f5e4d3c2b';
+const queued = {
+	id: jobId,
+	object: 'media.job',
+	kind: 'video',
+	model: 'vidu/viduq3-turbo-text-to-video',
+	status: 'queued',
+	created: 1798000000,
+	poll_url: `https://api.martllm.com/v1/video/generations/${jobId}`,
+	estimated_cost_usd: 0.2,
+	max_cost_usd: 0.25,
+	usage: { cost_usd: null, cost_pending: true },
+};
+const quote = {
+	object: 'quote',
+	quote_id: 'q_123',
+	model: 'vidu/viduq3-turbo-text-to-video',
+	kind: 'video',
+	valid: true,
+	cost_usd: 0.2,
+	max_cost_usd: 0.25,
+	unit: 'second',
+	units: 5,
+	within_max_cost: true,
+	expires_at: 1798000900,
+};
+
+function respond(body: unknown, status = 200, headers: HeadersInit = {}) {
+	return jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body, { status, headers }));
+}
+function sent(mock: ReturnType<typeof respond>) {
+	const [target, init] = mock.mock.calls[0]!;
+	return {
+		url: new URL(String(target)),
+		init: init!,
+		headers: new Headers(init?.headers),
+		body: init?.body ? JSON.parse(String(init.body)) : undefined,
+	};
+}
+
+it('lists models by type with the key as a Bearer token', async () => {
+	const mock = respond({
+		object: 'list',
+		data: [
+			{
+				id: 'vidu/viduq3-turbo-text-to-video',
+				object: 'model',
+				type: 'video',
+				available: true,
+				pricing: { unit: 'second', usd: 0.04, list_usd: 0.05 },
+			},
+		],
+	});
+	const list = await api.models.list({ type: 'video' });
+	expect(list.data[0]?.pricing?.usd).toBe(0.04);
+	const { url, init, headers } = sent(mock);
+	expect(url.toString()).toBe('https://api.martllm.com/v1/models?type=video');
+	expect(init.method).toBe('GET');
+	expect(init.redirect).toBe('manual');
+	expect(headers.get('authorization')).toBe(`Bearer ${key}`);
+	expect(url.toString()).not.toContain(key);
+});
+
+it('encodes a model id with a slash into one path segment', async () => {
+	const mock = respond({ id: 'venice/z-image-turbo', type: 'image' });
+	await api.models.get({ model_id: 'venice/z-image-turbo' });
+	expect(sent(mock).url.pathname).toBe('/v1/models/venice%2Fz-image-turbo');
+	await expect(api.models.get({ model_id: '../balance' })).rejects.toThrow(
+		/model_id/,
+	);
+});
+
+it('reads the balance (the connect check)', async () => {
+	const mock = respond({
+		object: 'balance',
+		balance_usd: 12.5,
+		held_usd: 0.25,
+		available_usd: 12.25,
+	});
+	await expect(api.account.balance({})).resolves.toMatchObject({
+		available_usd: 12.25,
+	});
+	expect(sent(mock).url.pathname).toBe('/v1/balance');
+});
+
+it('prices a request with quotes.create and sends no Idempotency-Key', async () => {
+	const mock = respond(quote);
+	const result = await api.quotes.create({
+		model: 'vidu/viduq3-turbo-text-to-video',
+		prompt: 'a red ball bouncing',
+		duration_seconds: 5,
+	});
+	expect(result).toMatchObject({ cost_usd: 0.2, quote_id: 'q_123' });
+	const { url, init, headers, body } = sent(mock);
+	expect(url.pathname).toBe('/v1/quote');
+	expect(init.method).toBe('POST');
+	expect(headers.get('idempotency-key')).toBeNull();
+	expect(body).toEqual({
+		model: 'vidu/viduq3-turbo-text-to-video',
+		prompt: 'a red ball bouncing',
+		duration_seconds: 5,
+	});
+});
+
+it('starts a video job with max_cost, quote_id, callback_url and the model’s own settings', async () => {
+	const mock = respond(queued, 202);
+	const result = await api.videos.create({
+		model: 'vidu/viduq3-turbo-text-to-video',
+		prompt: 'a red ball bouncing',
+		duration_seconds: 5,
+		max_cost: 0.5,
+		quote_id: 'q_123',
+		callback_url: 'https://example.com/hooks/martllm',
+		movement_amplitude: 'auto',
+		idempotency_key: 'retry-1',
+	});
+	expect(result.status).toBe('queued');
+	const { url, headers, body } = sent(mock);
+	expect(url.pathname).toBe('/v1/video/generations');
+	expect(headers.get('idempotency-key')).toBe('retry-1');
+	expect(body).toEqual({
+		model: 'vidu/viduq3-turbo-text-to-video',
+		prompt: 'a red ball bouncing',
+		duration_seconds: 5,
+		max_cost: 0.5,
+		quote_id: 'q_123',
+		callback_url: 'https://example.com/hooks/martllm',
+		movement_amplitude: 'auto',
+	});
+});
+
+it('makes a fresh Idempotency-Key for every job left without one', async () => {
+	const first = respond({ ...queued, kind: 'music' }, 202);
+	await api.music.create({
+		model: 'minimax/minimax-music-3-0',
+		prompt: 'calm piano',
+	});
+	const second = respond({ ...queued, kind: 'music' }, 202);
+	await api.music.create({
+		model: 'minimax/minimax-music-3-0',
+		prompt: 'calm piano',
+	});
+	const a = sent(first).headers.get('idempotency-key');
+	const b = sent(second).headers.get('idempotency-key');
+	expect(a).toMatch(/^[0-9a-f-]{36}$/);
+	expect(b).toMatch(/^[0-9a-f-]{36}$/);
+	expect(a).not.toBe(b);
+});
+
+it('refuses validate on a create call (the price check is quotes.create)', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.videos.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			// @ts-expect-error validate is not a create option
+			validate: true,
+		}),
+	).rejects.toThrow(/validate/);
+	await expect(
+		api.videos.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			callback_url: 'http://example.com/hook',
+		}),
+	).rejects.toThrow(/callback_url/);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('answers pictures in the reply, or the job at once with callback_url', async () => {
+	const pictures = respond({
+		created: 1798000000,
+		model: 'venice/z-image-turbo',
+		data: [{ url: 'https://api.martllm.com/v1/media/artifacts/x/0' }],
+		usage: { cost_usd: 0.0045 },
+	});
+	const made = await api.images.generate({
+		model: 'venice/z-image-turbo',
+		prompt: 'a red apple',
+		max_cost: 0.05,
+	});
+	expect(made).toMatchObject({
+		data: [{ url: expect.stringContaining('/artifacts/') }],
+	});
+	expect(sent(pictures).headers.get('idempotency-key')).toBeNull();
+	respond({ ...queued, kind: 'image', model: 'venice/z-image-turbo' }, 202);
+	const job = await api.images.generate({
+		model: 'venice/z-image-turbo',
+		prompt: 'a red apple',
+		callback_url: 'https://example.com/hooks/martllm',
+	});
+	expect(job).toMatchObject({ status: 'queued', kind: 'image' });
+});
+
+it('needs a source picture to edit', async () => {
+	await expect(
+		api.images.edit({ model: 'google/nano-banana-pro-edit', prompt: 'sunset' }),
+	).rejects.toThrow(/image/);
+	const mock = respond({ created: 1, data: [{ url: 'https://x.test/a.png' }] });
+	await api.images.edit({
+		model: 'google/nano-banana-pro-edit',
+		prompt: 'sunset',
+		image: 'https://example.com/skyline.png',
+	});
+	expect(sent(mock).url.pathname).toBe('/v1/images/edits');
+});
+
+it.each([
+	['videos', '/v1/video/generations'],
+	['music', '/v1/music/generations'],
+	['models3d', '/v1/3d/generations'],
+] as const)('reads and cancels %s jobs by id', async (group, path) => {
+	const done = {
+		...queued,
+		status: 'succeeded',
+		results: [
+			{
+				artifact_index: 0,
+				url: 'https://api.martllm.com/v1/media/artifacts/a/0',
+				content_type: 'video/mp4',
+			},
+		],
+		usage: { cost_usd: 0.2 },
+	};
+	const get = respond(done);
+	await expect(api[group].get({ job_id: jobId })).resolves.toMatchObject({
+		status: 'succeeded',
+		usage: { cost_usd: 0.2 },
+	});
+	expect(sent(get).url.pathname).toBe(`${path}/${jobId}`);
+	const stop = respond({ ...queued, status: 'canceled' });
+	await api[group].cancel({ job_id: jobId });
+	expect(sent(stop).init.method).toBe('DELETE');
+	await expect(api[group].get({ job_id: 'not-a-job' })).rejects.toThrow(
+		/job_id/,
+	);
+});
+
+it('passes MartLLM’s error code and fix on, with the key cut out', async () => {
+	respond(
+		{
+			error: {
+				code: 'max_cost_too_low',
+				type: 'invalid_request_error',
+				message: `This request can cost up to $0.25, above max_cost $0.10 (key ${key}, owner a@b.com).`,
+			},
+		},
+		400,
+	);
+	const error = await api.videos
+		.create({
+			model: 'vidu/viduq3-turbo-text-to-video',
+			prompt: 'x',
+			max_cost: 0.1,
+		})
+		.catch((e: unknown) => e);
+	expect(error).toBeInstanceOf(ApiError);
+	expect((error as ApiError).status).toBe(400);
+	expect((error as Error).message).toContain('max_cost_too_low');
+	expect((error as Error).message).toContain('above max_cost');
+	expect((error as Error).message).not.toContain(key);
+	expect((error as Error).message).not.toContain('a@b.com');
+});
+
+it('keeps Retry-After on a 429 and does not retry it', async () => {
+	const mock = respond(
+		{ error: { code: 'rate_limited', message: 'Slow down.' } },
+		429,
+		{ 'Retry-After': '7' },
+	);
+	const error = (await api.account
+		.balance({})
+		.catch((e: unknown) => e)) as ApiError;
+	expect(error.status).toBe(429);
+	expect(error.retryAfter).toBe(7000);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('refuses a response that is not the documented shape', async () => {
+	respond({ unexpected: true });
+	await expect(api.account.balance({})).rejects.toThrow(/response/);
+});
+
+it('runs the stored-account smoke path', async () => {
+	const mock = respond({ balance_usd: 1, held_usd: 0, available_usd: 1 });
+	await expect(smoke(key)).resolves.toMatchObject({ available_usd: 1 });
+	expect(sent(mock).headers.get('authorization')).toBe(`Bearer ${key}`);
+});
+
+it('never lends the factory key to another tenant or a half-set account', async () => {
+	const build = createKeyBuilder({ key });
+	for (const ctx of [
+		{ tenantId: 'other', hasExplicitAccount: false },
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'default' },
+		{
+			tenantId: 'default',
+			hasExplicitAccount: false,
+			keys: { get_webhook_secret: async () => 'whsec' },
+		},
+	])
+		await expect(build(ctx, 'endpoint')).rejects.toBeInstanceOf(
+			AuthMissingError,
+		);
+	await expect(
+		build({ tenantId: 'default', hasExplicitAccount: false }, 'endpoint'),
+	).resolves.toBe(key);
+});
+
+it('has a schema for every endpoint', () => {
+	expect(Object.keys(martllmEndpointSchemas).sort()).toEqual(
+		[
+			'account.balance',
+			'images.edit',
+			'images.generate',
+			'images.get',
+			'models.get',
+			'models.list',
+			'models3d.cancel',
+			'models3d.create',
+			'models3d.get',
+			'music.cancel',
+			'music.create',
+			'music.get',
+			'quotes.create',
+			'videos.cancel',
+			'videos.create',
+			'videos.get',
+		].sort(),
+	);
+});
