@@ -196,9 +196,12 @@ export async function makeKoboToolboxRequest(
 			? ctx.options.apiOrigin
 			: undefined;
 	const configured = stored || option;
-	const host = configured
-		? apiBase(configured, ctx.options.allowedPrivateOrigins ?? [])
-		: await publicServerOf(key);
+	const lookup = configured
+		? Promise.resolve(
+				apiBase(configured, ctx.options.allowedPrivateOrigins ?? []),
+			)
+		: publicServerOf(key);
+	const host = await lookup;
 	const url = new URL(host + path);
 	for (const [name, value] of Object.entries(options.query ?? {})) {
 		for (const item of Array.isArray(value) ? value : [value])
@@ -259,7 +262,10 @@ export async function makeKoboToolboxRequest(
 					{ retryAfter: retryAfter(result) },
 				);
 				// The key was replaced or revoked: look for its server again next time.
-				if (result.status === 401 && !configured) servers.delete(hashOf(key));
+				// Unless another call has already done so since.
+				const id = hashOf(key);
+				if (result.status === 401 && servers.get(id) === lookup)
+					servers.delete(id);
 				throw withoutRequestData(error, key, host);
 			}
 			return {
