@@ -1267,6 +1267,7 @@ export const BaseProviders = [
 	'neo4j',
 	'neon',
 	'neoncrm',
+	'netapi',
 	'nethunt',
 	'netlify',
 	'neuronwriter',
@@ -3281,6 +3282,7 @@ export const ProviderDisplayNames = {
 	neo4j: 'Neo4j',
 	neon: 'Neon',
 	neoncrm: 'Neon CRM',
+	netapi: 'NetAPI',
 	nethunt: 'NetHunt CRM',
 	netlify: 'Netlify',
 	neuronwriter: 'NEURONwriter',
@@ -5302,6 +5304,7 @@ export type AllProviders =
 	| 'neo4j'
 	| 'neon'
 	| 'neoncrm'
+	| 'netapi'
 	| 'nethunt'
 	| 'netlify'
 	| 'neuronwriter'

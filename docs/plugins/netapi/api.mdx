@@ -1,0 +1,308 @@
+---
+title: "NetAPI API reference"
+sidebarTitle: "API"
+description: "API reference for the NetAPI plugin in Corsair: every `netapi.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Compromised
+
+### check
+
+`compromised.check`
+
+Check a domain, host, URL or IPv4 address against the NetAPI compromised domain and IP feeds. No key needed.
+
+**Risk:** `read` · **Key:** not needed
+
+```ts
+await corsair.netapi.api.compromised.check({ value: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+
+GET /api-json/?method=compromised-check. value takes a domain, host name, URL or IPv4 address. Parent domains of a host name are tried too (matched_value). For a domain listed_now means in the current list, for an IP seen by NetAPI's honeypot sensors in the last 48 hours. threat_type is cert-polska, sinkhole-ns or related-phishing for a domain and null for an IP.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `listed_now` | `boolean` | Yes | — |
+| `listed_ever` | `boolean` | Yes | — |
+| `matched_value` | `string \| null` | No | — |
+| `first_seen` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `block_reason` | `string \| null` | No | — |
+| `threat_type` | `string \| null` | No | — |
+| `registrar` | `object \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `lists` | `object \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registrar full type">
+
+```text
+{
+  id: number,
+  name: string,
+  brand_name?: string | null,
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lists full type">
+
+```text
+{
+  page: string,
+  current: string,
+  all_time: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domains
+
+### lookup
+
+`domains.lookup`
+
+Look up DNS, hosting IP and network, registrar, registration and expiry dates, Top 1M rank and compromised status of a domain. Needs a NetAPI token (a free account gives 50 lookups a day).
+
+**Risk:** `read` · **Key:** needed
+
+```ts
+await corsair.netapi.api.domains.lookup({ domain: 'github.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+GET /api-json/?method=lookup-domain. Needs a token. Pass the registered domain without scheme, path or subdomain. With found false only domain, tld, note and zone_page come back.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `tld` | `string` | Yes | — |
+| `found` | `boolean` | Yes | — |
+| `dns` | `string[] \| null` | No | — |
+| `dns_provider` | `object \| null` | No | — |
+| `hostname` | `string \| null` | No | — |
+| `ip` | `string \| null` | No | — |
+| `ip_country` | `string \| null` | No | — |
+| `network` | `object \| null` | No | — |
+| `ip_domains` | `number \| null` | No | — |
+| `registered_on` | `string \| null` | No | — |
+| `expires_on` | `string \| null` | No | — |
+| `registrar` | `object \| null` | No | — |
+| `whois_checked_on` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `in_compromised_feed` | `boolean \| null` | No | — |
+| `top1m_rank` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `zone_page` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns_provider full type">
+
+```text
+{
+  name: string,
+  page?: string | null,
+  domains?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network full type">
+
+```text
+{
+  asn: number,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="registrar full type">
+
+```text
+{
+  id: number,
+  name: string,
+  brand_name?: string | null,
+  page?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rank
+
+`domains.rank`
+
+Read a domain's position in the NetAPI Top 1M and in its TLD. No key needed.
+
+**Risk:** `read` · **Key:** not needed
+
+```ts
+await corsair.netapi.api.domains.rank({ domain: 'github.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+GET /api-json/?method=domain-rank. rank is the position in the NetAPI Top 1M (1 = most popular), null outside the list. rank_in_tld is the position among the domains of the same TLD.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+| `in_top_1m` | `boolean` | Yes | — |
+| `rank` | `number \| null` | No | — |
+| `snapshot_date` | `string \| null` | No | — |
+| `tld` | `string \| null` | No | — |
+| `rank_in_tld` | `number \| null` | No | — |
+| `tld_sites_in_top_1m` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  top_1m: string,
+  csv: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Ips
+
+### lookup
+
+`ips.lookup`
+
+List the domains hosted on an IPv4 address (reverse IP) with registrar, dates, rank and compromised status, plus the network and /24. Needs a NetAPI token.
+
+**Risk:** `read` · **Key:** needed
+
+```ts
+await corsair.netapi.api.ips.lookup({ ip: '107.180.56.148', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+GET /api-json/?method=lookup-ip. Needs a token. IPv4 only. Up to 1,000 domains of the address, paged with limit (1-1000, default 100) and page. A free account gets the first 100. order is popularity when the address hosts up to 1,000 domains, else zone.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | — |
+| `found` | `boolean` | Yes | — |
+| `total` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `order` | `string \| null` | No | — |
+| `network` | `object \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `subnet` | `object \| null` | No | — |
+| `domains` | `object[]` | Yes | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="network full type">
+
+```text
+{
+  asn: number,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subnet full type">
+
+```text
+{
+  network: string,
+  domains?: number | null,
+  domains_capped?: boolean | null,
+  addresses?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```text
+{
+  domain: string,
+  hostname?: string | null,
+  dns?: string[] | null,
+  registrar?: string | null,
+  registered_on?: string | null,
+  expires_on?: string | null,
+  top1m_rank?: number | null,
+  in_compromised_feed?: boolean | null,
+  last_checked_on?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

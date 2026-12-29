@@ -1,0 +1,121 @@
+---
+title: "NetAPI plugin"
+sidebarTitle: "Overview"
+description: "Check domains, URLs and IPs against the NetAPI compromised feeds, read Top 1M ranks, and look up domain DNS and registration data or the domains on an IP."
+---
+
+Use **NetAPI** through Corsair: one client, typed API calls.
+
+compromised.check and domains.rank answer without a key (30 requests a minute per IP address). domains.lookup and ips.lookup need the token of a NetAPI account (a free account gives 50 lookups a day). A connected key is sent as a Bearer token and raises the limits of the free methods. Without a key the two lookups raise AuthMissingError before any request. GET https://netapi.com/api-json/?method=compromised-check&value=example.com and ?method=domain-rank&domain=github.com returned HTTP 200 without a key. ?method=lookup-domain without a key returned HTTP 401 missing_token. Results are returned and not stored.
+
+**What you get:**
+
+- 4 typed API operations, 2 of them without a key
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/netapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/netapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/netapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/netapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { netapi } from '@corsair-dev/netapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		netapi(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Public reads run without a key. For domain and IP lookups and higher limits, store `api_key` for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+netapi()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'netapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check a domain against the compromised feeds**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.netapi.api.compromised.check({ value: 'example.com' });
+```
+
+
+See the full list on the [API](/plugins/netapi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/netapi/api">
+    Every `netapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
