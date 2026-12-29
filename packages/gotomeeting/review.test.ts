@@ -157,25 +157,51 @@ it.each(['webinars.create', 'webinars.schedule'] as const)(
 
 it.each([
 	[
+		'meetings.upcoming',
 		[{ subject: 'Private plan', passwordRequired: false }],
 		' at 0.passwordRequired: expected string, received boolean',
 	],
-	[null, ': expected array, received null'],
+	['meetings.upcoming', null, ': expected array, received null'],
 	[
+		'meetings.upcoming',
 		[{ meetingId: { private: 'Private plan' } }],
-		' at 0.meetingId: expected string, received object',
+		' at 0.meetingId: expected string or number, received object',
 	],
-])(
-	'names the field GoTo answered differently, not its value',
-	async (body, where) => {
+	// GoTo has two forms for these. The one the reply comes closest to counts.
+	[
+		'registrants.list',
+		{ data: [{ email: 123, lastName: 'Private' }] },
+		' at data.0.email: expected string, received number',
+	],
+	[
+		'meetings.get',
+		[{ duration: '60', passwordRequired: false }],
+		' at 0.passwordRequired: expected string, received boolean',
+	],
+	[
+		'registrants.list',
+		'Private',
+		': expected array or object, received string',
+	],
+] as const)(
+	'names the field where a reply to %s differs, not its value',
+	async (id, body, where) => {
 		jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async () => Response.json(body));
+		const [group, name] = id.split('.') as ['meetings', 'get'];
 		const error = await Promise.resolve(
 			// Only the key and the arguments are read here.
-			endpoints.meetings.upcoming({ key: 'k' } as never, {}),
+			endpoints[group][name](
+				{ key: 'k' } as never,
+				{
+					'meetings.upcoming': {},
+					'meetings.get': { meetingId: '1' },
+					'registrants.list': { organizerKey: '1', webinarKey: '2' },
+				}[id] as never,
+			),
 		).catch((e: unknown) => e);
-		expect(String(error)).toContain(`meetings.upcoming response${where}.`);
+		expect(String(error)).toContain(`${id} response${where}.`);
 		expect(String(error)).not.toMatch(/private/i);
 	},
 );

@@ -16,14 +16,33 @@ type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 function difference(error: z.ZodError): string {
 	const path: PropertyKey[] = [];
 	let issue = error.issues[0];
+	let expected: string[] = [];
 	while (issue) {
 		path.push(...issue.path);
-		const inner = issue.code === 'invalid_union' ? issue.errors[0]?.[0] : null;
-		if (!inner) break;
-		issue = inner;
+		if (issue.code !== 'invalid_union') break;
+		// GoTo has several forms for some replies. Take the one this reply comes
+		// closest to: it got past the outer type, then has the fewest differences.
+		const forms = issue.errors.filter((form) => form.length > 0);
+		const outer = (form: (typeof forms)[number]) =>
+			form[0]?.path.length ? 0 : 1;
+		const [closest] = [...forms].sort(
+			(a, b) => outer(a) - outer(b) || a.length - b.length,
+		);
+		if (!closest) break;
+		expected = outer(closest)
+			? forms.flatMap(([first]) =>
+					first?.code === 'invalid_type' ? [first.expected] : [],
+				)
+			: [];
+		issue = closest[0];
 	}
 	if (!issue) return '';
-	const reason = issue.message.replace(/^Invalid input: /, '');
+	let reason = issue.message.replace(/^Invalid input: /, '');
+	if (expected.length > 1)
+		reason = reason.replace(
+			/^expected \w+/,
+			'expected ' + expected.join(' or '),
+		);
 	return (path.length ? ' at ' + path.join('.') : '') + ': ' + reason;
 }
 
