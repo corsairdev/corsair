@@ -1,0 +1,342 @@
+---
+title: "BoldTrail (kvCORE) API: Search Alerts"
+sidebarTitle: "Search Alerts"
+description: "BoldTrail (kvCORE) API reference for Search Alerts: 6 `kvcore.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BoldTrail (kvCORE) API reference](/plugins/kvcore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`searchAlerts.create`
+
+Set up a listing alert for a contact. While it is active, BoldTrail emails them new listings by itself. Look with searchAlerts.list first: BoldTrail does not say what happens to an alert that already has this number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.searchAlerts.create({
+	contact_id: '123',
+	body: {
+		number: 1,
+		active: 1,
+		type: 'zip',
+		name: '84101',
+		types: ['Single Family'],
+		beds: 2,
+		max_price: 200000,
+		frequency: '+1 week',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number: 1 | 2,
+  active: 0 | 1 | boolean,
+  areas?: string[],
+  type?: string,
+  name?: string,
+  types: string[],
+  options?: string[],
+  beds?: number,
+  baths?: number,
+  min_price?: number,
+  max_price?: number,
+  min_acres?: number,
+  max_acres?: number,
+  min_sqft?: number,
+  max_sqft?: number,
+  min_year?: number,
+  max_year?: number,
+  frequency?: string,
+  email_cc?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`searchAlerts.delete`
+
+Delete a listing alert. The contact gets no more emails from it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.searchAlerts.delete({ contact_id: '123', number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `number` | `1 \| 2 \| 1 \| 2` | Yes | Which of the two alerts of the contact. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`searchAlerts.list`
+
+List the listing alerts of a contact. There can be two. BoldTrail returns areas, types and options as JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.searchAlerts.list({ contact_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  contact_id?: number | string | null,
+  number?: number | string | null,
+  active?: number | string | null,
+  mls_service_id?: number | string | null,
+  name?: JsonValue | null,
+  areas?: string | null,
+  types?: string | null,
+  options?: string | null,
+  beds?: number | string | null,
+  baths?: number | string | null,
+  min_price?: number | string | null,
+  max_price?: number | string | null,
+  min_acres?: number | string | null,
+  max_acres?: number | string | null,
+  min_sqft?: number | string | null,
+  max_sqft?: number | string | null,
+  min_year?: number | string | null,
+  max_year?: number | string | null,
+  last_sent?: JsonValue | null,
+  last_checked?: string | null,
+  frequency?: string | null,
+  email_cc?: string | null,
+  sent_listings?: JsonValue | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: JsonValue | null,
+  polygons?: JsonValue[] | null,
+  include_agency_open_houses?: number | string | null,
+  half_baths?: number | string | null,
+  last_updated_by?: string | null,
+  hashtag_searchalert_id?: number | string | null,
+  sold?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResults
+
+`searchAlerts.listResults`
+
+List the listings that a search alert found lately.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.searchAlerts.listResults({ contact_id: '123', number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `number` | `1 \| 2 \| 1 \| 2` | Yes | Which of the two alerts of the contact. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`searchAlerts.send`
+
+Email the current results of a listing alert to the contact now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.searchAlerts.send({ contact_id: '123', number: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `number` | `1 \| 2 \| 1 \| 2` | Yes | Which of the two alerts of the contact. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`searchAlerts.update`
+
+Change a listing alert of a contact. While it is active, BoldTrail emails them new listings by itself. Send every setting the alert should keep: BoldTrail does not say what happens to the ones left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.searchAlerts.update({
+	contact_id: '123',
+	number: 1,
+	body: {
+		active: 1,
+		type: 'zip',
+		name: '84101',
+		types: ['Single Family'],
+		beds: 2,
+		max_price: 200000,
+		frequency: '+1 week',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | ID of the contact. |
+| `number` | `1 \| 2 \| 1 \| 2` | Yes | Which of the two alerts of the contact. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active: 0 | 1 | boolean,
+  areas?: string[],
+  type?: string,
+  name?: string,
+  types: string[],
+  options?: string[],
+  beds?: number,
+  baths?: number,
+  min_price?: number,
+  max_price?: number,
+  min_acres?: number,
+  max_acres?: number,
+  min_sqft?: number,
+  max_sqft?: number,
+  min_year?: number,
+  max_year?: number,
+  frequency?: string,
+  email_cc?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

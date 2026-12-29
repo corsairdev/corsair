@@ -16,7 +16,7 @@ description: "API reference for Internet Archive: every `internetarchive.api.*` 
 
 Check whether the Archive takes uploads and deletions now. over_limit 1 means they would be turned away as busy. detail may change its shape.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.account.checkUploads({ bucket: 'xfetch' });
@@ -48,7 +48,7 @@ await corsair.internetarchive.api.account.checkUploads({ bucket: 'xfetch' });
 
 Read the account the keys belong to.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.account.get({});
@@ -78,7 +78,7 @@ await corsair.internetarchive.api.account.get({});
 
 Delete one file of an item of your own. There is no way back when keep_old_version is false. Copies that others downloaded stay. After an unclear answer, look with files.list first: a new file that someone uploaded under this name since then would be deleted too.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.files.delete({ identifier: 'your-unique-identifier', name: 'appendix.pdf', keep_old_version: true });
@@ -106,7 +106,7 @@ await corsair.internetarchive.api.files.delete({ identifier: 'your-unique-identi
 
 Download one file of an item, up to 50 MB. files.list has the names. The full text of a scanned book is in the file that ends in _djvu.txt. Files of a restricted item, such as a book to borrow, are refused. For a larger file, give the person https://archive.org/download/identifier/name.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.files.download({ identifier: 'xfetch', name: 'xfetch_djvu.txt' });
@@ -145,7 +145,7 @@ await corsair.internetarchive.api.files.download({ identifier: 'xfetch', name: '
 
 List the files of an item with format, size and checksums. files.download takes the name. Without start and count it returns every file, which can be thousands.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.files.list({ identifier: 'xfetch', start: 0, count: 2 });
@@ -195,7 +195,7 @@ await corsair.internetarchive.api.files.list({ identifier: 'xfetch', start: 0, c
 
 Change the public description of one file in your own item, such as its title or track. The file itself stays the same.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.files.updateMetadata({
@@ -240,7 +240,7 @@ await corsair.internetarchive.api.files.updateMetadata({
 
 Add a file, up to 100 MB, to an item of your own. Everyone can download it. A file with the same name is replaced. The change can take some minutes to show. A large file can take longer than a call may last: then look with files.list before you send it again.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.files.upload({
@@ -302,7 +302,7 @@ string | {
 
 Check whether an identifier is free for a new item. code is available, not_available or invalid.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.items.checkIdentifier({ identifier: 'xfetch' });
@@ -334,7 +334,7 @@ await corsair.internetarchive.api.items.checkIdentifier({ identifier: 'xfetch' }
 
 Count the items that match a search, without reading them.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.items.count({ q: 'collection:prelinger' });
@@ -378,7 +378,7 @@ await corsair.internetarchive.api.items.count({ q: 'collection:prelinger' });
 
 Create an item and upload its first file, up to 100 MB. Everyone can see and download it at once. The identifier is checked just before the upload, and nothing is sent when it is not free. The page can take some minutes to appear. A large file can take longer than a call may last: then look with files.list before you send it again.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.create({
@@ -447,7 +447,7 @@ string | {
 
 Delete your own item with all its files. There is no way back. To take it offline and keep it, use items.hide.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.delete({ identifier: 'example-item-that-does-not-exist' });
@@ -490,7 +490,7 @@ await corsair.internetarchive.api.items.delete({ identifier: 'example-item-that-
 
 Make the other formats of your own item again, such as searchable text, thumbnails or smaller videos. It can run for a long time.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.derive({ identifier: 'example-item-that-does-not-exist', remove_derived: '*.jpg' });
@@ -534,7 +534,7 @@ await corsair.internetarchive.api.items.derive({ identifier: 'example-item-that-
 
 Read everything about one item: its description, files, reviews, size and pending changes. This can be long. uploader is the email address of the account that uploaded it, so repeat it only when asked. For the description alone use items.getMetadata, for files alone files.list.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.items.get({ identifier: 'xfetch' });
@@ -610,7 +610,7 @@ await corsair.internetarchive.api.items.get({ identifier: 'xfetch' });
 
 Read the description of an item: title, creator, date, subjects, collections, language and licence. uploader is the email address of the account that uploaded it, so repeat it only when asked.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.items.getMetadata({ identifier: 'xfetch' });
@@ -650,7 +650,7 @@ await corsair.internetarchive.api.items.getMetadata({ identifier: 'xfetch' });
 
 Take your own item offline. Nobody can open it, you included, and search and metadata no longer show it. items.unhide brings it back.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.hide({ identifier: 'example-item-that-does-not-exist', comment: 'my mistake' });
@@ -694,7 +694,7 @@ await corsair.internetarchive.api.items.hide({ identifier: 'example-item-that-do
 
 Give your own item another identifier. Its address changes, so old links stop working, and some features can break because file names keep the old one. The Archive advises to create a new item and delete the old one.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.rename({ identifier: 'example-item-that-does-not-exist', new_identifier: 'better_name' });
@@ -738,7 +738,7 @@ await corsair.internetarchive.api.items.rename({ identifier: 'example-item-that-
 
 Read a long list of matching items, 1,000 or more at a time and past result 10,000. Pass the cursor of a reply to get the next part, with the same query. The last part has no cursor. total counts what is left from that cursor on.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.items.scan({
@@ -792,7 +792,7 @@ await corsair.internetarchive.api.items.scan({
 
 Search all items of the Internet Archive: books, films, music, software, images and collections. It searches titles and descriptions, not the text inside books. Results end at 10,000. Use items.scan for more.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.items.search({
@@ -846,7 +846,7 @@ await corsair.internetarchive.api.items.search({
 
 Make a hidden item public again.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.unhide({ identifier: 'example-item-that-does-not-exist', comment: 'checked' });
@@ -890,7 +890,7 @@ await corsair.internetarchive.api.items.unhide({ identifier: 'example-item-that-
 
 Change the public description of your own item. Fields you name are replaced or deleted, all others stay. Everyone sees the change at once. Changing collection moves the item, and noindex hides it from search.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.items.updateMetadata({
@@ -935,7 +935,7 @@ await corsair.internetarchive.api.items.updateMetadata({
 
 Put an item on a public list of a collection, or change its notes there. Notes that were there are replaced. The Archive gives write access to a list on request only.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.lists.addItem({
@@ -975,7 +975,7 @@ await corsair.internetarchive.api.lists.addItem({
 
 List the lists an item is on, such as favorites and library holdings. result is ordered by list name and then by the item that keeps the list.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.lists.listForItem({ identifier: 'isbn_9780920303122' });
@@ -1017,7 +1017,7 @@ Record<string, Record<string, {
 
 List the items on a list, such as the holdings of a library. Results end at 10,000.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.lists.listItems({
@@ -1069,7 +1069,7 @@ await corsair.internetarchive.api.lists.listItems({
 
 Take an item off a public list of a collection. The item stays.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.lists.removeItem({ identifier: 'example-item-that-does-not-exist', parent: 'example-item-that-does-not-exist', list: 'holdings' });
@@ -1105,7 +1105,7 @@ await corsair.internetarchive.api.lists.removeItem({ identifier: 'example-item-t
 
 Read how many saves your account can start now and how many are running. The answer can be some seconds old.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.pages.getLimits({});
@@ -1131,7 +1131,7 @@ await corsair.internetarchive.api.pages.getLimits({});
 
 Read whether a page was saved. It is saved when status is success: the copy is at https://web.archive.org/web/timestamp/original_url. pending means ask again in some seconds. error means nothing was saved, and status_ext says why.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.pages.getSave({ job_id: 'ac58789b-f3ca-48d0-9ea6-1d1225e98695' });
@@ -1167,7 +1167,7 @@ await corsair.internetarchive.api.pages.getSave({ job_id: 'ac58789b-f3ca-48d0-9e
 
 Read whether Save Page Now is working or overloaded. status is ok when all is well.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.pages.getServiceStatus({});
@@ -1192,7 +1192,7 @@ await corsair.internetarchive.api.pages.getServiceStatus({});
 
 Read the outcome for the linked pages of a save that had capture_outlinks.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.pages.listOutlinkSaves({ job_id: 'ac58789b-f3ca-48d0-9ea6-1d1225e98695' });
@@ -1234,7 +1234,7 @@ await corsair.internetarchive.api.pages.listOutlinkSaves({ job_id: 'ac58789b-f3c
 
 Read the outcome of several saves at once.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.pages.listSaves({
@@ -1278,7 +1278,7 @@ await corsair.internetarchive.api.pages.listSaves({
 
 Save a web page to the Wayback Machine as it is now. The copy is public and this plugin cannot remove it, so never save an address that holds a private link or a token. When a job starts, the reply has its job_id: read the outcome with pages.getSave within an hour. A page saved less than an hour ago is not saved again: the reply then has no job_id, and a note that says so. Limits: 7 a minute, and 5 a day for one address.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.pages.save({ url: 'https://example.com/' });
@@ -1322,7 +1322,7 @@ await corsair.internetarchive.api.pages.save({ url: 'https://example.com/' });
 
 Delete your own review of an item.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.reviews.delete({ identifier: 'example-item-that-does-not-exist' });
@@ -1365,7 +1365,7 @@ await corsair.internetarchive.api.reviews.delete({ identifier: 'example-item-tha
 
 Read your own review of an item.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.reviews.getMine({ identifier: 'xfetch' });
@@ -1412,7 +1412,7 @@ await corsair.internetarchive.api.reviews.getMine({ identifier: 'xfetch' });
 
 List the public reviews of an item. 0 stars means that the reviewer gave none.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.reviews.list({ identifier: 'xfetch' });
@@ -1458,7 +1458,7 @@ await corsair.internetarchive.api.reviews.list({ identifier: 'xfetch' });
 
 Publish your review of an item under your screen name. A review you wrote before is overwritten. User items and collections take no reviews.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.reviews.save({
@@ -1511,7 +1511,7 @@ await corsair.internetarchive.api.reviews.save({
 
 Read how many tasks of one kind your account may have open, and how many it has.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.tasks.getLimits({ cmd: 'modify_xml.php' });
@@ -1556,7 +1556,7 @@ await corsair.internetarchive.api.tasks.getLimits({ cmd: 'modify_xml.php' });
 
 Read the log of a task on your own item, as text. A task that has not started has none.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.tasks.getLog({ task_log: 1230802773 });
@@ -1581,7 +1581,7 @@ await corsair.internetarchive.api.tasks.getLog({ task_log: 1230802773 });
 
 List the running, waiting and finished work on items, such as uploads and edits. summary counts what is open, catalog lists it, and history lists what is finished. Pass the cursor of a reply to get the next part, with the same other fields.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.tasks.list({
@@ -1651,7 +1651,7 @@ await corsair.internetarchive.api.tasks.list({
 
 Run a failed task on your own item again. Only for a task with status error.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Key:** needed
 
 ```ts
 await corsair.internetarchive.api.tasks.rerun({ task_id: 999999999999 });
@@ -1684,7 +1684,7 @@ await corsair.internetarchive.api.tasks.rerun({ task_id: 999999999999 });
 
 Read from which countries and regions the views of all items of a collection came in a period. A long period of a large collection gives a very long reply. An empty counts_geo is also the answer to a name that does not exist.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.views.getCollectionRegions({ identifier: 'prelinger', start: '2026-12-01', end: '2026-12-04' });
@@ -1733,7 +1733,7 @@ await corsair.internetarchive.api.views.getCollectionRegions({ identifier: 'prel
 
 Read from which countries and regions the views of all items of a contributor, such as a library came in a period. A long period of a large collection gives a very long reply. An empty counts_geo is also the answer to a name that does not exist.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.views.getContributorRegions({ contributor: 'Solomon R. Guggenheim Museum Library', start: '2026-12-01', end: '2026-12-04' });
@@ -1782,7 +1782,7 @@ await corsair.internetarchive.api.views.getContributorRegions({ contributor: 'So
 
 Read views per day since 2017, split into people, robots and unknown. Each number in per_day belongs to the day at the same place in days. The reply is long: return only what you need.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.views.getDaily({
@@ -1852,7 +1852,7 @@ Record<string, {
 
 Read from which countries and regions the views of an item came in a period. The reply also has the pages that linked to it. An empty counts_geo is also the answer to a name that does not exist.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.views.getItemRegions({ identifier: 'xfetch', start: '2026-12-01', end: '2026-12-04' });
@@ -1901,7 +1901,7 @@ await corsair.internetarchive.api.views.getItemRegions({ identifier: 'xfetch', s
 
 Read how often items or collections were viewed: in all, in the last 30 days and in the last 7. A collection counts the views of all its items.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.views.getTotals({
@@ -1944,7 +1944,7 @@ Record<string, {
 
 Find the capture of a web page that is nearest to a time. Give a full time and check the timestamp that comes back: 2015 alone can return a capture of 2016. An empty archived_snapshots means that none was found.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.wayback.findClosest({ url: 'example.com', timestamp: '2015' });
@@ -1992,7 +1992,7 @@ await corsair.internetarchive.api.wayback.findClosest({ url: 'example.com', time
 
 List the captures of a page or a whole site in the Wayback Machine, oldest first, with time, status and checksum. A person can open one at https://web.archive.org/web/timestamp/original. The Archive does not let programs read the page itself. Two captures with the same digest have the same content.
 
-**Risk:** `read`
+**Risk:** `read` · **Key:** not needed
 
 ```ts
 await corsair.internetarchive.api.wayback.listCaptures({

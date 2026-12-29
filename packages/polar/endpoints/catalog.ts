@@ -810,7 +810,7 @@ export const polarEndpointMeta = {
 	'organizations.create': {
 		riskLevel: 'write',
 		description:
-			"Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write.",
+			"Creates an organization owned by the signed-in user. Needs a sign-in (managed or oauth_2): an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write.",
 	},
 	'organizations.get': {
 		riskLevel: 'read',

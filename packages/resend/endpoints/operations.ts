@@ -196,7 +196,7 @@ export function createResendOperation<Id extends ResendOperationId>(
 		const operation = resendOperation(id);
 		const options = await requestOptions(operation, fields);
 		// `unknown` until outputSchema(id) has checked it, just below.
-		const result = await sendResendRequest<unknown>(ctx.key, options);
+		const result = await sendResendRequest<unknown>(ctx, options);
 		const parsed = outputSchema(id).safeParse(result);
 		if (!parsed.success) {
 			// Resend's description and its responses drift, and a write has

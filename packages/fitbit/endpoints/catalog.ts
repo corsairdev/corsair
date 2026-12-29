@@ -68,7 +68,7 @@ export const fitbitEndpointMeta = {
 	'dataPoints.dailyRollUp': {
 		riskLevel: 'read',
 		description:
-			"Totals or averages a data type per civil day (`windowSizeDays`) across a civil `range` in the user's time zone; only calculates.",
+			"Totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) per civil day (`windowSizeDays`) across a civil `range` in the user's time zone; only calculates.",
 	},
 	'dataPoints.deleteMany': {
 		riskLevel: 'destructive',
@@ -89,17 +89,17 @@ export const fitbitEndpointMeta = {
 	'dataPoints.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the user\'s raw data points of one data type, newest first, a page at a time. `filter` takes Google\'s filter syntax on the type\'s time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). `dataSourceFamily` limits the sources (`users/me/dataSourceFamilies/google-wearables` for trackers only).',
+			'Lists the user\'s raw data points of one data type, newest first, a page at a time: logs and readings of body weight (`weight`), body fat (`body-fat`) and height, including what a smart scale synced; steps, distance, active calories, active minutes, exercise (workouts) and VO2 max; heart rate, resting heart rate, heart rate variability (HRV), blood oxygen saturation (SPO2), breathing rate and blood glucose; sleep; hydration (water) and nutrition (food). `filter` takes Google\'s filter syntax on the type\'s time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters). `dataSourceFamily` limits the sources (`users/me/dataSourceFamilies/google-wearables` for trackers only).',
 	},
 	'dataPoints.reconcile': {
 		riskLevel: 'read',
 		description:
-			'Lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), the view Google recommends after a webhook notification. `filter` takes Google\'s filter syntax on the type\'s time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters).',
+			'Lists one data stream merged from every source of the type (overlapping tracker and phone intervals counted once), such as body weight, body fat, steps, heart rate or sleep; the view Google recommends after a webhook notification. `filter` takes Google\'s filter syntax on the type\'s time field, for example `steps.interval.civil_start_time >= "2026-03-04T00:00:00"`, `body_fat.sample_time.physical_time >= "2026-03-01T00:00:00Z"` or `sleep.interval.civil_end_time >= "2026-03-03"` (https://developers.google.com/health/filters).',
 	},
 	'dataPoints.rollUp': {
 		riskLevel: 'read',
 		description:
-			'Totals or averages a data type over fixed physical-time windows (`windowSize`, for example `3600s`) across `range`; only calculates.',
+			'Totals or averages a data type (steps, distance, calories, heart rate, body weight, body fat, hydration) over fixed physical-time windows (`windowSize`, for example `3600s`) across `range`; only calculates.',
 	},
 	'dataPoints.update': {
 		riskLevel: 'destructive',
@@ -139,7 +139,7 @@ export const fitbitEndpointMeta = {
 	'settings.get': {
 		riskLevel: 'read',
 		description:
-			"Returns the user's account settings: time zone and UTC offset, locale and the units for distance, weight, height, water, swim, glucose and temperature.",
+			"Returns the user's account settings: time zone and UTC offset, locale and the units it displays measurements in.",
 	},
 	'settings.update': {
 		riskLevel: 'destructive',

@@ -138,8 +138,61 @@ function redactUrlQuery(chunk: string): string {
 // labels), so a long chunk with an `@` costs at most 64 steps per position.
 const EMAIL =
 	/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/g;
-const NAMED_SECRET =
-	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)["']?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const NAMED_SECRET = new RegExp(
+	String.raw`(?<![A-Za-z])(token|key|secret|password|passwd|authorization)(?:\\*["'])?\s*[=:]\s*(?:${QUOTED}\S*|(?:(?:bearer|basic)\s+)?\S+)|(?<![A-Za-z])(bearer|basic)\s+\S+`,
+	'gi',
+);
+/** Each name the patterns look for, by itself. */
+const NAMES = [
+	'token',
+	'key',
+	'secret',
+	'password',
+	'passwd',
+	'authorization',
+	'bearer',
+	'basic',
+];
+/** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
+const inName = (secret: string) =>
+	NAMES.some((name) => name.includes(secret.toLowerCase()));
+/** A secret as it stands in a text, also in JSON inside JSON. */
+const forms = (secret: string) => {
+	const all = [secret];
+	while (all.length < 4) {
+		all.push(JSON.stringify(all.at(-1)).slice(1, -1));
+	}
+	return all;
+};
+/**
+ * Replaces all of the secrets in one pass. Where they overlap, one marker stands for all of them.
+ * The marker counts as one too, so nothing is replaced inside it.
+ * Not a RegExp: a long secret makes it too large, and the error then shows the secret.
+ */
+function withoutSecrets(text: string, secrets: readonly string[]): string {
+	if (secrets.length === 0) return text;
+	// For each place, where the longest one that begins there ends.
+	const ends = new Uint32Array(text.length);
+	for (const form of new Set(['[redacted]', ...secrets.flatMap(forms)])) {
+		let at = form ? text.indexOf(form) : -1;
+		while (at !== -1) {
+			ends[at] = Math.max(ends[at] ?? 0, at + form.length);
+			at = text.indexOf(form, at + form.length);
+		}
+	}
+	let shown = '';
+	let end = 0;
+	for (const [at, last] of ends.entries()) {
+		if (last === 0) continue;
+		if (at >= end) shown += text.slice(end, at) + '[redacted]';
+		end = Math.max(end, last);
+	}
+	return shown + text.slice(end);
+}
 const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
 // A run of 32+ key characters with a letter and a digit in it; a long
 // snake_case word such as an error code has no digit and is kept.
@@ -150,7 +203,7 @@ const LONG_RUN = /[A-Za-z0-9_-]{32,}/g;
 const MIN_ECHO_LENGTH = 4;
 const MAX_ECHO_VALUES = 200;
 
-/** The call's string arguments, longest first, so a value inside another goes after it. */
+/** The call's string arguments. */
 // `unknown` is necessary because tool arguments are any JSON value.
 function stringValues(value: unknown, found: Set<string>): Set<string> {
 	if (found.size >= MAX_ECHO_VALUES) return found;
@@ -173,16 +226,11 @@ export function redactProviderText(
 	// `unknown` is necessary because tool arguments are any JSON value.
 	args?: Record<string, unknown>,
 ): string {
-	let redacted = text;
-	if (args) {
-		const values = [...stringValues(args, new Set())].sort(
-			(a, b) => b.length - a.length,
-		);
-		for (const value of values) {
-			redacted = redacted.split(value).join('[redacted]');
-		}
-	}
-	return redacted
+	const values = [...stringValues(args, new Set())];
+	const redacted = withoutSecrets(
+		text,
+		values.filter((value) => !inName(value)),
+	)
 		.replace(CHUNK, (chunk) => {
 			const linkless = redactUrlQuery(chunk);
 			// Only a chunk with an `@` can hold an address.
@@ -192,13 +240,14 @@ export function redactProviderText(
 		})
 		.replace(
 			NAMED_SECRET,
-			(_match, name?: string, scheme?: string) =>
+			(_match, name?: string, _b?: string, _q?: string, scheme?: string) =>
 				`${name ?? scheme} [redacted]`,
 		)
 		.replace(MP_KEY, '[redacted]')
 		.replace(LONG_RUN, (run) =>
 			/\d/.test(run) && /[A-Za-z]/.test(run) ? '[redacted]' : run,
 		);
+	return withoutSecrets(redacted, values.filter(inName));
 }
 
 /** Provider error text, redacted, on one line and capped in length. */

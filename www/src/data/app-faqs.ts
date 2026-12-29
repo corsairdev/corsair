@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -93,6 +93,178 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question: 'Can I post to LinkedIn from Claude or ChatGPT?',
 			answer:
 				'Yes. Connect LinkedIn in Corsair, add Corsair to your client and ask in plain words. Your agent can publish text, article and image posts as you. Put LinkedIn on a link in Strict mode and every post waits for your approval.',
+		},
+	],
+	splitwise: [
+		{
+			id: 'claude-connector',
+			question: 'Is there a Splitwise connector for Claude?',
+			answer:
+				"Corsair works as one. Connect Splitwise in Corsair, then add Corsair's address to Claude as a custom connector. Claude can then read your groups, friends, balances and expenses, and add or change expenses. The same link works in ChatGPT, Cursor and Codex.",
+		},
+		{
+			id: 'add-expenses',
+			question: 'Can Claude add an expense to Splitwise without asking me?',
+			answer:
+				"It depends on your link's mode. In Cautious mode, adding, changing or deleting an expense waits for your approval. In Open mode it runs at once, and a new account's first link starts in Open, so set the mode in Corsair first. The other people in the split see the expense, as they would if you added it in Splitwise.",
+		},
+		{
+			id: 'settle-up',
+			question: 'Can Claude settle up or send money through Splitwise?',
+			answer:
+				'It cannot send money. Claude can show who owes whom and the simplified debts in a group, and you pay each other the way you do now.',
+		},
+		{
+			id: 'official-server',
+			question: 'Does Splitwise have an official MCP server?',
+			answer:
+				'We found none on 15 December 2026, only servers made by other people.',
+		},
+	],
+	linear: [
+		{
+			id: 'official-server',
+			question: 'Does Linear have an official MCP server?',
+			answer:
+				'Yes. Linear runs one at `https://mcp.linear.app/mcp`. It finds, creates and updates issues, projects and comments, and you sign in with Linear or send an API key. If Linear is the only app you need, use it. Corsair is for Linear next to your other apps, behind one link with approval modes.',
+		},
+		{
+			id: 'create-issues',
+			question: 'Can Claude create Linear issues?',
+			answer:
+				'Yes. Connect Linear, then ask in plain words, for example: create an issue in the Platform team for the login bug and assign it to Maria. Claude can also change the status, comment and archive. With Slack or GitHub on the same link, it can turn a Slack thread or a GitHub issue into a Linear issue.',
+		},
+		{
+			id: 'read-only',
+			question: 'How do I make Linear MCP read-only?',
+			answer:
+				"On Linear's server, choose read-only access when you sign in, or use the address `https://mcp.linear.app/mcp/readonly`. In Corsair, put Linear on a link in Read mode and every write is refused.",
+		},
+		{
+			id: 'internal-server-error',
+			question: 'Why does Linear MCP show an internal server error?',
+			answer:
+				"For Linear's own server, Linear says to clear the saved sign-in with `rm -rf ~/.mcp-auth` and connect again. This also signs you out of other servers that you added through mcp-remote. Check the address too: the old one that ends in `/sse` is gone, so use `https://mcp.linear.app/mcp`.",
+		},
+	],
+	gmail: [
+		{
+			id: 'official-server',
+			question: 'Does Gmail have an official MCP server?',
+			answer:
+				"Yes. Google runs one at `https://gmailmcp.googleapis.com/mcp/v1`, and Claude's Gmail connector uses it. In other clients you first make a Google Cloud project and an OAuth client, and Google has a quick setup for personal use. Corsair is for Gmail next to your other apps, in any client, behind one link with approval modes.",
+		},
+		{
+			id: 'send-email',
+			question: 'Can a Gmail MCP server send email, or only write drafts?',
+			answer:
+				"Both. Google's server can draft, send, reply and forward. Through Corsair your agent can draft, send and reply too. To check every email first, ask for a draft and send it yourself from Gmail, or put Gmail on a link in Strict mode.",
+		},
+		{
+			id: 'safe',
+			question: 'Is it safe to connect Gmail to an AI agent?',
+			answer:
+				'The main risk is an email with hidden instructions for your agent. Google advises you to use only tools you trust, to be careful with email from unknown senders and to check what the agent does. In Corsair, Read mode lets your agent read Gmail and refuses every change, and your agent never sees your Google token.',
+		},
+		{
+			id: 'hourly-sign-in',
+			question: 'Why does Gmail MCP ask me to sign in again every hour?',
+			answer:
+				"With Google's own server, this means that your client has no refresh token. Google says to ask for offline access with `access_type=offline`, or to remove the app from your Google Account and sign in again. In Corsair you sign in to Gmail once, and Corsair renews the access.",
+		},
+	],
+	outlook: [
+		{
+			id: 'official-server',
+			question: 'Is there an official Outlook MCP server?',
+			answer:
+				"Yes, for companies. Microsoft's Work IQ MCP server reads and changes Microsoft 365 data, with Outlook mail and calendar in it. You sign in with Microsoft Entra ID, and your Microsoft 365 admin controls who gets it. Microsoft also has an older preview server only for mail, and says not to use it in new projects. Corsair works with work and personal accounts, next to your other apps.",
+		},
+		{
+			id: 'claude-outlook',
+			question: 'Can Claude read my Outlook email?',
+			answer:
+				"Yes, in two ways. Claude's Microsoft 365 connector searches and reads Outlook, and it can send email if writing is turned on. It takes one Microsoft account at a time and can't send attachments. With Corsair, Claude can use up to five Outlook accounts and send attachments, and ChatGPT and Cursor get the same accounts.",
+		},
+		{
+			id: 'admin-approval',
+			question: 'Why does Outlook say "Need admin approval"?',
+			answer:
+				"Your company lets people connect only apps that an admin has approved. A Microsoft 365 admin can approve Corsair once for everyone in the company. A personal outlook.com account doesn't need it.",
+		},
+		{
+			id: 'calendar',
+			question: 'Does the Outlook MCP server include the calendar?',
+			answer:
+				'Yes. In Corsair, Outlook covers mail, folders, contacts and calendars. Your agent can create, change and move meetings. With a work or school account, it can also see when people are free and suggest a time. Microsoft does not offer that for personal accounts.',
+		},
+	],
+	googlesheets: [
+		{
+			id: 'official-server',
+			question: 'Does Google have an official Google Sheets MCP server?',
+			answer:
+				'Yes, at `https://sheetsmcp.googleapis.com/mcp/v1`. It reads and writes values and formulas, inserts rows and columns, and copies tabs. You first make a Google Cloud project and an OAuth client. With Corsair you need no project: you sign in with Google.',
+		},
+		{
+			id: 'claude-code',
+			question: 'Can I use a Google Sheets MCP server with Claude Code?',
+			answer:
+				"Yes. Run `claude mcp add --transport http corsair https://mcp.corsair.dev/mcp`, then `/mcp` to sign in, and connect Google Sheets. With Google's own server, you also give Claude Code the client ID and secret from your Google Cloud project.",
+		},
+		{
+			id: 'formulas-and-format',
+			question:
+				'Can an AI agent write formulas and format cells in Google Sheets?',
+			answer:
+				"Yes. Through Corsair your agent can write values and formulas, add tabs, and set colors, borders, number formats, dropdowns, filters and frozen rows. It asks you first in Strict mode. Merging cells isn't possible.",
+		},
+		{
+			id: 'google-docs',
+			question: 'Is there an MCP server for Google Docs too?',
+			answer:
+				'Yes. In Corsair, Google Docs, Drive, Calendar and Gmail are separate apps on the same link. Your agent can read a budget in Sheets, write the summary in Docs and send it with Gmail in one chat.',
+		},
+	],
+	quickbooks: [
+		{
+			id: 'official-server',
+			question: 'Does QuickBooks have an official MCP server?',
+			answer:
+				"Yes. Intuit publishes one on GitHub for developers. It runs on your own computer and needs an app and keys from Intuit's developer site. Intuit also has a connector for Claude and a plugin for ChatGPT, and says that the ChatGPT one is for customers in the US. With Corsair you need no keys: you sign in to QuickBooks, and it works in any client next to your other apps.",
+		},
+		{
+			id: 'invoices',
+			question: 'Can Claude or ChatGPT create QuickBooks invoices?',
+			answer:
+				'Yes. Through Corsair your agent can create and change invoices, estimates, bills and customers, get an invoice as a PDF and email it to the customer. In Cautious mode it asks you before it sends one.',
+		},
+		{
+			id: 'reports',
+			question: 'Which QuickBooks reports can an AI agent read?',
+			answer:
+				'Profit and loss, balance sheet, cash flow, general ledger, trial balance, unpaid invoices and bills by age, sales by customer and product, and tax summary. Ask in plain words, for example: who owes me money, and for how long?',
+		},
+	],
+	squarespace: [
+		{
+			id: 'official-server',
+			question: 'Does Squarespace have an official MCP server?',
+			answer:
+				'Yes. Squarespace runs one at `https://mcp.squarespace.com/mcp`. Sign in as an Administrator or Store Manager. In Claude and ChatGPT it adds and updates contacts and products, and looks up orders. In other clients it only searches for domains. If you need only Squarespace in Claude or ChatGPT, use it. Corsair is for Squarespace next to your other apps, in any client, behind one link with approval modes.',
+		},
+		{
+			id: 'edit-website',
+			question: 'Can Claude edit my Squarespace website?',
+			answer:
+				"It can change your store: products, prices, stock, discounts and product images. It can't edit the text on your pages, change the layout or publish a blog post, because Squarespace's APIs don't cover them.",
+		},
+		{
+			id: 'read-only',
+			question:
+				'Can I give an AI agent read-only access to my Squarespace store?',
+			answer:
+				"Yes, in two places. When you make the API key, choose Read Only for each API. In Corsair, put Squarespace on a link in Read mode, and every change is refused. Squarespace doesn't let you change the permissions of a key later, so make a new key if your agent needs more.",
 		},
 	],
 };

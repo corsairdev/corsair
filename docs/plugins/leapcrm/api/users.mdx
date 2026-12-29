@@ -1,0 +1,158 @@
+---
+title: "Leap CRM API: Users"
+sidebarTitle: "Users"
+description: "Leap CRM API reference for Users: 2 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkEmail
+
+`users.checkEmail`
+
+Check whether a user with this email exists in Leap. The answer null means yes. When there is none, Leap answers 404 and the call fails with Not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.users.checkEmail({
+	body: { email: 'user@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`users.list`
+
+List the users of the company, and search them.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.users.list({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string[]` | No | Related data to add: profile, division, group, role, company, permissions, settings, preferences. |
+| `sort_by` | `id \| first_name \| last_name \| email \| created_at \| updated_at \| last_login_date \| group_id \| division_id \| company_id` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `active` | `boolean` | No | Filter by active status (true) or inactive (false) |
+| `inactive` | `boolean` | No | Filter by inactive status (true) or active (false) |
+| `division_ids` | `(number \| string)[]` | No | Array of division IDs to filter users by division |
+| `group_ids` | `(number \| string)[]` | No | Array of group IDs to filter users by group |
+| `role_ids` | `(number \| string)[]` | No | Array of role IDs to filter users by role |
+| `company_id` | `number \| string` | No | Filter users by specific company ID |
+| `keyword` | `string` | No | Search users by first name, last name, or email (partial match) |
+| `query` | `string` | No | Search users by first name, last name, or email |
+| `with_inactive` | `boolean` | No | Include both active and inactive users (true) or only active (false) |
+| `user_ids` | `(number \| string)[]` | No | Array of specific user IDs to retrieve |
+| `only_sub_contractors` | `boolean` | No | Filter to show only sub-contractors (true) or all users (false) |
+| `first_name` | `string` | No | Filter users by first name (partial match) |
+| `last_name` | `string` | No | Filter users by last name (partial match) |
+| `email` | `string` | No | Filter users by email address (partial match) |
+| `phone` | `string` | No | Filter users by phone number (partial match) |
+| `city` | `string` | No | Filter users by city |
+| `state_id` | `number \| string` | No | Filter users by state ID |
+| `country_id` | `number \| string` | No | Filter users by country ID |
+| `zip_code` | `string` | No | Filter users by ZIP code |
+| `position` | `string` | No | Filter users by job position |
+| `admin_privilege` | `boolean` | No | Filter users by admin privilege (true) or regular users (false) |
+| `created_date` | `string` | No | Filter users by creation date (YYYY-MM-DD) |
+| `updated_date` | `string` | No | Filter users by last update date (YYYY-MM-DD) |
+| `last_login_date` | `string` | No | Filter users by last login date (YYYY-MM-DD) |
+| `status` | `active \| inactive \| suspended` | No | Filter users by status |
+| `lat` | `number` | No | Goes with long and distance. |
+| `long` | `number` | No | Goes with lat and distance. |
+| `distance` | `number` | No | In miles, with lat and long. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  company_id?: number | string | null,
+  company?: string | null,
+  admin_privilege?: string | number | boolean | null,
+  group?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  added_date?: string | null,
+  profile_pic?: JsonValue | null,
+  active?: string | number | boolean | null,
+  company_name?: string | null,
+  color?: string | null,
+  role?: {
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

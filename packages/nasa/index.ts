@@ -11,6 +11,10 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { Apod, Donki, Eonet, Epic, Images, Neo } from './endpoints';
 import type {
 	NasaEndpointInputs,
@@ -23,8 +27,11 @@ import {
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { NasaSchema } from './schema';
 
+const managedCache = createManagedPricingCredentialCache();
+
 export type NasaPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/** `managed_pricing` runs calls on Corsair's NASA key, in Corsair Cloud. */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
 	hooks?: InternalNasaPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -351,6 +358,12 @@ export function nasa<const T extends NasaPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's NASA key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently.
+	if (options.authType === 'managed_pricing' && options.key)
+		throw new Error(
+			"nasa: `key` can't be used with authType 'managed_pricing', which runs on Corsair's NASA key. Drop `key`, or use authType 'api_key' to call it with your own key.",
+		);
 	return {
 		id: 'nasa',
 		schema: NasaSchema,
@@ -365,6 +378,14 @@ export function nasa<const T extends NasaPluginOptions>(
 		keyBuilder: async (ctx: NasaKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'nasa',
+					cache: managedCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'api_key') {

@@ -24,7 +24,7 @@ export const CURSOR_INSTALL_URL = `https://cursor.com/install-mcp?${new URLSearc
 	{ name: 'corsair', config: btoa(JSON.stringify({ url: MCP_URL })) },
 ).toString()}`;
 
-function normalizePluginIds(pluginIds: readonly string[]): string {
+export function normalizePluginIds(pluginIds: readonly string[]): string {
 	return [
 		...new Set(pluginIds.map((id) => id.trim().toLowerCase()).filter(Boolean)),
 	].join(',');
@@ -125,20 +125,20 @@ export function hubLugClaimUrl(handle: string): string {
 }
 
 /**
- * Where "Claim your URL" and "Get started" go: corsair.dev/start, the steps
- * lug.dev had (name, apps, agents), which hand off to Hub's sign-in.
- */
-export const CLAIM_HREF = '/start';
-
-/**
- * Hub sign-in for people who already have an MCP URL. `mode=lug` is Hub's
- * internal flag for the MCP gateway: it lands them on /me (their links and
- * apps), not on the developer dashboard.
+ * Hub sign-in for the MCP gateway, for a new account or an old one. `mode=lug`
+ * is Hub's internal flag for it: it lands them on /me (setup for a new account,
+ * their links and apps for an old one), not on the developer dashboard.
  */
 export function hubMeSignInUrl(): string {
 	const params = new URLSearchParams({ mode: 'lug', redirect: '/me' });
 	return `${APP_URL}/login?${params.toString()}`;
 }
+
+/**
+ * Where "Claim your URL" and "Get started" go: straight to Hub, which gives a
+ * new account its URL and asks for its apps. corsair.dev/start redirects here.
+ */
+export const CLAIM_HREF = hubMeSignInUrl();
 
 /** A paid plan on the pricing page; `-year` is its yearly price. */
 export type PaidPlan = 'pro' | 'team' | 'pro-year' | 'team-year';
@@ -156,19 +156,7 @@ export function hubPlanUrl(plan: PaidPlan): string {
 	return `${APP_URL}/login?${params.toString()}`;
 }
 
-/** "Set up" links that start the claim with apps (and a skill) already picked. */
-export function claimHref(
-	opts: { apps?: readonly string[]; skill?: string } = {},
-): string {
-	const apps = normalizePluginIds(opts.apps ?? []);
-	const params = new URLSearchParams();
-	if (apps) params.set('apps', apps);
-	if (opts.skill) params.set('skill', opts.skill);
-	const query = params.toString();
-	return query ? `${CLAIM_HREF}?${query}` : CLAIM_HREF;
-}
-
-/** Sign in and open /me with a skill ready to set up, for people who already have an MCP URL. */
+/** Sign in and open /me with a skill ready to set up, for a new account or an old one. */
 export function hubMeSkillUrl(skill: string): string {
 	const params = new URLSearchParams({
 		mode: 'lug',
@@ -179,7 +167,7 @@ export function hubMeSkillUrl(skill: string): string {
 
 /**
  * The agent signup steps (auth.md). corsair.dev/auth.md redirects to Hub's
- * copy; an agent that reads it can sign its person up and send them a claim email.
+ * copy; an agent that reads it can sign its person up and give them the claim link.
  */
 export const AGENT_SIGNUP_URL = 'https://corsair.dev/auth.md';
 

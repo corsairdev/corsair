@@ -30,6 +30,42 @@ export class DocxFormatError extends Error {
  * error.
  */
 export function parseXml(xml: string, part: string): Document {
+	const doc = parse(xml, part);
+	checkDepth(doc);
+	return doc;
+}
+
+/** Word itself stays far under this, tables inside tables included. */
+const MAX_DEPTH = 512;
+
+/** Refuses nesting deep enough to exhaust the stack of the code that walks a part. */
+function checkDepth(doc: Document): void {
+	let node: Node | null = doc.documentElement;
+	let depth = 0;
+	while (node) {
+		if (node.firstChild) {
+			node = node.firstChild;
+			depth += 1;
+			if (depth > MAX_DEPTH) {
+				throw new DocxFormatError(
+					'A part of the document is nested deeper than Word makes it, so it is damaged.',
+				);
+			}
+			continue;
+		}
+		while (node && !node.nextSibling) {
+			node = node.parentNode;
+			depth -= 1;
+		}
+		node = node?.nextSibling ?? null;
+	}
+}
+
+/** Says which part is broken, and not how: the parser's words can quote the document. */
+const notXml = (part: string) =>
+	new DocxFormatError(`${part} is not valid XML, so the document is damaged.`);
+
+function parse(xml: string, part: string): Document {
 	try {
 		return new DOMParser({
 			// Warnings too: xmldom "recovers" from things like an unquoted attribute
@@ -39,14 +75,12 @@ export function parseXml(xml: string, part: string): Document {
 				// encoding problem; every other warning is a syntax recovery.
 				if (level === 'warning' && /replacement character/i.test(message))
 					return;
-				throw new DocxFormatError(`${part} is not valid XML: ${message}`);
+				throw notXml(part);
 			},
 		}).parseFromString(xml, 'application/xml');
 	} catch (error) {
 		if (error instanceof DocxFormatError) throw error;
-		throw new DocxFormatError(
-			`${part} is not valid XML: ${error instanceof Error ? error.message : String(error)}`,
-		);
+		throw notXml(part);
 	}
 }
 

@@ -73,6 +73,7 @@ const response = {
 		BioImage: {},
 		CoverImage: {},
 		User: {},
+		Uris: {},
 		Node: {},
 		Album: {},
 		Image: {},
@@ -763,7 +764,7 @@ describe('documented request routes', () => {
 			},
 			{ method: 'GET', path: '/api/v2/user/ada!bioimage' },
 			{ method: 'GET', path: '/api/v2/user/ada!coverimage' },
-			{ method: 'GET', path: '/api/v2!authuser' },
+			{ method: 'GET', path: '/api/v2!authuser', account: true },
 			{ method: 'GET', path: '/api/v2!siteuser' },
 			{
 				method: 'GET',

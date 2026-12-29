@@ -215,7 +215,11 @@ describe('setup', () => {
 					{ status: 403 },
 				),
 			);
-		await expect(subscribe()).rejects.toMatchObject({ code: 'missing_scope' });
+		await expect(subscribe()).rejects.toMatchObject({
+			code: 'missing_scope',
+			scope: undefined,
+			message: expect.stringContaining('The HYROS API key lacks the roles'),
+		});
 	});
 
 	test('removes a webhook only while it is at our address', async () => {

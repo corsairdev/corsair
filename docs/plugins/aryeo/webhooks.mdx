@@ -1,0 +1,135 @@
+---
+title: "Aryeo webhooks"
+sidebarTitle: "Webhooks"
+description: "Aryeo incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Aryeo plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/aryeo/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `appointments`
+  - [`accepted`](/plugins/aryeo/webhooks/appointments#accepted) (`appointments.accepted`)
+  - [`assigned`](/plugins/aryeo/webhooks/appointments#assigned) (`appointments.assigned`)
+  - [`canceled`](/plugins/aryeo/webhooks/appointments#canceled) (`appointments.canceled`)
+  - [`creatorReminderSent`](/plugins/aryeo/webhooks/appointments#creator-reminder-sent) (`appointments.creatorReminderSent`)
+  - [`customerReminderSent`](/plugins/aryeo/webhooks/appointments#customer-reminder-sent) (`appointments.customerReminderSent`)
+  - [`declined`](/plugins/aryeo/webhooks/appointments#declined) (`appointments.declined`)
+  - [`postponed`](/plugins/aryeo/webhooks/appointments#postponed) (`appointments.postponed`)
+  - [`requested`](/plugins/aryeo/webhooks/appointments#requested) (`appointments.requested`)
+  - [`rescheduled`](/plugins/aryeo/webhooks/appointments#rescheduled) (`appointments.rescheduled`)
+  - [`scheduled`](/plugins/aryeo/webhooks/appointments#scheduled) (`appointments.scheduled`)
+  - [`unassigned`](/plugins/aryeo/webhooks/appointments#unassigned) (`appointments.unassigned`)
+- `customerTeams`
+  - [`archived`](/plugins/aryeo/webhooks/customer-teams#archived) (`customerTeams.archived`)
+  - [`billingTeamMembershipRemoved`](/plugins/aryeo/webhooks/customer-teams#billing-team-membership-removed) (`customerTeams.billingTeamMembershipRemoved`)
+  - [`billingTeamMembershipUpdated`](/plugins/aryeo/webhooks/customer-teams#billing-team-membership-updated) (`customerTeams.billingTeamMembershipUpdated`)
+  - [`created`](/plugins/aryeo/webhooks/customer-teams#created) (`customerTeams.created`)
+  - [`downloadSettingsUpdated`](/plugins/aryeo/webhooks/customer-teams#download-settings-updated) (`customerTeams.downloadSettingsUpdated`)
+  - [`internalNoteUpdated`](/plugins/aryeo/webhooks/customer-teams#internal-note-updated) (`customerTeams.internalNoteUpdated`)
+  - [`preselectedProductsUpdated`](/plugins/aryeo/webhooks/customer-teams#preselected-products-updated) (`customerTeams.preselectedProductsUpdated`)
+  - [`priceOverridesUpdated`](/plugins/aryeo/webhooks/customer-teams#price-overrides-updated) (`customerTeams.priceOverridesUpdated`)
+  - [`pricingPlanApplied`](/plugins/aryeo/webhooks/customer-teams#pricing-plan-applied) (`customerTeams.pricingPlanApplied`)
+  - [`pricingPlanRemoved`](/plugins/aryeo/webhooks/customer-teams#pricing-plan-removed) (`customerTeams.pricingPlanRemoved`)
+- `invoices`
+  - [`canceled`](/plugins/aryeo/webhooks/invoices#canceled) (`invoices.canceled`)
+  - [`generated`](/plugins/aryeo/webhooks/invoices#generated) (`invoices.generated`)
+  - [`paymentReminderSent`](/plugins/aryeo/webhooks/invoices#payment-reminder-sent) (`invoices.paymentReminderSent`)
+  - [`regenerated`](/plugins/aryeo/webhooks/invoices#regenerated) (`invoices.regenerated`)
+  - [`sent`](/plugins/aryeo/webhooks/invoices#sent) (`invoices.sent`)
+- `listings`
+  - [`contentDownloaded`](/plugins/aryeo/webhooks/listings#content-downloaded) (`listings.contentDownloaded`)
+  - [`created`](/plugins/aryeo/webhooks/listings#created) (`listings.created`)
+  - [`delivered`](/plugins/aryeo/webhooks/listings#delivered) (`listings.delivered`)
+  - [`updated`](/plugins/aryeo/webhooks/listings#updated) (`listings.updated`)
+  - [`viewed`](/plugins/aryeo/webhooks/listings#viewed) (`listings.viewed`)
+- `marketingMaterials`
+  - [`created`](/plugins/aryeo/webhooks/marketing-materials#created) (`marketingMaterials.created`)
+- `mediaRequests`
+  - [`accepted`](/plugins/aryeo/webhooks/media-requests#accepted) (`mediaRequests.accepted`)
+  - [`assigned`](/plugins/aryeo/webhooks/media-requests#assigned) (`mediaRequests.assigned`)
+  - [`canceled`](/plugins/aryeo/webhooks/media-requests#canceled) (`mediaRequests.canceled`)
+  - [`created`](/plugins/aryeo/webhooks/media-requests#created) (`mediaRequests.created`)
+  - [`declined`](/plugins/aryeo/webhooks/media-requests#declined) (`mediaRequests.declined`)
+  - [`delivered`](/plugins/aryeo/webhooks/media-requests#delivered) (`mediaRequests.delivered`)
+  - [`transferred`](/plugins/aryeo/webhooks/media-requests#transferred) (`mediaRequests.transferred`)
+- `memberships`
+  - [`archived`](/plugins/aryeo/webhooks/memberships#archived) (`memberships.archived`)
+  - [`created`](/plugins/aryeo/webhooks/memberships#created) (`memberships.created`)
+  - [`defaultAdded`](/plugins/aryeo/webhooks/memberships#default-added) (`memberships.defaultAdded`)
+  - [`defaultRemoved`](/plugins/aryeo/webhooks/memberships#default-removed) (`memberships.defaultRemoved`)
+  - [`deleted`](/plugins/aryeo/webhooks/memberships#deleted) (`memberships.deleted`)
+  - [`invitationAccepted`](/plugins/aryeo/webhooks/memberships#invitation-accepted) (`memberships.invitationAccepted`)
+  - [`reactivated`](/plugins/aryeo/webhooks/memberships#reactivated) (`memberships.reactivated`)
+  - [`revoked`](/plugins/aryeo/webhooks/memberships#revoked) (`memberships.revoked`)
+- `notifications`
+  - [`sent`](/plugins/aryeo/webhooks/notifications#sent) (`notifications.sent`)
+- `orders`
+  - [`attachedToListing`](/plugins/aryeo/webhooks/orders#attached-to-listing) (`orders.attachedToListing`)
+  - [`created`](/plugins/aryeo/webhooks/orders#created) (`orders.created`)
+  - [`feeCreated`](/plugins/aryeo/webhooks/orders#fee-created) (`orders.feeCreated`)
+  - [`feeDeleted`](/plugins/aryeo/webhooks/orders#fee-deleted) (`orders.feeDeleted`)
+  - [`mediaDownloaded`](/plugins/aryeo/webhooks/orders#media-downloaded) (`orders.mediaDownloaded`)
+  - [`paymentCompleted`](/plugins/aryeo/webhooks/orders#payment-completed) (`orders.paymentCompleted`)
+  - [`paymentDeleted`](/plugins/aryeo/webhooks/orders#payment-deleted) (`orders.paymentDeleted`)
+  - [`paymentEntered`](/plugins/aryeo/webhooks/orders#payment-entered) (`orders.paymentEntered`)
+  - [`paymentSyncedToQuickbooks`](/plugins/aryeo/webhooks/orders#payment-synced-to-quickbooks) (`orders.paymentSyncedToQuickbooks`)
+  - [`placed`](/plugins/aryeo/webhooks/orders#placed) (`orders.placed`)
+  - [`received`](/plugins/aryeo/webhooks/orders#received) (`orders.received`)
+  - [`refunded`](/plugins/aryeo/webhooks/orders#refunded) (`orders.refunded`)
+  - [`syncedToQuickbooks`](/plugins/aryeo/webhooks/orders#synced-to-quickbooks) (`orders.syncedToQuickbooks`)
+  - [`syncToQuickbooksFailed`](/plugins/aryeo/webhooks/orders#sync-to-quickbooks-failed) (`orders.syncToQuickbooksFailed`)
+  - [`viewed`](/plugins/aryeo/webhooks/orders#viewed) (`orders.viewed`)
+- `users`
+  - [`loggedIn`](/plugins/aryeo/webhooks/users#logged-in) (`users.loggedIn`)
+  - [`loggedOut`](/plugins/aryeo/webhooks/users#logged-out) (`users.loggedOut`)
+  - [`registered`](/plugins/aryeo/webhooks/users#registered) (`users.registered`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Aryeo has 66 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Appointments | 11 | [Appointments](/plugins/aryeo/webhooks/appointments) |
+| Customer Teams | 10 | [Customer Teams](/plugins/aryeo/webhooks/customer-teams) |
+| Invoices | 5 | [Invoices](/plugins/aryeo/webhooks/invoices) |
+| Listings | 5 | [Listings](/plugins/aryeo/webhooks/listings) |
+| Marketing Materials | 1 | [Marketing Materials](/plugins/aryeo/webhooks/marketing-materials) |
+| Media Requests | 7 | [Media Requests](/plugins/aryeo/webhooks/media-requests) |
+| Memberships | 8 | [Memberships](/plugins/aryeo/webhooks/memberships) |
+| Notifications | 1 | [Notifications](/plugins/aryeo/webhooks/notifications) |
+| Orders | 15 | [Orders](/plugins/aryeo/webhooks/orders) |
+| Users | 3 | [Users](/plugins/aryeo/webhooks/users) |

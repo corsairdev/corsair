@@ -1,0 +1,233 @@
+---
+title: "LeadSimple API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "LeadSimple API reference for Webhook Subscriptions: 5 `leadsimple.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSimple API reference](/plugins/leadsimple/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Send one kind of event to an address from now on. Events hold data about leads and tenants. LeadSimple documents no signature, so the receiver cannot check who sent an event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsimple.api.webhookSubscriptions.create({
+	body: { event_name: 'deal/created', target_url: 'https://hooks.example.org/leadsimple' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_name: deal/created | deal/changed_stage | deal/changed_pipeline | deal/changed_tags | deal/reassigned | deal/opened_email | task/created | task/reminder_due | task/completed | task/completed/manually | task/completed/automatically | process/created | process/updated | process/changed_stage | process/changed_tags | process/reassigned | call/completed | inbound_conversation/created | outbound_conversation/created,
+  target_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `event_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `target_url` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook subscription. The tool behind it, such as a Zap, gets no more events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsimple.api.webhookSubscriptions.delete({ webhook_subscription_id: 'w2Dc6R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_subscription_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `event_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `target_url` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Read one webhook subscription. Of its address only the host shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.webhookSubscriptions.get({ webhook_subscription_id: 'w2Dc6R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_subscription_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `event_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `target_url` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List the webhook subscriptions. Of each address only the host shows, because the rest can hold a key.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    created_at?: string | null,
+    event_name?: string | null,
+    id?: number | string | null,
+    target_url?: string | null,
+    updated_at?: string | null,
+    version?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  created_at?: string | null,
+  event_name?: string | null,
+  id?: number | string | null,
+  target_url?: string | null,
+  updated_at?: string | null,
+  version?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Change the event or address of a webhook subscription. Events go to the new address at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsimple.api.webhookSubscriptions.update({
+	webhook_subscription_id: 'w2Dc6R',
+	body: { target_url: 'https://hooks.example.org/leadsimple' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_name?: deal/created | deal/changed_stage | deal/changed_pipeline | deal/changed_tags | deal/reassigned | deal/opened_email | task/created | task/reminder_due | task/completed | task/completed/manually | task/completed/automatically | process/created | process/updated | process/changed_stage | process/changed_tags | process/reassigned | call/completed | inbound_conversation/created | outbound_conversation/created,
+  target_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `event_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `target_url` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

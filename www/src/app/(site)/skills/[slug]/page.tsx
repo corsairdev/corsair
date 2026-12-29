@@ -20,11 +20,10 @@ import {
 	appName,
 	builtInNames,
 	listNames,
-	skillApps,
 	skillBySlug,
 	skillMeta,
 } from '@/lib/gateway-skills';
-import { claimHref, hubMeSkillUrl } from '@/lib/site-links';
+import { hubMeSkillUrl } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
 /** "Every Monday at 10:00" → "every Monday at 10:00": day names keep their capital. */
@@ -72,8 +71,8 @@ function setupSteps(
 		: `Connect the apps you use: ${listNames(names, optional)}.`;
 	return [
 		{
-			title: 'Claim your URL',
-			body: "Pick a handle and get yourname.lug.dev. It's free.",
+			title: 'Sign in to Corsair',
+			body: "You get one MCP URL for all your agents. It's free.",
 		},
 		{
 			title: 'Connect its apps',
@@ -185,11 +184,7 @@ export default async function SkillPage({ params }: Params) {
 	const related = content.skills
 		.filter((s) => s.category === skill.category && s.slug !== skill.slug)
 		.slice(0, 3);
-	const setup = claimHref({
-		apps: skillApps(skill).slice(0, 8),
-		skill: skill.slug,
-	});
-	const signIn = hubMeSkillUrl(skill.slug);
+	const setup = hubMeSkillUrl(skill.slug);
 	const steps = setupSteps(skill, content.appNames);
 	const howTo = {
 		'@context': 'https://schema.org',
@@ -240,10 +235,7 @@ export default async function SkillPage({ params }: Params) {
 				}
 				title={skill.name}
 				lede={skill.summary}
-				ctas={[
-					{ label: `Set up ${skill.name}`, href: setup },
-					{ label: 'Already have an MCP URL? Sign in', href: signIn },
-				]}
+				ctas={[{ label: `Set up ${skill.name}`, href: setup }]}
 			>
 				<p className="mt-5 font-[family-name:var(--font-code)] text-[13px] text-muted-foreground">
 					{skill.schedule

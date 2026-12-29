@@ -6,6 +6,11 @@ test.each([
 	['https://host.example/hook/s3cr3t', 'https://host.example/[set]'],
 	['https://host.example/?token=s3cr3t', 'https://host.example/[set]'],
 	['https://host.example/#s3cr3t', 'https://host.example/[set]'],
+	// Read as an address, the key in these is gone before anyone looks for it.
+	['https://host.example/s3cr3t/..', 'https://host.example/[set]'],
+	['https://host.example/s3cr3t/%2e%2e/', 'https://host.example/[set]'],
+	['https://host.example\\s3cr3t\\..', 'https://host.example/[set]'],
+	['https://host.example/', 'https://host.example/'],
 	['https://host.example', 'https://host.example'],
 	['s3cr3t', '[set]'],
 	['', ''],

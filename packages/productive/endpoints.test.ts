@@ -310,6 +310,21 @@ it('shows a signing secret once, when the webhook is made', async () => {
 		custom_headers: { Authorization: '***' },
 	});
 });
+it('hides a path that is gone once the address is read', async () => {
+	for (const saved of [
+		'https://example.org/private/..',
+		'https://example.org/private/%2e%2e/',
+		'https://example.org\\private\\..',
+	]) {
+		reply(
+			Response.json({
+				data: { id: '1', type: 'webhooks', attributes: { target_url: saved } },
+			}),
+		);
+		const { data } = await app.productive.api.webhooks.get({ id: '1' });
+		expect(data.attributes?.target_url).toBe('https://example.org/***');
+	}
+});
 it('keeps access, billing, sending and publishing out of the plain writes', () => {
 	const body = (id: Id) => wire.find((t) => t.id === id)!.args.body as object;
 	const refused: [Id, string[]][] = [

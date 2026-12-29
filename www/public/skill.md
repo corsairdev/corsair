@@ -1,11 +1,11 @@
 ---
 name: corsair
-version: 1.4.1
+version: 1.4.2
 description: >-
   Use your person's own apps through Corsair, an MCP gateway: read and search
   their email, chat, issues, docs and calendar, and make changes (send, create,
   update, delete). Covers Gmail, Slack, GitHub, Linear, Notion, Google
-  Calendar, HubSpot and 1,000+ more over one MCP URL. Use it when your person
+  Calendar, HubSpot and 2,000+ more over one MCP URL. Use it when your person
   asks you to do something in one of their apps, to add or connect an app ("add
   Gmail"), or to set up Corsair.
 ---
@@ -21,7 +21,7 @@ Latest version of this file: https://corsair.dev/skill.md. If the `version` in
 your copy is older, fetch it again and replace your copy.
 
 No person with you to sign in? Follow https://corsair.dev/auth.md instead: it
-makes an account with one call and emails your person to claim it.
+makes an account with one call and gives you a link your person opens to claim it.
 
 ---
 

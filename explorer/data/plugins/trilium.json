@@ -1,0 +1,3477 @@
+{
+  "id": "trilium",
+  "displayName": "Trilium Notes",
+  "description": "Work with the notes on your own Trilium server: find, read and write them, keep a journal, put them in order in the tree, label and link them, attach files, share a note, bring back older versions and deleted notes, and set reminders.",
+  "npmPackageName": "@corsair-dev/trilium",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 57,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://trilium.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "ETAPI token",
+        "placeholder": "From Options > ETAPI"
+      }
+    },
+    "check": {
+      "op": "server.getInfo"
+    }
+  },
+  "api": [
+    {
+      "path": "trilium.api.attachments.create",
+      "shortPath": "attachments.create",
+      "description": "Attach a file or picture to a note. On a shared note it is public at once. The answer has the HTML that shows it in the text of the note. Trilium removes a picture some time after no text uses it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note that gets it"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file or picture"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name, the name of the file if left out"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the attachments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "html",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.attachments.delete",
+      "shortPath": "attachments.delete",
+      "description": "Delete an attached file or picture. A text that shows it then shows a gap.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the attachment, from attachments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.attachments.download",
+      "shortPath": "attachments.download",
+      "description": "Download an attached file or picture.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the attachment, from attachments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.attachments.get",
+      "shortPath": "attachments.get",
+      "description": "Read the name, kind and size of an attachment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the attachment, from attachments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.attachments.list",
+      "shortPath": "attachments.list",
+      "description": "List the files and pictures attached to a note.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ attachmentId?: string | number | null, ownerId?: string | number | null, role?: string | number | null, mime?: string | number | null, title?: string | number | null, position?: number | string | null, dateModified?: string | number | null, contentLength?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "trilium.api.attachments.replaceFile",
+      "shortPath": "attachments.replaceFile",
+      "description": "Put another file in the place of an attached one. The old file is gone: attachments have no revisions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the attachment, from attachments.list"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The new file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.attachments.update",
+      "shortPath": "attachments.update",
+      "description": "Rename an attachment or change its position.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the attachment, from attachments.list"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number",
+            "description": "New place among the attachments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachmentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "ownerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contentLength",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.attributes.create",
+      "shortPath": "attributes.create",
+      "description": "Add a label such as #project=garden to a note, or a relation such as ~author to another note. A label named reminder or due makes Trilium remind its user. Names that make Trilium run a script are refused, and so are shareIndex, which lists all shared notes to visitors, and the password of a shared note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note that gets it"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "label | relation",
+            "description": "label holds a text, relation points to another note"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name without # or ~, such as project, archived, inbox, reminder, due or author"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "Text of a label, empty if left out, or the id of the note a relation points to. A reminder is written as 2027-03-16 14:30 notifyBeforeStart=30m | Dentist"
+          },
+          {
+            "key": "isInheritable",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives it to every note below this one"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the labels and relations of the note"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributeId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isInheritable",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.attributes.delete",
+      "shortPath": "attributes.delete",
+      "description": "Take a label or relation off its note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributeId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the label or relation, from notes.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.attributes.get",
+      "shortPath": "attributes.get",
+      "description": "Read one label or relation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributeId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the label or relation, from notes.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributeId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isInheritable",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "hidden",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.attributes.update",
+      "shortPath": "attributes.update",
+      "description": "Change the value of a label, or the position of a label or relation. To point a relation to another note, delete it and add a new one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributeId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the label or relation, from notes.get"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "New text of a label"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number",
+            "description": "New place among the labels and relations of the note"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attributeId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isInheritable",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Save a copy of the whole database on the server, next to the automatic ones. The time is added to the name, so an older backup is never replaced. Trilium never removes these by itself. Only the server itself can restore it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "backupName",
+            "optional": false,
+            "type": "string",
+            "description": "What to remember it by. The time is added to it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.branches.create",
+      "shortPath": "branches.create",
+      "description": "Show a note in a second place in the tree. It stays one note, so a change shows in both. A public or protected place is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note to show in a second place"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note it goes under as well"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown before the title in this place only"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last"
+          },
+          {
+            "key": "isExpanded",
+            "optional": true,
+            "type": "boolean",
+            "description": "true opens it in the tree, so that the notes below it show"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isExpanded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.branches.delete",
+      "shortPath": "branches.delete",
+      "description": "Take a note out of one of its places. The last place is refused, because Trilium would delete the note: use notes.delete for that. It is also refused when a public note would lose the password it has from a note above.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the place in the tree, from parentBranchIds or childBranchIds of notes.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.branches.get",
+      "shortPath": "branches.get",
+      "description": "Read one place of a note in the tree: its parent, its prefix and its position.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the place in the tree, from parentBranchIds or childBranchIds of notes.get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isExpanded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.branches.update",
+      "shortPath": "branches.update",
+      "description": "Change the prefix or the position of a note in one place, or open and close it in the tree.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the place in the tree, from parentBranchIds or childBranchIds of notes.get"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text shown before the title in this place only. null takes it away"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last"
+          },
+          {
+            "key": "isExpanded",
+            "optional": true,
+            "type": "boolean",
+            "description": "true opens it in the tree, false closes it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isExpanded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.calendar.openDay",
+      "shortPath": "calendar.openDay",
+      "description": "Give the note of a day, for a journal or for what is planned. It is made if there is none yet.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Day"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.calendar.openInbox",
+      "shortPath": "calendar.openInbox",
+      "description": "Give the note under which new notes belong: the one labelled inbox, or else the note of this day in the journal, which is made if there is none yet. Without a journal it is root, the top of the tree.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Day"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.calendar.openMonth",
+      "shortPath": "calendar.openMonth",
+      "description": "Give the note of a month. It is made if there is none yet.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "month",
+            "optional": false,
+            "type": "string",
+            "description": "Month"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.calendar.openWeek",
+      "shortPath": "calendar.openWeek",
+      "description": "Give the note of a week. It is made if there is none yet. Week notes have to be switched on in Trilium.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "week",
+            "optional": false,
+            "type": "string",
+            "description": "Week, as the year, W and its number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.calendar.openYear",
+      "shortPath": "calendar.openYear",
+      "description": "Give the note of a year. It is made if there is none yet.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "year",
+            "optional": false,
+            "type": "string",
+            "description": "Year"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.appendContent",
+      "shortPath": "notes.appendContent",
+      "description": "Add text at the end or the start of a text, code or Mermaid note. The text that is there stays as it is, so no revision is saved. On a shared note it is public at once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "What to add: HTML for a text note, source for a code note"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "end | start",
+            "description": "Where it goes, end if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Make a note under another one. The text of a text note is HTML. Notes that Trilium runs as scripts are refused, and so is a place that is public or protected.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parentNoteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note it goes under. root is the top of the tree, and calendar.openInbox gives the note for new ones"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "text | code | book | mermaid | canvas | mindMap",
+            "description": "Kind of note: text is written text in HTML, code is source text or Markdown, book is a folder that shows what is in it, mermaid a diagram, canvas a drawing, mindMap a mind map"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "HTML for text, source for code and mermaid, JSON for canvas and mindMap. Empty if left out"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string",
+            "description": "Language of a code note, such as text/x-python, text/x-markdown or application/json. Plain text if left out"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Text shown before the title in this place only"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "When the note counts as made, now if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": false,
+            "type": "{ noteId?: string | number | null, isProtected?: boolean | number | string | null, title?: string | number | null, type?: string | number | null, mime?: string | number | null, dateCreated?: string | number | null, dateModified?: string | number | null, parentNoteIds?: (string | number)[] | null, childNoteIds?: JsonValue[] | null, parentBranchIds?: (string | number)[] | null, childBranchIds?: JsonValue[] | null, attributes?: { attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null, hidden?: boolean | number | string | null }[] | null }"
+          },
+          {
+            "key": "branch",
+            "optional": false,
+            "type": "{ branchId?: string | number | null, noteId?: string | number | null, parentNoteId?: string | number | null, notePosition?: number | string | null, isExpanded?: boolean | number | string | null, prefix?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.createFile",
+      "shortPath": "notes.createFile",
+      "description": "Upload a file or picture as a note of its own. To add one to an existing note, use attachments.create. Script and web page files are refused, because Trilium can run such notes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parentNoteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note it goes under, such as root or one from notes.search"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file or picture"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title, the name of the file if left out"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "note",
+            "optional": false,
+            "type": "{ noteId?: string | number | null, isProtected?: boolean | number | string | null, title?: string | number | null, type?: string | number | null, mime?: string | number | null, dateCreated?: string | number | null, dateModified?: string | number | null, parentNoteIds?: (string | number)[] | null, childNoteIds?: JsonValue[] | null, parentBranchIds?: (string | number)[] | null, childBranchIds?: JsonValue[] | null, attributes?: JsonValue[] | null }"
+          },
+          {
+            "key": "branch",
+            "optional": false,
+            "type": "{ branchId?: string | number | null, noteId?: string | number | null, parentNoteId?: string | number | null, notePosition?: number | string | null, isExpanded?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Delete a note everywhere it appears, with everything below it that is nowhere else. notes.restore brings it back until Trilium erases it, after seven days unless that was changed. It is refused when a note below it is hidden from AI.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.notes.download",
+      "shortPath": "notes.download",
+      "description": "Download a file or picture that is a note of its own.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.export",
+      "shortPath": "notes.export",
+      "description": "Download a note and everything below it as a ZIP file. Protected notes are left out. It is refused when a note in it is hidden from AI or holds the password of a shared note. At most 25 MB.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "html | markdown",
+            "description": "html is the default, and the one Trilium imports without losing anything"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Read one note: title, type, labels and relations, and where it is in the tree. Its text comes from notes.getContent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null, hidden?: boolean | number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.getContent",
+      "shortPath": "notes.getContent",
+      "description": "Read the text of a note: HTML for a text note, the source for a code note, JSON for a canvas or a mind map. A long one comes in parts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "First character to give, 0 if left out. Add the characters read so far to go on"
+          },
+          {
+            "key": "maxLength",
+            "optional": true,
+            "type": "number",
+            "description": "Most characters to give, 50000 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.listChanges",
+      "shortPath": "notes.listChanges",
+      "description": "List the newest changes: notes that were made, edited or deleted, with the ones notes.restore can bring back. The server keeps to the last 500. A note that was hidden from AI shows here once it is deleted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ancestorNoteId",
+            "optional": true,
+            "type": "string",
+            "description": "Only this note and everything below it"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most changes to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ noteId?: string | number | null, title?: string | number | null, date?: string | number | null, isDeleted?: boolean | number | string | null, canBeRestored?: boolean | number | string | null, titleThen?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "trilium.api.notes.move",
+      "shortPath": "notes.move",
+      "description": "Move a note, with everything below it, under another note. A note that is in several places moves out of one of them only. It is refused when a public note would lose the password it has from a note above.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note to move"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note it goes under"
+          },
+          {
+            "key": "fromParentNoteId",
+            "optional": true,
+            "type": "string",
+            "description": "Note it leaves. Needed when it is in several places"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number",
+            "description": "Place among the notes next to it. Trilium counts 10, 20, 30, so 15 goes second and 1000000 last"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.replaceFile",
+      "shortPath": "notes.replaceFile",
+      "description": "Put another file in the place of the one in a file or picture note. The old file is saved as a revision first. One over 25 MB can only be brought back in Trilium itself.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The new file. A picture note takes a picture only"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.notes.restore",
+      "shortPath": "notes.restore",
+      "description": "Bring back a deleted note with everything that was deleted with it, to where it was. A note that was shared is PUBLIC AGAIN, and the answer says so.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "isPublic",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.search",
+      "shortPath": "notes.search",
+      "description": "Find notes by words or by Trilium's search language, such as note.title *=* \"budget\", #project=garden or ~author.title=\"Tolkien\". Give words first and conditions after them. A search Trilium could not fully read is refused here, because Trilium would leave that part out and find too much. Protected notes and notes hidden from AI are not found. Plain words also match the values of labels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": false,
+            "type": "string",
+            "description": "Words, conditions or both, words first: budget #project=garden AND note.dateModified >= MONTH-1. \"in quotes\" looks for the exact words. A comparison is = != *=* (contains) =* (starts with) *= (ends with) > >= < <= or %= (regular expression). #!done means without it. AND, OR and not(…) go between and before conditions only: a search that starts with not needs a # first, such as # not(#done). AND and OR need brackets when mixed"
+          },
+          {
+            "key": "ancestorNoteId",
+            "optional": true,
+            "type": "string",
+            "description": "Only below this note"
+          },
+          {
+            "key": "ancestorDepth",
+            "optional": true,
+            "type": "string",
+            "description": "How far below that note, or below the top of the tree: eq1 is directly below it, lt3 less than 3 steps, gt2 more than 2"
+          },
+          {
+            "key": "fastSearch",
+            "optional": true,
+            "type": "boolean",
+            "description": "true looks for the words in titles and labels only, not in the texts"
+          },
+          {
+            "key": "includeArchivedNotes",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also finds archived notes, and shared notes that are nowhere else"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "string",
+            "description": "Order of the notes: a property such as title, dateModified or contentSize, or a label such as #priority. Left out, the best match comes first"
+          },
+          {
+            "key": "orderDirection",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "asc is the default"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most notes to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "more",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ noteId?: string | number | null, isProtected?: boolean | number | string | null, title?: string | number | null, type?: string | number | null, mime?: string | number | null, dateCreated?: string | number | null, dateModified?: string | number | null, parentNoteIds?: (string | number)[] | null, childNoteIds?: (string | number)[] | null, parentBranchIds?: (string | number)[] | null, childBranchIds?: (string | number)[] | null, attributes?: { attributeId?: string | number | null, noteId?: string | number | null, type?: string | number | null, name?: string | number | null, value?: string | number | null, position?: number | string | null, isInheritable?: boolean | number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notes.setContent",
+      "shortPath": "notes.setContent",
+      "description": "Replace the whole text of a note. The old text is saved as a revision first; when Trilium is set to keep none, this is refused. revisions.restore brings back one of up to 25 MB, but no drawing, and no text that links to a file the note no longer has. On a shared note the new text is public at once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The whole new text: HTML for a text note, source for a code note, JSON for a canvas or a mind map. An empty one clears the note"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.notes.update",
+      "shortPath": "notes.update",
+      "description": "Change the title of a note, the language of a code note, or the day it counts as made. On a shared note the new title is public at once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New title"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string",
+            "description": "Language of a code note, such as text/x-python"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string",
+            "description": "When the note counts as made"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateModified",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childNoteIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "parentBranchIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "childBranchIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.create",
+      "shortPath": "notifications.create",
+      "description": "Show a notification in Trilium. A high one is also passed on to the phone or mailbox the user set up. One with the same id takes the place of the old one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own id for it, to change or remove it later. One that is there already is replaced. Made by Trilium if left out"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "One line of plain text. Without it the title of the note is shown"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Plain text under the title"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string",
+            "description": "Icon of the Boxicons set"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number",
+            "description": "How far something is, from 0 to 1. A negative number shows a moving bar"
+          },
+          {
+            "key": "progressLabel",
+            "optional": true,
+            "type": "string",
+            "description": "Text next to the progress"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string",
+            "description": "Note it is about. A click opens it"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Name shared by a group of notifications"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "general | reminder | security",
+            "description": "Kind, general if left out"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "standard | persistent",
+            "description": "persistent stays until it is removed by its id. standard is the default"
+          },
+          {
+            "key": "attentionLevel",
+            "optional": true,
+            "type": "low | medium | high",
+            "description": "low only counts on the bell, medium also shows and sounds, high stays on the screen and goes to the phone or mailbox the user set up. medium is the default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "raisedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attentionLevel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "producer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "progressLabel",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.delete",
+      "shortPath": "notifications.delete",
+      "description": "Remove a notification for good. Trilium's own ones and reminders can't be removed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the notification, from notifications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.notifications.deleteMany",
+      "shortPath": "notifications.deleteMany",
+      "description": "Remove all notifications of a tag, category or state for good. Persistent ones and Trilium's own ones stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this tag"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "general | reminder | security",
+            "description": "Only this kind"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "pending | seen | read",
+            "description": "Only those in this state"
+          },
+          {
+            "key": "all",
+            "optional": true,
+            "type": "true",
+            "description": "true takes every notification. Needed when no tag, category or state is given"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dismissed",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "kept",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.dismissReminder",
+      "shortPath": "notifications.dismissReminder",
+      "description": "Dismiss a reminder, or move it to a new day. It is refused if the reminder was answered or changed since it was read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the notification, from notifications.list"
+          },
+          {
+            "key": "raisedAt",
+            "optional": false,
+            "type": "string",
+            "description": "raisedAt of the notification, as notifications.getReminder gives it. It makes sure that this very reminder is answered"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "New day or time, in the time zone of the server. Only for a reminder with asksForReschedule true"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answer",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.get",
+      "shortPath": "notifications.get",
+      "description": "Read one notification.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the notification, from notifications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "raisedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attentionLevel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "producer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "progressLabel",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.getReminder",
+      "shortPath": "notifications.getReminder",
+      "description": "Read what a reminder in the bell is about and whether it still waits for an answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the notification, from notifications.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "raisedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isWaiting",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isHeld",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "snooze",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "asksForReschedule",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isEntryDate",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notifyBefore",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "List what the bell in Trilium shows, newest first. A reminder that waits for an answer has a handler that starts with trilium:reminders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this tag"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "general | reminder | security",
+            "description": "Only this kind"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "pending | seen | read",
+            "description": "Only those in this state"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most notifications to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ id?: string | number | null, raisedAt?: string | number | null, updatedAt?: string | number | null, state?: string | number | null, type?: string | number | null, category?: string | number | null, attentionLevel?: string | number | null, producer?: string | number | null, noteId?: string | number | null, tag?: string | number | null, title?: string | number | null, description?: string | number | null, icon?: string | number | null, progress?: number | string | null, progressLabel?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.markMany",
+      "shortPath": "notifications.markMany",
+      "description": "Mark all notifications of a tag, category or state as seen or read. Reminders and Trilium's own ones are left alone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with this tag"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "general | reminder | security",
+            "description": "Only this kind"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "pending | seen | read",
+            "description": "Only those in this state"
+          },
+          {
+            "key": "all",
+            "optional": true,
+            "type": "true",
+            "description": "true takes every notification. Needed when no tag, category or state is given"
+          },
+          {
+            "key": "markAs",
+            "optional": false,
+            "type": "seen | read",
+            "description": "The mark they all get"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "marked",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.snoozeReminder",
+      "shortPath": "notifications.snoozeReminder",
+      "description": "Let a reminder come back later. It is refused if the reminder was answered or changed since it was read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the notification, from notifications.list"
+          },
+          {
+            "key": "raisedAt",
+            "optional": false,
+            "type": "string",
+            "description": "raisedAt of the notification, as notifications.getReminder gives it. It makes sure that this very reminder is answered"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string",
+            "description": "How long, up to 366d. Left out, it is the time of the reminder itself, or 10 minutes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answer",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.notifications.update",
+      "shortPath": "notifications.update",
+      "description": "Mark a notification as seen or read, or change the text or progress of one this token raised. A mark can't be taken back.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the notification, from notifications.list"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "seen | read",
+            "description": "Mark it as seen or read"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "One line of plain text. An empty text clears it"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Plain text under the title"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string",
+            "description": "Icon of the Boxicons set"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number",
+            "description": "How far something is, from 0 to 1. A negative number shows a moving bar"
+          },
+          {
+            "key": "progressLabel",
+            "optional": true,
+            "type": "string",
+            "description": "Text next to the progress"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "raisedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attentionLevel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "producer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "progressLabel",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.reminders.list",
+      "shortPath": "reminders.list",
+      "description": "List the reminders and due dates that fall in a range of days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "range",
+            "optional": false,
+            "type": "string",
+            "description": "Days to look at: 2027-03-16, 2027-03, TODAY, TODAY+6 or two of these with an arrow between them, in the time of the server"
+          },
+          {
+            "key": "class",
+            "optional": true,
+            "type": "due | reminder",
+            "description": "due gives only due dates, reminder only the others"
+          },
+          {
+            "key": "includeDismissed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives the ones that were dismissed"
+          },
+          {
+            "key": "includeAdvanceNotification",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also finds a reminder on the day its notification comes, when that is earlier"
+          },
+          {
+            "key": "startsAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Only what starts after this, such as NOW"
+          },
+          {
+            "key": "ancestorNoteId",
+            "optional": true,
+            "type": "string",
+            "description": "Only below this note"
+          },
+          {
+            "key": "ancestorDepth",
+            "optional": true,
+            "type": "string",
+            "description": "How far below that note: eq1 is directly below it"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most reminders to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ noteId?: string | number | null, definition?: string | number | null, notifyBefore?: string | number | null, startDate?: string | number | null, occurrence?: { date?: string | number | null, notifyDate?: string | number | null, notifyTime?: string | number | null, isDismissed?: boolean | number | string | null, time?: string | number | null } | null, class?: string | number | null, startTime?: string | number | null, description?: string | number | null, notifyBeforeStartMinutes?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.revisions.create",
+      "shortPath": "revisions.create",
+      "description": "Save the note as it is now as a revision, to be able to come back to it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What to remember it by"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.revisions.get",
+      "shortPath": "revisions.get",
+      "description": "Read when an older version was saved, and of which note.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revisionId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the revision, from revisions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revisionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isProtected",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateLastEdited",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.revisions.getContent",
+      "shortPath": "revisions.getContent",
+      "description": "Read the text of an older version of a note. A long one comes in parts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revisionId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the revision, from revisions.list"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "First character to give, 0 if left out. Add the characters read so far to go on"
+          },
+          {
+            "key": "maxLength",
+            "optional": true,
+            "type": "number",
+            "description": "Most characters to give, 50000 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "revisionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "mime",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "length",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.revisions.list",
+      "shortPath": "revisions.list",
+      "description": "List the saved older versions of a note, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ revisionId?: string | number | null, noteId?: string | number | null, type?: string | number | null, mime?: string | number | null, isProtected?: boolean | number | string | null, title?: string | number | null, description?: string | number | null, source?: string | number | null, dateLastEdited?: string | number | null, dateCreated?: string | number | null, contentLength?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "trilium.api.revisions.restore",
+      "shortPath": "revisions.restore",
+      "description": "Put the content of an older version back into its note. The present content is saved as a revision first. The title stays as it is now. A drawing, and a version that links to a file the note no longer has, can only be brought back in Trilium itself.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "revisionId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the revision, from revisions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trilium.api.server.getInfo",
+      "shortPath": "server.getInfo",
+      "description": "Read which version of Trilium the server runs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appVersion",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dbVersion",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "syncVersion",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "buildDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "buildRevision",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "clipperProtocolVersion",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nodeVersion",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.server.getMetrics",
+      "shortPath": "server.getMetrics",
+      "description": "Count the notes, attachments, revisions and note types on the server, with the size of the database.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "{ app?: string | number | null, db?: number | string | null, node?: string | number | null, sync?: number | string | null, buildDate?: string | number | null, buildRevision?: string | number | null } | null"
+          },
+          {
+            "key": "database",
+            "optional": true,
+            "type": "{ totalNotes?: number | string | null, deletedNotes?: number | string | null, activeNotes?: number | string | null, protectedNotes?: number | string | null, totalAttachments?: number | string | null, deletedAttachments?: number | string | null, activeAttachments?: number | string | null, totalRevisions?: number | string | null, totalBranches?: number | string | null, totalAttributes?: number | string | null, totalBlobs?: number | string | null, totalEtapiTokens?: number | string | null, totalRecentNotes?: number | string | null } | null"
+          },
+          {
+            "key": "noteTypes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "attachmentTypes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "statistics",
+            "optional": true,
+            "type": "{ oldestNote?: string | number | null, newestNote?: string | number | null, lastModified?: string | number | null, databaseSizeBytes?: number | string | null } | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.sharing.list",
+      "shortPath": "sharing.list",
+      "description": "List the notes that are shared directly. Everything below them is public too.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Most notes to give, 50 if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ noteId?: string | number | null, isProtected?: boolean | number | string | null, title?: string | number | null, type?: string | number | null, mime?: string | number | null, dateCreated?: string | number | null, dateModified?: string | number | null, parentNoteIds?: (string | number)[] | null, childNoteIds?: (string | number)[] | null, parentBranchIds?: (string | number)[] | null, childBranchIds?: (string | number)[] | null, attributes?: JsonValue[] | null, url?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.sharing.publish",
+      "shortPath": "sharing.publish",
+      "description": "Make a note public: everyone with the address can read it and everything below it, also what is added there later, without signing in. It stays public while it is in any shared place, also through a note above it. sharing.unpublish ends only its own sharing, and branches.delete takes it out from under one shared note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Note to make public, with everything below it"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": true,
+            "type": "string",
+            "description": "Note that is shared already, to show this one under it. Left out, the note is shared by itself"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branchId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "parentNoteId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notePosition",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isExpanded",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trilium.api.sharing.unpublish",
+      "shortPath": "sharing.unpublish",
+      "description": "Stop sharing a note. The answer says whether it is still public because of another place it is in.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the note. root is the top of the tree"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "isPublic",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
