@@ -188,8 +188,12 @@ export async function save(
 		// counts only when it says all that this one does.
 		if (etag === null && mayHaveLanded(error)) {
 			const there = await readOne(key, op, id).catch(() => null);
-			// Read back from text, as the other one was.
-			if (there && sameCard(there.card, readCard(body))) return there.etag;
+			try {
+				// Read back from text, as the other one was.
+				if (there && sameCard(there.card, readCard(body))) return there.etag;
+			} catch {
+				// Too long to read back, so it stays unknown whether it is there.
+			}
 		}
 		throw error;
 	}

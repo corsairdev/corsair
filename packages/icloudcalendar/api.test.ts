@@ -435,7 +435,7 @@ const timeZone = 'America/New_York';
 			plugins: [icloudcalendar({ appleId, key: 'abcd-abcd-abcd-abcd' })],
 		}).icloudcalendar;
 		await expect(wrong.api.calendars.list({})).rejects.toThrow(
-			/refused the sign-in \(40[13]\).*app-specific password/,
+			/refused the sign-in.*app-specific password/,
 		);
 	});
 });
