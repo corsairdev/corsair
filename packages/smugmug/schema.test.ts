@@ -12,6 +12,8 @@ const validInputs = {
 	userRootNode: { nickname: 'ada' },
 	userAlbums: { nickname: 'ada', count: 25, start: 1 },
 	userRecentImages: { nickname: 'ada', count: 25, start: 1 },
+	userImageSearch: { nickname: 'ada', q: 'surf', Order: 'Newest', count: 5 },
+	userFeaturedAlbums: { nickname: 'ada', count: 5 },
 	nodeGet: { nodeId: 'node-1' },
 	nodeChildren: { nodeId: 'node-1', count: 25, start: 1 },
 	nodeCreate: { nodeId: 'node-1', Type: 'Album', Name: 'New album' },
@@ -63,7 +65,7 @@ describe('SmugMug endpoint schemas', () => {
 				.success,
 		).toBe(false);
 	});
-	it('accepts representative inputs and registers all 116 documented operations', () => {
+	it('accepts representative inputs and registers all 118 documented operations', () => {
 		expect(
 			SmugMugEndpointInputSchemas.userGet.parse(validInputs.userGet),
 		).toBeDefined();
@@ -138,7 +140,7 @@ describe('SmugMug endpoint schemas', () => {
 		expect(
 			SmugMugEndpointInputSchemas.imageUpload.parse(validInputs.imageUpload),
 		).toBeDefined();
-		expect(Object.keys(smugmugEndpointSchemas)).toHaveLength(116);
+		expect(Object.keys(smugmugEndpointSchemas)).toHaveLength(118);
 	});
 
 	it('rejects unknown request properties and invalid provider constraints', () => {
@@ -227,5 +229,62 @@ describe('SmugMug endpoint schemas', () => {
 		expect(() =>
 			SmugMugUploadResponseSchema.parse({ ...upload, stat: 'failed' }),
 		).toThrow();
+	});
+
+	// Replies recorded from the live API on 2026-12-29, cut to what is checked.
+	const reply = (Response: Record<string, unknown>) => ({
+		Response: { Uri: '/api/v2/test', ...Response },
+		Code: 200,
+		Message: 'Ok',
+	});
+	const accepts = (
+		op: keyof typeof SmugMugEndpointOutputSchemas,
+		Response: Record<string, unknown>,
+	) => SmugMugEndpointOutputSchemas[op].safeParse(reply(Response)).success;
+
+	it('takes an empty list as SmugMug sends it: named, without the list', () => {
+		const named = { Locator: 'Image', LocatorType: 'Objects' };
+		expect(accepts('userImageSearch', named)).toBe(true);
+		expect(
+			accepts('userImageSearch', { ...named, Pages: { Total: 0, Start: 1 } }),
+		).toBe(true);
+		expect(
+			accepts('imagePointOfInterestCrops', {
+				Locator: 'PointOfInterestCrops',
+				LocatorType: 'List',
+			}),
+		).toBe(true);
+		// A list that says it has entries, or another resource's list, is not empty.
+		expect(
+			accepts('userImageSearch', { ...named, Pages: { Total: 3, Start: 1 } }),
+		).toBe(false);
+		expect(
+			accepts('userImageSearch', { Locator: 'Album', LocatorType: 'Objects' }),
+		).toBe(false);
+	});
+
+	it('takes the other forms SmugMug answers in', () => {
+		expect(
+			accepts('userRootNode', {
+				Locator: 'RootNode',
+				LocatorType: 'Object',
+				RootNode: { NodeID: 'zx4Fx' },
+			}),
+		).toBe(true);
+		expect(
+			accepts('folderList', {
+				Locator: 'FolderList',
+				LocatorType: 'List',
+				FolderList: [{ Name: 'Family' }],
+			}),
+		).toBe(true);
+		expect(
+			accepts('statusGet', {
+				Uris: { StatusImageBase: '/api/v2/status/image' },
+			}),
+		).toBe(true);
+		expect(
+			accepts('userRootNode', { Locator: 'RootNode', LocatorType: 'Object' }),
+		).toBe(false);
 	});
 });

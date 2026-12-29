@@ -10,18 +10,18 @@ pnpm add @corsair-dev/smugmug
 
 ## Authentication
 
-SmugMug documents OAuth 1.0a (not OAuth 2.0). Register an API application and authorize the account with SmugMug using the documented request-token → user-authorization → access-token process. Store this JSON as the tenant's Corsair API key:
+SmugMug uses OAuth 1.0a. Corsair stores four values from your own SmugMug account:
 
-```json
-{
-  "consumerKey": "your application key",
-  "consumerSecret": "your application secret",
-  "accessToken": "authorized access token",
-  "accessTokenSecret": "authorized access-token secret"
-}
-```
+| Field | Where SmugMug shows it |
+| --- | --- |
+| `api_key`, `api_secret` | [Apply for an API key](https://api.smugmug.com/api/developer/apply), then Account Settings > Me > API Keys |
+| `access_token`, `access_token_secret` | Account Settings > Privacy > Authorized Services > Token, next to your app |
 
-The plugin signs each API request with `oauth_signature_method=HMAC-SHA1`. SmugMug access tokens do not expire unless revoked. The OAuth 1.0a authorization handshake is not run by Corsair: its built-in connect flow currently supports OAuth 2.0. Never commit credential values.
+The API key alone reads public galleries. The other three are needed for private galleries, uploads and every other change. They go together: with only some of them, a call names the one that is missing.
+
+In code, `smugmug({ key })` takes the API key, or JSON with `consumerKey`, `consumerSecret`, `accessToken` and `accessTokenSecret`. The same JSON stored as `api_key` also works.
+
+SmugMug access tokens do not expire unless revoked. Never commit credential values.
 
 ## Operations
 
@@ -35,6 +35,8 @@ Each listed method/path was checked against SmugMug's [static API reference](htt
 | `user.recentImages` | `GET /api/v2/user/{nickname}!recentimages` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!recentimages?_verbosity=3) |
 | `user.geoMedia` | `GET /api/v2/user/{nickname}!geomedia` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!geomedia?_verbosity=3) |
 | `user.popularMedia` | `GET /api/v2/user/{nickname}!popularmedia` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!popularmedia?_verbosity=3) |
+| `user.imageSearch` | `GET /api/v2/user/{nickname}!imagesearch` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!imagesearch?_verbosity=3) |
+| `user.featuredAlbums` | `GET /api/v2/user/{nickname}!featuredalbums` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!featuredalbums?_verbosity=3) |
 | `user.topKeywords` | `GET /api/v2/user/{nickname}!topkeywords` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!topkeywords?_verbosity=3) |
 | `user.features` | `GET /api/v2/user/{nickname}!features` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!features?_verbosity=3) |
 | `user.siteSettings` | `GET /api/v2/user/{nickname}!sitesettings` | [Live Browser](https://api.smugmug.com/api/v2/user/cmac!sitesettings?_verbosity=3) |

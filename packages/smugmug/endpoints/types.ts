@@ -35,19 +35,37 @@ export const SmugMugDeleteResponseSchema = z.union([
 	z.undefined(),
 ]);
 
+const isObject = (item: unknown) =>
+	typeof item === 'object' && item !== null && !Array.isArray(item);
+
+/**
+ * An empty list is only named: SmugMug leaves the list itself out, and its
+ * pages too unless they were asked for.
+ */
+function isEmptyList(Response: Record<string, unknown>, name: string): boolean {
+	const { Locator, LocatorType, Pages } = Response;
+	if (Locator !== name) return false;
+	if (LocatorType !== 'Objects' && LocatorType !== 'List') return false;
+	return (
+		Pages === undefined ||
+		(isObject(Pages) && (Pages as { Total?: unknown }).Total === 0)
+	);
+}
+
 // SmugMug describes variable response resources with Locator and LocatorType.
 function resourceResponse(expected?: string, collection?: boolean) {
 	return SmugMugApiResponseSchema.refine(({ Response }) => {
 		const locator = expected ?? Response.Locator;
-		const many = collection ?? Response.LocatorType === 'Objects';
+		const many =
+			collection ??
+			(Response.LocatorType === 'Objects' || Response.LocatorType === 'List');
 		if (typeof locator !== 'string') return false;
-		return locator.split(',').some((name) => {
-			const resource = Response[name.trim()];
-			const isObject = (item: unknown) =>
-				typeof item === 'object' && item !== null && !Array.isArray(item);
-			return many
-				? Array.isArray(resource) && resource.every(isObject)
-				: isObject(resource);
+		return locator.split(',').some((part) => {
+			const name = part.trim();
+			const resource = Response[name];
+			if (!many) return isObject(resource);
+			if (resource === undefined) return isEmptyList(Response, name);
+			return Array.isArray(resource) && resource.every(isObject);
 		});
 	}, 'Missing or invalid SmugMug response resource');
 }
@@ -55,6 +73,28 @@ function resourceResponse(expected?: string, collection?: boolean) {
 const UserGetInputSchema = z.object({ nickname: id }).strict();
 const UserRootNodeInputSchema = z.object({ nickname: id }).strict();
 const UserListInputSchema = z.object({ nickname: id, ...pagination }).strict();
+const UserAlbumsInputSchema = z
+	.object({
+		nickname: id,
+		Order: z
+			.enum([
+				'Last Updated (Descending)',
+				'Last Updated (Ascending)',
+				'Date Added (Descending)',
+				'Date Added (Ascending)',
+			])
+			.optional(),
+		...pagination,
+	})
+	.strict();
+const UserImageSearchInputSchema = z
+	.object({
+		nickname: id,
+		q: z.string().min(1),
+		Order: z.enum(['Popular', 'Oldest', 'Newest']).optional(),
+		...pagination,
+	})
+	.strict();
 const UserMediaListInputSchema = z
 	.object({
 		nickname: id,
@@ -597,10 +637,12 @@ export const SmugMugUploadResponseSchema = z
 export const SmugMugEndpointInputSchemas = {
 	userGet: UserGetInputSchema,
 	userRootNode: UserRootNodeInputSchema,
-	userAlbums: UserListInputSchema,
+	userAlbums: UserAlbumsInputSchema,
 	userRecentImages: UserListInputSchema,
 	userGeoMedia: UserMediaListInputSchema,
 	userPopularMedia: UserPopularMediaInputSchema,
+	userImageSearch: UserImageSearchInputSchema,
+	userFeaturedAlbums: UserListInputSchema,
 	userTopKeywords: UserTopKeywordsInputSchema,
 	userFeatures: UserActionInputSchema,
 	userSiteSettings: UserActionInputSchema,
@@ -715,11 +757,13 @@ export const SmugMugEndpointInputSchemas = {
 
 export const SmugMugEndpointOutputSchemas = {
 	userGet: resourceResponse('User', false),
-	userRootNode: resourceResponse('Node', false),
+	userRootNode: resourceResponse('RootNode,Node', false),
 	userAlbums: resourceResponse('Album', true),
 	userRecentImages: resourceResponse('Image', true),
 	userGeoMedia: resourceResponse('Image', true),
 	userPopularMedia: resourceResponse('Image', true),
+	userImageSearch: resourceResponse('Image', true),
+	userFeaturedAlbums: resourceResponse('Album', true),
 	userTopKeywords: resourceResponse('UserTopKeywords', false),
 	userFeatures: resourceResponse(),
 	userSiteSettings: resourceResponse('SiteSettings', false),
@@ -818,8 +862,9 @@ export const SmugMugEndpointOutputSchemas = {
 	watermarkCreate: resourceResponse(),
 	printmarkGet: resourceResponse(),
 	printmarkCreate: resourceResponse(),
-	statusGet: resourceResponse(),
-	statusImage: resourceResponse(),
+	// These two answer with links only.
+	statusGet: resourceResponse('Uris', false),
+	statusImage: resourceResponse('Uris', false),
 	statusColorTask: resourceResponse(),
 	statusCropTask: resourceResponse(),
 	statusRotateTask: resourceResponse(),

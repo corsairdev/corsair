@@ -117,7 +117,10 @@ export const User = {
 			{
 				method: 'GET',
 				path: `/api/v2/user/${value.nickname}!albums`,
-				query: pageQuery(value),
+				query: {
+					...(value.Order === undefined ? {} : { Order: value.Order }),
+					...pageQuery(value),
+				},
 			},
 			SmugMugEndpointOutputSchemas.userAlbums,
 		);
@@ -181,6 +184,42 @@ export const User = {
 				},
 			},
 			SmugMugEndpointOutputSchemas.userPopularMedia,
+		);
+	},
+	imageSearch: async (
+		ctx: SmugMugContext,
+		input: SmugMugEndpointInputs['userImageSearch'],
+	) => {
+		const value = SmugMugEndpointInputSchemas.userImageSearch.parse(input);
+		return request(
+			ctx,
+			'smugmug.user.imageSearch',
+			{
+				method: 'GET',
+				path: `/api/v2/user/${value.nickname}!imagesearch`,
+				query: {
+					q: value.q,
+					...(value.Order === undefined ? {} : { Order: value.Order }),
+					...pageQuery(value),
+				},
+			},
+			SmugMugEndpointOutputSchemas.userImageSearch,
+		);
+	},
+	featuredAlbums: async (
+		ctx: SmugMugContext,
+		input: SmugMugEndpointInputs['userFeaturedAlbums'],
+	) => {
+		const value = SmugMugEndpointInputSchemas.userFeaturedAlbums.parse(input);
+		return request(
+			ctx,
+			'smugmug.user.featuredAlbums',
+			{
+				method: 'GET',
+				path: `/api/v2/user/${value.nickname}!featuredalbums`,
+				query: pageQuery(value),
+			},
+			SmugMugEndpointOutputSchemas.userFeaturedAlbums,
 		);
 	},
 	topKeywords: async (
@@ -282,7 +321,7 @@ export const User = {
 		return request(
 			ctx,
 			'smugmug.user.authUser',
-			{ method: 'GET', path: '/api/v2!authuser' },
+			{ method: 'GET', path: '/api/v2!authuser', account: true },
 			SmugMugEndpointOutputSchemas.userAuthUser,
 		);
 	},

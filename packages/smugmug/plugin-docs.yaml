@@ -3,18 +3,27 @@ displayName: "SmugMug"
 description: Manage SmugMug users, legacy folders, albums, images, comments, media links, and catalog data through OAuth 1.0a.
 connect:
   fields:
-    api_key: { multiline: true, label: OAuth credentials (JSON), example: '{"consumerKey":"a","consumerSecret":"b","accessToken":"c","accessTokenSecret":"d"}' }
+    api_key: { label: API key }
+    api_secret: { needed_for: your private galleries and any change, label: API secret }
+    access_token: { needed_for: your private galleries and any change, label: Access token }
+    access_token_secret: { needed_for: your private galleries and any change, label: Access token secret }
+  key_help:
+    url: https://api.smugmug.com/api/developer/apply
+    label: Get a SmugMug API key
+    steps: "Fill in the form to get an API key and secret. SmugMug may have to approve it first. They are then in SmugMug under Account Settings > Me > API Keys. For your private galleries or to change anything, also open Account Settings > Privacy > Authorized Services, click Token next to your app, and copy the access token and its secret."
   check:
     op: status.get
 overviewNote: >-
-  SmugMug uses OAuth 1.0a with HMAC-SHA1. Create and authorize an API application
-  separately, then store JSON with consumerKey, consumerSecret, accessToken,
-  and accessTokenSecret in the tenant API key. Corsair does not run SmugMug's
-  OAuth 1.0a request-token and authorization flow.
+  The API key alone reads public galleries. For private galleries, uploads and
+  every other change, add the API secret, the access token and the access token
+  secret of your own SmugMug account: SmugMug shows them under Account Settings
+  > Privacy > Authorized Services. Requests are then signed with OAuth 1.0a
+  (HMAC-SHA1). Access tokens don't expire unless you revoke them.
 apiNotes:
   "user.albums": List responses use 1-based count/start pagination and continuation links in Response.Pages.
   "user.recentImages": List responses use 1-based count/start pagination and continuation links in Response.Pages.
   "user.geoMedia": Geotagged image results can lag recent additions and deletions according to SmugMug's Live API Browser notes.
+  "user.imageSearch": Order accepts Popular, Oldest or Newest. Results use 1-based count/start pagination.
   "user.popularMedia": Popular-media results can lag recent additions and deletions according to SmugMug's Live API Browser notes.
   "user.authUser": Requires an OAuth session; the unauthenticated Live API Browser cannot verify this session-relative response.
   "user.siteUser": Requires a SmugMug site-domain session; the unauthenticated Live API Browser cannot verify this session-relative response.
@@ -53,6 +62,8 @@ apiExamples:
   "user.recentImages": { nickname: "cmac", count: 10, start: 1 }
   "user.geoMedia": { nickname: "cmac", MediaType: "Images", SortMethod: "Newest", count: 10, start: 1 }
   "user.popularMedia": { nickname: "cmac", MediaType: "Images", count: 10, start: 1 }
+  "user.imageSearch": { nickname: "cmac", q: "surf", Order: "Newest", count: 10, start: 1 }
+  "user.featuredAlbums": { nickname: "cmac", count: 10, start: 1 }
   "user.topKeywords": { nickname: "cmac", NumKeywords: 10 }
   "user.features": { nickname: "cmac" }
   "user.siteSettings": { nickname: "cmac" }
