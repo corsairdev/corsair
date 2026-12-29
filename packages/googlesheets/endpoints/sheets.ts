@@ -1,48 +1,20 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedSheetsRequest, valuesPath } from '../client';
-import type { GoogleSheetsContext, GoogleSheetsEndpoints } from '../index';
+import type { GoogleSheetsEndpoints } from '../index';
 import type {
 	AppendValuesResponse,
 	SheetProperties,
 	UpdateValuesResponse,
 	ValueRange,
 } from '../types';
+import {
+	areaOf,
+	areaRead,
+	saveArea,
+	saveNewRow,
+	saveWrittenCells,
+} from './saved-rows';
 import type { GoogleSheetsEndpointOutputs, ListSheetsResponse } from './types';
-
-// A1-notation ranges carry the sheet in a `Sheet!...` (or `'My Sheet'!...`)
-// prefix. The stored row must name the sheet the API actually wrote to, which
-// can differ from input.sheetName when the caller passes an explicit range.
-// Quoted names may contain `!` and escape `'` as `''`, so the separator is
-// located after the closing quote instead of splitting at the first `!`.
-function sheetNameFromRange(
-	range: string | undefined,
-	fallback: string,
-): string {
-	if (range) {
-		if (range.startsWith("'")) {
-			let name = '';
-			let i = 1;
-			while (i < range.length) {
-				const ch = range[i];
-				if (ch === "'") {
-					if (range[i + 1] === "'") {
-						name += "'";
-						i += 2;
-						continue;
-					}
-					if (range[i + 1] === '!') return name;
-					break;
-				}
-				name += ch;
-				i++;
-			}
-		} else {
-			const bang = range.indexOf('!');
-			if (bang > 0) return range.slice(0, bang);
-		}
-	}
-	return fallback;
-}
 
 // With no `!` after it, a tab name such as Q1 reads as a cell of the first tab
 // unless it is quoted. A name the caller already quoted stays as it is.
@@ -79,29 +51,21 @@ export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 
 	if (ctx.db.rows) {
 		try {
-			// updates.updatedRange is the only identifier of the appended row.
-			// The request range is the table search area, not the row — using
-			// it as the rowId would make repeat appends overwrite each other,
-			// so persistence is skipped when the API omits it.
+			// updates.updatedRange is the only thing that says which row was added:
+			// the request range is the table search area. Without it nothing is saved.
 			const updatedRange = result.updates?.updatedRange;
 			if (!updatedRange) {
 				console.warn(
 					'Sheets append returned no updatedRange; skipping row persistence.',
 				);
 			} else {
-				const sheetName = sheetNameFromRange(
+				await saveNewRow(
+					ctx.db.rows,
+					input.spreadsheetId,
 					updatedRange,
 					input.sheetName || 'Sheet1',
+					input.values ?? [],
 				);
-				const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-				await ctx.db.rows.upsertByEntityId(rowId, {
-					rowId,
-					spreadsheetId: input.spreadsheetId,
-					sheetName,
-					range: updatedRange,
-					values: input.values,
-					createdAt: new Date(),
-				});
 			}
 		} catch (error) {
 			console.warn('Failed to save row to database:', error);
@@ -170,16 +134,13 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 
 			if (ctx.db.rows) {
 				try {
-					const updatedRange = result.updatedRange || updateRange;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
+					await saveWrittenCells(
+						ctx.db.rows,
+						input.spreadsheetId,
+						result.updatedRange || updateRange,
 						sheetName,
-						range: updatedRange,
-						values: input.values,
-						createdAt: new Date(),
-					});
+						input.values ?? [],
+					);
 				} catch (error) {
 					console.warn('Failed to update row in database:', error);
 				}
@@ -209,18 +170,15 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 				},
 			);
 
-			if (ctx.db.rows) {
+			if (result.updates?.updatedRange && ctx.db.rows) {
 				try {
-					const updatedRange = result.updates?.updatedRange || updateRange;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
+					await saveNewRow(
+						ctx.db.rows,
+						input.spreadsheetId,
+						result.updates.updatedRange,
 						sheetName,
-						range: updatedRange,
-						values: input.values,
-						createdAt: new Date(),
-					});
+						input.values ?? [],
+					);
 				} catch (error) {
 					console.warn('Failed to save row to database:', error);
 				}
@@ -255,57 +213,6 @@ async function tabNames(
 	}
 }
 
-const LOOKUP_BATCH = 500;
-const SAVES_AT_ONCE = 5;
-
-// Saving one row takes a few database round trips, so a 1,000-row tab saved one
-// row after another took up to 24 seconds. Every row still goes through the
-// store, which leaves an unchanged one alone, seals it when encryption was
-// turned on later, and replaces one it cannot read.
-async function saveRows(
-	rows: GoogleSheetsContext['db']['rows'],
-	spreadsheetId: string,
-	sheetName: string,
-	firstRow: number,
-	values: NonNullable<ValueRange['values']>,
-): Promise<void> {
-	const records = values.flatMap((rowValues, i) => {
-		if (!rowValues) return [];
-		const range = `${sheetName}!${firstRow + i}:${firstRow + i}`;
-		return {
-			rowId: `${spreadsheetId}_${sheetName}_${range}`,
-			spreadsheetId,
-			sheetName,
-			range,
-			values: rowValues,
-		};
-	});
-
-	for (let i = 0; i < records.length; i += LOOKUP_BATCH) {
-		const batch = records.slice(i, i + LOOKUP_BATCH);
-		// Only a hint, so one unreadable row must not stop the batch.
-		const found = await rows
-			.findManyByEntityIds(batch.map((r) => r.rowId))
-			.catch(() => []);
-		const saved = new Map(found.map((r) => [r.entity_id, r.data]));
-		for (let j = 0; j < batch.length; j += SAVES_AT_ONCE) {
-			const saves = await Promise.allSettled(
-				batch.slice(j, j + SAVES_AT_ONCE).map((r) => {
-					const old = saved.get(r.rowId);
-					// A new time would make the same cells look changed.
-					const same = JSON.stringify(old?.values) === JSON.stringify(r.values);
-					return rows.upsertByEntityId(r.rowId, {
-						...r,
-						createdAt: (same && old?.createdAt) || new Date(),
-					});
-				}),
-			);
-			const failed = saves.find((save) => save.status === 'rejected');
-			if (failed) throw failed.reason;
-		}
-	}
-}
-
 export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 	ctx,
 	input,
@@ -322,17 +229,18 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 		},
 	});
 
-	if (result.values && ctx.db.rows) {
+	// An empty range comes back with no `values`. With no `range` either, the
+	// answer says nothing about the sheet, so no saved row is dropped for it.
+	if ((result.range || result.values) && ctx.db.rows) {
 		try {
-			// Google answers with the tab and the cells it read, such as 'My Tab'!A5:Z9.
-			const read = result.range ?? range;
-			await saveRows(
-				ctx.db.rows,
-				input.spreadsheetId,
-				sheetNameFromRange(read, input.sheetName || 'Sheet1'),
-				Number(/!\$?[A-Z]+\$?(\d+)[^!]*$/.exec(read)?.[1] ?? 1),
-				result.values,
-			);
+			const area = areaRead(range, result.range, input.sheetName || 'Sheet1');
+			if (area)
+				await saveArea(
+					ctx.db.rows,
+					input.spreadsheetId,
+					area,
+					result.values ?? [],
+				);
 		} catch (error) {
 			console.warn('Failed to save rows to database:', error);
 		}
@@ -372,22 +280,15 @@ export const updateRow: GoogleSheetsEndpoints['sheetsUpdateRow'] = async (
 		},
 	});
 
-	if (result.responses && result.responses.length > 0 && ctx.db.rows) {
+	if (result.updatedRange && ctx.db.rows) {
 		try {
-			const response = result.responses[0];
-			if (response) {
-				const updatedRange = response.updatedRange || range;
-				const sheetName = input.sheetName || 'Sheet1';
-				const rowId = `${input.spreadsheetId}_${sheetName}_${updatedRange}`;
-				await ctx.db.rows.upsertByEntityId(rowId, {
-					rowId,
-					spreadsheetId: input.spreadsheetId,
-					sheetName,
-					range: updatedRange,
-					values: input.values,
-					createdAt: new Date(),
-				});
-			}
+			await saveWrittenCells(
+				ctx.db.rows,
+				input.spreadsheetId,
+				result.updatedRange,
+				input.sheetName || 'Sheet1',
+				input.values ?? [],
+			);
 		} catch (error) {
 			console.warn('Failed to update row in database:', error);
 		}
@@ -416,10 +317,8 @@ export const clearSheet: GoogleSheetsEndpoints['sheetsClearSheet'] = async (
 
 	if (result.clearedRange && ctx.db.rows) {
 		try {
-			const sheetName = input.sheetName || 'Sheet1';
-			const clearedRange = result.clearedRange;
-			const rowId = `${input.spreadsheetId}_${sheetName}_${clearedRange}`;
-			await ctx.db.rows.deleteByEntityId(rowId);
+			const area = areaOf(result.clearedRange, input.sheetName || 'Sheet1');
+			if (area) await saveArea(ctx.db.rows, input.spreadsheetId, area, []);
 		} catch (error) {
 			console.warn('Failed to delete rows from database:', error);
 		}
