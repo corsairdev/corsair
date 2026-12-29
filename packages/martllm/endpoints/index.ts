@@ -53,7 +53,12 @@ const modelId = z
 	.trim()
 	.min(1)
 	.max(200)
-	.regex(/^[A-Za-z0-9._:/+-]+$/, 'not a MartLLM model id');
+	.regex(/^[A-Za-z0-9._:/+-]+$/, 'not a MartLLM model id')
+	.refine(
+		(id) =>
+			id.split('/').every((part) => part && part !== '.' && part !== '..'),
+		'not a MartLLM model id',
+	);
 const jobId = z.uuid();
 const usd = z.number().positive().max(100_000);
 const https = z.url({ protocol: /^https$/ });

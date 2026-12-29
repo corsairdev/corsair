@@ -36,13 +36,18 @@ const quote = {
 	expires_at: 1798000900,
 };
 
-function respond(body: unknown, status = 200, headers: HeadersInit = {}) {
+function respond(
+	body: unknown,
+	status = 200,
+	headers: Record<string, string> = {},
+) {
 	return jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json(body, { status, headers }));
 }
+// spyOn on an already-spied fetch hands back the same mock, so read its newest call.
 function sent(mock: ReturnType<typeof respond>) {
-	const [target, init] = mock.mock.calls[0]!;
+	const [target, init] = mock.mock.calls.at(-1)!;
 	return {
 		url: new URL(String(target)),
 		init: init!,
@@ -148,12 +153,12 @@ it('makes a fresh Idempotency-Key for every job left without one', async () => {
 		model: 'minimax/minimax-music-3-0',
 		prompt: 'calm piano',
 	});
+	const a = sent(first).headers.get('idempotency-key');
 	const second = respond({ ...queued, kind: 'music' }, 202);
 	await api.music.create({
 		model: 'minimax/minimax-music-3-0',
 		prompt: 'calm piano',
 	});
-	const a = sent(first).headers.get('idempotency-key');
 	const b = sent(second).headers.get('idempotency-key');
 	expect(a).toMatch(/^[0-9a-f-]{36}$/);
 	expect(b).toMatch(/^[0-9a-f-]{36}$/);
