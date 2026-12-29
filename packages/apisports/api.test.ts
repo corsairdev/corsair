@@ -27,6 +27,7 @@ describe('normalizeQuery', () => {
 
 describe('API-Sports auth body errors', () => {
 	afterEach(() => jest.restoreAllMocks());
+	// Each error names its own field, so no stricter type fits them all.
 	const answer = (errors: unknown) =>
 		jest
 			.spyOn(globalThis, 'fetch')
@@ -39,9 +40,19 @@ describe('API-Sports auth body errors', () => {
 	it('reads a refused key, which comes in a 200, as a 401', async () => {
 		answer({ token: 'Error/Missing application key. Go to https://...' });
 		await expect(countries()).rejects.toMatchObject({
-			name: 'ApiSportsAPIError',
+			name: 'ApiError',
 			status: 401,
 			body: { error: { message: 'API-Sports says the API key is wrong' } },
+		});
+	});
+
+	it("passes core's own error on, with its status and wait", async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ message: 'No' }, { status: 403 }));
+		await expect(countries()).rejects.toMatchObject({
+			name: 'ApiError',
+			status: 403,
 		});
 	});
 

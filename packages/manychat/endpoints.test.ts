@@ -291,12 +291,18 @@ it('reads a page and a contact that have no value for most fields', async () => 
 it('keeps every digit of an Instagram id', async () => {
 	wire.mockResolvedValueOnce(
 		new Response(
-			'{"status":"success","data":{"id":"1","ig_id":17841400000000123}}',
+			'{"status":"success","data":{"id":"1","ig_id":17841400000000123,"custom_fields":[{"id":3,"name":"n","type":"number","value":10000000000000000}]}}',
 		),
 	);
 	await expect(
 		api.subscriber.getInfo({ subscriber_id: 1 }),
-	).resolves.toMatchObject({ data: { ig_id: '17841400000000123' } });
+	).resolves.toMatchObject({
+		data: {
+			ig_id: '17841400000000123',
+			// A number someone stored stays a number.
+			custom_fields: [{ id: 3, value: 1e16 }],
+		},
+	});
 });
 it('returns an empty list when a lookup finds nobody', async () => {
 	const none = { status: 'success', data: [] };

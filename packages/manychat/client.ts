@@ -26,12 +26,15 @@ function delay(response: Response) {
 	return Number.isSafeInteger(ms) ? Math.max(0, ms) : undefined;
 }
 /**
- * A whole number too large for JavaScript is kept as the text Manychat sent.
- * Rounded, a 17-digit Instagram id would be someone else's.
+ * An id too large for a JavaScript number is kept as the text Manychat sent.
+ * Rounded, a 17-digit Instagram id would be someone else's. Any other number
+ * stays one: a custom field's value can be this large too.
+ * `unknown`, because JSON.parse hands over every kind of value in a reply.
  */
-function exact(_field: string, value: unknown, context?: { source?: string }) {
+function exactId(field: string, value: unknown, context?: { source?: string }) {
 	const source = context?.source;
-	return typeof value === 'number' &&
+	return /(?:^|_)id$/.test(field) &&
+		typeof value === 'number' &&
 		!Number.isSafeInteger(value) &&
 		source !== undefined &&
 		/^-?\d+$/.test(source)
@@ -149,7 +152,7 @@ export async function send(
 			const text = await read(response);
 			if (!text.trim()) return { status: response.status };
 			// JSON is untrusted until validated by the operation's response schema.
-			const result: unknown = JSON.parse(text, exact);
+			const result: unknown = JSON.parse(text, exactId);
 			if (!z.object({ status: z.literal('success') }).safeParse(result).success)
 				throw new Error();
 			return result;
