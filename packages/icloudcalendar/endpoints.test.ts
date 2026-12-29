@@ -1159,6 +1159,42 @@ describe('what the catalog says', () => {
 		);
 	});
 
+	it('nor is one that was only found saved on a second look', async () => {
+		icloud.queue.push(
+			(sent) => {
+				if (sent.method !== 'PUT') return null;
+				icloud.put('home', 'tea-00001.ics', sent.body);
+				return new Response('', { status: 502 });
+			},
+			({ method }) => {
+				// The hour the account is remembered for ends while the event is looked up.
+				if (method === 'GET') forgetAccounts();
+				return null;
+			},
+		);
+		// Everything after that look is told the account has no calendars.
+		const { fetch } = icloud;
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (url, init) =>
+				init?.method === 'PROPFIND' &&
+				icloud.sent.some(({ method }) => method === 'GET')
+					? new Response('<multistatus xmlns="DAV:"/>', { status: 207 })
+					: fetch(url, init),
+			);
+		await expect(
+			api.events.create({
+				calendarId: 'home',
+				uid: 'tea-00001',
+				title: 'Tea',
+				start: '2026-01-15',
+			}),
+		).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringMatching(/^The change was saved, /),
+		});
+	});
+
 	it('refuses input that does not fit, naming the field and not the value', async () => {
 		const bad = api.events.create({
 			title: '',

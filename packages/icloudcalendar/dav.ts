@@ -194,8 +194,8 @@ async function readText(request: DavRequest, response: Response) {
 		if (size > MAX_REPLY_BYTES) {
 			await reader.cancel().catch(() => {});
 			throw new ICloudCalendarError(
-				`The reply to ${request.op} is over 32 MB. Ask for a shorter time range or one calendar.`,
-				'too_large',
+				`The reply to ${request.op} is over 32 MB.${request.write ? CHECK_FIRST : ' Ask for a shorter time range or one calendar.'}`,
+				request.write ? 'bad_reply' : 'too_large',
 			);
 		}
 		chunks.push(value);

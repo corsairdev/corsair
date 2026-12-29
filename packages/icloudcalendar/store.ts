@@ -244,8 +244,10 @@ export async function saveEvent(
 		if (etag === null && mayHaveLanded(error)) {
 			const there = await readEvent(key, op, calendarId, id).catch(() => null);
 			try {
-				if (there && sameEvents(parseFile(there.ics), parseFile(body)))
+				if (there && sameEvents(parseFile(there.ics), parseFile(body))) {
+					markSaved();
 					return there.etag;
+				}
 			} catch {
 				// What is there can't be read, so it stays unknown whose it is.
 			}

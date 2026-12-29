@@ -151,8 +151,8 @@ async function readBytes(request: DavRequest, response: Response) {
 		if (size > MAX_REPLY_BYTES) {
 			await reader.cancel().catch(() => {});
 			throw new ICloudContactsError(
-				`The reply to ${request.op} is over 32 MB.`,
-				'too_large',
+				`The reply to ${request.op} is over 32 MB.${request.write ? CHECK_FIRST : ''}`,
+				request.write ? 'bad_reply' : 'too_large',
 			);
 		}
 		chunks.push(value);
