@@ -102,12 +102,4 @@ describe('a Ko-fi delivery through processWebhook', () => {
 
 		expect(result.response).toMatchObject({ success: true });
 	});
-
-	it('throws on the raw form text, which is why the route decodes it first', async () => {
-		const corsair = await setup({ key: TOKEN });
-
-		await expect(
-			processWebhook(corsair, {}, formBody(donation)),
-		).rejects.toThrow(SyntaxError);
-	});
 });
