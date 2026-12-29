@@ -255,6 +255,8 @@ export class FakeICloud {
 	dropAt: string | null = null;
 	quietAt: string | null = null;
 	authAnswer: string | null = null;
+	/** Whether APPEND says which uid the message got, which a server may leave out. */
+	saysNewUid = true;
 	/** Runs before each command, for what another device does in between. */
 	before: ((command: string) => void) | null = null;
 	open = 0;
@@ -540,7 +542,11 @@ export class FakeICloud {
 				const flags = rest.find((t): t is Token[] => Array.isArray(t)) ?? [];
 				const raw = Buffer.from(String(rest.at(-1)), 'latin1');
 				const { uid } = this.add(target, raw, { flags: flags.map(String) });
-				return ok(`[APPENDUID ${box.uidValidity} ${uid}] saved`);
+				return ok(
+					this.saysNewUid
+						? `[APPENDUID ${box.uidValidity} ${uid}] saved`
+						: 'saved',
+				);
 			}
 			case 'CREATE':
 				if (/^\s|\s$|\s\s|\s\/|\/\s/.test(target))
@@ -588,6 +594,8 @@ export class FakeICloud {
 					return message.flags.has('\\Seen');
 				case 'UNSEEN':
 					return !message.flags.has('\\Seen');
+				case 'UNDELETED':
+					return !message.flags.has('\\Deleted');
 				case 'FLAGGED':
 					return message.flags.has('\\Flagged');
 				case 'UNFLAGGED':
