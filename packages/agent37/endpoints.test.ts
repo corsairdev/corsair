@@ -368,6 +368,10 @@ describe('files, with the commands run in a local sh', () => {
 		rmSync(dir, { recursive: true, force: true });
 	});
 
+	// The folder in which the parts of a large file wait.
+	const stagedBy = (sent: Sent | undefined) =>
+		String(/\/tmp\/\.agent37-[\w-]+/.exec(sent?.body?.command));
+
 	it('writes and reads text, with quotes in the path', async () => {
 		fakeAgent37({ [EXEC]: runLocally });
 		const path = join(dir, `new dir/it's $(id) "a".txt`);
@@ -412,11 +416,12 @@ describe('files, with the commands run in a local sh', () => {
 		});
 	});
 
-	it('keeps the old file when a later part fails', async () => {
-		fakeAgent37({
+	it('keeps the old file when a later part is killed', async () => {
+		const calls = fakeAgent37({
 			[EXEC]: [
 				runLocally,
-				ok({ exit_code: 1, stdout: '', stderr: '', truncated: false }),
+				ok({ exit_code: 137, stdout: '', stderr: '', truncated: false }),
+				runLocally,
 			],
 		});
 		const path = join(dir, 'old');
@@ -425,27 +430,105 @@ describe('files, with the commands run in a local sh', () => {
 			files.write(ctx, { id: ID, path, content: 'x'.repeat(100_000) }),
 		).rejects.toMatchObject({ body: { code: 'write_failed' } });
 		expect(readFileSync(path, 'utf8')).toBe('old');
+		expect(existsSync(stagedBy(calls[0]))).toBe(false);
 	});
 
-	// Runs the command with one of its tools replaced by one that fails.
-	const without = (tool: string) => (sent: Sent) =>
+	// Runs the command with something in front, such as a tool that fails.
+	const after = (first: string) => (sent: Sent) =>
 		runLocally({
 			...sent,
-			body: {
-				...sent.body,
-				command: `${tool}() { return 1; }\n${sent.body?.command}`,
-			},
+			body: { ...sent.body, command: `${first}\n${sent.body?.command}` },
 		});
+	const without = (tool: string) => after(`${tool}() { return 1; }`);
 
-	it('keeps the old file when the last step fails, and leaves no other', async () => {
-		fakeAgent37({ [EXEC]: without('mv') });
+	it.each(['mkdir', 'base64', 'cat', 'stat', 'wc', 'chmod', 'mv'])(
+		'keeps the old file when %s fails, and leaves nothing behind',
+		async (tool) => {
+			const calls = fakeAgent37({ [EXEC]: without(tool) });
+			const path = join(dir, 'old');
+			writeFileSync(path, 'old');
+			await expect(
+				files.write(ctx, { id: ID, path, content: 'x'.repeat(100_000) }),
+			).rejects.toMatchObject({ body: { code: 'write_failed' } });
+			expect(readFileSync(path, 'utf8')).toBe('old');
+			expect(readdirSync(dir)).toEqual(['old']);
+			expect(existsSync(stagedBy(calls[0]))).toBe(false);
+		},
+	);
+
+	it('keeps the old file when the last part runs after the cleanup', async () => {
+		let late: Sent | undefined;
+		const calls = fakeAgent37({
+			[EXEC]: [
+				runLocally,
+				(sent) => {
+					late = sent;
+					return refused(504, 'timeout');
+				},
+				runLocally,
+			],
+		});
 		const path = join(dir, 'old');
 		writeFileSync(path, 'old');
 		await expect(
-			files.write(ctx, { id: ID, path, content: 'new' }),
-		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+			files.write(ctx, { id: ID, path, content: 'x'.repeat(100_000) }),
+		).rejects.toMatchObject({ status: 504 });
+		expect(calls).toHaveLength(3);
+		if (!late) throw new Error('the last part was not sent');
+		runLocally(late);
 		expect(readFileSync(path, 'utf8')).toBe('old');
 		expect(readdirSync(dir)).toEqual(['old']);
+		expect(existsSync(stagedBy(late))).toBe(false);
+	});
+
+	it('writes the whole file to one place when a link moves between two parts', async () => {
+		const [a, b, link] = ['a', 'b', 'link'].map((n) => join(dir, n)) as [
+			string,
+			string,
+			string,
+		];
+		writeFileSync(a, 'old a');
+		writeFileSync(b, 'old b');
+		symlinkSync(a, link);
+		fakeAgent37({
+			[EXEC]: [
+				(sent) => {
+					const answer = runLocally(sent);
+					rmSync(link);
+					symlinkSync(b, link);
+					return answer;
+				},
+				runLocally,
+			],
+		});
+		const content = 'x'.repeat(100_000);
+		await files.write(ctx, { id: ID, path: link, content });
+		expect(readFileSync(a, 'utf8')).toBe('old a');
+		expect(readFileSync(b, 'utf8')).toBe(content);
+		expect(readdirSync(dir).sort()).toEqual(['a', 'b', 'link']);
+	});
+
+	it('follows a link to a name that ends in a newline', async () => {
+		fakeAgent37({ [EXEC]: runLocally });
+		const path = join(dir, 'dest\n');
+		const link = join(dir, 'link');
+		writeFileSync(path, 'old');
+		symlinkSync(path, link);
+		await files.write(ctx, { id: ID, path: link, content: 'new' });
+		expect(readFileSync(path, 'utf8')).toBe('new');
+		expect(readdirSync(dir).sort()).toEqual(['dest\n', 'link']);
+	});
+
+	it('replaces a file it may not read, without a copy of the old data', async () => {
+		// 8 KB is the most that a command may write to a file here.
+		fakeAgent37({ [EXEC]: after('ulimit -f 16') });
+		const path = join(dir, 'log');
+		writeFileSync(path, 'x'.repeat(16_000));
+		chmodSync(path, 0o200);
+		await files.write(ctx, { id: ID, path, content: 'new' });
+		expect(statSync(path).mode & 0o777).toBe(0o200);
+		chmodSync(path, 0o600);
+		expect(readFileSync(path, 'utf8')).toBe('new');
 	});
 
 	it('removes the parts when a later part gets no result', async () => {
@@ -459,6 +542,7 @@ describe('files, with the commands run in a local sh', () => {
 		).rejects.toMatchObject({ status: 503 });
 		expect(calls).toHaveLength(3);
 		expect(readdirSync(dir)).toEqual(['old']);
+		expect(existsSync(stagedBy(calls[0]))).toBe(false);
 	});
 
 	it('replaces a file and keeps its mode and a link to it', async () => {
@@ -466,11 +550,11 @@ describe('files, with the commands run in a local sh', () => {
 		const path = join(dir, 'run.sh');
 		const link = join(dir, 'link');
 		writeFileSync(path, 'old');
-		chmodSync(path, 0o750);
+		chmodSync(path, 0o4750);
 		symlinkSync(path, link);
 		await files.write(ctx, { id: ID, path: link, content: 'new' });
 		expect(readFileSync(path, 'utf8')).toBe('new');
-		expect(statSync(path).mode & 0o777).toBe(0o750);
+		expect(statSync(path).mode & 0o7777).toBe(0o750);
 		expect(lstatSync(link).isSymbolicLink()).toBe(true);
 		expect(readdirSync(dir).sort()).toEqual(['link', 'run.sh']);
 	});
@@ -483,18 +567,90 @@ describe('files, with the commands run in a local sh', () => {
 		await expect(
 			files.write(ctx, { id: ID, path: dir, content: 'x' }),
 		).rejects.toMatchObject({ body: { code: 'write_failed' } });
-		await expect(
-			files.write(ctx, { id: ID, path: `${dir}/new/`, content: 'x' }),
-		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+		for (const end of ['/', '/.', '/..']) {
+			await expect(
+				files.write(ctx, { id: ID, path: `${dir}/new${end}`, content: 'x' }),
+			).rejects.toThrow('must end in a file name');
+		}
+		expect(existsSync(join(dir, 'new'))).toBe(false);
 	});
 
-	it('does not take a failed read for an empty file', async () => {
-		fakeAgent37({ [EXEC]: without('base64') });
+	it.each([
+		'base64() { return 1; }',
+		'head() { return 1; }',
+		'head() { printf tex; return 1; }',
+		'tr() { return 1; }',
+		'wc() { echo 9; }',
+	])('does not take a failed read for the file: %s', async (tool) => {
+		fakeAgent37({ [EXEC]: after(tool) });
 		const path = join(dir, 'gone');
 		writeFileSync(path, 'text');
 		await expect(files.read(ctx, { id: ID, path })).rejects.toMatchObject({
 			body: { code: 'read_failed' },
 		});
+	});
+
+	it('does not take an answer without output for an empty file', async () => {
+		fakeAgent37({
+			[EXEC]: ok({ exit_code: 0, stdout: '', stderr: '', truncated: false }),
+		});
+		await expect(
+			files.read(ctx, { id: ID, path: join(dir, 'any') }),
+		).rejects.toMatchObject({ body: { code: 'read_failed' } });
+	});
+
+	it('removes the parts of a failed write also when the cleanup is refused', async () => {
+		const calls = fakeAgent37({
+			[EXEC]: [runLocally, without('base64'), refused(429, 'rate_limited')],
+		});
+		const path = join(dir, 'big');
+		await expect(
+			files.write(ctx, { id: ID, path, content: 'x'.repeat(200_000) }),
+		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+		expect(calls).toHaveLength(3);
+		expect(readdirSync(dir)).toEqual([]);
+		expect(existsSync(stagedBy(calls[0]))).toBe(false);
+	});
+
+	it('reads a file that grows up to the size it had', async () => {
+		fakeAgent37({ [EXEC]: after('wc() { echo 4; }') });
+		const path = join(dir, 'log');
+		writeFileSync(path, 'text and more');
+		expect(await files.read(ctx, { id: ID, path })).toMatchObject({
+			content: 'text',
+			bytes: 4,
+		});
+	});
+
+	it('keeps the group when only root could keep the owner', async () => {
+		const log = join(dir, 'log');
+		const chown = `chown() { echo "$1" >> '${log}'; case "$1" in :*) ;; *) return 1 ;; esac; }`;
+		fakeAgent37({ [EXEC]: after(chown) });
+		const path = join(dir, 'shared');
+		writeFileSync(path, 'old');
+		const { uid, gid } = statSync(path);
+		await files.write(ctx, { id: ID, path, content: 'new' });
+		expect(readFileSync(log, 'utf8')).toBe(`${uid}:${gid}\n:${gid}\n`);
+	});
+
+	it('needs no /tmp for a small file, and a failed cleanup is no failure', async () => {
+		const calls = fakeAgent37({ [EXEC]: without('rm') });
+		const path = join(dir, 'small');
+		await files.write(ctx, { id: ID, path, content: 'new' });
+		expect(calls[0]?.body?.command).not.toContain('/tmp/.agent37');
+		expect(readFileSync(path, 'utf8')).toBe('new');
+	});
+
+	it('does not touch what a variable of the image points to', async () => {
+		const kept = join(dir, 'kept');
+		const link = join(dir, 'loop');
+		writeFileSync(kept, 'kept');
+		symlinkSync(link, link);
+		fakeAgent37({ [EXEC]: after(`export t='${kept}'`) });
+		await expect(
+			files.write(ctx, { id: ID, path: link, content: 'new' }),
+		).rejects.toMatchObject({ body: { code: 'write_failed' } });
+		expect(readFileSync(kept, 'utf8')).toBe('kept');
 	});
 
 	it('refuses a file over the limit, before a write and on a read', async () => {
