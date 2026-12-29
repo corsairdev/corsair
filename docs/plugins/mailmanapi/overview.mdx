@@ -1,0 +1,160 @@
+---
+title: "MailmanAPI plugin"
+sidebarTitle: "Overview"
+description: "Mail one letter or postcard by USPS in the United States: get the exact price, make a draft that a person checks, approves and pays for on a private page, then follow tracking, delivery and the signed return receipt."
+---
+
+Use **MailmanAPI** through Corsair: one client, typed API calls.
+
+[MailmanAPI](https://mailmanapi.com/developers) prints one letter or postcard at a time and mails it by USPS: First-Class, Certified Mail with or without a return receipt, Priority and Priority Express. It is for the letter a person asks their agent to send, such as a dispute, a cancellation or a notice.
+
+**A person approves every piece.** `mail.create` makes a free draft and returns `approval_url`. Hand that link to the person exactly as it is. They see every page there, approve and pay, and can still cancel for 30 minutes. Nothing prints before that. The API itself has a `send: true` option that mails from a prepaid balance without a person; this plugin refuses it.
+
+- **The links are private.** `approval_url`, `mail_url`, `preview_url` and `receipt_url` each open the letter without a sign-in, so give them only to the person it belongs to.
+- **Test and live keys.** They use the same address. With an `mm_test_` key the whole flow runs and nothing is printed, mailed or charged. `mode` in every reply says which one it was.
+- **Without a key** drafts are real: once the person has paid, the letter is printed. `mail.get` then needs the `token`, which is the value of `t` in `mail_url`. The limits count by IP address, which people on a hosted service share.
+- **Retries are safe.** `idempotency_key` is required. The same key with the same input returns the same draft.
+- **Addresses.** Both have to be in the United States. The recipient's is checked with every draft. Show `address_warning` to the person before they approve.
+
+**What you get:**
+
+- 3 typed API operations, all of them without a key
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mailmanapi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mailmanapi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mailmanapi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mailmanapi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mailmanapi } from '@corsair-dev/mailmanapi';
+
+export const corsair = createCorsair({
+	plugins: [
+		mailmanapi({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Public reads run without a key. For test letters, and reading a letter by its ID alone, store `api_key` for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+mailmanapi({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mailmanapi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get the price of a Certified letter**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailmanapi.api.quotes.create({ product: 'letter', service: 'certified_err', pages: 1 });
+```
+
+
+**Draft a Certified letter for a person to approve**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailmanapi.api.mail.create({
+	idempotency_key: 'lease-14-notice-2027-01',
+	product: 'letter',
+	service: 'certified_err',
+	from: {
+		name: 'Sam Rivera',
+		line1: '206 Washington St SW',
+		city: 'Atlanta',
+		state: 'GA',
+		zip: '30334',
+	},
+	to: {
+		name: 'R. Okafor',
+		line1: '700 Poplar St',
+		city: 'Macon',
+		state: 'GA',
+		zip: '31201',
+	},
+	document: { text: 'Dear R. Okafor,\n\nYour lease at 14 Elm St ends on January 31, 2027. Please return the keys by noon that day.\n\nSam Rivera' },
+});
+```
+
+
+See the full list on the [API](/plugins/mailmanapi/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mailmanapi/api">
+    Every `mailmanapi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
