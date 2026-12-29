@@ -292,3 +292,24 @@ describe('a provider that asks the person itself', () => {
 		expect(answers.at(-1)?.choice).toBe('ALLOW_ONCE');
 	});
 });
+
+it('hands every other plugin its args unread, so its own checks answer for them', async () => {
+	const tree: Record<string, unknown> = {};
+	bindEndpointsRecursively({
+		endpoints: { send: async (_ctx: unknown, args: unknown) => typeof args },
+		hooks: undefined,
+		ctx: {},
+		tree,
+		pluginId: 'demo',
+		errorHandlers: {},
+		currentPath: [],
+		endpointMeta: { send: { riskLevel: 'write' } },
+		plugin: { id: 'demo' } as unknown as CorsairPlugin,
+		database: undefined,
+	});
+	const args: Record<string, unknown> = { to: 'dana' };
+	args.self = args;
+	await expect(
+		(tree as { send: (args: unknown) => Promise<string> }).send(args),
+	).resolves.toBe('object');
+});

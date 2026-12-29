@@ -244,19 +244,20 @@ export function bindEndpointsRecursively({
 					args,
 				});
 				// A provider that asks the person itself: this call may already have
-				// its answer, or still wait for one.
-				const providerCall = {
-					pluginId,
-					endpointPath: operationPath,
-					argsJson: JSON.stringify(args),
-					tenantId: tenantId ?? 'default',
-					// Not found: the call below says why it has no account.
-					account: plugin?.providerApprovals
-						? await (
+				// its answer, or still wait for one. No other plugin's args are read
+				// here: they may not be JSON, which its endpoint is the one to say.
+				const providerCall = plugin?.providerApprovals
+					? {
+							pluginId,
+							endpointPath: operationPath,
+							argsJson: JSON.stringify(args),
+							tenantId: tenantId ?? 'default',
+							// Not found: the call below says why it has no account.
+							account: await (
 								ctx.$getAccountId as (() => Promise<string>) | undefined
-							)?.().catch(() => undefined)
-						: undefined,
-				};
+							)?.().catch(() => undefined),
+						}
+					: undefined;
 				const askForProvider = async (held: {
 					id: string;
 					token: string;
@@ -273,7 +274,7 @@ export function bindEndpointsRecursively({
 							plugin: pluginId,
 							endpoint: operationPath,
 							args,
-							tenantId: providerCall.tenantId,
+							tenantId: tenantId ?? 'default',
 							expiresAt: held.expiresAt,
 							operationPath,
 							providerRequest: held.request,
@@ -281,7 +282,7 @@ export function bindEndpointsRecursively({
 						'pending',
 					);
 				};
-				if (plugin?.providerApprovals && database && !approval) {
+				if (providerCall && database && !approval) {
 					const decision = await providerDecision(database, providerCall);
 					if (decision.state === 'approved') approval = decision.claim;
 					else if (decision.state === 'pending') {
@@ -598,7 +599,7 @@ export function bindEndpointsRecursively({
 				// call. An approval of ours that got the call this far has been used.
 				// unknown: whatever the call threw.
 				const holdIfProviderAsked = async (error: unknown) => {
-					const request = asProviderApproval(error);
+					const request = providerCall && asProviderApproval(error);
 					if (!request) return;
 					await approval?.complete();
 					if (!database) {
