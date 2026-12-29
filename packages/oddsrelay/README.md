@@ -1,6 +1,6 @@
 # @corsair-dev/oddsrelay
 
-Sports betting odds from OddsRelay: 240+ bookmakers and the exchanges in the UK, Ireland and 20 more regions, live, in play and past.
+Sports betting odds from OddsRelay: 240+ bookmakers live in the UK & Ireland and 20 more regions. It has prices before the start, in play and in the past. The UK & Ireland also has betting exchange prices. Matched boards there put back and lay prices side by side.
 
 ## Install
 
