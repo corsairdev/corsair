@@ -21,6 +21,7 @@ describe('integrationAsks', () => {
 			'outlook',
 			'googlesheets',
 			'quickbooks',
+			'squarespace',
 		]) {
 			const asks = integrationAsks(id);
 			assert.ok(asks.length >= 3 && asks.length <= 4, id);

@@ -167,7 +167,7 @@ export function hubMeSkillUrl(skill: string): string {
 
 /**
  * The agent signup steps (auth.md). corsair.dev/auth.md redirects to Hub's
- * copy; an agent that reads it can sign its person up and send them a claim email.
+ * copy; an agent that reads it can sign its person up and give them the claim link.
  */
 export const AGENT_SIGNUP_URL = 'https://corsair.dev/auth.md';
 

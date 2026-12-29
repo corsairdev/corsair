@@ -17,6 +17,103 @@ const key = JSON.stringify(credentials);
 
 afterEach(() => jest.restoreAllMocks());
 
+// `unknown` values because each case sends another reply body.
+const answers = (status: number, body: Record<string, unknown>) => {
+	const calls: { url: string; authorization: string | null }[] = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (resource, init) => {
+		calls.push({
+			url: String(resource),
+			authorization: new Headers(init?.headers).get('authorization'),
+		});
+		return new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+	return calls;
+};
+
+describe('an API key alone', () => {
+	const keyOnly = JSON.stringify({ consumerKey: 'key-123' });
+
+	it('reads public resources unsigned, with the key in the query', async () => {
+		const calls = answers(200, { Code: 200 });
+		await makeSmugMugRequest(keyOnly, {
+			method: 'GET',
+			path: '/api/v2/user/cmac!albums',
+			query: { count: 2 },
+		});
+		expect(calls).toHaveLength(1);
+		const url = new URL(calls[0]!.url);
+		expect(url.searchParams.get('APIKey')).toBe('key-123');
+		expect(url.searchParams.get('count')).toBe('2');
+		expect(calls[0]!.authorization).toBeNull();
+	});
+
+	it('asks for the access token before a change, an upload or a read about the person, and sends nothing', async () => {
+		const calls = answers(200, { Code: 200 });
+		const missing = { authType: 'access_token', pluginId: 'smugmug' };
+		await expect(
+			makeSmugMugRequest(keyOnly, { method: 'PATCH', path: '/api/v2/album/a' }),
+		).rejects.toMatchObject(missing);
+		await expect(
+			makeSmugMugRequest(keyOnly, {
+				method: 'GET',
+				path: '/api/v2!authuser',
+				account: true,
+			}),
+		).rejects.toMatchObject(missing);
+		await expect(
+			makeSmugMugUpload(keyOnly, {
+				fileBase64: 'aGk=',
+				contentType: 'image/jpeg',
+				fileName: 'a.jpg',
+				albumUri: '/api/v2/album/a',
+			}),
+		).rejects.toMatchObject(missing);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('never puts the key in the query of a signed request', async () => {
+		const calls = answers(200, { Code: 200 });
+		await makeSmugMugRequest(key, { method: 'GET', path: '/api/v2/user/cmac' });
+		expect(calls[0]!.url).not.toContain('APIKey');
+		expect(calls[0]!.authorization).toMatch(/^OAuth /);
+	});
+});
+
+describe('which value SmugMug refused', () => {
+	it.each([
+		[
+			'oauth_problem=token_rejected',
+			'the access token is wrong or was revoked',
+		],
+		[
+			'oauth_problem=signature_invalid&debug_sbs=GET',
+			'the API secret or the access token secret is wrong',
+		],
+		['Invalid API key', 'the API key is wrong'],
+	])('%s', async (Message, said) => {
+		answers(401, { Code: 401, Message });
+		await expect(
+			makeSmugMugRequest(key, { method: 'GET', path: '/api/v2/status' }),
+		).rejects.toMatchObject({
+			status: 401,
+			message: `SmugMug request failed with HTTP 401: ${said}`,
+			body: { message: `SmugMug request failed with HTTP 401: ${said}` },
+		});
+	});
+
+	it("repeats nothing else of SmugMug's reply", async () => {
+		answers(400, { Code: 400, Message: 'Album "Q3 layoffs" is private' });
+		await expect(
+			makeSmugMugRequest(key, { method: 'GET', path: '/api/v2/status' }),
+		).rejects.toMatchObject({
+			message: 'SmugMug request failed with HTTP 400',
+		});
+	});
+});
+
 describe('OAuth 1.0a request signing', () => {
 	it('signs URL parameters and supplies a fresh authorization for a rate-limit retry', async () => {
 		const base = 'https://api.smugmug.com/api/v2/user';
@@ -166,7 +263,9 @@ describe('OAuth 1.0a request signing', () => {
 		expect(() => parseSmugMugCredentials('')).toThrow(
 			'auth-missing:smugmug:api_key',
 		);
-		expect(() => parseSmugMugCredentials('not-json')).toThrow(/OAuth 1\.0a/);
+		expect(() => parseSmugMugCredentials('not-json')).toThrow(
+			/Enter the SmugMug API key/,
+		);
 		await expect(
 			makeSmugMugRequest('bad', { method: 'GET', path: '/api/v2/user/ada' }),
 		).rejects.toThrow();

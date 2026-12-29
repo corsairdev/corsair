@@ -3,6 +3,56 @@
 // `undefined`, and the map of properties refuses those. The generator writes OpenApiSchema values, manifest.ts reads
 // them as that, and generated.test.ts builds every one.
 export const definitionData0: Record<string, () => unknown> = {
+	AgentAnswer: () => ({
+		required: ['id', 'status', 'answer', 'sources', 'sources_found'],
+		type: 'object',
+		properties: {
+			id: {
+				description: 'For agent.getAnswer, agent.get and previous_response_id.',
+				type: 'string',
+			},
+			status: { $ref: 'Status' },
+			answer: {
+				nullable: true,
+				description:
+					'The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete.',
+				type: 'string',
+			},
+			sources: {
+				description:
+					'The pages the answer cites, or the first 50 found when it cites none.',
+				type: 'array',
+				items: {
+					required: ['url'],
+					type: 'object',
+					properties: {
+						id: {
+							description: 'web:3 or people:3, as the answer cites it.',
+							type: 'string',
+						},
+						title: { type: 'string' },
+						url: { type: 'string' },
+						date: { type: 'string' },
+					},
+				},
+			},
+			sources_found: {
+				description:
+					'How many pages the search found. agent.get has all of them, with their text.',
+				type: 'integer',
+			},
+			calls: {
+				description:
+					'Calls to your own functions, or MCP approvals, that the run stopped for.',
+				type: 'array',
+				items: { $ref: 'OutputItem' },
+			},
+			model: { type: 'string' },
+			usage: { $ref: 'ResponsesUsage' },
+			error: { $ref: 'ErrorInfo' },
+			incomplete_details: { $ref: 'IncompleteDetails' },
+		},
+	}),
 	AllowedToolCallers: () => ({
 		description:
 			'How the model can call the tool. `direct` lets the model call the tool directly. `programmatic` lets a Code Mode program call the tool, and the request must also have the `programmatic_tool_calling` tool. When omitted, the model calls the tool directly.',
@@ -4999,74 +5049,6 @@ export const definitionData0: Record<string, () => unknown> = {
 			error: {
 				description: 'Error message if the write failed.',
 				type: 'string',
-			},
-		},
-	}),
-	ScoreAnswer: () => ({
-		description:
-			'Answer to a `score` question: the expected score, the rubric, a confidence value, and the probability of each level.',
-		required: ['score', 'confidence', 'legend', 'probabilities', 'type'],
-		type: 'object',
-		properties: {
-			type: { description: 'Always `score`.', enum: ['score'], type: 'string' },
-			score: {
-				description:
-					'Probability-weighted average of the level indices. Can fall between two levels.',
-				type: 'number',
-			},
-			confidence: {
-				description:
-					'Computed from `probabilities` as `1 - spread / baseline`, with a floor of 0. `spread` is the sum of `p_i × |i - top|`, where `top` is the most likely level; `baseline` is the unweighted average of `|i - top|` over all levels. 1 for a single level.',
-				type: 'number',
-			},
-			legend: {
-				description:
-					'Level index, as a string, mapped back to the `criteria` entry it stands for.',
-				additionalProperties: {
-					anyOf: [
-						{ type: 'string' },
-						{ additionalProperties: true, type: 'object' },
-						{ type: 'array', items: {} },
-					],
-				},
-				type: 'object',
-			},
-			probabilities: {
-				description:
-					'Probability of each level, keyed like `legend`. Values sum to approximately 1.',
-				additionalProperties: { type: 'number' },
-				type: 'object',
-			},
-		},
-	}),
-	ScoreQuestion: () => ({
-		description: 'A question that rates the content on an ordered rubric.',
-		required: ['criteria', 'type'],
-		type: 'object',
-		properties: {
-			type: { description: 'Always `score`.', enum: ['score'], type: 'string' },
-			instructions: {
-				description: 'What to rate.',
-				anyOf: [
-					{ type: 'string' },
-					{ additionalProperties: true, type: 'object' },
-					{ type: 'array', items: {} },
-					{ type: 'null' },
-				],
-			},
-			criteria: {
-				description:
-					"Ordered level descriptions. The index in this array is the level's score, starting at 0. 1 to 10 levels; use at least two.",
-				minItems: 1,
-				maxItems: 10,
-				type: 'array',
-				items: {
-					anyOf: [
-						{ type: 'string' },
-						{ additionalProperties: true, type: 'object' },
-						{ type: 'array', items: {} },
-					],
-				},
 			},
 		},
 	}),

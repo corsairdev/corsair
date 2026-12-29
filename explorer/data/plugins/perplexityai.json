@@ -5,9 +5,9 @@
   "npmPackageName": "@corsair-dev/perplexityai",
   "authTypes": ["api_key"],
   "defaultAuthType": "api_key",
-  "recommendedAuth": "api_key",
+  "recommendedAuth": "managed",
   "counts": {
-    "api": 48,
+    "api": 50,
     "webhooks": 0,
     "db": 0
   },
@@ -21,6 +21,7 @@
     }
   ],
   "connect": {
+    "sign_in_note": "You choose which Perplexity API organization pays. You need to be an admin of it, and it needs API credits: a Perplexity subscription doesn't include them. Monitors, skills, files and batches need an API key instead.",
     "key_help": {
       "url": "https://console.perplexity.ai/project/keys",
       "label": "Create a key in Perplexity's API Console",
@@ -34,7 +35,7 @@
     {
       "path": "perplexityai.api.agent.ask",
       "shortPath": "agent.ask",
-      "description": "Ask Perplexity a question and get a researched answer with web sources. Set effort: fast for one fact, low for everyday questions, medium for research over many sources. medium can take minutes: set background true and keep store on, then read the answer with agent.get. It searches and reads the web and can't act on it. Billed per token and per search. Perplexity keeps the answer unless store is false.",
+      "description": "Ask Perplexity a question and get an answer with web sources in seconds. Set effort: fast for one fact, low for everyday questions. It searches and reads the web and can't act on it. For deep research use agent.research. Billed per token and per search. Perplexity keeps the answer unless store is false.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -55,7 +56,7 @@
             "key": "effort",
             "optional": true,
             "type": "string",
-            "description": "How much research to do: fast (one fact, seconds), low (everyday questions) or medium (many sources, can take minutes: also set background true). Needed when model is not given. high, xhigh and ultra can act on websites, so they are in agent.create."
+            "description": "How much research to do: fast (one fact, about a second) or low (everyday questions, a few seconds). Needed when model is not given. For more use agent.research."
           },
           {
             "key": "model",
@@ -94,12 +95,6 @@
             "description": "OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed."
           },
           {
-            "key": "background",
-            "optional": true,
-            "type": "boolean",
-            "description": "Run the response asynchronously. With `stream: false`, the request returns immediately with `status: \"queued\"`; poll `GET /v1/responses/{id}` until the response reaches a terminal status. Background runs are durable, so you can also stream them and reconnect after a drop."
-          },
-          {
             "key": "store",
             "optional": true,
             "type": "boolean",
@@ -121,12 +116,6 @@
             "key": "reasoning",
             "optional": true,
             "type": "{ effort?: none | minimal | low | medium | high | xhigh | max }"
-          },
-          {
-            "key": "include",
-            "optional": true,
-            "type": "file_search_call.results[]",
-            "description": "Extra output data to include in the response."
           },
           {
             "key": "language_preference",
@@ -158,166 +147,63 @@
         "kind": "object",
         "fields": [
           {
-            "key": "created_at",
-            "optional": true,
-            "type": "number | null",
-            "description": "Unix timestamp when the response was created"
-          },
-          {
-            "key": "error",
-            "optional": true,
-            "type": "{ code?: string | null, message?: string | null, type?: string | null } | null | null",
-            "description": "Error details if the response failed"
-          },
-          {
             "key": "id",
             "optional": true,
             "type": "string | null",
-            "description": "Unique identifier for the response"
-          },
-          {
-            "key": "incomplete_details",
-            "optional": true,
-            "type": "{ reason?: string | null } | null | null",
-            "description": "Details about why the response stopped before it was complete. Set when `status` is `incomplete` or `cancelled`. `null` when `status` is `in_progress` or `completed`."
-          },
-          {
-            "key": "model",
-            "optional": true,
-            "type": "string | null",
-            "description": "Model used for generation"
-          },
-          {
-            "key": "effort",
-            "optional": true,
-            "type": "string | null",
-            "description": "Effort and version that ran this response, as `name@<version>` (e.g., \"fast@2026-09-29.0\"). Present only when the request used an effort level. Streams resumed with `starting_after` omit it. For an alias, this is the effort and version that the alias selects. Send a value with a version as the request `effort` to run that configuration again. A released version can receive bug-fix patches, so sending it back runs that version as currently patched."
-          },
-          {
-            "key": "object",
-            "optional": true,
-            "type": "response | string | null",
-            "description": "Object type identifier"
-          },
-          {
-            "key": "output",
-            "optional": true,
-            "type": "({ content?: (any | null)[] | null, id?: string | null, role?: assistant | string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, type?: message | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: search_results | string | null } | { error?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null, type?: image_search_results | string | null } | { contents?: (any | null)[] | null, type?: fetch_url_results | string | null } | { categories?: (string | null)[] | null, results?: (any | null)[] | null, tickers?: (string | null)[] | null, type?: finance_results | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: people_search_results | string | null } | { arguments?: string | null, call_id?: string | null, id?: string | null, name?: string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, thought_signature?: string | null, type?: function_call | string | null, caller?: any | null } | { type?: sandbox_results | string | null, code?: string | null, stdout?: string | null, stderr?: string | null, exit_code?: number | null, duration_ms?: number | null, status?: completed | timed_out | failed | string | null } | { type?: sandbox_write_file | string | null, call_id?: string | null, file_path?: string | null, size_bytes?: number | null, error?: string | null } | { type?: sandbox_read_file | string | null, call_id?: string | null, file_path?: string | null, content?: string | null, start_line?: number | null, total_lines?: number | null, error?: string | null } | { type?: share_file | string | null, call_id?: string | null, file_id?: string | null, filename?: string | null, size_bytes?: number | null, url?: string | null, error?: string | null } | { type?: skill_loaded | string | null, name?: string | null } | { type?: mcp_list_tools | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, tools?: (any | null)[] | null, error?: string | null } | { type?: mcp_call | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, output?: string | null, error?: string | null | null, approval_request_id?: string | null | null } | { type?: mcp_approval_request | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, thought_signature?: string | null } | { type?: tool_search_output | string | null, id?: string | null, call_id?: string | null | null, execution?: string | null, arguments?: string | null, tools?: (any | null)[] | null, status?: string | null } | { call_id?: string | null, code?: string | null, fingerprint?: string | null, id?: string | null, type?: program | string | null } | { call_id?: string | null, id?: string | null, result?: string | null, status?: completed | incomplete | string | null, type?: program_output | string | null } | { type?: file_search_call | string | null, id?: string | null, status?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null | null, filters?: {} | null, errors?: (any | null)[] | null, action?: string | null, arguments?: string | null, answers?: (any | null)[] | null, error?: string | null } | null)[] | null",
-            "description": "Array of output items (messages, search results, tool calls)"
+            "description": "For agent.getAnswer, agent.get and previous_response_id."
           },
           {
             "key": "status",
             "optional": true,
             "type": "completed | failed | incomplete | in_progress | queued | cancelled | string | null",
-            "description": "Status of the response"
+            "description": "Status of a response or output item"
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "({ id?: string | null, title?: string | null, url?: string | null, date?: string | null } | null)[] | null",
+            "description": "The pages the answer cites, or the first 50 found when it cites none."
+          },
+          {
+            "key": "sources_found",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many pages the search found. agent.get has all of them, with their text."
+          },
+          {
+            "key": "calls",
+            "optional": true,
+            "type": "({ content?: (any | null)[] | null, id?: string | null, role?: assistant | string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, type?: message | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: search_results | string | null } | { error?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null, type?: image_search_results | string | null } | { contents?: (any | null)[] | null, type?: fetch_url_results | string | null } | { categories?: (string | null)[] | null, results?: (any | null)[] | null, tickers?: (string | null)[] | null, type?: finance_results | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: people_search_results | string | null } | { arguments?: string | null, call_id?: string | null, id?: string | null, name?: string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, thought_signature?: string | null, type?: function_call | string | null, caller?: any | null } | { type?: sandbox_results | string | null, code?: string | null, stdout?: string | null, stderr?: string | null, exit_code?: number | null, duration_ms?: number | null, status?: completed | timed_out | failed | string | null } | { type?: sandbox_write_file | string | null, call_id?: string | null, file_path?: string | null, size_bytes?: number | null, error?: string | null } | { type?: sandbox_read_file | string | null, call_id?: string | null, file_path?: string | null, content?: string | null, start_line?: number | null, total_lines?: number | null, error?: string | null } | { type?: share_file | string | null, call_id?: string | null, file_id?: string | null, filename?: string | null, size_bytes?: number | null, url?: string | null, error?: string | null } | { type?: skill_loaded | string | null, name?: string | null } | { type?: mcp_list_tools | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, tools?: (any | null)[] | null, error?: string | null } | { type?: mcp_call | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, output?: string | null, error?: string | null | null, approval_request_id?: string | null | null } | { type?: mcp_approval_request | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, thought_signature?: string | null } | { type?: tool_search_output | string | null, id?: string | null, call_id?: string | null | null, execution?: string | null, arguments?: string | null, tools?: (any | null)[] | null, status?: string | null } | { call_id?: string | null, code?: string | null, fingerprint?: string | null, id?: string | null, type?: program | string | null } | { call_id?: string | null, id?: string | null, result?: string | null, status?: completed | incomplete | string | null, type?: program_output | string | null } | { type?: file_search_call | string | null, id?: string | null, status?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null | null, filters?: {} | null, errors?: (any | null)[] | null, action?: string | null, arguments?: string | null, answers?: (any | null)[] | null, error?: string | null } | null)[] | null",
+            "description": "Calls to your own functions, or MCP approvals, that the run stopped for."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
           },
           {
             "key": "usage",
             "optional": true,
-            "type": "{ cost?: { cache_creation_cost?: number | null, cache_read_cost?: number | null, currency?: USD | string | null, input_cost?: number | null, output_cost?: number | null, tool_calls_cost?: number | null, tool_calls_cost_details?: {} | null, total_cost?: number | null } | null, input_tokens?: number | null, input_tokens_details?: { cache_creation_input_tokens?: number | null, cache_read_input_tokens?: number | null } | null, output_tokens?: number | null, tool_calls_details?: {} | null, total_tokens?: number | null } | null | null",
-            "description": "Token usage and cost information"
+            "type": "{ cost?: { cache_creation_cost?: number | null, cache_read_cost?: number | null, currency?: USD | string | null, input_cost?: number | null, output_cost?: number | null, tool_calls_cost?: number | null, tool_calls_cost_details?: {} | null, total_cost?: number | null } | null, input_tokens?: number | null, input_tokens_details?: { cache_creation_input_tokens?: number | null, cache_read_input_tokens?: number | null } | null, output_tokens?: number | null, tool_calls_details?: {} | null, total_tokens?: number | null } | null",
+            "description": "Token usage and cost information for a Responses API request"
           },
           {
-            "key": "background",
+            "key": "error",
             "optional": true,
-            "type": "boolean | null",
-            "description": "The `background` value from the request. `false` when the request does not set it."
+            "type": "{ code?: string | null, message?: string | null, type?: string | null } | null",
+            "description": "Error information returned when a request fails"
           },
           {
-            "key": "completed_at",
+            "key": "incomplete_details",
             "optional": true,
-            "type": "number | null | null",
-            "description": "Unix timestamp. For a completed response, the value is equal to `created_at`. The value is `null` when the `status` is `queued`, `in_progress`, `incomplete`, or `cancelled`."
-          },
-          {
-            "key": "frequency_penalty",
-            "optional": true,
-            "type": "number | null",
-            "description": "The API returns `0`."
-          },
-          {
-            "key": "instructions",
-            "optional": true,
-            "type": "string | null | null",
-            "description": "The `instructions` value from the request, or `null`."
-          },
-          {
-            "key": "max_output_tokens",
-            "optional": true,
-            "type": "number | null | null",
-            "description": "The `max_output_tokens` value from the request, or `null`."
-          },
-          {
-            "key": "metadata",
-            "optional": true,
-            "type": "{} | null",
-            "description": "The `metadata` object from the request. An empty object when the request does not set it."
-          },
-          {
-            "key": "presence_penalty",
-            "optional": true,
-            "type": "number | null",
-            "description": "The API returns `0`."
-          },
-          {
-            "key": "prompt_cache_options",
-            "optional": true,
-            "type": "{ mode?: implicit | explicit | string | null } | null",
-            "description": "An object with the `mode` value from `prompt_cache_options` in the request. The response does not return `ttl`. Present only when the request sets `prompt_cache_options.mode`."
-          },
-          {
-            "key": "reasoning",
-            "optional": true,
-            "type": "{ effort?: string | null | null } | null | null",
-            "description": "Has the `effort` value from `reasoning` in the request. The value is `null` when the request does not have `reasoning`."
-          },
-          {
-            "key": "safety_identifier",
-            "optional": true,
-            "type": "string | null | null",
-            "description": "The `safety_identifier` value from the request, or `null`."
-          },
-          {
-            "key": "service_tier",
-            "optional": true,
-            "type": "string | null",
-            "description": "The service tier of the response. See [Service tiers](https://docs.perplexity.ai/docs/agent-api/models#service-tiers)."
-          },
-          {
-            "key": "store",
-            "optional": true,
-            "type": "boolean | null",
-            "description": "The `store` setting applied to this response."
-          },
-          {
-            "key": "temperature",
-            "optional": true,
-            "type": "number | null",
-            "description": "The `temperature` value from the request. `1` when the request does not set it."
-          },
-          {
-            "key": "tools",
-            "optional": true,
-            "type": "({ type?: string | null } | null)[] | null",
-            "description": "The tools that the model can use for this response."
-          },
-          {
-            "key": "top_p",
-            "optional": true,
-            "type": "number | null",
-            "description": "The `top_p` value from the request. `1` when the request does not set it."
-          },
-          {
-            "key": "truncation",
-            "optional": true,
-            "type": "string | null",
-            "description": "The `truncation` value from the request, or an empty string if you omitted it or sent `null`."
-          },
-          {
-            "key": "user",
-            "optional": true,
-            "type": "string | null | null",
-            "description": "The `user` value from the request, or `null`."
+            "type": "{ reason?: string | null } | null",
+            "description": "Details about why a response stopped before it was complete."
           }
         ]
       }
@@ -325,7 +211,7 @@
     {
       "path": "perplexityai.api.agent.cancel",
       "shortPath": "agent.cancel",
-      "description": "Stop an agent run that is still going. It stops shortly after: agent.get then says cancelled. Work already done is billed. A finished run answers 400.",
+      "description": "Stop an agent run that is still going. It stops shortly after: agent.getAnswer then says cancelled. Work already done is billed. A finished run answers 400.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -399,8 +285,22 @@
     {
       "path": "perplexityai.api.agent.create",
       "shortPath": "agent.create",
-      "description": "Run a Perplexity agent with any tool. Unlike agent.ask it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is \"always\". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars: set background true and keep store on, then poll agent.get. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don't start it again without asking.",
+      "description": "Run a Perplexity agent with any tool. Unlike agent.ask and agent.research it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is \"always\". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. With background false or store false it waits for the answer instead. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don't start it again without asking.",
       "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "agent.getAnswer",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["failed", "incomplete", "cancelled"]
+        },
+        "cancel": {
+          "op": "agent.cancel",
+          "idArg": "id"
+        }
+      },
       "input": {
         "kind": "object",
         "fields": [
@@ -854,7 +754,7 @@
     {
       "path": "perplexityai.api.agent.get",
       "shortPath": "agent.get",
-      "description": "Get an agent answer by id: its status and output. A background run is finished when status is completed, failed, cancelled or incomplete; until then ask again later and don't send it twice. Answers made with store false can't be read.",
+      "description": "Get the whole record of an agent run by id: every search result with its text, each tool call and the answer. Often over 100,000 characters, so to read an answer use agent.getAnswer. Runs made with store false can't be read.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1031,6 +931,87 @@
             "optional": true,
             "type": "string | null | null",
             "description": "The `user` value from the request, or `null`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "perplexityai.api.agent.getAnswer",
+      "shortPath": "agent.getAnswer",
+      "description": "Read the answer or report of an agent run by id: its status, the text, the pages it cites and what it cost. answer is null while it is queued or in_progress: ask again later. agent.get has the whole record.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Response id (`resp_<...>`)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "For agent.getAnswer, agent.get and previous_response_id."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "completed | failed | incomplete | in_progress | queued | cancelled | string | null",
+            "description": "Status of a response or output item"
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "({ id?: string | null, title?: string | null, url?: string | null, date?: string | null } | null)[] | null",
+            "description": "The pages the answer cites, or the first 50 found when it cites none."
+          },
+          {
+            "key": "sources_found",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many pages the search found. agent.get has all of them, with their text."
+          },
+          {
+            "key": "calls",
+            "optional": true,
+            "type": "({ content?: (any | null)[] | null, id?: string | null, role?: assistant | string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, type?: message | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: search_results | string | null } | { error?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null, type?: image_search_results | string | null } | { contents?: (any | null)[] | null, type?: fetch_url_results | string | null } | { categories?: (string | null)[] | null, results?: (any | null)[] | null, tickers?: (string | null)[] | null, type?: finance_results | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: people_search_results | string | null } | { arguments?: string | null, call_id?: string | null, id?: string | null, name?: string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, thought_signature?: string | null, type?: function_call | string | null, caller?: any | null } | { type?: sandbox_results | string | null, code?: string | null, stdout?: string | null, stderr?: string | null, exit_code?: number | null, duration_ms?: number | null, status?: completed | timed_out | failed | string | null } | { type?: sandbox_write_file | string | null, call_id?: string | null, file_path?: string | null, size_bytes?: number | null, error?: string | null } | { type?: sandbox_read_file | string | null, call_id?: string | null, file_path?: string | null, content?: string | null, start_line?: number | null, total_lines?: number | null, error?: string | null } | { type?: share_file | string | null, call_id?: string | null, file_id?: string | null, filename?: string | null, size_bytes?: number | null, url?: string | null, error?: string | null } | { type?: skill_loaded | string | null, name?: string | null } | { type?: mcp_list_tools | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, tools?: (any | null)[] | null, error?: string | null } | { type?: mcp_call | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, output?: string | null, error?: string | null | null, approval_request_id?: string | null | null } | { type?: mcp_approval_request | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, thought_signature?: string | null } | { type?: tool_search_output | string | null, id?: string | null, call_id?: string | null | null, execution?: string | null, arguments?: string | null, tools?: (any | null)[] | null, status?: string | null } | { call_id?: string | null, code?: string | null, fingerprint?: string | null, id?: string | null, type?: program | string | null } | { call_id?: string | null, id?: string | null, result?: string | null, status?: completed | incomplete | string | null, type?: program_output | string | null } | { type?: file_search_call | string | null, id?: string | null, status?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null | null, filters?: {} | null, errors?: (any | null)[] | null, action?: string | null, arguments?: string | null, answers?: (any | null)[] | null, error?: string | null } | null)[] | null",
+            "description": "Calls to your own functions, or MCP approvals, that the run stopped for."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ cost?: { cache_creation_cost?: number | null, cache_read_cost?: number | null, currency?: USD | string | null, input_cost?: number | null, output_cost?: number | null, tool_calls_cost?: number | null, tool_calls_cost_details?: {} | null, total_cost?: number | null } | null, input_tokens?: number | null, input_tokens_details?: { cache_creation_input_tokens?: number | null, cache_read_input_tokens?: number | null } | null, output_tokens?: number | null, tool_calls_details?: {} | null, total_tokens?: number | null } | null",
+            "description": "Token usage and cost information for a Responses API request"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, type?: string | null } | null",
+            "description": "Error information returned when a request fails"
+          },
+          {
+            "key": "incomplete_details",
+            "optional": true,
+            "type": "{ reason?: string | null } | null",
+            "description": "Details about why a response stopped before it was complete."
           }
         ]
       }
@@ -1259,6 +1240,166 @@
       }
     },
     {
+      "path": "perplexityai.api.agent.research",
+      "shortPath": "agent.research",
+      "description": "Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. Don't start it twice. It searches and reads the web and can't act on it. A report usually costs 2 to 30 cents, more with a large model or more steps.",
+      "riskLevel": "write",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "agent.getAnswer",
+          "idArg": "id",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["failed", "incomplete", "cancelled"]
+        },
+        "cancel": {
+          "op": "agent.cancel",
+          "idArg": "id"
+        }
+      },
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "string | ({ content: string | { image_url?: string, text?: string, prompt_cache_breakpoint?: { mode: explicit }, type: input_text | input_image | input_file, filename?: string, file_data?: string, file_url?: string }[], role: user | assistant | system | developer, type: message } | { arguments: string, call_id: string, name: string, thought_signature?: string, type: function_call, caller?: { caller_id: string, type: program } } | { id?: string | null, call_id: string, name?: string, output: string | ({ text: string, type: input_text } | { detail?: low | high | auto | null, image_url: string, type: input_image })[], status?: in_progress | completed | incomplete | null, thought_signature?: string, type: function_call_output, caller?: { caller_id: string, type: program } })[]",
+            "description": "The question: a text, or a list of messages (and results of your own functions)."
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string",
+            "description": "System instructions for the model"
+          },
+          {
+            "key": "effort",
+            "optional": true,
+            "type": "string",
+            "description": "medium (the default when model is not given) or low. high, xhigh and ultra can act on websites, so they are in agent.create."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "Model ID in provider/model format (e.g., \"openai/gpt-5.6-terra\", \"anthropic/claude-sonnet-5-5\"). If models is also provided, models takes precedence. Required if neither models nor effort is provided."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "({ filters?: { search_domain_filter?: string[], last_updated_after_filter?: string, last_updated_before_filter?: string, search_after_date_filter?: string, search_before_date_filter?: string, search_recency_filter?: hour | day | week | month | year, snapshot_as_of?: string }, search_type?: web | fast, max_results?: number, max_tokens?: number, max_tokens_per_page?: number, type: web_search, user_location?: { city?: string, country?: string, latitude?: number, longitude?: number, region?: string }, allowed_callers?: (direct | programmatic)[] } | { type: finance_search, allowed_callers?: (direct | programmatic)[] } | { type: people_search, max_tokens?: number, max_tokens_per_page?: number, allowed_callers?: (direct | programmatic)[] } | { max_urls?: number, type: fetch_url, filters?: { snapshot_as_of?: string }, allowed_callers?: (direct | programmatic)[] } | { allowed_callers?: (direct | programmatic)[], type: file_search, namespaces?: (string | { namespace: string, permission?: read })[], vector_store_ids?: string[], max_num_results?: number, filters?: {}, ranking_options?: { ranker?: string, score_threshold?: number, hybrid_search?: { dense_weight?: number, lexical_weight?: number, embedding_weight?: number, text_weight?: number } } })[]",
+            "description": "Where to look: web_search (with filters for domains and dates), fetch_url, finance_search, people_search or file_search. The web and its pages when left out."
+          },
+          {
+            "key": "max_steps",
+            "optional": true,
+            "type": "number",
+            "description": "How many rounds of searching and reading it may do: 30 when left out. More is deeper, slower and costs more."
+          },
+          {
+            "key": "response_format",
+            "optional": true,
+            "type": "{ json_schema?: { description?: string, name?: string, schema: {}, strict?: boolean }, type: json_schema }",
+            "description": "Specifies the desired output format for the model response"
+          },
+          {
+            "key": "previous_response_id",
+            "optional": true,
+            "type": "string",
+            "description": "OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed."
+          },
+          {
+            "key": "max_output_tokens",
+            "optional": true,
+            "type": "number",
+            "description": "Optional total output-token budget across the run, including for Anthropic models. When neither the request nor its effort level or saved profile supplies a budget, each generation can produce up to 128,000 output tokens, capped by the model's supported limit."
+          },
+          {
+            "key": "reasoning",
+            "optional": true,
+            "type": "{ effort?: none | minimal | low | medium | high | xhigh | max }"
+          },
+          {
+            "key": "language_preference",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 639-1 language code for response language"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Key-value pairs to attach to the request. You can send a maximum of 16 pairs. A key has a maximum of 64 characters. A value is a string with a maximum of 512 characters. The response returns the same pairs in `metadata`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "For agent.getAnswer, agent.get and previous_response_id."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "completed | failed | incomplete | in_progress | queued | cancelled | string | null",
+            "description": "Status of a response or output item"
+          },
+          {
+            "key": "answer",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "({ id?: string | null, title?: string | null, url?: string | null, date?: string | null } | null)[] | null",
+            "description": "The pages the answer cites, or the first 50 found when it cites none."
+          },
+          {
+            "key": "sources_found",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many pages the search found. agent.get has all of them, with their text."
+          },
+          {
+            "key": "calls",
+            "optional": true,
+            "type": "({ content?: (any | null)[] | null, id?: string | null, role?: assistant | string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, type?: message | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: search_results | string | null } | { error?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null, type?: image_search_results | string | null } | { contents?: (any | null)[] | null, type?: fetch_url_results | string | null } | { categories?: (string | null)[] | null, results?: (any | null)[] | null, tickers?: (string | null)[] | null, type?: finance_results | string | null } | { queries?: (string | null)[] | null | null, results?: (any | null)[] | null | null, type?: people_search_results | string | null } | { arguments?: string | null, call_id?: string | null, id?: string | null, name?: string | null, status?: completed | failed | incomplete | in_progress | queued | cancelled | string | null, thought_signature?: string | null, type?: function_call | string | null, caller?: any | null } | { type?: sandbox_results | string | null, code?: string | null, stdout?: string | null, stderr?: string | null, exit_code?: number | null, duration_ms?: number | null, status?: completed | timed_out | failed | string | null } | { type?: sandbox_write_file | string | null, call_id?: string | null, file_path?: string | null, size_bytes?: number | null, error?: string | null } | { type?: sandbox_read_file | string | null, call_id?: string | null, file_path?: string | null, content?: string | null, start_line?: number | null, total_lines?: number | null, error?: string | null } | { type?: share_file | string | null, call_id?: string | null, file_id?: string | null, filename?: string | null, size_bytes?: number | null, url?: string | null, error?: string | null } | { type?: skill_loaded | string | null, name?: string | null } | { type?: mcp_list_tools | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, tools?: (any | null)[] | null, error?: string | null } | { type?: mcp_call | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, output?: string | null, error?: string | null | null, approval_request_id?: string | null | null } | { type?: mcp_approval_request | string | null, id?: string | null, server_label?: string | null, connector_id?: string | null, name?: string | null, arguments?: string | null, thought_signature?: string | null } | { type?: tool_search_output | string | null, id?: string | null, call_id?: string | null | null, execution?: string | null, arguments?: string | null, tools?: (any | null)[] | null, status?: string | null } | { call_id?: string | null, code?: string | null, fingerprint?: string | null, id?: string | null, type?: program | string | null } | { call_id?: string | null, id?: string | null, result?: string | null, status?: completed | incomplete | string | null, type?: program_output | string | null } | { type?: file_search_call | string | null, id?: string | null, status?: string | null, queries?: (string | null)[] | null, results?: (any | null)[] | null | null, filters?: {} | null, errors?: (any | null)[] | null, action?: string | null, arguments?: string | null, answers?: (any | null)[] | null, error?: string | null } | null)[] | null",
+            "description": "Calls to your own functions, or MCP approvals, that the run stopped for."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{ cost?: { cache_creation_cost?: number | null, cache_read_cost?: number | null, currency?: USD | string | null, input_cost?: number | null, output_cost?: number | null, tool_calls_cost?: number | null, tool_calls_cost_details?: {} | null, total_cost?: number | null } | null, input_tokens?: number | null, input_tokens_details?: { cache_creation_input_tokens?: number | null, cache_read_input_tokens?: number | null } | null, output_tokens?: number | null, tool_calls_details?: {} | null, total_tokens?: number | null } | null",
+            "description": "Token usage and cost information for a Responses API request"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, type?: string | null } | null",
+            "description": "Error information returned when a request fails"
+          },
+          {
+            "key": "incomplete_details",
+            "optional": true,
+            "type": "{ reason?: string | null } | null",
+            "description": "Details about why a response stopped before it was complete."
+          }
+        ]
+      }
+    },
+    {
       "path": "perplexityai.api.batches.cancel",
       "shortPath": "batches.cancel",
       "description": "Stop a batch. Finished items stay in the output file and are billed.",
@@ -1391,6 +1532,20 @@
       "shortPath": "batches.create",
       "description": "Run every request in an uploaded JSONL file (files.upload, up to 50,000 lines) within 24 hours. Each line names its model (an effort alone is refused). Each line is billed like its own agent or decisions call, and agent lines can use any tool, a browser and connectors included. batches.cancel stops what hasn't run. A repeated Idempotency-Key returns the first batch.",
       "riskLevel": "destructive",
+      "job": {
+        "idPath": "id",
+        "status": {
+          "op": "batches.get",
+          "idArg": "batch_id",
+          "statusPath": "status",
+          "done": ["completed"],
+          "failed": ["failed", "expired", "cancelled"]
+        },
+        "cancel": {
+          "op": "batches.cancel",
+          "idArg": "batch_id"
+        }
+      },
       "input": {
         "kind": "object",
         "fields": [

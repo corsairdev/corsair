@@ -32,6 +32,7 @@ export const BaseProviders = [
 	'adtraction',
 	'activetrail',
 	'acuityscheduling',
+	'acumbamail',
 	'adapty',
 	'addevent',
 	'addressfinder',
@@ -880,6 +881,7 @@ export const BaseProviders = [
 	'repairdesk',
 	'prefect',
 	'productive',
+	'propertyradar',
 	'publer',
 	'rescuetime',
 	'rezdy',
@@ -957,6 +959,7 @@ export const BaseProviders = [
 	'hystruct',
 	'icloudcalendar',
 	'icloudcontacts',
+	'icloudmail',
 	'icons8',
 	'icypeas',
 	'idealpostcodes',
@@ -2044,6 +2047,7 @@ export const ProviderDisplayNames = {
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
+	acumbamail: 'Acumbamail',
 	adapty: 'Adapty',
 	addevent: 'AddEvent',
 	addressfinder: 'Addressfinder',
@@ -2892,6 +2896,7 @@ export const ProviderDisplayNames = {
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
+	propertyradar: 'PropertyRadar',
 	publer: 'Publer',
 	rescuetime: 'RescueTime',
 	rezdy: 'Rezdy',
@@ -2969,6 +2974,7 @@ export const ProviderDisplayNames = {
 	hystruct: 'Hystruct',
 	icloudcalendar: 'iCloud Calendar',
 	icloudcontacts: 'iCloud Contacts',
+	icloudmail: 'iCloud Mail',
 	icons8: 'Icons8',
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
@@ -4063,6 +4069,7 @@ export type AllProviders =
 	| 'adtraction'
 	| 'activetrail'
 	| 'acuityscheduling'
+	| 'acumbamail'
 	| 'adapty'
 	| 'addevent'
 	| 'addressfinder'
@@ -4911,6 +4918,7 @@ export type AllProviders =
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
+	| 'propertyradar'
 	| 'publer'
 	| 'rescuetime'
 	| 'rezdy'
@@ -4988,6 +4996,7 @@ export type AllProviders =
 	| 'hystruct'
 	| 'icloudcalendar'
 	| 'icloudcontacts'
+	| 'icloudmail'
 	| 'icons8'
 	| 'icypeas'
 	| 'idealpostcodes'

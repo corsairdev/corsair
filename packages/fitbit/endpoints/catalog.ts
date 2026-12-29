@@ -115,35 +115,36 @@ export const fitbitEndpointMeta = {
 	'irnProfile.get': {
 		riskLevel: 'read',
 		description:
-			"Returns the user's irregular rhythm notifications (IRN) profile: whether they have onboarded and are enrolled, and when analyzable data last synced.",
+			"Returns the user's irregular rhythm notifications (IRN) profile: whether they have onboarded and are enrolled, and when analyzable data last synced. Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 	'pairedDevices.get': {
 		riskLevel: 'read',
-		description: 'Returns one paired device, including its `macAddress`.',
+		description:
+			"Returns one paired device, including its `macAddress`. Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 	'pairedDevices.list': {
 		riskLevel: 'read',
 		description:
-			"Returns the user's paired Fitbit trackers, scales and Pixel Watches with battery, last sync and features. The list leaves out each device's `macAddress`; pairedDevices.get returns it.",
+			"Returns the user's paired Fitbit trackers, scales and Pixel Watches with battery, last sync and features. The list leaves out each device's `macAddress`; pairedDevices.get returns it. Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 	'profile.get': {
 		riskLevel: 'read',
 		description:
-			"Returns the user's profile: age, membership start date and walking and running stride lengths (configured and automatic).",
+			"Returns the user's profile: age, membership start date and walking and running stride lengths (configured and automatic). Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 	'profile.update': {
 		riskLevel: 'write',
 		description:
-			"Updates the user's configured walking or running stride length. Name the fields in `updateMask` (`userConfiguredWalkingStrideLengthMm`); `age` can't be updated.",
+			"Updates the user's configured walking or running stride length. Name the fields in `updateMask` (`userConfiguredWalkingStrideLengthMm`); `age` can't be updated. Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 	'settings.get': {
 		riskLevel: 'read',
 		description:
-			"Returns the user's account settings: time zone and UTC offset, locale and the units it displays measurements in.",
+			"Returns the user's account settings: time zone and UTC offset, locale and the units it displays measurements in. Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 	'settings.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates the user's account settings (time zone, locale, units, stride length type). Name the fields in `updateMask`; setting an enum to its `*_UNSPECIFIED` value returns INVALID_ARGUMENT. Changing `timeZone` or `utcOffset` moves the civil day every later daily total and daily roll-up is counted in, so the call needs approval.",
+			"Updates the user's account settings (time zone, locale, units, stride length type). Name the fields in `updateMask`; setting an enum to its `*_UNSPECIFIED` value returns INVALID_ARGUMENT. Changing `timeZone` or `utcOffset` moves the civil day every later daily total and daily roll-up is counted in, so the call needs approval. Needs the person's own Google OAuth app: Corsair's one-click sign-in doesn't ask for this permission, so signing in again won't help.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof fitbitEndpointsNested>;

@@ -55,6 +55,6 @@ live('Perplexity API', () => {
 			effort: 'fast',
 		});
 		expect(answer.status).toBe('completed');
-		expect(JSON.stringify(answer.output)).toContain('Paris');
+		expect(answer.answer).toContain('Paris');
 	});
 });

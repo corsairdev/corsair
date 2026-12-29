@@ -259,6 +259,9 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://upload.wikimedia.org/wikipedia/commons/8/8d/Calendar_Icon_%28macOS_27%29.png',
 	icloudcontacts:
 		'https://upload.wikimedia.org/wikipedia/commons/9/9c/Contacts_Icon_%28macOS_27%29.png',
+	// Commons has no current one of Mail. The App Store's, cut round ("ia") and not square ("bb").
+	icloudmail:
+		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6e/20/b2/6e20b217-8f80-9b20-136f-50ee09e2937c/mailCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/256x256ia.png',
 	// Google's own Contacts product mark (the 192px branding PNG).
 	googlecontacts:
 		'https://www.gstatic.com/images/branding/product/2x/contacts_2022_96dp.png',

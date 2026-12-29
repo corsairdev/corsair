@@ -17,6 +17,17 @@ export const SmugMugCredentialsSchema = z
 	.strict();
 
 export type SmugMugCredentials = z.infer<typeof SmugMugCredentialsSchema>;
+
+/** The API key alone reads what is public. The other three sign for the person's own account. */
+const StoredCredentialsSchema = z.union([
+	SmugMugCredentialsSchema,
+	z.object({ consumerKey: z.string().min(1) }).strict(),
+]);
+export type StoredSmugMugCredentials = z.infer<typeof StoredCredentialsSchema>;
+
+const signsIn = (
+	credentials: StoredSmugMugCredentials,
+): credentials is SmugMugCredentials => 'accessToken' in credentials;
 export type SmugMugMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 export type SmugMugQueryValue =
 	| string
@@ -33,6 +44,8 @@ export type SmugMugRequestOptions = {
 	headers?: Record<string, string>;
 	contentType?: string;
 	timeoutMs?: number;
+	/** The read is about the signed-in person, so an API key alone can't answer it. */
+	account?: boolean;
 };
 
 /** RFC 3986 encoding is required for OAuth 1.0a's normalized parameter string. */
@@ -101,20 +114,56 @@ export function createOAuthAuthorization(
 		.join(', ')}`;
 }
 
-export function parseSmugMugCredentials(value: string): SmugMugCredentials {
+export function parseSmugMugCredentials(
+	value: string,
+): StoredSmugMugCredentials {
 	if (!value) throw new AuthMissingError('smugmug', 'api_key');
 	try {
-		return SmugMugCredentialsSchema.parse(JSON.parse(value));
+		return StoredCredentialsSchema.parse(JSON.parse(value));
 	} catch {
 		throw new AuthMissingError(
 			'smugmug',
 			'api_key',
-			'Store the SmugMug OAuth 1.0a consumer key, consumer secret, access token, and access-token secret as a JSON API key.',
+			'Enter the SmugMug API key. For your own galleries, add the API secret, the access token and the access token secret.',
 		);
 	}
 }
 
+function accountCredentials(value: string): SmugMugCredentials {
+	const credentials = parseSmugMugCredentials(value);
+	if (signsIn(credentials)) return credentials;
+	throw new AuthMissingError(
+		'smugmug',
+		'access_token',
+		'An API key alone only reads public galleries. Add the API secret, the access token and the access token secret from SmugMug.',
+	);
+}
+
+const OAUTH_PROBLEMS: Record<string, string> = {
+	token_rejected: 'the access token is wrong or was revoked',
+	token_revoked: 'the access token was revoked',
+	signature_invalid: 'the API secret or the access token secret is wrong',
+	consumer_key_unknown: 'the API key is wrong',
+	consumer_key_rejected: 'the API key is wrong or not approved yet',
+	permission_denied: "the access token doesn't allow this",
+};
+
+/** Which of the four values SmugMug refused. Nothing else of its reply is repeated, as that can hold the person's data. */
+function refusedValue(error: ApiError): string | undefined {
+	// `unknown` because the reply comes from outside; it is used only as a string.
+	const message: unknown =
+		error.body && typeof error.body === 'object' && 'Message' in error.body
+			? error.body.Message
+			: undefined;
+	if (typeof message !== 'string') return undefined;
+	if (message === 'Invalid API key') return OAUTH_PROBLEMS.consumer_key_unknown;
+	const code = /oauth_problem=([a-z_]+)/.exec(message)?.[1];
+	return code ? OAUTH_PROBLEMS[code] : undefined;
+}
+
 function safeError(error: ApiError): ApiError {
+	const refused = refusedValue(error);
+	const said = `SmugMug request failed with HTTP ${error.status}${refused ? `: ${refused}` : ''}`;
 	return new ApiError(
 		{ method: error.request.method, url: '/' },
 		{
@@ -122,9 +171,9 @@ function safeError(error: ApiError): ApiError {
 			ok: false,
 			status: error.status,
 			statusText: '',
-			body: { message: `SmugMug request failed with HTTP ${error.status}` },
+			body: { message: said },
 		},
-		`SmugMug request failed with HTTP ${error.status}`,
+		said,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -143,19 +192,29 @@ export async function makeSmugMugRequest(
 	credentialValue: string,
 	options: SmugMugRequestOptions,
 ): Promise<unknown> {
-	const credentials = parseSmugMugCredentials(credentialValue);
+	const credentials =
+		options.method === 'GET' && !options.account
+			? parseSmugMugCredentials(credentialValue)
+			: accountCredentials(credentialValue);
 	const base = options.base ?? SMUGMUG_API_BASE;
 	const path = options.path;
 	const url = `${base}${path}`;
-	const query = options.query ?? {};
-	const headers = async () => ({
+	const signed = signsIn(credentials);
+	const query = signed
+		? (options.query ?? {})
+		: { ...options.query, APIKey: credentials.consumerKey };
+	const headers = async (): Promise<Record<string, string>> => ({
 		Accept: 'application/json',
-		Authorization: createOAuthAuthorization(
-			options.method,
-			url,
-			query,
-			credentials,
-		),
+		...(signed
+			? {
+					Authorization: createOAuthAuthorization(
+						options.method,
+						url,
+						query,
+						credentials,
+					),
+				}
+			: {}),
 		...options.headers,
 	});
 	const config = {
@@ -219,7 +278,7 @@ export async function makeSmugMugUpload(
 		headers['X-Smug-Keywords'] = input.keywords.join(';');
 	if (input.hidden !== undefined)
 		headers['X-Smug-Hidden'] = String(input.hidden);
-	const credentials = parseSmugMugCredentials(credentialValue);
+	const credentials = accountCredentials(credentialValue);
 	const url = `${SMUGMUG_UPLOAD_BASE}/`;
 	const authorization = () =>
 		createOAuthAuthorization('POST', url, {}, credentials);

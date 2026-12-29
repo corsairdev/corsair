@@ -22,6 +22,7 @@ const CHECKED_LATER: Record<string, string> = {
 	outlook: '28 December 2026',
 	googlesheets: '28 December 2026',
 	quickbooks: '28 December 2026',
+	squarespace: '28 December 2026',
 };
 
 /** Goes with every sentence that says Cautious mode asks first: a new link does not. */
@@ -324,6 +325,27 @@ const FACTS: Record<string, ConnectFact[]> = {
 		{
 			label: 'Approval',
 			text: `In Cautious mode, Corsair asks you before your agent sends, voids or deletes an invoice. Creating or changing one runs at once. ${STARTS_OPEN}`,
+		},
+	],
+	squarespace: [
+		{
+			label: "Squarespace's own server",
+			text: 'Squarespace runs one at https://mcp.squarespace.com/mcp. You sign in and need no API key. Its store tools cover contacts, orders and products, and work only in Claude and ChatGPT. If that is all you need, use it.',
+			source: 'https://developers.squarespace.com/mcp/tools/commerce',
+		},
+		{
+			label: 'What Corsair adds',
+			text: 'Your agent can also change discounts and product images. It works in other AI clients too, such as Cursor and Codex, next to your other apps.',
+		},
+		{
+			label: 'Plan and key',
+			text: 'Squarespace gives API access to orders, stock and transactions on the Core, Plus, Advanced and Commerce Advanced plans. When you make the key, pick only the permissions you need.',
+			source:
+				'https://support.squarespace.com/hc/en-us/articles/236297987-Squarespace-API-keys',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent creates or fulfills an order, or deletes a product. Changing products, stock and discounts runs at once. ${STARTS_OPEN}`,
 		},
 	],
 };
