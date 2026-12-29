@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { connectFacts, connectFactsChecked } from './connect-facts';
+import {
+	connectFacts,
+	connectFactsChecked,
+	connectFactsLastModified,
+} from './connect-facts';
 import { integrationAsks } from './integration-asks';
 
 describe('connectFacts', () => {
@@ -52,6 +56,14 @@ describe('connectFacts', () => {
 	it('dates each app by the day its pages were read', () => {
 		assert.equal(connectFactsChecked('kalshi'), '26 December 2026');
 		assert.equal(connectFactsChecked('linear'), '28 December 2026');
+	});
+
+	it('gives the sitemap that day, and nothing for an unchanged page', () => {
+		assert.equal(
+			connectFactsLastModified('jira')?.toISOString(),
+			'2026-12-29T00:00:00.000Z',
+		);
+		assert.equal(connectFactsLastModified('notion'), undefined);
 	});
 
 	// One-click Fitbit sign-in is read-only, for activity, health metrics and sleep.

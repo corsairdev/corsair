@@ -452,3 +452,10 @@ export function connectFacts(id: string): ConnectFact[] {
 export function connectFactsChecked(id: string): string {
 	return CHECKED_LATER[id] ?? CHECKED;
 }
+
+/** For the sitemap: a day only where the page text really changed, so Google can trust it. */
+export function connectFactsLastModified(id: string): Date | undefined {
+	return connectFacts(id).length
+		? new Date(`${connectFactsChecked(id)} UTC`)
+		: undefined;
+}
