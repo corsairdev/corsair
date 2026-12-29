@@ -25,6 +25,19 @@ function delay(response: Response) {
 		: Date.parse(raw) - Date.now();
 	return Number.isSafeInteger(ms) ? Math.max(0, ms) : undefined;
 }
+/**
+ * A whole number too large for JavaScript is kept as the text Manychat sent.
+ * Rounded, a 17-digit Instagram id would be someone else's.
+ */
+function exact(_field: string, value: unknown, context?: { source?: string }) {
+	const source = context?.source;
+	return typeof value === 'number' &&
+		!Number.isSafeInteger(value) &&
+		source !== undefined &&
+		/^-?\d+$/.test(source)
+		? source
+		: value;
+}
 async function read(response: Response) {
 	const limit = 16 * 1024 * 1024;
 	const stream = response.body?.getReader();
@@ -136,7 +149,7 @@ export async function send(
 			const text = await read(response);
 			if (!text.trim()) return { status: response.status };
 			// JSON is untrusted until validated by the operation's response schema.
-			const result: unknown = JSON.parse(text);
+			const result: unknown = JSON.parse(text, exact);
 			if (!z.object({ status: z.literal('success') }).safeParse(result).success)
 				throw new Error();
 			return result;

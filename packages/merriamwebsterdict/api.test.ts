@@ -121,14 +121,11 @@ describe('MerriamWebsterDict Live API & Endpoint Integration Tests', () => {
 		},
 	);
 
-	maybeTest(
-		'lookupWord throws MerriamWebsterDictAPIError for an invalid key',
-		async () => {
-			await expect(
-				lookupWord('hello', 'definitely-invalid-key', TEST_REFERENCE),
-			).rejects.toThrow(MerriamWebsterDictAPIError);
-		},
-	);
+	maybeTest('lookupWord reads an invalid key as a 401', async () => {
+		await expect(
+			lookupWord('hello', 'definitely-invalid-key', TEST_REFERENCE),
+		).rejects.toMatchObject({ status: 401 });
+	});
 
 	maybeTest(
 		'collegiate rejects a key that is not subscribed for that reference',
@@ -138,7 +135,7 @@ describe('MerriamWebsterDict Live API & Endpoint Integration Tests', () => {
 			}
 			await expect(
 				lookupWord('hello', TEST_API_KEY!, 'collegiate'),
-			).rejects.toThrow(MerriamWebsterDictAPIError);
+			).rejects.toMatchObject({ status: 401 });
 		},
 	);
 });

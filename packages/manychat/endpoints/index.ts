@@ -11,6 +11,11 @@ import {
 type Op = keyof typeof routes;
 type Input<K extends Op> = z.input<(typeof inputs)[K]>;
 type Output<K extends Op> = z.output<(typeof outputs)[K]>;
+/** The field that didn't fit, by name: never its value. */
+function where(error: z.ZodError): string {
+	const path = error.issues[0]?.path.map(String).join('.');
+	return path ? ' at ' + path : '';
+}
 function operation<K extends Op>(
 	id: K,
 ): CorsairEndpoint<ManychatContext, Input<K>, Output<K>> {
@@ -23,6 +28,7 @@ function operation<K extends Op>(
 			throw new Error(
 				'Invalid Manychat response for ' +
 					id +
+					where(result.error) +
 					(routes[id].riskLevel === 'read'
 						? '.'
 						: '. Check the outcome before retrying.'),

@@ -93,6 +93,29 @@ function hasApiSportsErrors(errors: unknown): boolean {
 	return true;
 }
 
+/** API-Sports names a missing or wrong key `token`, in a 200. */
+function refusedKey(errors: unknown): boolean {
+	return typeof errors === 'object' && errors !== null && 'token' in errors;
+}
+
+/** The refusal as a 401, so callers can tell a wrong key from a wrong argument. */
+function keyRefusal(path: string): ApiSportsAPIError {
+	const message = 'API-Sports says the API key is wrong';
+	return new ApiSportsAPIError(message, 401, {
+		cause: new ApiError(
+			{ method: 'GET', url: path },
+			{
+				url: path,
+				ok: false,
+				status: 401,
+				statusText: 'Unauthorized',
+				body: { error: { message } },
+			},
+			message,
+		),
+	});
+}
+
 // Catch values are untyped at runtime; narrow to ApiError/Error before rethrowing.
 async function handleRequestError(error: unknown): Promise<never> {
 	if (error instanceof ApiError) {
@@ -149,6 +172,7 @@ export async function makeApiSportsRequest<T>(
 			hasApiSportsErrors((response as { errors?: unknown }).errors)
 		) {
 			const body = response as { errors?: unknown };
+			if (refusedKey(body.errors)) throw keyRefusal(path);
 			throw new ApiSportsAPIError(
 				formatApiSportsErrors(body.errors),
 				undefined,

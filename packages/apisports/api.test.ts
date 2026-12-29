@@ -26,12 +26,31 @@ describe('normalizeQuery', () => {
 });
 
 describe('API-Sports auth body errors', () => {
-	it('throws auth body errors for invalid key', async () => {
-		await expect(
-			makeApiSportsRequest<ApiSportsResponse>('football', '/countries', {
-				apiKey: 'invalid',
-			}),
-		).rejects.toThrow(/token|application key/i);
+	afterEach(() => jest.restoreAllMocks());
+	const answer = (errors: unknown) =>
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ errors, response: [] }));
+	const countries = () =>
+		makeApiSportsRequest<ApiSportsResponse>('football', '/countries', {
+			apiKey: 'invalid',
+		});
+
+	it('reads a refused key, which comes in a 200, as a 401', async () => {
+		answer({ token: 'Error/Missing application key. Go to https://...' });
+		await expect(countries()).rejects.toMatchObject({
+			name: 'ApiSportsAPIError',
+			status: 401,
+			body: { error: { message: 'API-Sports says the API key is wrong' } },
+		});
+	});
+
+	it('leaves other body errors as they were', async () => {
+		answer({ team: 'The Team field is required.' });
+		await expect(countries()).rejects.toMatchObject({
+			message: 'team: The Team field is required.',
+			status: undefined,
+		});
 	});
 });
 

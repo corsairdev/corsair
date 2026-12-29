@@ -7,6 +7,8 @@ export class BlueskyAPIError extends Error {
 		public readonly status?: number,
 		public readonly retryAfter?: number,
 		public readonly code?: string,
+		// Bluesky's own `{ error, message }`. Nothing here reads it.
+		public readonly body?: unknown,
 	) {
 		super(message);
 		this.name = 'BlueskyAPIError';
@@ -29,6 +31,19 @@ interface CachedSession {
 }
 
 const sessionCache = new Map<string, CachedSession>();
+
+/**
+ * The handle as Bluesky signs in with it. People type the "@" they see in the
+ * app, or paste their profile's address; Bluesky reads "@name" as a broken
+ * email address and refuses it.
+ */
+export function signInHandle(typed: string): string {
+	return typed
+		.trim()
+		.replace(/^https?:\/\/(?:www\.)?bsky\.app\/profile\//i, '')
+		.replace(/\/.*$/, '')
+		.replace(/^@+/, '');
+}
 
 async function getOrUpdateSession(
 	apiKey: string,
@@ -83,6 +98,7 @@ async function getOrUpdateSession(
 				error.status,
 				error.retryAfter,
 				'SESSION_CREATION_FAILED',
+				error.body,
 			);
 		}
 		if (error instanceof Error) {
@@ -102,7 +118,7 @@ export function clearSessionCache(apiKey: string, handle: string): void {
 export async function makeBlueskyRequest<T>(
 	endpoint: string,
 	apiKey: string, // This will store the app password
-	handle: string, // This will store the handle
+	typedHandle: string, // The handle as the person typed it
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: Record<string, unknown>;
@@ -111,6 +127,7 @@ export async function makeBlueskyRequest<T>(
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query, requiresDid = false } = options;
+	const handle = signInHandle(typedHandle);
 
 	if (!handle) {
 		throw new BlueskyAPIError(
@@ -181,6 +198,8 @@ export async function makeBlueskyRequest<T>(
 						retryError.message,
 						retryError.status,
 						retryError.retryAfter,
+						undefined,
+						retryError.body,
 					);
 				}
 				if (retryError instanceof Error) {
@@ -191,7 +210,13 @@ export async function makeBlueskyRequest<T>(
 		}
 
 		if (error instanceof ApiError) {
-			throw new BlueskyAPIError(error.message, error.status, error.retryAfter);
+			throw new BlueskyAPIError(
+				error.message,
+				error.status,
+				error.retryAfter,
+				undefined,
+				error.body,
+			);
 		}
 		if (error instanceof Error) {
 			throw new BlueskyAPIError(error.message);

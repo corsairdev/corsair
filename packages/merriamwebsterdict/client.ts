@@ -91,11 +91,41 @@ export async function lookupWord(
 		throw new MerriamWebsterDictAPIError('Unknown error');
 	}
 
-	if (typeof body === 'string') {
-		throw new MerriamWebsterDictAPIError(body);
-	}
+	if (typeof body === 'string') throw refused(body, resolved, requestOptions);
 
 	return body;
+}
+
+const DICTIONARY_NAMES: Record<MerriamWebsterDictReference, string> = {
+	collegiate: 'Collegiate Dictionary',
+	sd2: 'Elementary Dictionary',
+	sd3: 'Intermediate Dictionary',
+	sd4: 'School Dictionary',
+};
+
+/**
+ * Merriam-Webster refuses a key with a 200 and a line of text, so callers saw a
+ * reply and not a refusal. A key works for the dictionary it was requested for.
+ */
+function refused(
+	said: string,
+	reference: MerriamWebsterDictReference,
+	requestOptions: ApiRequestOptions,
+): Error {
+	if (!/invalid api key/i.test(said))
+		return new MerriamWebsterDictAPIError(said);
+	const message = `Invalid API key for the ${DICTIONARY_NAMES[reference]}, and Merriam-Webster gives each dictionary its own key`;
+	return new ApiError(
+		{ method: requestOptions.method, url: requestOptions.url },
+		{
+			url: requestOptions.url,
+			ok: false,
+			status: 401,
+			statusText: 'Unauthorized',
+			body: { error: { message } },
+		},
+		message,
+	);
 }
 
 /**
