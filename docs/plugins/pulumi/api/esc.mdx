@@ -1,0 +1,2202 @@
+---
+title: "Pulumi API: Esc"
+sidebarTitle: "Esc"
+description: "Pulumi API reference for Esc: 50 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## azureListAccounts
+
+`esc.azureListAccounts`
+
+Lists Azure subscriptions accessible with the provided ARM session.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.azureListAccounts({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `armSessionId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## azureSetup
+
+`esc.azureSetup`
+
+Sets up Azure infrastructure and ESC environments using OAuth credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.azureSetup({
+	orgName: 'acme',
+	body: {
+		armSessionId: 'sample',
+		azureEnvironmentInfos: [{}],
+		graphSessionId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appDisplayName?: string,
+  appObjectId?: string | number,
+  armSessionId: string | number,
+  azureEnvironmentInfos: Record<string, JsonValue>[],
+  graphSessionId: string | number,
+  servicePrincipalId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  resources?: Record<string, JsonValue>[] | null,
+  success?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## checkEnvironment
+
+`esc.checkEnvironment`
+
+Checks a Pulumi ESC environment definition for errors without applying changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.checkEnvironment({ orgName: 'acme', projectName: 'billing', envName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executionContext` | `Record<string, JsonValue> \| null` | No | — |
+| `exprs` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `schema` | `Record<string, JsonValue> \| null` | No | — |
+| `diagnostics` | `Record<string, JsonValue>[] \| null` | No | — |
+| `environmentFunctionSummary` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## checkEnvironmentRevision
+
+`esc.checkEnvironmentRevision`
+
+Checks a Pulumi ESC environment definition for errors without applying changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.checkEnvironmentRevision({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	version: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executionContext` | `Record<string, JsonValue> \| null` | No | — |
+| `exprs` | `Record<string, JsonValue> \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `schema` | `Record<string, JsonValue> \| null` | No | — |
+| `diagnostics` | `Record<string, JsonValue>[] \| null` | No | — |
+| `environmentFunctionSummary` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## cloneEnvironment
+
+`esc.cloneEnvironment`
+
+Creates a duplicate of a Pulumi ESC environment in a new project and/or under a new name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.cloneEnvironment({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  preserveAccess?: boolean,
+  preserveEnvironmentTags?: boolean,
+  preserveHistory?: boolean,
+  preserveRevisionTags?: boolean,
+  project?: string,
+  version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## configureAws
+
+`esc.configureAws`
+
+Sets up AWS infrastructure using provided static credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.configureAws({
+	orgName: 'acme',
+	body: {
+		accessKeyId: 'sample',
+		oidcRoleName: 'sample',
+		policyArn: 'sample',
+		secretAccessKey: 'sample',
+		sessionToken: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accessKeyId: string | number,
+  environmentName?: string,
+  oidcRoleName: string,
+  policyArn: string,
+  projectName?: string,
+  secretAccessKey: string,
+  sessionToken: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  resources?: Record<string, JsonValue>[] | null,
+  success?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## configureAwsSso
+
+`esc.configureAwsSso`
+
+Sets up AWS infrastructure and ESC environments using AWS SSO.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.configureAwsSso({
+	orgName: 'acme',
+	body: {
+		accountId: 'sample',
+		accountRoleName: 'sample',
+		oidcRoleName: 'sample',
+		policyArn: 'sample',
+		region: 'sample',
+		sessionId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  accountId: string | number,
+  accountRoleName: string,
+  environmentName?: string,
+  oidcRoleName: string,
+  policyArn: string,
+  projectName?: string,
+  region: string,
+  sessionId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  resources?: Record<string, JsonValue>[] | null,
+  success?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## configureAwsSsoListAccounts
+
+`esc.configureAwsSsoListAccounts`
+
+Lists AWS accounts accessible with the provided session.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.configureAwsSsoListAccounts({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `region` | `string` | No | — |
+| `sessionId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## configureGcp
+
+`esc.configureGcp`
+
+Sets up GCP infrastructure using OAuth credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.configureGcp({
+	orgName: 'acme',
+	body: {
+		gcpEnvironmentInfo: {},
+		oauthSessionId: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  gcpEnvironmentInfo: Record<string, JsonValue>,
+  oauthSessionId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null,
+  resources?: Record<string, JsonValue>[] | null,
+  success?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## configureGcpListAccounts
+
+`esc.configureGcpListAccounts`
+
+Lists GCP projects accessible with the provided OAuth session.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.configureGcpListAccounts({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `gcpOrganizationId` | `string \| number` | No | — |
+| `oauthSessionId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## createEnvironment
+
+`esc.createEnvironment`
+
+Creates a new Pulumi ESC (Environments, Secrets, and Configuration) environment within the specified organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.createEnvironment({
+	orgName: 'acme',
+	body: { name: 'sample', project: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  project: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createEnvironmentDraft
+
+`esc.createEnvironmentDraft`
+
+Creates a new draft change request for a Pulumi ESC environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.createEnvironmentDraft({ orgName: 'acme', projectName: 'billing', envName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `string \| number \| null` | No | — |
+| `latestRevisionNumber` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## createEnvironmentSchedule
+
+`esc.createEnvironmentSchedule`
+
+Creates a new scheduled action for a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.createEnvironmentSchedule({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	body: { scheduleCron: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduleCron?: string,
+  scheduleOnce?: string,
+  secretRotationRequest?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: string | null,
+  definition?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  kind?: string | null,
+  lastExecuted?: string | null,
+  modified?: string | null,
+  nextExecution?: string | null,
+  orgID?: string | number | null,
+  paused?: boolean | null,
+  scheduleCron?: string | null,
+  scheduleOnce?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEnvironmentTag
+
+`esc.createEnvironmentTag`
+
+Adds a new user-defined tag to a Pulumi ESC environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.createEnvironmentTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	body: { name: 'sample', value: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `editorLogin` | `string \| null` | No | — |
+| `editorName` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+
+
+
+---
+
+## createRevisionTagRevisionTags
+
+`esc.createRevisionTagRevisionTags`
+
+Creates a new revision tag for a Pulumi ESC environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.createRevisionTagRevisionTags({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	body: { name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  revision?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createWebhook
+
+`esc.createWebhook`
+
+Creates a new webhook for a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.createWebhook({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	body: {
+		active: true,
+		displayName: 'sample',
+		name: 'sample',
+		organizationName: 'sample',
+		payloadUrl: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active: boolean,
+  displayName: string,
+  envName?: string,
+  filters?: (stack_created | stack_deleted | preview_succeeded | preview_failed | update_succeeded | update_failed | destroy_succeeded | destroy_failed | refresh_succeeded | refresh_failed | import_succeeded | import_failed | deployment_queued | deployment_started | deployment_succeeded | deployment_failed | deployment_file_ingestion_failed | drift_detected | drift_detection_succeeded | drift_detection_failed | drift_remediation_succeeded | drift_remediation_failed | environment_created | environment_deleted | environment_revision_created | environment_revision_retracted | environment_revision_tag_created | environment_revision_tag_deleted | environment_revision_tag_updated | environment_tag_created | environment_tag_deleted | environment_tag_updated | imported_environment_changed | environment_rotation_succeeded | environment_rotation_failed | policy_violation_mandatory | policy_violation_advisory | policy_finding_opened | policy_finding_reopened | policy_finding_resolved | change_request_created | change_request_updated | change_request_submitted | change_request_approved | change_request_unapproved | change_request_closed | change_request_applied)[],
+  format?: string,
+  groups?: string[],
+  name?: string,
+  organizationName: string,
+  payloadUrl: string,
+  projectName?: string,
+  secret?: string,
+  stackName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active?: boolean | null,
+  displayName?: string | null,
+  envName?: string | null,
+  filters?: string[] | null,
+  format?: string | null,
+  groups?: string[] | null,
+  name?: string | null,
+  organizationName?: string | null,
+  payloadUrl?: string | null,
+  projectName?: string | null,
+  stackName?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEnvironment
+
+`esc.deleteEnvironment`
+
+Deletes a Pulumi ESC environment and all of its revision history, tags, and associated configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.deleteEnvironment({ orgName: 'acme', projectName: 'billing', envName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteEnvironmentSchedule
+
+`esc.deleteEnvironmentSchedule`
+
+Deletes a scheduled action from a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.deleteEnvironmentSchedule({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	scheduleID: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteEnvironmentTag
+
+`esc.deleteEnvironmentTag`
+
+Removes a user-defined tag from a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.deleteEnvironmentTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	tagName: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `tagName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRevisionTag
+
+`esc.deleteRevisionTag`
+
+Deletes a named revision tag from a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.deleteRevisionTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	tagName: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `tagName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteWebhook
+
+`esc.deleteWebhook`
+
+Deletes a webhook from a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.deleteWebhook({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	hookName: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `hookName` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getContextSchema
+
+`esc.getContextSchema`
+
+Get context schema for esc.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.getContextSchema({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getEnvironmentMetadata
+
+`esc.getEnvironmentMetadata`
+
+Returns metadata for a Pulumi ESC environment, including the calling user's effective permission level (read, open, write, admin), creation and modification timestamps, the environment's project, and other administrative information.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.getEnvironmentMetadata({ orgName: 'acme', projectName: 'billing', envName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeChangeRequest` | `Record<string, JsonValue> \| null` | No | — |
+| `gatedActions` | `string[] \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `managedByStack` | `string \| null` | No | — |
+| `oidcSubjectV2` | `string \| null` | No | — |
+| `openRequestNeeded` | `boolean \| null` | No | — |
+| `ownedBy` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getEnvironmentTag
+
+`esc.getEnvironmentTag`
+
+Returns a single user-defined tag for a Pulumi ESC environment, identified by the tag name in the URL path.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.getEnvironmentTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	tagName: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `tagName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `editorLogin` | `string \| null` | No | — |
+| `editorName` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+
+
+
+---
+
+## getProviderSchemaEsc
+
+`esc.getProviderSchemaEsc`
+
+Returns the JSON schema for a Pulumi ESC provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.getProviderSchemaEsc({ providerName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `inputs` | `Record<string, JsonValue> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getRotatorSchema
+
+`esc.getRotatorSchema`
+
+Returns the JSON schema for a Pulumi ESC secret rotator.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.getRotatorSchema({ rotatorName: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotatorName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `inputs` | `Record<string, JsonValue> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listAllEnvironmentTagsEsc
+
+`esc.listAllEnvironmentTagsEsc`
+
+Returns a map of all unique tag names and their distinct values across all Pulumi ESC environments in the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listAllEnvironmentTagsEsc({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `Record<string, string[]>`
+
+
+---
+
+## listEnvironmentScheduleHistory
+
+`esc.listEnvironmentScheduleHistory`
+
+Returns the execution history for a specific scheduled action on a Pulumi ESC environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listEnvironmentScheduleHistory({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	scheduleID: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleHistoryEvents` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listEnvironmentsEsc
+
+`esc.listEnvironmentsEsc`
+
+Returns a paginated list of all Pulumi ESC environments accessible to the authenticated user across all organizations they belong to.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listEnvironmentsEsc({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | — |
+| `includeReferrerMetadata` | `boolean` | No | — |
+| `maxResults` | `number` | No | — |
+| `organization` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `nextToken` | `string \| null` | No | — |
+
+
+
+---
+
+## listEnvironmentTags
+
+`esc.listEnvironmentTags`
+
+Returns a paginated list of user-defined tags for a Pulumi ESC environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listEnvironmentTags({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	count: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `after` | `number` | No | — |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | — |
+| `tags` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listOrgEnvironmentsEsc
+
+`esc.listOrgEnvironmentsEsc`
+
+Returns a paginated list of all Pulumi ESC environments within a specific organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listOrgEnvironmentsEsc({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `continuationToken` | `string` | No | — |
+| `includeReferrerMetadata` | `boolean` | No | — |
+| `maxResults` | `number` | No | — |
+| `roleID` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `Record<string, JsonValue>[] \| null` | No | — |
+| `nextToken` | `string \| null` | No | — |
+
+
+
+---
+
+## listProvidersEsc
+
+`esc.listProvidersEsc`
+
+Returns a list of all available Pulumi ESC providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listProvidersEsc({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listRevisionTagsRevision
+
+`esc.listRevisionTagsRevision`
+
+Returns a paginated list of revision tags for a Pulumi ESC environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listRevisionTagsRevision({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	count: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listRevisionTagsRevisionByVersion
+
+`esc.listRevisionTagsRevisionByVersion`
+
+Returns a paginated list of revision tags for a Pulumi ESC environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listRevisionTagsRevisionByVersion({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	version: 'sample',
+	count: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `after` | `string` | No | — |
+| `count` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextToken` | `string \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listRotators
+
+`esc.listRotators`
+
+Returns a list of all available Pulumi ESC secret rotators.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.listRotators({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotators` | `string[] \| null` | No | — |
+
+
+
+---
+
+## pauseEnvironmentSchedule
+
+`esc.pauseEnvironmentSchedule`
+
+Pauses a scheduled action on a Pulumi ESC environment, preventing any future executions until the schedule is resumed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.pauseEnvironmentSchedule({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	scheduleID: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## pingWebhook
+
+`esc.pingWebhook`
+
+Sends a test ping event to a webhook on a Pulumi ESC environment to verify that the webhook endpoint is reachable and functioning correctly.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.pingWebhook({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	hookName: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `hookName` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  duration?: number | string | null,
+  id?: string | number | null,
+  kind?: string | null,
+  payload?: string | null,
+  requestHeaders?: string | null,
+  requestUrl?: string | null,
+  responseBody?: string | null,
+  responseCode?: number | string | null,
+  responseHeaders?: string | null,
+  timestamp?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## readEnvironment
+
+`esc.readEnvironment`
+
+Read the encrypted YAML and the optional etag to pass as ifMatch on esc.updateEnvironment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.readEnvironment({ orgName: 'acme', projectName: 'billing', envName: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yaml` | `string` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## readRevisionTag
+
+`esc.readRevisionTag`
+
+Returns the details of a specific revision tag for a Pulumi ESC environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.esc.readRevisionTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	tagName: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `tagName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `editorLogin` | `string \| null` | No | — |
+| `editorName` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## reassignEnvironmentOwnership
+
+`esc.reassignEnvironmentOwnership`
+
+Changes the ownership of the specified environment to the provided user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.reassignEnvironmentOwnership({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	body: { avatarUrl: 'sample', githubLogin: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  avatarUrl: string,
+  email?: string,
+  githubLogin: string,
+  name: string,
+  servicePrincipalKind?: team | user-defined | custom-agent-definition | delivery
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  email?: string | null,
+  githubLogin?: string | null,
+  name?: string | null,
+  servicePrincipalKind?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## redeliverWebhookEvent
+
+`esc.redeliverWebhookEvent`
+
+Triggers the Pulumi Service to redeliver a specific event to a webhook on a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.redeliverWebhookEvent({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	hookName: 'sample',
+	event: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `hookName` | `string` | Yes | — |
+| `event` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  duration?: number | string | null,
+  id?: string | number | null,
+  kind?: string | null,
+  payload?: string | null,
+  requestHeaders?: string | null,
+  requestUrl?: string | null,
+  responseBody?: string | null,
+  responseCode?: number | string | null,
+  responseHeaders?: string | null,
+  timestamp?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreEnvironment
+
+`esc.restoreEnvironment`
+
+Restores a previously deleted Pulumi ESC environment within an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.restoreEnvironment({
+	orgName: 'acme',
+	body: { name: 'sample', project: 'sample', deletionTimestamp: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  project: string,
+  deletionTimestamp: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## resumeEnvironmentSchedule
+
+`esc.resumeEnvironmentSchedule`
+
+Resumes a previously paused scheduled action on a Pulumi ESC environment, re-enabling future executions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.resumeEnvironmentSchedule({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	scheduleID: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## retractEnvironmentRevision
+
+`esc.retractEnvironmentRevision`
+
+Retracts a specific revision of a Pulumi ESC environment, marking it as withdrawn.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.retractEnvironmentRevision({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	version: 'sample',
+	body: { reason: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string,
+  replacement?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateEnvironment
+
+`esc.updateEnvironment`
+
+Replace the entire YAML definition. Send ifMatch with an ETag to prevent overwriting a newer revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.updateEnvironment({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'staging',
+	body: 'values:\n  stage: staging\n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+| `ifMatch` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `diagnostics` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## updateEnvironmentDraft
+
+`esc.updateEnvironmentDraft`
+
+Updates the YAML definition of an existing draft change request for a Pulumi ESC environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.updateEnvironmentDraft({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	changeRequestID: 'sample',
+	body: 'values:\n  stage: development\n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `changeRequestID` | `string \| number` | Yes | — |
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `string \| number \| null` | No | — |
+| `latestRevisionNumber` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateEnvironmentSchedule
+
+`esc.updateEnvironmentSchedule`
+
+Updates the configuration of a scheduled action for a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.updateEnvironmentSchedule({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	scheduleID: 'sample',
+	body: { scheduleCron: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `scheduleID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduleCron?: string,
+  scheduleOnce?: string,
+  secretRotationRequest?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `lastExecuted` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `nextExecution` | `string \| null` | No | — |
+| `orgID` | `string \| number \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `scheduleCron` | `string \| null` | No | — |
+| `scheduleOnce` | `string \| null` | No | — |
+
+
+
+---
+
+## updateEnvironmentTag
+
+`esc.updateEnvironmentTag`
+
+Modifies the value of an existing user-defined tag on a Pulumi ESC environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.updateEnvironmentTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	tagName: 'sample',
+	body: {
+		currentTag: {},
+		newTag: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `tagName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currentTag: Record<string, JsonValue>,
+  newTag: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| null` | No | — |
+| `editorLogin` | `string \| null` | No | — |
+| `editorName` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+
+
+
+---
+
+## updateRevisionTag
+
+`esc.updateRevisionTag`
+
+Updates an existing revision tag for a Pulumi ESC environment to point to a different revision number.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.esc.updateRevisionTag({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	tagName: 'sample',
+	body: { revision: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `tagName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  revision?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateWebhook
+
+`esc.updateWebhook`
+
+Updates the configuration of an existing webhook on a Pulumi ESC environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.esc.updateWebhook({
+	orgName: 'acme',
+	projectName: 'billing',
+	envName: 'sample',
+	hookName: 'sample',
+	body: {
+		active: true,
+		displayName: 'sample',
+		name: 'sample',
+		organizationName: 'sample',
+		payloadUrl: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `projectName` | `string` | Yes | — |
+| `envName` | `string` | Yes | — |
+| `hookName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  active: boolean,
+  displayName: string,
+  envName?: string,
+  filters?: (stack_created | stack_deleted | preview_succeeded | preview_failed | update_succeeded | update_failed | destroy_succeeded | destroy_failed | refresh_succeeded | refresh_failed | import_succeeded | import_failed | deployment_queued | deployment_started | deployment_succeeded | deployment_failed | deployment_file_ingestion_failed | drift_detected | drift_detection_succeeded | drift_detection_failed | drift_remediation_succeeded | drift_remediation_failed | environment_created | environment_deleted | environment_revision_created | environment_revision_retracted | environment_revision_tag_created | environment_revision_tag_deleted | environment_revision_tag_updated | environment_tag_created | environment_tag_deleted | environment_tag_updated | imported_environment_changed | environment_rotation_succeeded | environment_rotation_failed | policy_violation_mandatory | policy_violation_advisory | policy_finding_opened | policy_finding_reopened | policy_finding_resolved | change_request_created | change_request_updated | change_request_submitted | change_request_approved | change_request_unapproved | change_request_closed | change_request_applied)[],
+  format?: string,
+  groups?: string[],
+  name?: string,
+  organizationName: string,
+  payloadUrl: string,
+  projectName?: string,
+  secret?: string,
+  stackName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `envName` | `string \| null` | No | — |
+| `filters` | `string[] \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `groups` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `organizationName` | `string \| null` | No | — |
+| `payloadUrl` | `string \| null` | No | — |
+| `projectName` | `string \| null` | No | — |
+| `stackName` | `string \| null` | No | — |
+
+
+
+---
+

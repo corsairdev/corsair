@@ -1,0 +1,441 @@
+---
+title: "Recharge API: Line Items"
+sidebarTitle: "Line Items"
+description: "Recharge API reference for Line Items: 7 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`lineItems.bulkDelete`
+
+Remove line items from a checkout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.lineItems.bulkDelete({
+	token: 'sample 42',
+	body: {
+		line_item_ids: ['42'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_item_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## bulkUpdate
+
+`lineItems.bulkUpdate`
+
+Update line items of a checkout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.lineItems.bulkUpdate({
+	token: 'sample 42',
+	body: {
+		line_items: [{
+			id: 1,
+			external_variant_id: { ecommerce: 'sample' },
+			quantity: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_items: {
+    id: number,
+    external_variant_id: {
+      ecommerce: string
+    },
+    quantity: number,
+    external_product_id?: {
+      ecommerce?: string
+    },
+    unit_price?: string,
+    recurring_unit_price?: string,
+    subscription_preferences?: {
+      charge_interval_frequency?: number,
+      order_interval_frequency?: number,
+      interval_unit?: day | week | month
+    },
+    properties?: {
+      name?: string,
+      value?: string
+    }[],
+    title?: string,
+    variant_title?: string,
+    sku?: string,
+    weight?: number,
+    requires_shipping?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`lineItems.create`
+
+Add line items to a checkout
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.lineItems.create({
+	token: 'sample 42',
+	body: {
+		line_items: [{
+			external_variant_id: { ecommerce: 'sample' },
+			quantity: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_items: {
+    external_variant_id: {
+      ecommerce: string
+    },
+    quantity: number,
+    external_product_id?: {
+      ecommerce?: string
+    },
+    unit_price?: string,
+    recurring_unit_price?: string,
+    subscription_preferences?: {
+      charge_interval_frequency?: number,
+      order_interval_frequency?: number,
+      interval_unit?: day | week | month
+    },
+    properties?: {
+      name?: string,
+      value?: string
+    }[],
+    title?: string,
+    variant_title?: string,
+    sku?: string,
+    weight?: number,
+    requires_shipping?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lineItems.delete`
+
+Remove a line item from a checkout
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.lineItems.delete({ token: 'sample 42', line_item_id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `line_item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## get
+
+`lineItems.get`
+
+Retrieve a line item of a checkout
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.lineItems.get({ token: 'sample 42', line_item_id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `line_item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_item full type">
+
+```text
+{
+  id: number,
+  external_inventory_policy?: string | null,
+  handle?: string | null,
+  purchase_item_type?: string | null,
+  quantity?: number | null,
+  recurring_unit_price?: string | null,
+  requires_shipping?: boolean | null,
+  sku?: string | null,
+  taxable?: boolean | null,
+  title?: string | null,
+  total_price?: string | null,
+  unit_price?: string | null,
+  variant_title?: string | null,
+  weight?: number | null,
+  weight_unit?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lineItems.list`
+
+List line items of a checkout
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.lineItems.list({ token: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lineItems.update`
+
+Update a line item of a checkout
+
+**Risk:** `write`
+
+```ts
+await corsair.recharge.api.lineItems.update({
+	token: 'sample 42',
+	line_item_id: 'sample 42',
+	body: { quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `line_item_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity?: number,
+  unit_price?: string,
+  recurring_unit_price?: string,
+  subscription_preferences?: {
+    charge_interval_frequency?: number,
+    order_interval_frequency?: number,
+    interval_unit?: day | week | month
+  },
+  properties?: {
+    name?: string,
+    value?: string
+  }[],
+  requires_shipping?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `line_item` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="line_item full type">
+
+```text
+{
+  id: number,
+  external_inventory_policy?: string | null,
+  handle?: string | null,
+  purchase_item_type?: string | null,
+  quantity?: number | null,
+  recurring_unit_price?: string | null,
+  requires_shipping?: boolean | null,
+  sku?: string | null,
+  taxable?: boolean | null,
+  title?: string | null,
+  total_price?: string | null,
+  unit_price?: string | null,
+  variant_title?: string | null,
+  weight?: number | null,
+  weight_unit?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

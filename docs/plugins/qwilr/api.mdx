@@ -1,0 +1,1473 @@
+---
+title: "Qwilr API reference"
+sidebarTitle: "API"
+description: "API reference for the Qwilr plugin in Corsair: every `qwilr.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Blocks
+
+### list
+
+`blocks.list`
+
+Find saved blocks for building a proposal.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.blocks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pages
+
+### create
+
+`pages.create`
+
+Create a draft or live proposal from a template or saved blocks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qwilr.api.pages.create({ name: 'Pilot', templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa', published: false });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  name?: string,
+  tags?: string[],
+  published?: boolean,
+  substitutions?: Record<string, string | Record<string, string>[]>,
+  metadata?: Record<string, string>,
+  ownerId?: string,
+  expiry?: {
+    enabled: boolean,
+    expireAfterDays?: number
+  },
+  blocks: {
+    id: string,
+    foldable?: {
+      enabled: boolean,
+      isFolded?: boolean,
+      label?: string
+    },
+    splashSettings?: {
+      imageUrl: string
+    } | {
+      videoUrl: string
+    },
+    acceptSettings?: {
+      postAcceptance?: {
+        enabled?: boolean,
+        url: string,
+        continueLabel?: string
+      }
+    },
+    quoteSettings?: {
+      selectionType?: single | multi | combined,
+      selectionRequired?: boolean,
+      currency?: USD | EUR | JPY | GBP | AUD | CHF | CAD | MXN | CNY | NZD | SEK | RUB | AFN | ALL | DZD | AOA | ANG | ARS | AMD | AZN | BHD | BDT | BSD | BYR | BZD | BOB | BAM | BWP | BRL | BND | BGN | BIF | KHR | CVE | XAF | CLP | COP | KMF | CRC | HRK | CZK | DJF | DOP | CDF | EGP | ERN | ETB | GEL | GHS | DKK | GTQ | GNF | HNL | HKD | HUF | ISK | INR | IDR | IRR | IQD | ILS | JMD | JOD | KZT | KES | KWD | LBP | LYD | MOP | MKD | MGA | MYR | MUR | MDL | MAD | MZN | MMK | NAD | NPR | NIO | XOF | NGN | NOK | OMR | PKR | PAB | PGK | PYG | PEN | PHP | PLN | QAR | RON | RWF | SAR | RSD | SGD | SOS | ZAR | KRW | LKR | SDG | SYP | TWD | TZS | THB | TOP | TTD | TND | TRY | UGX | UAH | AED | UYU | UZS | VEF | VND | XPF | YER,
+      showTotalDiscount?: boolean,
+      showTaxTotals?: boolean,
+      showTotalExcludingTax?: boolean,
+      quoteDiscount?: {
+        type: fixed | percentage,
+        amount: number
+      } | {
+        type: fixed | percentage,
+        amount: number
+      }[],
+      taxIds?: string[]
+    },
+    quoteSections?: {
+      displayMode?: table | plans,
+      itemSingleSelect?: boolean,
+      itemSelectionRequired?: boolean,
+      description?: string,
+      lineItems?: (
+        {
+          type: fixedCost,
+          description: string,
+          unitPrice?: number,
+          unitLabel?: string,
+          quantity?: number,
+          quantityRange?: {
+            min: number,
+            max: number
+          },
+          taxExempt?: boolean,
+          optional?: boolean,
+          selected?: boolean,
+          lineItemDiscount?: {
+            type: fixed | percentage,
+            amount: number
+          } | {
+            type: fixed | percentage,
+            amount: number
+          }[],
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          recommended?: boolean,
+          featuresList?: string[],
+          metadata?: Record<string, string>
+        } | {
+          type: text,
+          description: string,
+          metadata?: Record<string, string>
+        }
+      )[],
+      settings?: {
+        showSubtotal?: boolean,
+        showUnitPrice?: boolean,
+        showQuantity?: boolean,
+        showCost?: boolean,
+        selected?: boolean,
+        selectionRequired?: boolean,
+        sectionDiscount?: {
+          type: fixed | percentage,
+          amount: number
+        } | {
+          type: fixed | percentage,
+          amount: number
+        }[],
+        showFeatures?: boolean,
+        groupItemsByBillingSchedule?: boolean
+      },
+      metadata?: Record<string, string>
+    }[],
+    substitutions?: Record<string, string | Record<string, string>[]>
+  }[]
+} | {
+  name?: string,
+  tags?: string[],
+  published?: boolean,
+  substitutions?: Record<string, string | Record<string, string>[]>,
+  metadata?: Record<string, string>,
+  ownerId?: string,
+  expiry?: {
+    enabled: boolean,
+    expireAfterDays?: number
+  },
+  templateId: string,
+  acceptSettings?: {
+    postAcceptance?: {
+      enabled?: boolean,
+      url: string,
+      continueLabel?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `draft \| awaiting_approval \| live \| accepting \| accepted \| disabled \| declined` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `links` | `object` | Yes | — |
+| `acceptance` | `object \| null` | No | — |
+| `previewAcceptance` | `object \| null` | No | — |
+| `ownerId` | `string` | Yes | — |
+| `paymentSettings` | `object` | No | — |
+| `expiry` | `object` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  collaboratorUrl: string,
+  editorUrl: string,
+  publicUrl: string,
+  pdfUrl: string,
+  agreementPdfUrl?: string
+}
+```
+</Accordion>
+
+<Accordion title="acceptance full type">
+
+```text
+{
+  acceptersTotal: number,
+  acceptersCount: number,
+  accepters: {
+    name: string,
+    email: string,
+    legalEntity: string,
+    esigned: boolean,
+    acceptedAt: string,
+    customForm?: {
+      field?: string,
+      value?: string
+    }[] | null,
+    postAcceptance?: {
+      url: string
+    } | null
+  }[],
+  auditTrailPdf?: string,
+  agreementAuditTrailPdf?: string,
+  quote?: {
+    amount: number,
+    amountExcludingTax: number,
+    quoteSections: {
+      selected: boolean,
+      metadata?: Record<string, JsonValue> | null,
+      lineItems: (
+        {
+          type: text,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: fixedCost,
+          unitPrice: number,
+          quantity: number,
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          selected: boolean,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: variable
+        }
+      )[]
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previewAcceptance full type">
+
+```text
+{
+  acceptersTotal: number,
+  acceptersCount: number,
+  accepters: {
+    name: string,
+    email: string,
+    legalEntity: string,
+    esigned: boolean,
+    acceptedAt: string,
+    customForm?: {
+      field?: string,
+      value?: string
+    }[] | null,
+    postAcceptance?: {
+      url: string
+    } | null
+  }[],
+  auditTrailPdf?: string,
+  agreementAuditTrailPdf?: string,
+  quote?: {
+    amount: number,
+    amountExcludingTax: number,
+    quoteSections: {
+      selected: boolean,
+      metadata?: Record<string, JsonValue> | null,
+      lineItems: (
+        {
+          type: text,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: fixedCost,
+          unitPrice: number,
+          quantity: number,
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          selected: boolean,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: variable
+        }
+      )[]
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentSettings full type">
+
+```text
+{
+  enabled: boolean,
+  gatewayId?: string | null,
+  requireOnAccept?: boolean,
+  discoverable?: boolean,
+  customBusinessName?: string,
+  extraInformation?: string,
+  payLaterButtonText?: string,
+  partialPaymentConfig?: {
+    enabled: boolean,
+    amount: number,
+    kind: fixed | percentage
+  },
+  recurringConfig?: {
+    enabled: boolean,
+    defaultSettings?: {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    },
+    invoiceConfig?: {
+      enabled: boolean,
+      daysUntilDue: number,
+      paymentMethods: string[]
+    },
+    settings?: Record<string, {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    }>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="expiry full type">
+
+```text
+{
+  enabled: boolean,
+  expireAfterDays?: number,
+  expiresOn?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`pages.get`
+
+Inspect page links, expiry and optional acceptance data.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.pages.get({
+	pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	expand: ['metadata', 'acceptance'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageId` | `string` | Yes | — |
+| `expand` | `(metadata \| acceptance \| previewAcceptance)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `draft \| awaiting_approval \| live \| accepting \| accepted \| disabled \| declined` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `links` | `object` | Yes | — |
+| `acceptance` | `object \| null` | No | — |
+| `previewAcceptance` | `object \| null` | No | — |
+| `ownerId` | `string` | Yes | — |
+| `paymentSettings` | `object` | No | — |
+| `expiry` | `object` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  collaboratorUrl: string,
+  editorUrl: string,
+  publicUrl: string,
+  pdfUrl: string,
+  agreementPdfUrl?: string
+}
+```
+</Accordion>
+
+<Accordion title="acceptance full type">
+
+```text
+{
+  acceptersTotal: number,
+  acceptersCount: number,
+  accepters: {
+    name: string,
+    email: string,
+    legalEntity: string,
+    esigned: boolean,
+    acceptedAt: string,
+    customForm?: {
+      field?: string,
+      value?: string
+    }[] | null,
+    postAcceptance?: {
+      url: string
+    } | null
+  }[],
+  auditTrailPdf?: string,
+  agreementAuditTrailPdf?: string,
+  quote?: {
+    amount: number,
+    amountExcludingTax: number,
+    quoteSections: {
+      selected: boolean,
+      metadata?: Record<string, JsonValue> | null,
+      lineItems: (
+        {
+          type: text,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: fixedCost,
+          unitPrice: number,
+          quantity: number,
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          selected: boolean,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: variable
+        }
+      )[]
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previewAcceptance full type">
+
+```text
+{
+  acceptersTotal: number,
+  acceptersCount: number,
+  accepters: {
+    name: string,
+    email: string,
+    legalEntity: string,
+    esigned: boolean,
+    acceptedAt: string,
+    customForm?: {
+      field?: string,
+      value?: string
+    }[] | null,
+    postAcceptance?: {
+      url: string
+    } | null
+  }[],
+  auditTrailPdf?: string,
+  agreementAuditTrailPdf?: string,
+  quote?: {
+    amount: number,
+    amountExcludingTax: number,
+    quoteSections: {
+      selected: boolean,
+      metadata?: Record<string, JsonValue> | null,
+      lineItems: (
+        {
+          type: text,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: fixedCost,
+          unitPrice: number,
+          quantity: number,
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          selected: boolean,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: variable
+        }
+      )[]
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentSettings full type">
+
+```text
+{
+  enabled: boolean,
+  gatewayId?: string | null,
+  requireOnAccept?: boolean,
+  discoverable?: boolean,
+  customBusinessName?: string,
+  extraInformation?: string,
+  payLaterButtonText?: string,
+  partialPaymentConfig?: {
+    enabled: boolean,
+    amount: number,
+    kind: fixed | percentage
+  },
+  recurringConfig?: {
+    enabled: boolean,
+    defaultSettings?: {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    },
+    invoiceConfig?: {
+      enabled: boolean,
+      daysUntilDue: number,
+      paymentMethods: string[]
+    },
+    settings?: Record<string, {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    }>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="expiry full type">
+
+```text
+{
+  enabled: boolean,
+  expireAfterDays?: number,
+  expiresOn?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`pages.list`
+
+List pages by status, tags, owner and folder with cursor pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.pages.list({
+	limit: 10,
+	status: ['draft', 'live'],
+	expand: ['metadata'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `(draft \| awaiting_approval \| live \| accepting \| accepted \| disabled \| declined)[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `folderId` | `string` | No | — |
+| `ownerId` | `string` | No | — |
+| `sortDirection` | `asc \| desc` | No | — |
+| `expand` | `metadata[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: draft | awaiting_approval | live | accepting | accepted | disabled | declined,
+  createdAt: string,
+  folderId: string | null,
+  ownerId?: string,
+  metadata?: Record<string, JsonValue> | null,
+  links: {
+    publicUrl: string,
+    editorUrl: string,
+    collaboratorUrl: string | null,
+    pdfUrl: string
+  },
+  tags: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`pages.update`
+
+Publish or disable a page, edit payment settings or replace its contents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qwilr.api.pages.update({ pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa', published: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published` | `boolean` | No | — |
+| `expiry` | `object` | No | — |
+| `paymentSettings` | `object` | No | — |
+| `substitutions` | `Record<string, string \| Record<string, string>[]>` | No | — |
+| `blocks` | `object[]` | No | — |
+| `folderId` | `string` | No | — |
+| `skipIfTemplateDefaultFolder` | `boolean` | No | — |
+| `addTags` | `string[]` | No | — |
+| `pageId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="expiry full type">
+
+```text
+{
+  enabled: boolean,
+  expireAfterDays?: number
+}
+```
+</Accordion>
+
+<Accordion title="paymentSettings full type">
+
+```text
+{
+  enabled?: boolean,
+  gatewayId?: string,
+  requireOnAccept?: boolean,
+  discoverable?: boolean,
+  customBusinessName?: string,
+  extraInformation?: string,
+  payLaterButtonText?: string,
+  partialPaymentConfig?: {
+    enabled: boolean,
+    amount: number,
+    kind: fixed | percentage
+  },
+  recurringConfig?: {
+    enabled: boolean,
+    defaultSettings?: {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    },
+    invoiceConfig?: {
+      enabled: boolean,
+      daysUntilDue: number,
+      paymentMethods: string[]
+    },
+    settings?: Record<string, {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    }>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="blocks full type">
+
+```text
+{
+  id: string,
+  foldable?: {
+    enabled: boolean,
+    isFolded?: boolean,
+    label?: string
+  },
+  splashSettings?: {
+    imageUrl: string
+  } | {
+    videoUrl: string
+  },
+  acceptSettings?: {
+    postAcceptance?: {
+      enabled?: boolean,
+      url: string,
+      continueLabel?: string
+    }
+  },
+  quoteSettings?: {
+    selectionType?: single | multi | combined,
+    selectionRequired?: boolean,
+    currency?: USD | EUR | JPY | GBP | AUD | CHF | CAD | MXN | CNY | NZD | SEK | RUB | AFN | ALL | DZD | AOA | ANG | ARS | AMD | AZN | BHD | BDT | BSD | BYR | BZD | BOB | BAM | BWP | BRL | BND | BGN | BIF | KHR | CVE | XAF | CLP | COP | KMF | CRC | HRK | CZK | DJF | DOP | CDF | EGP | ERN | ETB | GEL | GHS | DKK | GTQ | GNF | HNL | HKD | HUF | ISK | INR | IDR | IRR | IQD | ILS | JMD | JOD | KZT | KES | KWD | LBP | LYD | MOP | MKD | MGA | MYR | MUR | MDL | MAD | MZN | MMK | NAD | NPR | NIO | XOF | NGN | NOK | OMR | PKR | PAB | PGK | PYG | PEN | PHP | PLN | QAR | RON | RWF | SAR | RSD | SGD | SOS | ZAR | KRW | LKR | SDG | SYP | TWD | TZS | THB | TOP | TTD | TND | TRY | UGX | UAH | AED | UYU | UZS | VEF | VND | XPF | YER,
+    showTotalDiscount?: boolean,
+    showTaxTotals?: boolean,
+    showTotalExcludingTax?: boolean,
+    quoteDiscount?: {
+      type: fixed | percentage,
+      amount: number
+    } | {
+      type: fixed | percentage,
+      amount: number
+    }[],
+    taxIds?: string[]
+  },
+  quoteSections?: {
+    displayMode?: table | plans,
+    itemSingleSelect?: boolean,
+    itemSelectionRequired?: boolean,
+    description?: string,
+    lineItems?: (
+      {
+        type: fixedCost,
+        description: string,
+        unitPrice?: number,
+        unitLabel?: string,
+        quantity?: number,
+        quantityRange?: {
+          min: number,
+          max: number
+        },
+        taxExempt?: boolean,
+        optional?: boolean,
+        selected?: boolean,
+        lineItemDiscount?: {
+          type: fixed | percentage,
+          amount: number
+        } | {
+          type: fixed | percentage,
+          amount: number
+        }[],
+        billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+        recommended?: boolean,
+        featuresList?: string[],
+        metadata?: Record<string, string>
+      } | {
+        type: text,
+        description: string,
+        metadata?: Record<string, string>
+      }
+    )[],
+    settings?: {
+      showSubtotal?: boolean,
+      showUnitPrice?: boolean,
+      showQuantity?: boolean,
+      showCost?: boolean,
+      selected?: boolean,
+      selectionRequired?: boolean,
+      sectionDiscount?: {
+        type: fixed | percentage,
+        amount: number
+      } | {
+        type: fixed | percentage,
+        amount: number
+      }[],
+      showFeatures?: boolean,
+      groupItemsByBillingSchedule?: boolean
+    },
+    metadata?: Record<string, string>
+  }[],
+  substitutions?: Record<string, string | Record<string, string>[]>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `draft \| awaiting_approval \| live \| accepting \| accepted \| disabled \| declined` | Yes | — |
+| `folderId` | `string \| null` | Yes | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `links` | `object` | Yes | — |
+| `acceptance` | `object \| null` | No | — |
+| `previewAcceptance` | `object \| null` | No | — |
+| `ownerId` | `string` | Yes | — |
+| `paymentSettings` | `object` | No | — |
+| `expiry` | `object` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  collaboratorUrl: string,
+  editorUrl: string,
+  publicUrl: string,
+  pdfUrl: string,
+  agreementPdfUrl?: string
+}
+```
+</Accordion>
+
+<Accordion title="acceptance full type">
+
+```text
+{
+  acceptersTotal: number,
+  acceptersCount: number,
+  accepters: {
+    name: string,
+    email: string,
+    legalEntity: string,
+    esigned: boolean,
+    acceptedAt: string,
+    customForm?: {
+      field?: string,
+      value?: string
+    }[] | null,
+    postAcceptance?: {
+      url: string
+    } | null
+  }[],
+  auditTrailPdf?: string,
+  agreementAuditTrailPdf?: string,
+  quote?: {
+    amount: number,
+    amountExcludingTax: number,
+    quoteSections: {
+      selected: boolean,
+      metadata?: Record<string, JsonValue> | null,
+      lineItems: (
+        {
+          type: text,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: fixedCost,
+          unitPrice: number,
+          quantity: number,
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          selected: boolean,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: variable
+        }
+      )[]
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previewAcceptance full type">
+
+```text
+{
+  acceptersTotal: number,
+  acceptersCount: number,
+  accepters: {
+    name: string,
+    email: string,
+    legalEntity: string,
+    esigned: boolean,
+    acceptedAt: string,
+    customForm?: {
+      field?: string,
+      value?: string
+    }[] | null,
+    postAcceptance?: {
+      url: string
+    } | null
+  }[],
+  auditTrailPdf?: string,
+  agreementAuditTrailPdf?: string,
+  quote?: {
+    amount: number,
+    amountExcludingTax: number,
+    quoteSections: {
+      selected: boolean,
+      metadata?: Record<string, JsonValue> | null,
+      lineItems: (
+        {
+          type: text,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: fixedCost,
+          unitPrice: number,
+          quantity: number,
+          billingSchedule?: one-off | weekly | fortnightly | monthly | quarterly | halfYearly | yearly | twoYearly | threeYearly,
+          selected: boolean,
+          metadata?: Record<string, JsonValue> | null
+        } | {
+          type: variable
+        }
+      )[]
+    }[]
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentSettings full type">
+
+```text
+{
+  enabled: boolean,
+  gatewayId?: string | null,
+  requireOnAccept?: boolean,
+  discoverable?: boolean,
+  customBusinessName?: string,
+  extraInformation?: string,
+  payLaterButtonText?: string,
+  partialPaymentConfig?: {
+    enabled: boolean,
+    amount: number,
+    kind: fixed | percentage
+  },
+  recurringConfig?: {
+    enabled: boolean,
+    defaultSettings?: {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    },
+    invoiceConfig?: {
+      enabled: boolean,
+      daysUntilDue: number,
+      paymentMethods: string[]
+    },
+    settings?: Record<string, {
+      anchorDate: {
+        kind: anchor_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      startDate: {
+        kind: start_preset,
+        value: acceptance
+      } | {
+        kind: value,
+        value: string
+      },
+      endDate: {
+        kind: cycles,
+        value: number | null
+      } | {
+        kind: value,
+        value: string
+      },
+      freeTrialDays: number,
+      prorateChanges: boolean
+    }>
+  }
+}
+```
+</Accordion>
+
+<Accordion title="expiry full type">
+
+```text
+{
+  enabled: boolean,
+  expireAfterDays?: number,
+  expiresOn?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Payment Gateways
+
+### list
+
+`paymentGateways.list`
+
+Find gateways available for payments on acceptance.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.paymentGateways.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### create
+
+`subscriptions.create`
+
+Forward one of seven page events to an HTTPS callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qwilr.api.subscriptions.create({ event: 'pageAccepted', targetUrl: 'https://example.com/events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `pageAccepted \| pagePartiallyAccepted \| pagePreviewAccepted \| pageViewed \| pageFirstViewed \| pageSetLive \| pageRevivedLive` | Yes | — |
+| `targetUrl` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `event` | `pageAccepted \| pagePartiallyAccepted \| pagePreviewAccepted \| pageViewed \| pageFirstViewed \| pageSetLive \| pageRevivedLive` | No | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`subscriptions.delete`
+
+Stop delivery for one webhook subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qwilr.api.subscriptions.delete({ subscriptionId: 'sub_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List registered webhook URLs and their page events.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  event?: pageAccepted | pagePartiallyAccepted | pagePreviewAccepted | pageViewed | pageFirstViewed | pageSetLive | pageRevivedLive,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Taxes
+
+### create
+
+`taxes.create`
+
+Create a named tax for quotes.
+
+**Risk:** `write`
+
+```ts
+await corsair.qwilr.api.taxes.create({ id: 'gst', name: 'GST', rate: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `rate` | `number \| null` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `rate` | `number \| null` | Yes | — |
+
+
+
+---
+
+### delete
+
+`taxes.delete`
+
+Delete a tax by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qwilr.api.taxes.delete({ taxId: 'gst' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### list
+
+`taxes.list`
+
+List account taxes and their configured rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.taxes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  rate: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`taxes.update`
+
+Change the name or rate of an existing tax.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qwilr.api.taxes.update({ taxId: 'gst', rate: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `rate` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+Find account users, roles and teams for page ownership.
+
+**Risk:** `read`
+
+```ts
+await corsair.qwilr.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  email: string,
+  createdAt: string,
+  firstName?: string,
+  lastName?: string,
+  roles: {
+    name?: string
+  }[],
+  teams: {
+    name?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

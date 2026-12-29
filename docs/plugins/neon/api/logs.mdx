@@ -1,0 +1,183 @@
+---
+title: "Neon API: Logs"
+sidebarTitle: "Logs"
+description: "Neon API reference for Logs: 4 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listProjectBranchLogFields
+
+`logs.listProjectBranchLogFields`
+
+List branch log fields. The `fields` array currently contains `service_name`, `severity_text`, `scope_name`, and `entity_type`, matching the names returned by the Console telemetry Loki route `GET /telemetry/v1/projects/{project_id}/branches/{branch_id}/loki/api/v1/labels`. Read `fields` in this response to discover names available for value lookup; it does not list every stored log attribute. For Loki's `status`/`data` response shape, use the telemetry route `GET /telemetry/v1/projects/{project_id}/branches/{branch_id}/loki/api/v1/label/{name}/values`. The API v2 field-values route returns `values` and `is_truncated`; Loki returns `data` and may include `warnings` when results are capped. Neither route has cursor pagination. API v2 returns `unknown_field` for an unadvertised name; Loki returns an empty `data` list for an unsupported label name. **Note**: This endpoint is currently in Private Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.logs.listProjectBranchLogFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| null)[] \| null` | No | The low-cardinality stream-label names currently returned for value discovery include `service_name`, `severity_text`, `scope_name`, and `entity_type`. Read this array to discover names available for value lookup; it does not enumerate every stored log attribute. |
+
+
+
+---
+
+## listProjectBranchLogFieldValues
+
+`logs.listProjectBranchLogFieldValues`
+
+List branch log field values. Lists the distinct values observed for a low-cardinality stream label in the requested time range. Read the `fields` array from the log fields endpoint to discover names available for lookup. An unadvertised name is rejected with `unknown_field`; an advertised label with no values in the requested window returns an empty list. Give the window either as `since` or as an explicit `start_time`; supplying both is rejected. If neither is given, the previous six hours are used. The maximum supported time range is seven days. **Note**: This endpoint is currently in Private Beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.logs.listProjectBranchLogFieldValues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `field_name` | `string` | Yes | The log field whose distinct values should be returned. Must be one of the names returned by the log fields endpoint. |
+| `since` | `string` | No | Length of the lookup window, ending at `end_time` or at the current time when `end_time` is omitted. Mutually exclusive with `start_time`. Defaults to six hours. |
+| `start_time` | `string` | No | Inclusive beginning of the lookup window. Mutually exclusive with `since`. |
+| `end_time` | `string` | No | Exclusive end of the lookup window. Defaults to the current time. |
+| `source` | `function \| storage \| pg_endpoint \| neon_auth \| ai_gateway` | No | Only consider records emitted by this Neon service. `neon_auth` returns a 404 `telemetry_not_enabled` response when Neon Auth logs are not enabled for this project. `ai_gateway` returns a 404 `telemetry_not_enabled` response when AI Gateway logs are not enabled for this project. |
+| `limit` | `number` | No | Maximum number of distinct values to return. The response sets `is_truncated` when this bound, or the server's own scan cap, cut the list short. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `(string \| null)[] \| null` | No | — |
+| `is_truncated` | `boolean \| null` | No | True when more distinct values exist than were returned, because either the requested `limit` or the server's own scan cap was reached. A caller that filters on a partial list is choosing from an arbitrary subset, so narrow `since` or `source` and ask again when this is `true`. |
+
+
+
+---
+
+## queryProjectBranchLogs
+
+`logs.queryProjectBranchLogs`
+
+Query branch logs. Returns logs emitted by services running on the specified branch, ordered by timestamp according to `sort_order`. All supplied filters are combined with `AND`: a record is returned only when it matches every filter. `minimum_severity` and `severity_text` are independent filters, so setting both requires a record to clear the severity floor *and* match the exact severity text. Supply `logql` instead of the structured filters to run a raw LogQL expression. Combining it with any structured filter is rejected rather than silently ignored; `limit`, `sort_order`, and the time window still apply, because those bound the query rather than form part of the expression. `source=neon_auth` returns a 404 `telemetry_not_enabled` response when Neon Auth logs are not enabled for this project.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.logs.queryProjectBranchLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `since` | `string` | No | Length of the query window, ending at `end_time` or at the current time when `end_time` is omitted. Mutually exclusive with `start_time`. Prefer this over computing absolute bounds when the caller only means "the last hour". |
+| `start_time` | `string` | No | Inclusive beginning of the query window. Mutually exclusive with `since`. Defaults to one hour before `end_time`, or one hour before the current time when both bounds are omitted. |
+| `end_time` | `string` | No | Exclusive end of the query window. Defaults to the current time. |
+| `limit` | `number` | No | Requested maximum number of log records per page. A complete timestamp group can cause a response to exceed this value, up to a maximum of 2,000 records. |
+| `cursor` | `string` | No | Opaque pagination cursor returned as `next_cursor` by a previous call. Resume the query after the last record of the previous page, repeating the time range and every filter unchanged. |
+| `sort_order` | `asc \| desc` | No | Order matching records by timestamp. `desc`, the default, returns the newest records first. |
+| `source` | `function \| storage \| pg_endpoint \| neon_auth \| ai_gateway` | No | The Neon service that emitted the log record. |
+| `service_name` | `string` | No | Match the OpenTelemetry `service.name` resource attribute exactly. |
+| `scope_name` | `string` | No | Match the OpenTelemetry instrumentation scope name exactly. |
+| `minimum_severity` | `trace \| debug \| info \| warn \| error \| fatal` | No | An OpenTelemetry severity level. A minimum severity includes every higher level in this order: `trace`, `debug`, `info`, `warn`, `error`, `fatal`. |
+| `severity_text` | `string` | No | Match the OpenTelemetry severity text exactly. |
+| `body_contains` | `string` | No | Match records whose rendered `message` contains this case-sensitive substring. Records with a structured body are matched against their JSON rendering, so the substring meets JSON syntax rather than prose: a bare key name such as `operation` matches every record carrying that key, and `http_status: 200` matches none, because the rendering contains `"http_status":200` with no space. |
+| `trace_id` | `string` | No | Match records associated with this OpenTelemetry trace ID. W3C Trace Context defines a trace ID as 32 lowercase hex digits, and that is what is stored, so an uppercase value is rejected rather than silently matching nothing. |
+| `logql` | `string` | No | Escape hatch for selections the structured filters cannot express: a raw LogQL expression, evaluated against this branch's log stream. Supported forms include one stream selector with `=`, `!=`, `=~`, and `!~` matchers, followed by optional line filters using `\|=`, `!=`, `\|~`, and `!~`. Matcher and filter values must be quoted strings. For example, `{service_name="postgres"} \|= "ERROR"` selects matching log lines containing `ERROR`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pagination cursor to pass as `cursor` on the next request when safe continuation is possible. It can be absent even when `is_truncated` is true, including when a timestamp group exceeds a read budget. Without a cursor, that query cannot resume the remaining group. |
+| `is_truncated` | `boolean \| null` | No | True when more records may remain; a continuation request can be empty. This does not guarantee resumability: `next_cursor` can be absent when a timestamp group cannot fit within a read budget. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+(
+  {
+    timestamp?: string | null,
+    message?: string | null,
+    source?: function | storage | pg_endpoint | neon_auth | ai_gateway | string | null,
+    entity_id?: string | null,
+    service_name?: string | null,
+    scope_name?: string | null,
+    severity_number?: number | null,
+    severity_text?: string | null,
+    trace_id?: string | null,
+    span_id?: string | null,
+    attributes?: {
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNeonAuthLogsExport
+
+`logs.updateNeonAuthLogsExport`
+
+Update Neon Auth logs export setting. Enables or disables exporting Neon Auth events for the branch to Neon Platform logs. Only supported for Neon Auth (`better_auth`) integrations. When logs export is not available for the project, only disabling is accepted.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.logs.updateNeonAuthLogsExport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The Neon branch ID |
+| `enabled` | `boolean` | Yes | Whether Neon Auth events are exported to Neon Platform logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether Neon Auth events are exported to Neon Platform logs. |
+
+
+
+---
+

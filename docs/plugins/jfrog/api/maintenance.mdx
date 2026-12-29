@@ -1,0 +1,94 @@
+---
+title: "JFrog API: Maintenance"
+sidebarTitle: "Maintenance"
+description: "JFrog API reference for Maintenance: 2 `jfrog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JFrog API reference](/plugins/jfrog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## distributeByLastDays
+
+`maintenance.distributeByLastDays`
+
+Distribute by Last Days
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jfrog.api.maintenance.distributeByLastDays({
+	body: { date: 'sample', lastNumberOfDays: 1, edgeName: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date: string,
+  lastNumberOfDays: number,
+  edgeName: string,
+  autoCreateMissingRepositories?: boolean,
+  priority?: low | medium | high
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalTriggered` | `number \| null` | No | — |
+| `triggered` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getStuckDistributions
+
+`maintenance.getStuckDistributions`
+
+Get Stuck Distributions
+
+**Risk:** `read`
+
+```ts
+await corsair.jfrog.api.maintenance.getStuckDistributions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  bundleName?: string | null,
+  bundleVersion?: string | null,
+  releaseBundlesSchema?: RBV1 | RBV2 | RBV2_ATW | null,
+  distributionFriendlyId?: number | null,
+  status?: STORING_IN_PROGRESS | XRAY_SCAN_IN_PROGRESS | QUEUED | IN_PROGRESS | VALIDATE | CLOSE_IN_PROGRESS | ABORT_IN_PROGRESS | null,
+  distributionTrackerId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,293 @@
+---
+title: "Leapsome API: Goals"
+sidebarTitle: "Goals"
+description: "Leapsome API reference for Goals: 2 `leapsome.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`goals.get`
+
+Get goal details from the connected Leapsome workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.goals.get({ goalId: '5e3aa7a21b70585ef48d01c2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `goalId` | `string` | Yes | ID of the goal |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `team` | `object \| null` | No | Information about the team, that's assigned to this goal. Will be `null` for User and Company goals. |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `contributors` | `object[] \| null` | No | — |
+| `progress` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `managedBy` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `deadline` | `string \| null \| null` | No | — |
+| `keyResults` | `object[] \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `progressStatus` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  preferredName?: string | null
+}& (any | null) | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contributors full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  preferredName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="managedBy full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  preferredName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keyResults full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  metric?: {
+    type?: string | null,
+    start?: number | null,
+    end?: number | null,
+    current?: number | null
+  } | null,
+  weight?: number | null,
+  ownerUser?: {
+    id?: string | null,
+    email?: string | null,
+    fullName?: string | null,
+    preferredName?: string | null
+  } | null,
+  ownerTeam?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  contributors?: {
+    id?: string | null,
+    email?: string | null,
+    fullName?: string | null,
+    preferredName?: string | null
+  }[] | null,
+  contributorTeams?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  status?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`goals.list`
+
+Setting multiple filters will result in a subset of goals that satisfy *all* constraints. All filters except for `search` accept comma-separated values.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.goals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string[]` | No | select goals containing *any* of the userIds. |
+| `teamId` | `string[]` | No | select goals containing *any* of the teamIds. |
+| `tagId` | `string[]` | No | select goals containing *all* of the tagIds. |
+| `type` | `(company \| team \| user)[]` | No | select goals that match by `type` to *any* of the types listed. |
+| `search` | `string` | No | search on title, user name and team name fields. Pass the search value without URL encoding. Search is performed on a whole value of a text field, without splitting it into words (e.g. search for `ark` will match `Marketing`). |
+| `state` | `(live \| draft \| archived)[]` | No | only include goals that match provided state |
+| `limit` | `number` | No | Maximal number of results in a response |
+| `cursor` | `string` | No | Start showing results from this location. Typically, you do not need to set this parameter manually, it is mainly used in "x-next" header |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  cursor?: string | null | null,
+  nextPage?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  user?: {
+    id?: string | null,
+    email?: string | null,
+    fullName?: string | null,
+    preferredName?: string | null
+  }& (any | null) | null,
+  team?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  name?: string | null,
+  description?: string | null,
+  contributors?: {
+    id?: string | null,
+    email?: string | null,
+    fullName?: string | null,
+    preferredName?: string | null
+  }[] | null,
+  progress?: number | null,
+  status?: string | null,
+  managedBy?: {
+    id?: string | null,
+    email?: string | null,
+    fullName?: string | null,
+    preferredName?: string | null
+  } | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  deadline?: string | null | null,
+  keyResults?: {
+    id?: string | null,
+    name?: string | null,
+    metric?: {
+      type?: string | null,
+      start?: number | null,
+      end?: number | null,
+      current?: number | null
+    } | null,
+    weight?: number | null,
+    ownerUser?: {
+      id?: string | null,
+      email?: string | null,
+      fullName?: string | null,
+      preferredName?: string | null
+    } | null,
+    ownerTeam?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    contributors?: {
+      id?: string | null,
+      email?: string | null,
+      fullName?: string | null,
+      preferredName?: string | null
+    }[] | null,
+    contributorTeams?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  parent?: {
+    _id?: string | null,
+    name?: string | null,
+    status?: string | null
+  } | null | null,
+  progressStatus?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

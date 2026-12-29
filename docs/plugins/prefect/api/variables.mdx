@@ -1,0 +1,404 @@
+---
+title: "Prefect API: Variables"
+sidebarTitle: "Variables"
+description: "Prefect API reference for Variables: 9 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`variables.count`
+
+Count variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.variables.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variables?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    value?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number \| string`
+
+
+---
+
+## create
+
+`variables.create`
+
+Create a variable. Flows read it the next time they run. A name that exists is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.variables.create({
+	body: {
+		name: 'batch_size',
+		value: 500,
+		tags: ['etl'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  value: string | number | number | boolean | Record<string, JsonValue> | JsonValue[] | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| number \| string \| boolean \| Record<string, JsonValue> \| JsonValue[] \| null \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Read one variable by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.variables.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| number \| string \| boolean \| Record<string, JsonValue> \| JsonValue[] \| null \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## getByName
+
+`variables.getByName`
+
+Read one variable by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.variables.getByName({ name: 'batch_size' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `string \| number \| string \| boolean \| Record<string, JsonValue> \| JsonValue[] \| null \| null` | No | — |
+| `tags` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`variables.list`
+
+List variables with their values. Prefect stores them as plain text, so secrets belong in blocks. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.variables.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  variables?: {
+    operator?: and_ | or_,
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    value?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    tags?: {
+      operator?: and_ | or_,
+      all_?: string[] | null,
+      any_?: string[] | null,
+      not_any_?: string[] | null,
+      is_null_?: boolean | null
+    } | null
+  } | null,
+  sort?: CREATED_DESC | UPDATED_DESC | NAME_DESC | NAME_ASC,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  value?: string | number | string | boolean | Record<string, JsonValue> | JsonValue[] | null | null,
+  tags?: (string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`variables.remove`
+
+Delete a variable by ID. Flows that need it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.variables.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeByName
+
+`variables.removeByName`
+
+Delete a variable by name. Flows that need it fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.variables.removeByName({ name: 'batch_size' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`variables.update`
+
+Change a variable by ID. Flows use the new value the next time they read it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.variables.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { value: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | number | number | boolean | Record<string, JsonValue> | JsonValue[] | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateByName
+
+`variables.updateByName`
+
+Change a variable by name. Flows use the new value the next time they read it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.variables.updateByName({
+	name: 'batch_size',
+	body: { value: 1000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | number | number | boolean | Record<string, JsonValue> | JsonValue[] | null,
+  tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

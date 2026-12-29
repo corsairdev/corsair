@@ -1,0 +1,195 @@
+---
+title: "Ontraport API: Offers"
+sidebarTitle: "Offers"
+description: "Ontraport API reference for Offers: 4 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offers.create`
+
+Save an offer: a set of products and prices to reuse in transactions. Names must be unique.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.offers.create({
+	name: 'Bundle',
+	public: 1,
+	data: {
+		products: [{
+			quantity: 2,
+			price: [{ price: '2.99', payment_count: 1, unit: 'month' }],
+			type: 'single',
+			name: 'product',
+			id: '6',
+		}],
+		hasTaxes: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `public` | `number` | No | 1 lets your team use it for manual transactions |
+| `data` | `string \| Record<string, any>` | Yes | Products, taxes and shipping of the offer, as an object or JSON text |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: string | number | boolean | null,
+  name?: string | number | boolean | null,
+  public?: number | string | null,
+  id?: string | number | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`offers.get`
+
+Get an offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.offers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| number \| boolean \| null` | No | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `public` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`offers.list`
+
+List offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.offers.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  public?: string | number | boolean | null,
+  data?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`offers.update`
+
+Replace an offer's name, visibility or data. New transactions use the new prices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.offers.update({ id: 1, name: 'Low Offer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `public` | `number` | No | 1 lets your team use it for manual transactions |
+| `data` | `string \| Record<string, any>` | No | Products, taxes and shipping of the offer, as an object or JSON text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attrs` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

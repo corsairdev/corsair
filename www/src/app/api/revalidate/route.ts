@@ -1,7 +1,8 @@
-import { revalidatePath, revalidateTag } from 'next/cache';
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { parseBody } from 'next-sanity/webhook';
+
+import { refreshBlogPost } from '@/lib/blog-refresh';
 
 type SanityWebhookPayload = {
 	_type: string;
@@ -34,12 +35,7 @@ export async function POST(request: NextRequest) {
 		}
 
 		if (body?._type === 'post') {
-			revalidateTag('blog');
-			revalidatePath('/blog');
-
-			if (body.slug?.current) {
-				revalidatePath(`/blog/${body.slug.current}`);
-			}
+			refreshBlogPost(body.slug?.current);
 		}
 
 		return NextResponse.json({ revalidated: true, now: Date.now() });

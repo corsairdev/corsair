@@ -1,0 +1,403 @@
+---
+title: "Semgrep API: Policies"
+sidebarTitle: "Policies"
+description: "Semgrep API reference for Policies: 8 `semgrep.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Semgrep API reference](/plugins/semgrep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyDetectionPolicy
+
+`policies.applyDetectionPolicy`
+
+Strictly applies a candidate detection policy bundle for one product: the submitted bundle replaces the current state, and exceptions absent from it are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.policies.applyDetectionPolicy({
+	deploymentId: 120,
+	product: 'example',
+	body: {
+		bundle: {},
+	},
+	ifMatch: 'd4c3b2a1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `product` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bundle: {
+    deployment_slug?: string,
+    product?: string,
+    rulesets?: string[],
+    rules?: string[],
+    disabled?: string[],
+    exceptions?: {
+      exception_type: string,
+      project?: string,
+      project_tag_name?: string,
+      rule: string,
+      rule_type: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle` | `Record<string, any> \| null` | No | — |
+| `state_version` | `string \| null` | No | — |
+
+
+
+---
+
+## applyRemediationPolicies
+
+`policies.applyRemediationPolicies`
+
+Strictly applies a candidate remediation policies bundle: the submitted list replaces the current state, and policies absent from it are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semgrep.api.policies.applyRemediationPolicies({
+	deploymentId: 120,
+	body: {
+		bundle: {},
+	},
+	ifMatch: 'd4c3b2a1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ifMatch` | `string` | Yes | — |
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bundle: {
+    deployment_slug?: string,
+    policies?: {
+      slug?: string,
+      name: string,
+      description?: string,
+      active?: boolean,
+      filters: {
+        mode: any,
+        conditions?: any
+      },
+      actions: {
+        type: any,
+        config?: any
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle` | `Record<string, any> \| null` | No | — |
+| `state_version` | `string \| null` | No | — |
+
+
+
+---
+
+## dryRunDetectionPolicy
+
+`policies.dryRunDetectionPolicy`
+
+Validates a candidate detection policy bundle and returns the diff a strict apply would produce, without changing anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.policies.dryRunDetectionPolicy({
+	deploymentId: 120,
+	product: 'example',
+	body: {
+		bundle: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `product` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bundle: {
+    deployment_slug?: string,
+    product?: string,
+    rulesets?: string[],
+    rules?: string[],
+    disabled?: string[],
+    exceptions?: {
+      exception_type: string,
+      project?: string,
+      project_tag_name?: string,
+      rule: string,
+      rule_type: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creates` | `Record<string, any>[] \| null` | No | — |
+| `updates` | `Record<string, any>[] \| null` | No | — |
+| `deletes` | `Record<string, any>[] \| null` | No | — |
+| `state_version` | `string \| null` | No | — |
+| `validation_errors` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## dryRunRemediationPolicies
+
+`policies.dryRunRemediationPolicies`
+
+Validates a candidate remediation policies bundle and returns the diff a strict apply would produce, without changing anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.policies.dryRunRemediationPolicies({
+	deploymentId: 120,
+	body: {
+		bundle: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bundle: {
+    deployment_slug?: string,
+    policies?: {
+      slug?: string,
+      name: string,
+      description?: string,
+      active?: boolean,
+      filters: {
+        mode: any,
+        conditions?: any
+      },
+      actions: {
+        type: any,
+        config?: any
+      }[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creates` | `Record<string, any>[] \| null` | No | — |
+| `updates` | `Record<string, any>[] \| null` | No | — |
+| `deletes` | `Record<string, any>[] \| null` | No | — |
+| `state_version` | `string \| null` | No | — |
+| `validation_errors` | `Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## getDetectionPolicy
+
+`policies.getDetectionPolicy`
+
+Returns the detection policy bundle for one product (code or secrets), including its exceptions, plus the state_version required to apply changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.policies.getDetectionPolicy({ deploymentId: 120, product: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `product` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle` | `Record<string, any> \| null` | No | — |
+| `state_version` | `string \| null` | No | — |
+
+
+
+---
+
+## getDetectionPolicySummary
+
+`policies.getDetectionPolicySummary`
+
+Returns the detection policy bundles and state_versions for every enabled product in one read-only call.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.policies.getDetectionPolicySummary({ deploymentId: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment_slug` | `string \| null` | No | — |
+| `code` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## getRemediationPolicies
+
+`policies.getRemediationPolicies`
+
+Returns the remediation policies bundle for the deployment plus the state_version required to apply changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.policies.getRemediationPolicies({ deploymentId: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bundle` | `Record<string, any> \| null` | No | — |
+| `state_version` | `string \| null` | No | — |
+
+
+
+---
+
+## getVocab
+
+`policies.getVocab`
+
+Returns the condition types, action types, and value enums this API accepts, so bundles can be validated client-side (for example in CI) without a round trip.
+
+**Risk:** `read`
+
+```ts
+await corsair.semgrep.api.policies.getVocab({ deploymentId: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string \| number` | Yes | — |
+| `product` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `condition_types` | `Record<string, any>[] \| null` | No | — |
+| `action_types` | `Record<string, any>[] \| null` | No | — |
+| `value_enums` | `Record<string, any>[] \| null` | No | — |
+| `detection_constraints` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+

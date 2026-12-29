@@ -1,0 +1,571 @@
+---
+title: "ContentStudio API: Categories"
+sidebarTitle: "Categories"
+description: "ContentStudio API reference for Categories: 9 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSlot
+
+`categories.addSlot`
+
+Add a weekly time to a category. It is used after the last post that is already scheduled there. Hour 12 AM is midnight, 12 PM is noon.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.categories.addSlot({
+	workspace_id: '610a1e660cb41530ca40d372',
+	category_id: '625d06734ceb636c2f5e7743',
+	body: {
+		day: 'monday',
+		hour: 9,
+		minute: 30,
+		period: 'AM',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+  hour: number,
+  minute: number,
+  period: AM | PM
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  category_id?: number | string | null,
+  day?: string | null,
+  weekday_sorting?: number | string | null,
+  hour?: number | string | null,
+  minute?: number | string | null,
+  period?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`categories.create`
+
+Create a content category. Without allowed_member_ids everyone in the workspace sees it.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentstudio.api.categories.create({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { name: 'Product Launch', color: 'color_3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  color: color_1 | color_2 | color_3 | color_4 | color_5 | color_6 | color_7 | color_8 | color_9 | color_10 | color_11 | color_12 | color_13 | color_14 | color_15 | color_16 | color_17 | color_18 | color_19 | color_20,
+  allowed_member_ids?: (number | string)[],
+  accounts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  color_code?: string | null,
+  state?: string | null,
+  category_state?: string | null,
+  slots_count?: number | string | null,
+  posts_count?: number | string | null,
+  accounts?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    platform?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Delete a content category with its weekly times. Posts that are scheduled in it stay scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.categories.delete({ workspace_id: '610a1e660cb41530ca40d372', category_id: '625d06734ceb636c2f5e7743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## deleteSlot
+
+`categories.deleteSlot`
+
+Remove a weekly time from a category.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.categories.deleteSlot({ workspace_id: '610a1e660cb41530ca40d372', category_id: '625d06734ceb636c2f5e7743', slot_id: '66c3d1a2b4e5f6789012345a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+| `slot_id` | `number \| string` | Yes | Slot id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`categories.get`
+
+Read one content category.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.categories.get({ workspace_id: '610a1e660cb41530ca40d372', category_id: '625d06734ceb636c2f5e7743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  color_code?: string | null,
+  state?: string | null,
+  category_state?: string | null,
+  slots_count?: number | string | null,
+  posts_count?: number | string | null,
+  accounts?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    platform?: string | null,
+    name?: string | null
+  }[] | null,
+  slots?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    category_id?: number | string | null,
+    day?: string | null,
+    weekday_sorting?: number | string | null,
+    hour?: number | string | null,
+    minute?: number | string | null,
+    period?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`categories.list`
+
+List the content categories. A category has its own accounts and weekly times.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.categories.list({ workspace_id: '610a1e660cb41530ca40d372', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | Workspace ID |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Number of items per page (max: 100) |
+| `search` | `string` | No | Search term(s) to filter categories by name. Comma-separated for multiple terms (e.g., 'marketing,sales') |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  state?: string | null,
+  accounts?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    platform?: string | null,
+    name?: string | null
+  }[] | null,
+  slots_count?: number | string | null,
+  posts_count?: number | string | null,
+  color_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSlots
+
+`categories.listSlots`
+
+List the weekly times of a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.categories.listSlots({ workspace_id: '610a1e660cb41530ca40d372', category_id: '625d06734ceb636c2f5e7743' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  category_id?: number | string | null,
+  day?: string | null,
+  weekday_sorting?: number | string | null,
+  hour?: number | string | null,
+  minute?: number | string | null,
+  period?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Change a content category. Fields you leave out stay, but accounts replaces the whole list of accounts that its posts go to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.categories.update({
+	workspace_id: '610a1e660cb41530ca40d372',
+	category_id: '625d06734ceb636c2f5e7743',
+	body: {
+		name: 'Product Launch 2026',
+		color: 'color_5',
+		allowed_member_ids: ['66a1f2e4c8b9a1234567890b'],
+		accounts: ['106939092115395'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  color?: color_1 | color_2 | color_3 | color_4 | color_5 | color_6 | color_7 | color_8 | color_9 | color_10 | color_11 | color_12 | color_13 | color_14 | color_15 | color_16 | color_17 | color_18 | color_19 | color_20,
+  allowed_member_ids?: (number | string)[],
+  accounts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  color_code?: string | null,
+  state?: string | null,
+  category_state?: string | null,
+  slots_count?: number | string | null,
+  posts_count?: number | string | null,
+  accounts?: {
+    id?: number | string | null,
+    _id?: number | string | null,
+    platform?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSlot
+
+`categories.updateSlot`
+
+Move a weekly time of a category to another day or hour. New posts of the category go out at the new time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.categories.updateSlot({
+	workspace_id: '610a1e660cb41530ca40d372',
+	category_id: '625d06734ceb636c2f5e7743',
+	slot_id: '66c3d1a2b4e5f6789012345a',
+	body: {
+		day: 'friday',
+		hour: 5,
+		minute: 45,
+		period: 'PM',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `category_id` | `number \| string` | Yes | Content category id |
+| `slot_id` | `number \| string` | Yes | Slot id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  day?: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+  hour?: number,
+  minute?: number,
+  period?: AM | PM
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  _id?: number | string | null,
+  category_id?: number | string | null,
+  day?: string | null,
+  weekday_sorting?: number | string | null,
+  hour?: number | string | null,
+  minute?: number | string | null,
+  period?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

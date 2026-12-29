@@ -16,7 +16,7 @@ export const create: ResendEndpoints['contactsCreate'] = async (ctx, input) => {
 
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['contactsCreate']
-	>('contacts', ctx.key, {
+	>('contacts', ctx, {
 		method: 'POST',
 		body,
 	});
@@ -27,7 +27,7 @@ export const create: ResendEndpoints['contactsCreate'] = async (ctx, input) => {
 			// contact before upserting so the persisted row has email/etc.
 			const fetched = await makeResendRequest<
 				ResendEndpointOutputs['contactsGet']
-			>(`contacts/${response.id}`, ctx.key, { method: 'GET' });
+			>(`contacts/${response.id}`, ctx, { method: 'GET', readBack: true });
 			await ctx.db?.contacts.upsertByEntityId(response.id, {
 				id: fetched.id,
 				email: fetched.email,
@@ -84,7 +84,7 @@ export const get: ResendEndpoints['contactsGet'] = async (ctx, input) => {
 export const list: ResendEndpoints['contactsList'] = async (ctx, input) => {
 	const query: Record<string, string | number | undefined> = {};
 	if (input?.limit) query.limit = input.limit;
-	if (input?.cursor) query.cursor = input.cursor;
+	if (input?.cursor) query.after = input.cursor;
 
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['contactsList']
@@ -119,7 +119,7 @@ export const update: ResendEndpoints['contactsUpdate'] = async (ctx, input) => {
 
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['contactsUpdate']
-	>(`contacts/${id}`, ctx.key, {
+	>(`contacts/${id}`, ctx, {
 		method: 'PATCH',
 		body,
 	});
@@ -131,7 +131,7 @@ export const update: ResendEndpoints['contactsUpdate'] = async (ctx, input) => {
 			// updated email/name fields.
 			const fetched = await makeResendRequest<
 				ResendEndpointOutputs['contactsGet']
-			>(`contacts/${response.id}`, ctx.key, { method: 'GET' });
+			>(`contacts/${response.id}`, ctx, { method: 'GET', readBack: true });
 			await ctx.db?.contacts.upsertByEntityId(response.id, {
 				id: fetched.id,
 				email: fetched.email,
@@ -160,7 +160,7 @@ export const deleteContact: ResendEndpoints['contactsDelete'] = async (
 ) => {
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['contactsDelete']
-	>(`contacts/${input.id}`, ctx.key, {
+	>(`contacts/${input.id}`, ctx, {
 		method: 'DELETE',
 	});
 

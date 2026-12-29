@@ -1,0 +1,139 @@
+---
+title: "JazzHR plugin"
+sidebarTitle: "Overview"
+description: "Manage JazzHR jobs, applicants, categories, files, and recruiting workflows."
+---
+
+Use **JazzHR** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Find a JazzHR API key in Settings → Integrations. List operations accept a page number and return up to 100 results. To receive Candidate Export events with self-hosted processWebhook, create a custom integration in JazzHR and pass the raw request body to signature verification. For multiple tenants, use a unique ?id= client identifier and signing secret per tenant. Store them as webhook_client_id and webhook_secret. Hub delivery requires a JazzHR verifier.
+
+**What you get:**
+
+- 35 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jazzhr better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jazzhr better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jazzhr better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jazzhr better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jazzhr } from '@corsair-dev/jazzhr';
+
+export const corsair = createCorsair({
+	plugins: [
+		jazzhr(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the JazzHR API key before the first call: `pnpm corsair setup --plugin=jazzhr --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+jazzhr()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jazzhr',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recruiting workflows**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jazzhr.api.workflows.list({ page: 1 });
+```
+
+
+**`applicants.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jazzhr.api.applicants.create({});
+```
+
+
+See the full list on the [API](/plugins/jazzhr/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/jazzhr/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jazzhr/api">
+    Every `jazzhr.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/jazzhr/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

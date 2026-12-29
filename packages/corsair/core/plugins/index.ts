@@ -1,5 +1,9 @@
 import type { ZodTypeAny } from 'zod';
-import type { CorsairDatabaseInput } from '../../db/kysely/database';
+import type {
+	CorsairDatabaseInput,
+	CorsairDbTables,
+} from '../../db/kysely/database';
+import type { EncryptedSearchOptions } from '../../db/kysely/orm';
 import type { CorsairPluginSchema } from '../../db/orm';
 import type { HubConfig, HubConfigInput } from '../../hub';
 import type { AccountKeyManagerFor, PluginAuthConfig } from '../auth/types';
@@ -20,6 +24,7 @@ import type {
 	CorsairWebhookHandler,
 	CorsairWebhookMatcher,
 	CorsairWebhookTenantMatcher,
+	PluginWebhookContract,
 	WebhookPathsOf,
 	WebhookRequest,
 	WebhookResponse,
@@ -58,6 +63,32 @@ export type PermissionMode = 'open' | 'cautious' | 'strict' | 'readonly';
 export type PermissionPolicy = 'allow' | 'deny' | 'require_approval';
 
 /**
+ * Declared on an operation that starts work the provider finishes later (a
+ * prediction, a render, a transcription), so an agent or a routine can follow
+ * it to its end: read it back with `status.op` until `status.statusPath` reads
+ * one of `done` or `failed`. Every path and status value is the provider's own,
+ * as the plugin's output schema states it.
+ */
+export type EndpointJob = {
+	/** Dot path in this operation's result to the provider's job id, e.g. `id`. */
+	idPath: string;
+	status: {
+		/** The operation in this plugin that reads the job back, e.g. `predictions.get`. */
+		op: string;
+		/** That operation's argument that takes the job id, e.g. `predictionId`. */
+		idArg: string;
+		/** Dot path in its result to where the job stands, e.g. `status`. */
+		statusPath: string;
+		/** Values that mean the job finished. */
+		done: readonly string[];
+		/** Values that mean it ended without finishing (failed, cancelled, timed out). */
+		failed: readonly string[];
+	};
+	/** The operation in this plugin that stops the job, when the provider has one. */
+	cancel?: { op: string; idArg: string };
+};
+
+/**
  * Metadata for a single endpoint entry. Drives permission decisions and MCP tool descriptions.
  * Plugin authors populate this on the `endpointMeta` field of their plugin definition.
  */
@@ -74,6 +105,8 @@ export type EndpointMetaEntry = {
 	 * Included in the MCP tool description surfaced to the AI agent.
 	 */
 	description?: string;
+	/** Set when the operation starts a long job; see {@link EndpointJob}. */
+	job?: EndpointJob;
 };
 
 /**
@@ -158,6 +191,12 @@ export type PluginPermissionsConfig<T extends EndpointTree = EndpointTree> = {
 	 * Only valid paths for this specific plugin compile — typos are type errors.
 	 */
 	overrides?: Partial<Record<EndpointPathsOf<T>, PermissionPolicy>>;
+	/**
+	 * A mode per account, keyed by its id or ref (e.g. its email). It
+	 * stands in for `mode` on that account's calls; the caller's mode still
+	 * tightens either.
+	 */
+	accounts?: Record<string, PermissionMode>;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -380,6 +419,8 @@ type ExtractAllAuthTypes<Options> = 'authType' extends keyof Options
  *     return await ctx.keys.get_bot_token();
  *   } else if (ctx.authType === 'managed') {
  *     return await ctx.keys.get_access_token();
+ *   } else if (ctx.authType === 'managed_pricing') {
+ *     return resolveManagedPricingApiKey(ctx, { plugin: '…', cache });
  *   }
  *   return '';
  * }
@@ -399,8 +440,20 @@ export type KeyBuilderContext<
 				keys: AccountKeyManagerFor<A, AuthConfig>;
 				/** Tenant ID for this request (always set; defaults to 'default' in single-tenant) */
 				tenantId: string;
+				/**
+				 * True when withTenant explicitly named this plugin's account.
+				 * If that account lacks credentials, do not substitute a configured
+				 * default login. Other key builder entry points may omit this flag.
+				 */
+				hasExplicitAccount?: boolean;
 				/** Hub config when createCorsair({ hub: ... }) is configured */
 				hub?: HubConfig;
+				/**
+				 * Explorer shortPath for the endpoint being invoked (e.g. `scrape.run`).
+				 * Set by the runtime on endpoint calls only; forwarded to Hub for metering.
+				 * Credit prices live in Hub — not in the OSS SDK.
+				 */
+				meteredOperationId?: string;
 			}
 		: never
 	: never;
@@ -451,6 +504,44 @@ export type CorsairPluginSubscribe = (
 	ctx: any,
 	input: { webhookUrl: string },
 ) => Promise<CorsairPluginSubscribeResult | null>;
+
+/**
+ * What `revokeAccount` gets for the account being disconnected: the parts of
+ * the keyBuilder's context a sign-out needs, plus `key`.
+ */
+export type RevokeAccountContext = {
+	/**
+	 * What the plugin's keyBuilder returned for an endpoint call on this
+	 * account, so a managed or OAuth token has already been refreshed.
+	 * Undefined for a plugin without a keyBuilder.
+	 */
+	key: string | undefined;
+	/** The tenant the account belongs to. */
+	tenantId: string;
+	/** The plugin's options. */
+	options?: Record<string, unknown>;
+	/** Hub config when createCorsair({ hub: ... }) is configured. */
+	hub?: HubConfig;
+};
+
+/**
+ * Signs one account out at the provider when it is disconnected with
+ * `revoke: true`, for a provider whose sign-out isn't an RFC 7009 revocation
+ * endpoint (HighLevel's app uninstall, for one). Core calls it before the
+ * account's row is deleted, with `ctx.key` from the plugin's own keyBuilder.
+ * Answer:
+ * - `'revoked'`: the provider ended the grant (or it was already gone).
+ * - `'failed'`: the provider refused or the call failed.
+ * - `'noToken'`: there was nothing to sign out, such as an API key.
+ * - `'shared'`: left alone because another connection still needs the grant.
+ *
+ * Best effort: core counts a throw, or no answer within 15 s (`signal`
+ * aborts), as `'failed'`, and disconnects either way. Never log the key.
+ */
+export type CorsairPluginRevokeAccount = (
+	ctx: RevokeAccountContext,
+	input: { signal: AbortSignal },
+) => Promise<'revoked' | 'failed' | 'noToken' | 'shared'>;
 
 /**
  * Defines a Corsair plugin with endpoints, webhooks, schema, and configuration.
@@ -504,6 +595,13 @@ export type CorsairPlugin<
 	 * the request cannot be mapped to a tenant.
 	 */
 	pluginTenantWebhookMatcher?: CorsairWebhookTenantMatcher;
+	/** Refuse to dispatch a webhook when its routing key matches several accounts. */
+	requireUniqueWebhookAccount?: boolean;
+	/**
+	 * How Hub checks and names this plugin's deliveries without running its
+	 * webhook handlers. See `PluginWebhookContract`.
+	 */
+	webhookContract?: PluginWebhookContract;
 	/**
 	 * Resolves the external id to store on the account after OAuth so incoming
 	 * webhooks can be routed to the correct tenant. Return null when unavailable.
@@ -515,6 +613,12 @@ export type CorsairPlugin<
 	 * Absent for plugins that need no token-based subscribe (class-2 webhooks).
 	 */
 	subscribe?: CorsairPluginSubscribe;
+	/**
+	 * Provider-side sign-out run for each account disconnected with
+	 * `revoke: true`. Replaces the RFC 7009 path (`oauthConfig.revokeUrl`) for
+	 * this plugin. See `CorsairPluginRevokeAccount`.
+	 */
+	revokeAccount?: CorsairPluginRevokeAccount;
 	/** Plugin-specific error handlers */
 	errorHandlers?: CorsairErrorHandler;
 	/**
@@ -525,6 +629,14 @@ export type CorsairPlugin<
 	 * @returns The authentication key string to use for API calls
 	 */
 	keyBuilder?: CorsairKeyBuilder<Options, AuthConfig>;
+	/**
+	 * When an endpoint fails with HTTP 401 and does not refresh the token
+	 * itself, core refreshes it once (through the keyBuilder's `_refreshAuth`)
+	 * and calls the endpoint again. Set false for a plugin whose endpoints
+	 * decide on their own which 401s are worth a refresh.
+	 * @default true
+	 */
+	refreshOnUnauthorized?: boolean;
 	/**
 	 * @internal Type-only field for inference. Do not set at runtime.
 	 * Specifies the default auth type when authType is optional and not provided.
@@ -637,6 +749,36 @@ export type OAuthConfig = {
 	 * e.g. `{ access_type: 'offline', prompt: 'consent' }` for Google offline access.
 	 */
 	authParams?: Record<string, string>;
+	/**
+	 * The provider requires PKCE (RFC 7636), as Canva does: the sign-in link
+	 * carries an S256 `code_challenge` and the code exchange sends the matching
+	 * `code_verifier`. Set `authParams.code_challenge_method` when the provider
+	 * spells the method differently.
+	 */
+	pkce?: boolean;
+	/**
+	 * The provider refuses the `openid` scope without an OpenID Connect `nonce`,
+	 * as Whop does: every sign-in link carries a fresh one. Nothing checks it
+	 * afterwards, because Corsair never reads the ID token.
+	 */
+	nonce?: boolean;
+	/**
+	 * Overrides for the authorization-code exchange's form fields, for a
+	 * provider that spells one its own way. Only `grant_type` today: Carta
+	 * wants `{ grant_type: 'AUTHORIZATION_CODE' }`. Add a field here when a
+	 * provider needs it; the code, redirect URI, PKCE verifier and client
+	 * credentials always come from core.
+	 */
+	codeExchangeParams?: { grant_type: string };
+	/**
+	 * The provider's RFC 7009 token revocation endpoint. A disconnect with
+	 * `revoke: true` POSTs the account's refresh token (else its access token)
+	 * there as `token=…`, so the grant ends at the provider too. Plugins that
+	 * share an endpoint are treated as sharing grants: a login still signed in
+	 * under any of them is not revoked. Optional for Google: core knows
+	 * https://oauth2.googleapis.com/revoke from Google's token endpoint.
+	 */
+	revokeUrl?: string;
 };
 
 /**
@@ -756,10 +898,20 @@ export type CorsairPermissionsOptions = {
 export type CorsairIntegration<Plugins extends readonly CorsairPlugin[]> = {
 	/** Database connection for ORM entities (e.g. `slack.api.messages.post(...)` for API, `slack.db.messages.findByEntityId(...)` for DB) */
 	database?: CorsairDatabaseInput;
+	/**
+	 * Remap Corsair logical table names (`corsair_events`, etc.) to physical
+	 * table names in your database. Omitted keys keep the default `corsair_*` name.
+	 */
+	dbTables?: CorsairDbTables;
 	/** Array of plugin definitions to include */
 	plugins: Plugins;
 	/** If true, enables tenant-scoped access via `withTenant()` */
 	multiTenancy?: boolean;
+	/**
+	 * Allow several accounts per tenant and plugin. Off (default): one account,
+	 * and connecting a different identity replaces it.
+	 */
+	multiAccount?: boolean;
 	/** Root-level error handlers that apply when plugin-specific handlers are not defined */
 	errorHandlers?: CorsairErrorHandler;
 	/**
@@ -769,6 +921,20 @@ export type CorsairIntegration<Plugins extends readonly CorsairPlugin[]> = {
 	 * throws a clear error on first access. Not used in cloud mode (`ck_cloud_`).
 	 */
 	kek?: string;
+	/**
+	 * Encrypt entity documents and event payloads with the account data key
+	 * before they are written. Defaults to false. The Postgres full-text index
+	 * cannot see plaintext while this is on: the stored document is a single
+	 * ciphertext field. `search` still takes `data` filters (see encryptedSearch).
+	 */
+	encryptDataAtRest?: boolean;
+	/**
+	 * How entity `search` answers `data` filters while encryptDataAtRest is on.
+	 * Each candidate row is opened and checked in memory. `prefilter` names the
+	 * candidates from an index kept beside the ciphertext; without one, search
+	 * reads the newest rows in batches, up to `maxScanRows` (5000 by default).
+	 */
+	encryptedSearch?: EncryptedSearchOptions;
 	/**
 	 * Global permissions configuration — approval timeouts and sync/async blocking.
 	 * Pair with per-plugin `permissions: { mode, overrides }` on each plugin.

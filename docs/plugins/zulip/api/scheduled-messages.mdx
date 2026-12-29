@@ -1,0 +1,195 @@
+---
+title: "Zulip API: Scheduled Messages"
+sidebarTitle: "Scheduled Messages"
+description: "Zulip API reference for Scheduled Messages: 4 `zulip.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zulip API reference](/plugins/zulip/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createScheduledMessage
+
+`scheduledMessages.createScheduledMessage`
+
+Create a scheduled message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.scheduledMessages.createScheduledMessage({
+	body: {
+		type: 'direct',
+		to: 1,
+		content: 'Example',
+		scheduled_delivery_timestamp: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: direct | channel | stream | private,
+  to: number | number[],
+  content: string,
+  topic?: string,
+  scheduled_delivery_timestamp: number,
+  read_by_sender?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `scheduled_message_id` | `number` | No | — |
+
+
+
+---
+
+## deleteScheduledMessage
+
+`scheduledMessages.deleteScheduledMessage`
+
+Delete a scheduled message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.scheduledMessages.deleteScheduledMessage({ scheduled_message_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_message_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---
+
+## getScheduledMessages
+
+`scheduledMessages.getScheduledMessages`
+
+Get scheduled messages
+
+**Risk:** `read`
+
+```ts
+await corsair.zulip.api.scheduledMessages.getScheduledMessages({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+| `scheduled_messages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduled_messages full type">
+
+```text
+{
+  scheduled_message_id: JsonValue,
+  type: JsonValue,
+  to: JsonValue,
+  topic?: JsonValue,
+  content: JsonValue,
+  rendered_content: JsonValue,
+  scheduled_delivery_timestamp: JsonValue,
+  failed: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateScheduledMessage
+
+`scheduledMessages.updateScheduledMessage`
+
+Edit a scheduled message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zulip.api.scheduledMessages.updateScheduledMessage({
+	scheduled_message_id: 1,
+	body: { type: 'direct' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduled_message_id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: direct | channel | stream | private,
+  to?: number | number[],
+  content?: string,
+  topic?: string,
+  scheduled_delivery_timestamp?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+| `msg` | `JsonValue` | Yes | — |
+| `ignored_parameters_unsupported` | `JsonValue` | No | — |
+
+
+
+---

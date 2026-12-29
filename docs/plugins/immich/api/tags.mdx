@@ -1,0 +1,422 @@
+---
+title: "Immich API: Tags"
+sidebarTitle: "Tags"
+description: "Immich API reference for Tags: 11 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAssets
+
+`tags.addAssets`
+
+Tag assets with one tag. A workflow on the server may start when an asset is tagged.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.tags.addAssets({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | IDs to process |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string | number | null,
+  errorMessage?: string | number | null,
+  id?: string | number | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addAssetsToMany
+
+`tags.addAssetsToMany`
+
+Tag assets with several tags. A workflow on the server may start when an asset is tagged.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.tags.addAssetsToMany({
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	tagIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+| `tagIds` | `(string \| number)[]` | Yes | Tag IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`tags.create`
+
+Create a tag, under a parent tag if you like. A name that exists there is refused, and tags.upsert gives the existing one.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.tags.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| null` | No | Tag color (hex) |
+| `name` | `string` | Yes | Tag name |
+| `parentId` | `string \| number \| null` | No | Parent tag ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag and the tags under it. The photos stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.tags.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tags.get`
+
+Get one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.tags.get({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+List all tags. Nested tags have a value such as "Trips/Italy".
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  parentId?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForAssets
+
+`tags.listForAssets`
+
+List the tags each of the given assets has. Needs Immich 4.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.tags.listForAssets({
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs to retrieve tags for |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assetIds?: (string | number)[] | null,
+  tagId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAssets
+
+`tags.removeAssets`
+
+Take one tag off assets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.tags.removeAssets({
+	id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	ids: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | IDs to process |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string | number | null,
+  errorMessage?: string | number | null,
+  id?: string | number | null,
+  success?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAssetsFromMany
+
+`tags.removeAssetsFromMany`
+
+Take several tags off assets. Needs Immich 4.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.immich.api.tags.removeAssetsFromMany({
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+	tagIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+| `tagIds` | `(string \| number)[]` | Yes | Tag IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Change the color or name of a tag. With a new name the tags under it move along.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.tags.update({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', color: '#1e88e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `color` | `string \| null` | No | Tag color (hex) |
+| `name` | `string` | No | Tag name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `parentId` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## upsert
+
+`tags.upsert`
+
+Make sure tags exist, given by full path such as "Trips/Italy", and get their ids.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.tags.upsert({
+	tags: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[]` | Yes | Tag names to upsert |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  color?: string | number | null,
+  createdAt?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  parentId?: string | number | null,
+  updatedAt?: string | number | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

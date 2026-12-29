@@ -1,0 +1,74 @@
+---
+title: "Workiz API: Conversations"
+sidebarTitle: "Conversations"
+description: "Workiz API reference for Conversations: 1 `workiz.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`conversations.list`
+
+Retrieves the conversations of the messaging inbox, most recent first. Each conversation is with one contact and shows its latest message. Use the contact ID to read the messages of the conversation or send a new one. Reading never marks a conversation as read.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `all \| unread \| archived` | No | Which conversations to return. all excludes archived conversations, unread includes them. |
+| `search` | `string` | No | Return only conversations whose contact name, phone number, or email contains this text, up to 100 characters. |
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact?: {
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    email?: string | null
+  } | null,
+  lastMessage?: {
+    id?: number | string | null,
+    date?: string | null,
+    direction?: string | null,
+    channel?: string | null,
+    body?: string | null
+  } | null,
+  isRead?: boolean | null,
+  isArchived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

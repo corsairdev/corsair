@@ -1,0 +1,416 @@
+---
+title: "Zuora API: Meters"
+sidebarTitle: "Meters"
+description: "Zuora API reference for Meters: 5 `zuora.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Zuora API reference](/plugins/zuora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRunStatusOfSpecificMeterVersion
+
+`meters.getRunStatusOfSpecificMeterVersion`
+
+Retrieve the run status of a specific meter version
+
+**Risk:** `read`
+
+```ts
+await corsair.zuora.api.meters.getRunStatusOfSpecificMeterVersion({ meterId: 1, version: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `version` | `string` | Yes | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runStatus?: number | null,
+  runStatusDescription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveMeterSummaryData
+
+`meters.retrieveMeterSummaryData`
+
+Retrieve summary data for a meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.meters.retrieveMeterSummaryData({
+	meterId: 1,
+	body: { runType: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  runType?: string,
+  sessionIds?: string[],
+  operatorIds?: string[],
+  groupBy?: string[],
+  queryFromTime?: string,
+  queryToTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `previousPage` | `string \| null \| null` | No | — |
+| `nextPage` | `string \| null \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  requestId?: string | null,
+  requestTime?: string | null,
+  query?: {
+    runType?: string | null,
+    sessionIds?: string[] | null | null,
+    operatorIds?: string[] | null | null,
+    groupBy?: string[] | null,
+    queryFromTime?: string | null | null,
+    queryToTime?: string | null | null
+  } | null,
+  output?: {
+    dimensions?: Record<string, JsonValue> | null,
+    output?: number | null,
+    totalErrorCount?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runSpecificVersionOfMeter
+
+`meters.runSpecificVersionOfMeter`
+
+Run a specific version of a meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.meters.runSpecificVersionOfMeter({
+	meterId: 'sample',
+	version: '0.0.1',
+	body: {
+		sourceOptions: [{ processorId: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `string` | Yes | — |
+| `version` | `0.0.1` | Yes | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceOptions?: {
+    processorId?: string,
+    localFileId?: string
+  }[],
+  eventStoreSourceOptions?: {
+    processorId: string,
+    startDate?: string,
+    endDate?: string
+  }[],
+  runtimeSourceConfigs?: {
+    processorId?: string,
+    sourceType: LOCAL_FS | S3 | SNOWFLAKE | EVENT_STORE,
+    localFs?: {
+      fileId: number
+    },
+    s3?: {
+      connectionName?: string,
+      connectionVersion?: number,
+      paths: string[],
+      fileFormat: CSV | EXCEL | PARQUET | JSON | XML | AVRO,
+      incremental?: boolean,
+      monitorInterval?: number,
+      retentionTime?: number,
+      batchSize?: number
+    },
+    snowflake?: {
+      database?: string,
+      schema?: string,
+      table?: string,
+      query?: string,
+      warehouse?: string,
+      role?: string,
+      unloadFileFormat?: CSV | EXCEL | PARQUET | JSON | XML | AVRO,
+      queryParameters?: Record<string, Record<string, JsonValue>>
+    },
+    eventStore?: {
+      storeId: string,
+      startDate?: string,
+      endDate?: string,
+      query?: string
+    }
+  }[],
+  uniqueKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `previousPage` | `string \| null` | No | — |
+| `nextPage` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  sessionId?: string | null,
+  jobId?: string | null,
+  meterId?: number | null,
+  version?: string | null,
+  revision?: number | null,
+  runType?: number | null,
+  runTypeDescription?: string | null,
+  startTime?: string | null,
+  endTime?: string | null | null,
+  status?: number | null,
+  statusDescription?: string | null,
+  canExportSummary?: boolean | null,
+  hasLineageEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  detail?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopMeterVersion
+
+`meters.stopMeterVersion`
+
+Stop a specific version of a meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.meters.stopMeterVersion({ meterId: 1, version: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `version` | `string` | Yes | — |
+| `forceStop` | `boolean` | No | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testSpecificVersionOfMeter
+
+`meters.testSpecificVersionOfMeter`
+
+Test a specific version of a meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zuora.api.meters.testSpecificVersionOfMeter({
+	meterId: 1,
+	version: 'sample',
+	body: {
+		sourceOptions: [{ processorId: 'sample' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterId` | `number` | Yes | — |
+| `version` | `string` | Yes | — |
+| `Zuora-Entity-Ids` | `string` | No | — |
+| `Zuora-Org-Ids` | `string` | No | — |
+| `Zuora-Track-Id` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceOptions?: {
+    processorId?: string,
+    sampleFileId?: number,
+    localFileId?: number,
+    testData?: {
+      Amount?: number,
+      Quantity?: number,
+      UsageDate?: string,
+      CostCenter?: string,
+      CustomerId?: string,
+      UsageIdentifier?: string
+    }[],
+    saveTestData?: boolean,
+    testDataName?: string,
+    testDataId?: number
+  }[],
+  eventStoreSourceOptions?: {
+    processorId?: string,
+    startDate?: string,
+    endDate?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `sessionId` | `string \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `meterId` | `number \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `runType` | `number \| null` | No | — |
+| `runTypeDescription` | `string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `runStatus` | `string \| null` | No | — |
+| `runStatusDescription` | `string \| null` | No | — |
+| `canExportSummary` | `boolean \| null` | No | — |
+| `hasLineageEnabled` | `boolean \| null` | No | — |
+
+
+
+---

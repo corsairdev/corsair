@@ -1,0 +1,1901 @@
+---
+title: "Skyfire API reference"
+sidebarTitle: "API"
+description: "API reference for the Skyfire plugin in Corsair: every `skyfire.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Agent
+
+### getBalance
+
+`agent.getBalance`
+
+Get available, held, pending charge, and pending deposit wallet balances for the agent
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.agent.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `string` | Yes | — |
+| `heldAmount` | `string` | Yes | — |
+| `pendingCharges` | `string` | Yes | — |
+| `pendingDeposits` | `string` | Yes | — |
+
+
+
+---
+
+### getSourceIps
+
+`agent.getSourceIps`
+
+Get the configured source IP allowlist for the agent
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.agent.getSourceIps({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+### setSourceIps
+
+`agent.setSourceIps`
+
+Set the source IP allowlist for the authenticated agent
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agent.setSourceIps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceIps` | `string[]` | Yes | — |
+
+Replaces the agent's source IP allowlist (`PUT /api/v1/agents/source-ips` sends a JSON array body and returns HTTP 204).
+
+
+
+**Output:** `void`
+
+
+---
+
+## Agent Api Keys
+
+### activate
+
+`agentApiKeys.activate`
+
+Re-enable a deactivated API key for an organization user agent
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agentApiKeys.activate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `apiKeyId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+### create
+
+`agentApiKeys.create`
+
+Create a new API key for an active organization user agent
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agentApiKeys.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `notes` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `apiKey` | `string` | Yes | — |
+| `lastFour` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `notes` | `string` | No | — |
+| `createdAt` | `string` | Yes | — |
+
+
+
+---
+
+### deactivate
+
+`agentApiKeys.deactivate`
+
+Disable an API key for an organization user agent without deleting it
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agentApiKeys.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `apiKeyId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+### list
+
+`agentApiKeys.list`
+
+List active and inactive API keys for an organization user’s agent with cursor pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.agentApiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextPageCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  lastFour: string,
+  active: boolean,
+  notes?: string,
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Agent Groups
+
+### create
+
+`agentGroups.create`
+
+Create a new active agent group in the organization
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agentGroups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### enrollUser
+
+`agentGroups.enrollUser`
+
+Enroll an organization user in an agent group, minting a buyer agent instance and API key
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agentGroups.enrollUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentGroupId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `agentGroupId` | `string` | Yes | — |
+| `displayName` | `string` | Yes | — |
+| `apiKey` | `string` | No | — |
+
+
+
+---
+
+### get
+
+`agentGroups.get`
+
+Fetch a single organization agent group by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.agentGroups.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentGroupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`agentGroups.list`
+
+List organization agent groups with optional inactive filter and cursor pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.agentGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeInactive` | `boolean` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string | null,
+  active: boolean,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listAgents
+
+`agentGroups.listAgents`
+
+List enrolled (and optionally unenrolled) user agent instances in an agent group
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.agentGroups.listAgents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentGroupId` | `string` | Yes | — |
+| `includeUnenrolled` | `boolean` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId: string,
+  agentId: string,
+  displayName: string,
+  agentActive: boolean,
+  status: active | inactive | group_inactive,
+  enrolled: boolean,
+  enrolledAt: string,
+  unenrolledAt: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unenrollUser
+
+`agentGroups.unenrollUser`
+
+Unenroll a user from an agent group, permanently deactivating the instance agent and removing its cards
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skyfire.api.agentGroups.unenrollUser({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentGroupId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+Permanently deactivates the user's group instance agent and removes all enrolled cards; re-enrolling mints a new instance.
+
+
+
+**Output:** `void`
+
+
+---
+
+### update
+
+`agentGroups.update`
+
+Rename, update description, pause, or reactivate an organization agent group
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.agentGroups.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentGroupId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+
+
+---
+
+## Directory
+
+### getService
+
+`directory.getService`
+
+Get details for a single directory service by service ID
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.directory.getService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serviceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `type` | `API \| WEB_PAGE \| VERIFIED_DOMAIN \| MCP_SERVER_LOCAL \| MCP_SERVER_REMOTE \| FETCH_AGENT` | Yes | — |
+| `price` | `string` | Yes | — |
+| `priceModel` | `PAY_PER_USE \| SUBSCRIPTION \| PAY_PER_MB \| CUSTOM` | Yes | — |
+| `minimumTokenAmount` | `string` | Yes | — |
+| `humanIdentityRequirement` | `object` | Yes | — |
+| `seller` | `object` | Yes | — |
+| `openApiSpecUrl` | `string` | No | — |
+| `websiteUrl` | `string` | No | — |
+| `fetchAgentProfileUrl` | `string` | No | — |
+| `mcpServerUrl` | `string` | No | — |
+| `acceptedTokens` | `(kya \| pay \| kya-pay)[]` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="humanIdentityRequirement full type">
+
+```text
+{
+  identityLevels?: string[],
+  organization: string[],
+  individual: string[]
+}
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  id: string,
+  name: string,
+  identityLevel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getServicesByAgent
+
+`directory.getServicesByAgent`
+
+List directory services belonging to a specific seller agent
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.directory.getServicesByAgent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string,
+  tags: string[],
+  type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT,
+  price: string,
+  priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM,
+  minimumTokenAmount: string,
+  humanIdentityRequirement: {
+    identityLevels?: string[],
+    organization: string[],
+    individual: string[]
+  },
+  seller: {
+    id: string,
+    name: string,
+    identityLevel?: string
+  },
+  openApiSpecUrl?: string,
+  websiteUrl?: string,
+  fetchAgentProfileUrl?: string,
+  mcpServerUrl?: string,
+  acceptedTokens?: (kya | pay | kya-pay)[],
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listServices
+
+`directory.listServices`
+
+List all approved and active services in the Skyfire Directory
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.directory.listServices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string,
+  tags: string[],
+  type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT,
+  price: string,
+  priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM,
+  minimumTokenAmount: string,
+  humanIdentityRequirement: {
+    identityLevels?: string[],
+    organization: string[],
+    individual: string[]
+  },
+  seller: {
+    id: string,
+    name: string,
+    identityLevel?: string
+  },
+  openApiSpecUrl?: string,
+  websiteUrl?: string,
+  fetchAgentProfileUrl?: string,
+  mcpServerUrl?: string,
+  acceptedTokens?: (kya | pay | kya-pay)[],
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTags
+
+`directory.listTags`
+
+List all tags available for searching directory services
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.directory.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+---
+
+### searchServicesByTags
+
+`directory.searchServicesByTags`
+
+Search directory services matching comma-delimited tags
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.directory.searchServicesByTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commaDelimitedTags` | `string \| string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string,
+  tags: string[],
+  type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT,
+  price: string,
+  priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM,
+  minimumTokenAmount: string,
+  humanIdentityRequirement: {
+    identityLevels?: string[],
+    organization: string[],
+    individual: string[]
+  },
+  seller: {
+    id: string,
+    name: string,
+    identityLevel?: string
+  },
+  openApiSpecUrl?: string,
+  websiteUrl?: string,
+  fetchAgentProfileUrl?: string,
+  mcpServerUrl?: string,
+  acceptedTokens?: (kya | pay | kya-pay)[],
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organization Agents
+
+### createBuyer
+
+`organizationAgents.createBuyer`
+
+Create an ungrouped buyer agent with a wallet and initial API key for an organization user
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationAgents.createBuyer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `displayName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `apiKey` | `string` | Yes | — |
+
+
+
+---
+
+### createSeller
+
+`organizationAgents.createSeller`
+
+Create a seller agent with a wallet and initial API key for an organization user
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationAgents.createSeller({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `displayName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `apiKey` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`organizationAgents.list`
+
+List an organization user’s agents and their enrolled payment cards
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.organizationAgents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentGroupId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  agentId: string,
+  displayName: string,
+  agentType: BUYER | SELLER,
+  active: boolean,
+  status: active | inactive | group_inactive,
+  agentGroupId: string | null,
+  cards: {
+    id: string,
+    network: string,
+    lastFour: string,
+    suspended: boolean
+  }[],
+  preferredCardId: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`organizationAgents.update`
+
+Rename, deactivate, or reactivate an ungrouped agent owned by an organization user
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationAgents.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## Organization Users
+
+### activate
+
+`organizationUsers.activate`
+
+Reactivate a deactivated organization user and their agents
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationUsers.activate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+### create
+
+`organizationUsers.create`
+
+Create an organization user with a buyer agent, wallet, and API key (and admin key if ADMIN)
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationUsers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `role` | `MEMBER \| ADMIN` | Yes | — |
+| `agentGroupId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `buyerAgent` | `object` | Yes | — |
+| `userApiKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="buyerAgent full type">
+
+```text
+{
+  id: string,
+  apiKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createSessionToken
+
+`organizationUsers.createSessionToken`
+
+Create a short-lived 5-minute session token for a user in the organization
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationUsers.createSessionToken({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+Returns the 5-minute session token as a bare JSON string rather than an object.
+
+
+
+**Output:** `string`
+
+
+---
+
+### deactivate
+
+`organizationUsers.deactivate`
+
+Deactivate an organization user and revoke access for their agents
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationUsers.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+### get
+
+`organizationUsers.get`
+
+Fetch a single organization user by user ID
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.organizationUsers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `isAdmin` | `boolean` | Yes | — |
+| `orgMemberRole` | `ADMIN \| MEMBER \| REPRESENTATIVE` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `agents` | `object[]` | No | — |
+| `createdAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentId: string,
+  agentType: BUYER | SELLER,
+  accounts?: {
+    accountId: string,
+    network: string,
+    active: boolean,
+    suspended: boolean,
+    createdAt: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getByEmail
+
+`organizationUsers.getByEmail`
+
+Fetch a single organization user by exact case-insensitive email address
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.organizationUsers.getByEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `organizationId` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `isAdmin` | `boolean` | Yes | — |
+| `orgMemberRole` | `ADMIN \| MEMBER \| REPRESENTATIVE` | Yes | — |
+| `isActive` | `boolean` | Yes | — |
+| `agents` | `object[]` | No | — |
+| `createdAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentId: string,
+  agentType: BUYER | SELLER,
+  accounts?: {
+    accountId: string,
+    network: string,
+    active: boolean,
+    suspended: boolean,
+    createdAt: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`organizationUsers.list`
+
+List organization users with cursor pagination and optional JSON filter criteria
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.organizationUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+| `filter` | `string \| object` | No | — |
+
+Supports cursor pagination (`pageSize` 1-1000, `pageCursor`) and `filter` (JSON object or JSON-encoded string).
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+string | {
+  id?: string,
+  email?: string,
+  identifier?: string,
+  active?: boolean,
+  admin?: boolean,
+  orgMemberRole?: ADMIN | MEMBER | REPRESENTATIVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextPageCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  organizationId: string,
+  email: string,
+  isAdmin: boolean,
+  orgMemberRole: ADMIN | MEMBER | REPRESENTATIVE,
+  isActive: boolean,
+  agents?: {
+    agentId: string,
+    agentType: BUYER | SELLER,
+    accounts?: {
+      accountId: string,
+      network: string,
+      active: boolean,
+      suspended: boolean,
+      createdAt: string
+    }[]
+  }[],
+  createdAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPersonalData
+
+`organizationUsers.setPersonalData`
+
+Set verified personal identity data for an active organization user
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.organizationUsers.setPersonalData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  person?: {
+    firstName?: string,
+    middleName?: string,
+    lastName?: string,
+    birthdate?: string,
+    ids?: {
+      type?: string,
+      number?: string,
+      issueDate?: string,
+      expirationDate?: string,
+      issuingAuthority?: string
+    }[]
+  },
+  phoneNumbers?: {
+    type?: Mobile | Home | Work | Other,
+    countryCode?: string,
+    areaCode?: string,
+    number?: string
+  }[],
+  emailAddresses?: {
+    type?: Personal | Work | Other,
+    address?: string
+  }[],
+  addresses?: {
+    type?: Home | Work | Other,
+    street1?: string,
+    street2?: string,
+    street3?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    countryCode?: string,
+    locale?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `void`
+
+
+---
+
+## Seller Services
+
+### activate
+
+`sellerServices.activate`
+
+Activate an approved seller service belonging to the agent
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.sellerServices.activate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerServiceId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+### create
+
+`sellerServices.create`
+
+Create a new seller service belonging to the authenticated agent
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.sellerServices.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `type` | `API \| WEB_PAGE \| MCP_SERVER_REMOTE \| MCP_SERVER_LOCAL \| FETCH_AGENT` | Yes | — |
+| `price` | `string` | Yes | — |
+| `priceModel` | `PAY_PER_USE \| SUBSCRIPTION \| PAY_PER_MB \| CUSTOM` | Yes | — |
+| `minimumTokenAmount` | `string` | Yes | — |
+| `mcpServerUrl` | `string` | No | — |
+| `openApiSpecUrl` | `string` | No | — |
+| `websiteUrl` | `string` | No | — |
+| `fetchAgentProfileUrl` | `string` | No | — |
+| `humanIdentityRequirement` | `object` | Yes | — |
+| `termsOfService` | `object` | No | — |
+| `acceptedTokens` | `(kya \| pay \| kya-pay)[]` | No | — |
+| `maxTokenTTLSeconds` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="humanIdentityRequirement full type">
+
+```text
+{
+  individual: string[],
+  organization: string[]
+}
+```
+</Accordion>
+
+<Accordion title="termsOfService full type">
+
+```text
+{
+  url: string,
+  required: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `type` | `API \| WEB_PAGE \| VERIFIED_DOMAIN \| MCP_SERVER_LOCAL \| MCP_SERVER_REMOTE \| FETCH_AGENT` | Yes | — |
+| `price` | `string` | Yes | — |
+| `priceModel` | `PAY_PER_USE \| SUBSCRIPTION \| PAY_PER_MB \| CUSTOM` | Yes | — |
+| `minimumTokenAmount` | `string` | Yes | — |
+| `humanIdentityRequirement` | `object` | Yes | — |
+| `openApiSpecUrl` | `string` | No | — |
+| `websiteUrl` | `string` | No | — |
+| `fetchAgentProfileUrl` | `string` | No | — |
+| `mcpServerUrl` | `string` | No | — |
+| `termsOfService` | `object` | No | — |
+| `acceptedTokens` | `(kya \| pay \| kya-pay)[]` | No | — |
+| `maxTokenTTLSeconds` | `number` | No | — |
+| `seller` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `approved` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="humanIdentityRequirement full type">
+
+```text
+{
+  identityLevels?: string[],
+  organization: string[],
+  individual: string[]
+}
+```
+</Accordion>
+
+<Accordion title="termsOfService full type">
+
+```text
+{
+  url: string,
+  required: boolean
+}
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  id: string,
+  name: string,
+  identityLevel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deactivate
+
+`sellerServices.deactivate`
+
+Deactivate a seller service belonging to the agent
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.sellerServices.deactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerServiceId` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+### get
+
+`sellerServices.get`
+
+Get details for a single seller service owned by the agent
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.sellerServices.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerServiceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `tags` | `string[]` | Yes | — |
+| `type` | `API \| WEB_PAGE \| VERIFIED_DOMAIN \| MCP_SERVER_LOCAL \| MCP_SERVER_REMOTE \| FETCH_AGENT` | Yes | — |
+| `price` | `string` | Yes | — |
+| `priceModel` | `PAY_PER_USE \| SUBSCRIPTION \| PAY_PER_MB \| CUSTOM` | Yes | — |
+| `minimumTokenAmount` | `string` | Yes | — |
+| `humanIdentityRequirement` | `object` | Yes | — |
+| `openApiSpecUrl` | `string` | No | — |
+| `websiteUrl` | `string` | No | — |
+| `fetchAgentProfileUrl` | `string` | No | — |
+| `mcpServerUrl` | `string` | No | — |
+| `termsOfService` | `object` | No | — |
+| `acceptedTokens` | `(kya \| pay \| kya-pay)[]` | No | — |
+| `maxTokenTTLSeconds` | `number` | No | — |
+| `seller` | `object` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `updatedAt` | `string` | Yes | — |
+| `active` | `boolean` | Yes | — |
+| `approved` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="humanIdentityRequirement full type">
+
+```text
+{
+  identityLevels?: string[],
+  organization: string[],
+  individual: string[]
+}
+```
+</Accordion>
+
+<Accordion title="termsOfService full type">
+
+```text
+{
+  url: string,
+  required: boolean
+}
+```
+</Accordion>
+
+<Accordion title="seller full type">
+
+```text
+{
+  id: string,
+  name: string,
+  identityLevel?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sellerServices.list`
+
+List all seller services belonging to the authenticated agent
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.sellerServices.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string,
+  tags: string[],
+  type: API | WEB_PAGE | VERIFIED_DOMAIN | MCP_SERVER_LOCAL | MCP_SERVER_REMOTE | FETCH_AGENT,
+  price: string,
+  priceModel: PAY_PER_USE | SUBSCRIPTION | PAY_PER_MB | CUSTOM,
+  minimumTokenAmount: string,
+  humanIdentityRequirement: {
+    identityLevels?: string[],
+    organization: string[],
+    individual: string[]
+  },
+  openApiSpecUrl?: string,
+  websiteUrl?: string,
+  fetchAgentProfileUrl?: string,
+  mcpServerUrl?: string,
+  termsOfService?: {
+    url: string,
+    required: boolean
+  },
+  acceptedTokens?: (kya | pay | kya-pay)[],
+  maxTokenTTLSeconds?: number,
+  seller: {
+    id: string,
+    name: string,
+    identityLevel?: string
+  },
+  createdAt: string,
+  updatedAt: string,
+  active: boolean,
+  approved: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`sellerServices.update`
+
+Update metadata, pricing, terms, or accepted tokens on a seller service
+
+**Risk:** `write`
+
+```ts
+await corsair.skyfire.api.sellerServices.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sellerServiceId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `minimumTokenAmount` | `string` | No | — |
+| `price` | `string` | No | — |
+| `termsOfService` | `object` | No | — |
+| `acceptedTokens` | `(kya \| pay \| kya-pay)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="termsOfService full type">
+
+```text
+{
+  url: string,
+  required: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `void`
+
+
+---
+
+## Tokens
+
+### charge
+
+`tokens.charge`
+
+Charge a buyer-issued pay or kya-pay token to collect payment as a seller agent
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skyfire.api.tokens.charge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+| `chargeAmount` | `string` | No | — |
+
+Irreversible payment capture against a buyer-issued `pay` or `kya-pay` JWT. `chargeAmount` is required unless the seller service uses `PAY_PER_USE`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountCharged` | `string` | Yes | — |
+| `remainingBalance` | `string` | Yes | — |
+
+
+
+---
+
+### create
+
+`tokens.create`
+
+Create a kya, pay, or kya-pay token for an onboarded or external seller as a buyer agent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyfire.api.tokens.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `kya \| pay \| kya-pay` | Yes | — |
+| `buyerTag` | `string` | No | — |
+| `tokenAmount` | `string` | No | — |
+| `sellerServiceId` | `string` | No | — |
+| `sellerDomainOrUrl` | `string` | No | — |
+| `expiresAt` | `number` | No | — |
+| `identityPermissions` | `string[]` | No | — |
+| `accountId` | `string` | No | — |
+| `additionalInfo` | `object` | No | — |
+
+Provide exactly one of `sellerServiceId` (onboarded seller) or `sellerDomainOrUrl` (external seller, requires an Organization Buyer key). `tokenAmount` is required for `pay` and `kya-pay` and must be omitted for `kya`. `identityPermissions` is rejected on `pay` tokens.
+
+<AccordionGroup>
+<Accordion title="additionalInfo full type">
+
+```text
+{
+  card: {
+    transaction: {
+      url?: string,
+      externalReferenceId?: string,
+      productId?: string,
+      productName?: string,
+      productDescription?: string,
+      productPrice?: number,
+      quantity?: number,
+      prompt?: string
+    },
+    iframeData: {
+      assuranceData: {
+        identifier?: string,
+        rpID?: string,
+        fidoBlob?: string,
+        register?: boolean,
+        verificationData?: {
+          verificationType: string,
+          verificationEntity: string,
+          verificationMethod: string,
+          verificationResults: string,
+          verificationTimestamp: string,
+          verificationEvents?: string[],
+          additionalData?: string
+        }[],
+        eci?: string
+      },
+      browserData?: {
+        browserHeader: string,
+        browserLanguage: string,
+        browserColorDepth: string,
+        browserScreenHeight: string,
+        browserScreenWidth: string,
+        browserTimeZone: string,
+        userAgent: string,
+        ipAddress: string,
+        browserJavaEnabled: boolean,
+        browserJavascriptEnabled: boolean
+      }
+    }
+  },
+  authorizationMetadata?: {
+    browserUserAgent: string,
+    browserTimeZone: string,
+    browserIpAddress: string,
+    browserAuthTimestamp: number,
+    browserLanguage: string,
+    browserFingerprint: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+
+
+---
+
+### getCharges
+
+`tokens.getCharges`
+
+List paginated charges recorded against a pay or kya-pay token
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.tokens.getCharges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenId` | `string` | Yes | — |
+| `size` | `number` | No | — |
+| `pageCursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextPageCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tokenId: string,
+  chargeId: string,
+  claimId: string,
+  value: string,
+  chargedAt: string,
+  settledAt?: string | null,
+  network: string,
+  tokenType?: pay | kya-pay,
+  audience?: string,
+  subject?: string,
+  sellerServiceId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### introspect
+
+`tokens.introspect`
+
+Check whether a kya, pay, or kya-pay token is valid and retrieve its remaining balance
+
+**Risk:** `read`
+
+```ts
+await corsair.skyfire.api.tokens.introspect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | — |
+
+Always returns HTTP 200 even for invalid tokens; inspect `isValid` and `validationError` in the response.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isValid` | `boolean` | Yes | — |
+| `expiresAt` | `number` | No | — |
+| `chargeableUntil` | `number` | No | — |
+| `remainingBalance` | `string` | No | — |
+| `validationError` | `string` | No | — |
+
+
+
+---
+

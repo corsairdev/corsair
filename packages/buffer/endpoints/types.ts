@@ -1,0 +1,73 @@
+import type { z } from 'zod';
+import { endpointSchemas } from './catalog';
+export const EndpointInputSchemas = {
+	'account.get': endpointSchemas['account.get'].input,
+	'channels.get': endpointSchemas['channels.get'].input,
+	'channels.list': endpointSchemas['channels.list'].input,
+	'tags.get': endpointSchemas['tags.get'].input,
+	'tags.list': endpointSchemas['tags.list'].input,
+	'tags.create': endpointSchemas['tags.create'].input,
+	'tags.update': endpointSchemas['tags.update'].input,
+	'tags.delete': endpointSchemas['tags.delete'].input,
+	'posts.get': endpointSchemas['posts.get'].input,
+	'posts.list': endpointSchemas['posts.list'].input,
+	'posts.metrics': endpointSchemas['posts.metrics'].input,
+	'posts.dailyLimits': endpointSchemas['posts.dailyLimits'].input,
+	'posts.create': endpointSchemas['posts.create'].input,
+	'posts.update': endpointSchemas['posts.update'].input,
+	'posts.delete': endpointSchemas['posts.delete'].input,
+	'posts.moveInQueue': endpointSchemas['posts.moveInQueue'].input,
+	'posts.publishNow': endpointSchemas['posts.publishNow'].input,
+	'ideas.listGroups': endpointSchemas['ideas.listGroups'].input,
+	'ideas.list': endpointSchemas['ideas.list'].input,
+	'ideas.create': endpointSchemas['ideas.create'].input,
+	'assets.list': endpointSchemas['assets.list'].input,
+	'templates.get': endpointSchemas['templates.get'].input,
+	'templates.list': endpointSchemas['templates.list'].input,
+	'templates.catalog': endpointSchemas['templates.catalog'].input,
+	'templates.catalogEntry': endpointSchemas['templates.catalogEntry'].input,
+	'templates.taxonomy': endpointSchemas['templates.taxonomy'].input,
+	'templates.create': endpointSchemas['templates.create'].input,
+	'templates.update': endpointSchemas['templates.update'].input,
+	'templates.delete': endpointSchemas['templates.delete'].input,
+	'links.shorten': endpointSchemas['links.shorten'].input,
+};
+export const EndpointOutputSchemas = {
+	'account.get': endpointSchemas['account.get'].output,
+	'channels.get': endpointSchemas['channels.get'].output,
+	'channels.list': endpointSchemas['channels.list'].output,
+	'tags.get': endpointSchemas['tags.get'].output,
+	'tags.list': endpointSchemas['tags.list'].output,
+	'tags.create': endpointSchemas['tags.create'].output,
+	'tags.update': endpointSchemas['tags.update'].output,
+	'tags.delete': endpointSchemas['tags.delete'].output,
+	'posts.get': endpointSchemas['posts.get'].output,
+	'posts.list': endpointSchemas['posts.list'].output,
+	'posts.metrics': endpointSchemas['posts.metrics'].output,
+	'posts.dailyLimits': endpointSchemas['posts.dailyLimits'].output,
+	'posts.create': endpointSchemas['posts.create'].output,
+	'posts.update': endpointSchemas['posts.update'].output,
+	'posts.delete': endpointSchemas['posts.delete'].output,
+	'posts.moveInQueue': endpointSchemas['posts.moveInQueue'].output,
+	'posts.publishNow': endpointSchemas['posts.publishNow'].output,
+	'ideas.listGroups': endpointSchemas['ideas.listGroups'].output,
+	'ideas.list': endpointSchemas['ideas.list'].output,
+	'ideas.create': endpointSchemas['ideas.create'].output,
+	'assets.list': endpointSchemas['assets.list'].output,
+	'templates.get': endpointSchemas['templates.get'].output,
+	'templates.list': endpointSchemas['templates.list'].output,
+	'templates.catalog': endpointSchemas['templates.catalog'].output,
+	'templates.catalogEntry': endpointSchemas['templates.catalogEntry'].output,
+	'templates.taxonomy': endpointSchemas['templates.taxonomy'].output,
+	'templates.create': endpointSchemas['templates.create'].output,
+	'templates.update': endpointSchemas['templates.update'].output,
+	'templates.delete': endpointSchemas['templates.delete'].output,
+	'links.shorten': endpointSchemas['links.shorten'].output,
+};
+export type BufferOperationId = keyof typeof EndpointInputSchemas;
+export type BufferEndpointInputs = {
+	[K in BufferOperationId]: z.input<(typeof EndpointInputSchemas)[K]>;
+};
+export type BufferEndpointOutputs = {
+	[K in BufferOperationId]: z.output<(typeof EndpointOutputSchemas)[K]>;
+};

@@ -1,0 +1,714 @@
+---
+title: "outbound.dev API: Knowledge Hubs"
+sidebarTitle: "Knowledge Hubs"
+description: "outbound.dev API reference for Knowledge Hubs: 12 `outbounddev.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [outbound.dev API reference](/plugins/outbounddev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPages
+
+`knowledgeHubs.addPages`
+
+Add a page to a hub. Adds a page you wrote to a hub. Campaigns can draw on it once it is answered.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.addPages({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { title: 'example', content: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  content: string,
+  category?: overview | products | pricing | icp-use-cases | differentiators | competitors | faq | source-digest | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  content?: string | null,
+  category?: string | null,
+  origin?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addPagesRegenerate
+
+`knowledgeHubs.addPagesRegenerate`
+
+Rewrite a hub's page. Writes a page again from the hub's sources, and answers it. A page written by hand has no sources: `409` `knowledge_page_not_regenerable`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.addPagesRegenerate({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  content?: string | null,
+  category?: string | null,
+  origin?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`knowledgeHubs.create`
+
+Create a knowledge hub.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.create({
+	body: {
+		websites: [{ url: 'https://example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  websites: {
+    url: string,
+    includeSubPages?: boolean,
+    isCompetitor?: boolean
+  }[],
+  notes?: {
+    text: string,
+    filename?: string,
+    isCompetitor?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  companyName?: string | null,
+  status?: string | null,
+  isDefault?: boolean | null,
+  createdAt?: string | null,
+  websites?: {
+    url?: string | null,
+    includeSubPages?: boolean | null,
+    isCompetitor?: boolean | null,
+    parentUrl?: string | null,
+    lastCrawledAt?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | null,
+    text?: string | null,
+    filename?: string | null,
+    isCompetitor?: boolean | null,
+    hasAttachment?: boolean | null
+  }[] | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## default
+
+`knowledgeHubs.default`
+
+Set the default knowledge hub. Makes a hub the one campaigns use when they name none.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.default({
+	body: { hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  hubId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  isDefault?: boolean | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`knowledgeHubs.delete`
+
+Delete a knowledge hub. Deletes a hub and its pages. The default hub cannot be deleted (`409` `knowledge_hub_default_undeletable`): make another the default first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.delete({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`knowledgeHubs.get`
+
+Get a knowledge hub. One knowledge hub: its status, its websites, with when each was last read, and its notes. Another organization's hub answers `404` `knowledge_hub_not_found`.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.get({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `websites` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="websites full type">
+
+```text
+{
+  url?: string | null,
+  includeSubPages?: boolean | null,
+  isCompetitor?: boolean | null,
+  parentUrl?: string | null,
+  lastCrawledAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  filename?: string | null,
+  isCompetitor?: boolean | null,
+  hasAttachment?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`knowledgeHubs.list`
+
+List knowledge hubs. The organization's knowledge hubs, the default first: what AI steps are written from, built from your websites and notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeHubs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeHubs full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  companyName?: string | null,
+  status?: string | null,
+  isDefault?: boolean | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`knowledgeHubs.listPages`
+
+List a hub's pages. A hub's pages, with their content in Markdown: written from its sources (`generated`), changed since (`edited`), or added by hand (`user`).
+
+**Risk:** `read`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.listPages({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  content?: string | null,
+  category?: string | null,
+  origin?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`knowledgeHubs.refresh`
+
+Read a hub's website again. Reads one of a hub's websites again, in the background, and writes the pages that draw on it again. A site the hub does not have answers `404` `knowledge_hub_website_not_found`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.refresh({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { url: 'https://example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removePages
+
+`knowledgeHubs.removePages`
+
+Delete a hub's page. Deletes a page from a hub.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.removePages({ hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa', pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`knowledgeHubs.update`
+
+Update a knowledge hub. Renames a hub, or adds websites and notes to it and reads them in the background: it answers `202` with the hub as it was, and its pages follow. A website or note the hub has is replaced by what you send; nothing is removed. A hub still being built answers `409` `knowledge_hub_not_ready`.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.update({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  websites?: {
+    url: string,
+    includeSubPages?: boolean,
+    isCompetitor?: boolean
+  }[],
+  notes?: {
+    text: string,
+    filename: string,
+    isCompetitor?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  companyName?: string | null,
+  status?: string | null,
+  isDefault?: boolean | null,
+  createdAt?: string | null,
+  websites?: {
+    url?: string | null,
+    includeSubPages?: boolean | null,
+    isCompetitor?: boolean | null,
+    parentUrl?: string | null,
+    lastCrawledAt?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | null,
+    text?: string | null,
+    filename?: string | null,
+    isCompetitor?: boolean | null,
+    hasAttachment?: boolean | null
+  }[] | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePages
+
+`knowledgeHubs.updatePages`
+
+Update a hub's page. Changes a page's title or content. A written page becomes `edited`, and is still written again when its sources change.
+
+**Risk:** `write`
+
+```ts
+await corsair.outbounddev.api.knowledgeHubs.updatePages({
+	hubId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	pageId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hubId` | `string` | Yes | — |
+| `pageId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  content?: string | null,
+  category?: string | null,
+  origin?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

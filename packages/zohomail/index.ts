@@ -16,7 +16,11 @@ import type {
 import { getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { ZohoRegion } from './client';
-import { zohoOAuthAuthUrl, zohoOAuthTokenUrl } from './client';
+import {
+	resolveZohoMailRegion,
+	zohoOAuthAuthUrl,
+	zohoOAuthTokenUrl,
+} from './client';
 import { FoldersEndpoints, MessagesEndpoints } from './endpoints';
 import type {
 	ZohoMailEndpointInputs,
@@ -44,13 +48,17 @@ import {
 	ZohoMailWebhookEventSchema,
 } from './webhooks/types';
 
-/** Zoho Mail uses standard OAuth2; no plugin-specific integration fields. */
+/**
+ * Zoho Mail uses standard OAuth2; no plugin-specific integration fields.
+ * `api_domain` is the API host Zoho returns with the account's token (e.g.
+ * https://www.zohoapis.in); calls use its data center's mail.zoho.* host.
+ */
 export const zohoMailAuthConfig = {
 	oauth_2: {
-		account: ['zuid'] as const,
+		account: ['zuid', 'api_domain'] as const,
 	},
 	managed: {
-		account: ['zuid'] as const,
+		account: ['zuid', 'api_domain'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -193,7 +201,10 @@ const zohoMailWebhookSchemas = {
 
 export type ZohoMailPluginOptions = {
 	authType?: PickAuth<'oauth_2' | 'managed'>;
-	/** Zoho datacenter region. Selects the accounts.zoho.* and mail.zoho.* hosts. Default 'us'. */
+	/**
+	 * Zoho datacenter region. Selects the accounts.zoho.* and mail.zoho.* hosts.
+	 * Default 'us'. API calls use the account's stored `api_domain` first.
+	 */
 	region?: ZohoRegion;
 	key?: string;
 	credentials?: ZohoMailCredentials;
@@ -356,7 +367,8 @@ export function zohomail<const T extends ZohoMailPluginOptions>(
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'zohomail',
-					tokenUrl: zohoOAuthTokenUrl(ctx.options.region),
+					// Refresh at the accounts host of the data center the calls go to.
+					tokenUrl: zohoOAuthTokenUrl(await resolveZohoMailRegion(ctx)),
 					tokenAuthMethod: 'body',
 				});
 			}

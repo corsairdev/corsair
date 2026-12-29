@@ -1,0 +1,616 @@
+---
+title: "Flagsmith API: Changes"
+sidebarTitle: "Changes"
+description: "Flagsmith API reference for Changes: 5 `flagsmith.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Flagsmith API reference](/plugins/flagsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`changes.create`
+
+Create one change.
+
+**Risk:** `write`
+
+```ts
+await corsair.flagsmith.api.changes.create({
+	project_pk: '1',
+	body: {
+		segments: [{
+			name: 'News',
+			rules: [{ type: 'ALL' }],
+		}],
+		title: 'News',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_pk` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  approvals?: {
+    user: number
+  }[],
+  description?: string | null,
+  group_assignments?: {
+    group: number
+  }[],
+  segments: {
+    name: string,
+    description?: string | null,
+    feature?: number | null,
+    version_of?: number | null,
+    rules: {
+      type: ALL | ANY | NONE,
+      rules?: {
+        type: ALL | ANY | NONE,
+        conditions?: {
+          operator: EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | GREATER_THAN_INCLUSIVE | LESS_THAN_INCLUSIVE | NOT_CONTAINS | NOT_EQUAL | REGEX | PERCENTAGE_SPLIT | MODULO | IS_SET | IS_NOT_SET | IN,
+          property?: string | null,
+          value?: string | null,
+          description?: string | null,
+          delete?: boolean
+        }[],
+        delete?: boolean
+      }[],
+      conditions?: {
+        operator: EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | GREATER_THAN_INCLUSIVE | LESS_THAN_INCLUSIVE | NOT_CONTAINS | NOT_EQUAL | REGEX | PERCENTAGE_SPLIT | MODULO | IS_SET | IS_NOT_SET | IN,
+        property?: string | null,
+        value?: string | null,
+        description?: string | null,
+        delete?: boolean
+      }[],
+      delete?: boolean
+    }[],
+    metadata?: {
+      model_field: number,
+      field_value: string
+    }[],
+    change_request?: number | null
+  }[],
+  title: string,
+  user?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `approvals` | `object[] \| null` | No | — |
+| `committed_at` | `string \| null \| null` | No | — |
+| `committed_by` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `group_assignments` | `object[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `segments` | `object[]` | Yes | — |
+| `title` | `string` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `user` | `number \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approvals full type">
+
+```text
+{
+  id?: number | string | null,
+  user: number | string,
+  approved_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="group_assignments full type">
+
+```text
+{
+  group: number | string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name: string,
+  description?: string | null | null,
+  project?: number | string | null,
+  feature?: number | string | null | null,
+  version_of?: number | string | null | null,
+  rules: {
+    id?: number | string | null,
+    type: string,
+    rules?: {
+      id?: number | string | null,
+      type: string,
+      conditions?: {
+        id?: number | string | null,
+        operator: string,
+        property?: string | null | null,
+        value?: string | null | null,
+        description?: string | null | null
+      }[] | null
+    }[] | null,
+    conditions?: {
+      id?: number | string | null,
+      operator: string,
+      property?: string | null | null,
+      value?: string | null | null,
+      description?: string | null | null
+    }[] | null
+  }[],
+  metadata?: {
+    id?: number | string | null,
+    model_field: number | string,
+    field_value: string
+  }[] | null,
+  membership_counts?: {
+    environment?: number | string | null,
+    count: number | string,
+    last_synced_at?: string | null
+  }[] | null,
+  managed_by?: string | string | null,
+  cohort?: {
+    id?: number | string | null,
+    environment: number | string,
+    environment_name?: string | null,
+    source_type?: string | null,
+    version?: number | string | null,
+    deletion_requested_at?: string | null | null
+  } | null | null,
+  has_overrides?: boolean | null,
+  change_request?: number | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`changes.get`
+
+Retrieve one change.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.changes.get({ id: '612f5150-0652-4036-af81-ce72e5a17c10', project_pk: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_pk` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `environment` | `number \| string \| null \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `user` | `number \| string \| null \| null` | No | — |
+| `committed_at` | `string \| null \| null` | No | — |
+| `committed_by` | `number \| string \| null \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `approvals` | `object[] \| null` | No | — |
+| `is_approved` | `boolean \| null` | No | — |
+| `is_committed` | `string \| null` | No | — |
+| `group_assignments` | `object[] \| null` | No | — |
+| `segments` | `object[] \| null` | No | — |
+| `change_sets` | `object[] \| null` | No | — |
+| `conflicts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approvals full type">
+
+```text
+{
+  id?: number | string | null,
+  user: number | string,
+  approved_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="group_assignments full type">
+
+```text
+{
+  group: number | string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name: string,
+  description?: string | null | null,
+  project?: number | string | null,
+  feature?: number | string | null | null,
+  version_of?: number | string | null | null,
+  rules: {
+    id?: number | string | null,
+    type: string,
+    rules?: {
+      id?: number | string | null,
+      type: string,
+      conditions?: {
+        id?: number | string | null,
+        operator: string,
+        property?: string | null | null,
+        value?: string | null | null,
+        description?: string | null | null
+      }[] | null
+    }[] | null,
+    conditions?: {
+      id?: number | string | null,
+      operator: string,
+      property?: string | null | null,
+      value?: string | null | null,
+      description?: string | null | null
+    }[] | null
+  }[],
+  metadata?: {
+    id?: number | string | null,
+    model_field: number | string,
+    field_value: string
+  }[] | null,
+  membership_counts?: {
+    environment?: number | string | null,
+    count: number | string,
+    last_synced_at?: string | null
+  }[] | null,
+  managed_by?: string | string | null,
+  cohort?: {
+    id?: number | string | null,
+    environment: number | string,
+    environment_name?: string | null,
+    source_type?: string | null,
+    version?: number | string | null,
+    deletion_requested_at?: string | null | null
+  } | null | null,
+  has_overrides?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="change_sets full type">
+
+```text
+{
+  id?: number | string | null,
+  feature?: number | string | null,
+  live_from?: string | null | null,
+  feature_states_to_update?: JsonValue[] | null,
+  feature_states_to_create?: JsonValue[] | null,
+  segment_ids_to_delete_overrides?: (number | string)[] | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="conflicts full type">
+
+```text
+{
+  original_cr_id?: number | string | null,
+  segment_id?: number | string | null,
+  is_environment_default?: boolean | null,
+  published_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changes.list`
+
+List changes.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.changes.list({ page: 1, page_size: 1, project_pk: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `committed` | `boolean \| null` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `project_pk` | `string` | Yes | — |
+| `search` | `string` | No | — |
+| `segment_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: number | string,
+  created_at?: string | null,
+  updated_at?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  user?: number | string | null | null,
+  committed_at?: string | null | null,
+  committed_by?: number | string | null | null,
+  deleted_at?: string | null | null,
+  live_from?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`changes.remove`
+
+Remove one change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.flagsmith.api.changes.remove({ id: '612f5150-0652-4036-af81-ce72e5a17c10', project_pk: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_pk` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`changes.update`
+
+Update one change.
+
+**Risk:** `write`
+
+```ts
+await corsair.flagsmith.api.changes.update({
+	id: '612f5150-0652-4036-af81-ce72e5a17c10',
+	project_pk: '1',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_pk` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  approvals?: {
+    user: number
+  }[],
+  description?: string | null,
+  group_assignments?: {
+    group: number
+  }[],
+  segments?: {
+    name: string,
+    description?: string | null,
+    feature?: number | null,
+    version_of?: number | null,
+    rules: {
+      type: ALL | ANY | NONE,
+      rules?: {
+        type: ALL | ANY | NONE,
+        conditions?: {
+          operator: EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | GREATER_THAN_INCLUSIVE | LESS_THAN_INCLUSIVE | NOT_CONTAINS | NOT_EQUAL | REGEX | PERCENTAGE_SPLIT | MODULO | IS_SET | IS_NOT_SET | IN,
+          property?: string | null,
+          value?: string | null,
+          description?: string | null,
+          delete?: boolean
+        }[],
+        delete?: boolean
+      }[],
+      conditions?: {
+        operator: EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | GREATER_THAN_INCLUSIVE | LESS_THAN_INCLUSIVE | NOT_CONTAINS | NOT_EQUAL | REGEX | PERCENTAGE_SPLIT | MODULO | IS_SET | IS_NOT_SET | IN,
+        property?: string | null,
+        value?: string | null,
+        description?: string | null,
+        delete?: boolean
+      }[],
+      delete?: boolean
+    }[],
+    metadata?: {
+      model_field: number,
+      field_value: string
+    }[],
+    change_request?: number | null
+  }[],
+  title?: string,
+  user?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `approvals` | `object[] \| null` | No | — |
+| `committed_at` | `string \| null \| null` | No | — |
+| `committed_by` | `number \| string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `deleted_at` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `group_assignments` | `object[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `segments` | `object[]` | Yes | — |
+| `title` | `string` | Yes | — |
+| `updated_at` | `string \| null` | No | — |
+| `user` | `number \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approvals full type">
+
+```text
+{
+  id?: number | string | null,
+  user: number | string,
+  approved_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="group_assignments full type">
+
+```text
+{
+  group: number | string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="segments full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name: string,
+  description?: string | null | null,
+  project?: number | string | null,
+  feature?: number | string | null | null,
+  version_of?: number | string | null | null,
+  rules: {
+    id?: number | string | null,
+    type: string,
+    rules?: {
+      id?: number | string | null,
+      type: string,
+      conditions?: {
+        id?: number | string | null,
+        operator: string,
+        property?: string | null | null,
+        value?: string | null | null,
+        description?: string | null | null
+      }[] | null
+    }[] | null,
+    conditions?: {
+      id?: number | string | null,
+      operator: string,
+      property?: string | null | null,
+      value?: string | null | null,
+      description?: string | null | null
+    }[] | null
+  }[],
+  metadata?: {
+    id?: number | string | null,
+    model_field: number | string,
+    field_value: string
+  }[] | null,
+  membership_counts?: {
+    environment?: number | string | null,
+    count: number | string,
+    last_synced_at?: string | null
+  }[] | null,
+  managed_by?: string | string | null,
+  cohort?: {
+    id?: number | string | null,
+    environment: number | string,
+    environment_name?: string | null,
+    source_type?: string | null,
+    version?: number | string | null,
+    deletion_requested_at?: string | null | null
+  } | null | null,
+  has_overrides?: boolean | null,
+  change_request?: number | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,316 @@
+---
+title: "GoCardless API: Refund"
+sidebarTitle: "Refund"
+description: "GoCardless API reference for Refund: 4 `gocardless.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCardless API reference](/plugins/gocardless/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refund.create`
+
+Create refund
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.refund.create({
+	'Idempotency-Key': 'sample',
+	body: {
+		refunds: {
+			amount: 1,
+			links: { mandate: 'sample' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  refunds: {
+    amount: number,
+    links: {
+      mandate?: string,
+      payment?: string
+    },
+    metadata?: Record<string, string>,
+    reference?: string,
+    total_amount_confirmation?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refunds` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refunds full type">
+
+```text
+{
+  amount: number,
+  created_at: string,
+  currency: string,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    mandate?: string | null,
+    payment?: string | null
+  },
+  reference: string | null,
+  status: created | pending_submission | submitted | paid | cancelled | bounced | funds_returned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`refund.find`
+
+Find refund
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.refund.find({ identity: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refunds` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refunds full type">
+
+```text
+{
+  amount: number,
+  created_at: string,
+  currency: string,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    mandate?: string | null,
+    payment?: string | null
+  },
+  reference: string | null,
+  status: created | pending_submission | submitted | paid | cancelled | bounced | funds_returned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`refund.list`
+
+List refund
+
+**Risk:** `read`
+
+```ts
+await corsair.gocardless.api.refund.list({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `created_at` | `object` | No | — |
+| `limit` | `number` | No | — |
+| `mandate` | `string` | No | — |
+| `payment` | `string` | No | — |
+| `refund_type` | `mandate \| payment` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refunds` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refunds full type">
+
+```text
+{
+  amount: number,
+  created_at: string,
+  currency: string,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    mandate?: string | null,
+    payment?: string | null
+  },
+  reference: string | null,
+  status: created | pending_submission | submitted | paid | cancelled | bounced | funds_returned
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  limit: number,
+  cursors: {
+    before: string | null,
+    after: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`refund.update`
+
+Update refund
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocardless.api.refund.update({
+	identity: 'sample',
+	body: {
+		refunds: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  refunds: {
+    metadata?: Record<string, string>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refunds` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="refunds full type">
+
+```text
+{
+  amount: number,
+  created_at: string,
+  currency: string,
+  fx: {
+    estimated_exchange_rate?: string | null | null,
+    exchange_rate?: string | null | null,
+    fx_amount?: number | string | null,
+    fx_currency?: AUD | CAD | DKK | EUR | GBP | NZD | SEK | USD | null
+  },
+  id: string,
+  links: {
+    mandate?: string | null,
+    payment?: string | null
+  },
+  reference: string | null,
+  status: created | pending_submission | submitted | paid | cancelled | bounced | funds_returned
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

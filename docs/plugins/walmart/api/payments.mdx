@@ -1,0 +1,484 @@
+---
+title: "Walmart Marketplace API: Payments"
+sidebarTitle: "Payments"
+description: "Walmart Marketplace API reference for Payments: 9 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadReconciliation
+
+`payments.downloadReconciliation`
+
+Seller can download the reconciliation report for a specific date using this API.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.downloadReconciliation({ reportDate: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDate` | `string` | Yes | The date for which the reconciliation file is available |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadReconciliationV1
+
+`payments.downloadReconciliationV1`
+
+Seller can download the reconciliation report for a specific date using this API.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.downloadReconciliationV1({ reportDate: '20261201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDate` | `string` | Yes | The date for which the reconciliation file is available |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadTaxForm
+
+`payments.downloadTaxForm`
+
+The Download Tax Form API downloads the selected tax form document as a byte stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.downloadTaxForm({
+	partnerId: '123456789',
+	tenantId: '0',
+	payoutYear: '2025',
+	taxFormType: 'sample',
+	formId: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string` | Yes | The partner (seller) identifier registered in Walmart Marketplace. |
+| `tenantId` | `string` | Yes | Specifies the tenant identifier. |
+| `payoutYear` | `string` | Yes | The tax year associated with the payout (for example, 2024). |
+| `taxFormType` | `string` | Yes | The tax form type to download (for example, 1099-K). |
+| `formId` | `string` | Yes | The unique form ID returned by the list tax forms endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getPerformance
+
+`payments.getPerformance`
+
+This API will get a partner's current cycle performance.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.getPerformance({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | string | null,
+  status?: string | null,
+  error?: string | null,
+  partnerId?: string | null,
+  payload?: {
+    7DAY?: {
+      refundRateSellerFault?: number | string | null,
+      refundRateCustomerFault?: number | string | null,
+      ots?: number | string | null,
+      otd?: number | string | null,
+      vtr?: number | string | null,
+      cancellationSellerFault?: number | string | null,
+      cancellationCustomerFault?: number | string | null
+    } | null,
+    14DAY?: {
+      refundRateSellerFault?: number | string | null,
+      refundRateCustomerFault?: number | string | null,
+      ots?: number | string | null,
+      otd?: number | string | null,
+      vtr?: number | string | null,
+      cancellationSellerFault?: number | string | null,
+      cancellationCustomerFault?: number | string | null
+    } | null,
+    30DAY?: {
+      refundRateSellerFault?: number | string | null,
+      refundRateCustomerFault?: number | string | null,
+      ots?: number | string | null,
+      otd?: number | string | null,
+      vtr?: number | string | null,
+      cancellationSellerFault?: number | string | null,
+      cancellationCustomerFault?: number | string | null
+    } | null,
+    60DAY?: {
+      refundRateSellerFault?: number | string | null,
+      refundRateCustomerFault?: number | string | null,
+      ots?: number | string | null,
+      otd?: number | string | null,
+      vtr?: number | string | null,
+      cancellationSellerFault?: number | string | null,
+      cancellationCustomerFault?: number | string | null
+    } | null,
+    90DAY?: {
+      refundRateSellerFault?: number | string | null,
+      refundRateCustomerFault?: number | string | null,
+      ots?: number | string | null,
+      otd?: number | string | null,
+      vtr?: number | string | null,
+      cancellationSellerFault?: number | string | null,
+      cancellationCustomerFault?: number | string | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReconciliation
+
+`payments.getReconciliation`
+
+This API will get a partner’s transaction details in JSON format for a specific date range (available only for v1 reports).
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.getReconciliation({ reportDate: '20261201', offset: 1, noOfRecords: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDate` | `string` | Yes | Date of the settlement report |
+| `offset` | `number` | Yes | starting number of the bytes, initial value for the offset is zero |
+| `noOfRecords` | `number` | Yes | number of records in the report (max limit 1000) |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  reportData?: {
+    empty?: boolean | null
+  }[] | null,
+  nextOffset?: number | string | null,
+  totalRecords?: number | string | null,
+  description?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatement
+
+`payments.getStatement`
+
+This API will get a partner's current cycle statement.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.getStatement({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  statusCode?: number | string | null,
+  status?: string | null,
+  error?: string | null,
+  partnerId?: string | null,
+  payload?: {
+    outstandingMCABalance?: number | string | null,
+    sellerInfo?: {
+      storeFrontUrl?: string | null,
+      sellerStatus?: string | null,
+      paymentStatus?: string | null,
+      tenure?: number | string | null
+    } | null,
+    accountSummary?: {
+      openingBalance?: number | string | null,
+      orderActivity?: number | string | null,
+      walmartFulfillmentServices?: number | string | null,
+      otherActivities?: number | string | null,
+      reserve?: number | string | null,
+      paidToYou?: number | string | null,
+      closingBalance?: number | string | null,
+      scheduledSettlementDate?: string | null,
+      paymentProcessor?: string | null,
+      settleCycle?: string | null,
+      reserveToDate?: number | string | null,
+      lastUpdatedDate?: string | null,
+      holdAmt?: number | string | null,
+      holdDates?: string | null
+    } | null,
+    transactionDetails?: {
+      saleAggregate?: {
+        productPrice?: number | string | null,
+        shipping?: number | string | null,
+        netTaxCollected?: number | string | null,
+        productTaxCollected?: number | string | null,
+        shippingTaxCollected?: number | string | null,
+        netTaxWithheld?: number | string | null,
+        productTaxWithheld?: number | string | null,
+        shippingTaxWithheld?: number | string | null,
+        netFeeCollected?: number | string | null,
+        netFeeWithheld?: number | string | null,
+        netComm?: number | string | null,
+        netPayable?: number | string | null,
+        aboveCap?: number | string | null,
+        wfsShipping?: number | string | null,
+        wfsShipppingTax?: number | string | null,
+        totalBaseCommission?: number | string | null,
+        commissionSavings?: number | string | null
+      } | null,
+      refundDetails?: {
+        productPrice?: number | string | null,
+        shipping?: number | string | null,
+        netTaxCollected?: number | string | null,
+        productTaxCollected?: number | string | null,
+        shippingTaxCollected?: number | string | null,
+        netTaxWithheld?: number | string | null,
+        productTaxWithheld?: number | string | null,
+        shippingTaxWithheld?: number | string | null,
+        netFeeCollected?: number | string | null,
+        netFeeWithheld?: number | string | null,
+        netComm?: number | string | null,
+        netPayable?: number | string | null,
+        aboveCap?: number | string | null,
+        wfsShipping?: number | string | null,
+        wfsShipppingTax?: number | string | null,
+        totalBaseCommission?: number | string | null,
+        commissionSavings?: number | string | null
+      } | null,
+      adjustmentAggregate?: {
+        netPayable?: number | string | null,
+        disputeSettlement?: number | string | null,
+        returnShipServCharge?: number | string | null,
+        returnHandlingServCharge?: number | string | null,
+        fwdShippingServiceFee?: number | string | null
+      } | null,
+      wfs?: {
+        netPayable?: number | string | null,
+        wfsFullfillmentFee?: number | string | null,
+        wfsStorageFee?: number | string | null,
+        wfsInventoryRemovalFee?: number | string | null,
+        wfsReturnShippingFee?: number | string | null,
+        wfsAdjustment?: number | string | null,
+        wfsFee?: number | string | null,
+        inventoryRemovalOrder?: number | string | null,
+        inventoryDisposalOrder?: number | string | null,
+        wfsPrepServiceFee?: number | string | null
+      } | null,
+      partnerTxns?: {
+        netPayable?: number | string | null,
+        advancePayment?: number | string | null
+      } | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReconciliationDates
+
+`payments.listReconciliationDates`
+
+This API will list all the available Marketplace reconciliation report dates for the Seller.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.listReconciliationDates({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  availableApReportDates?: string[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listReconciliationDatesV1
+
+`payments.listReconciliationDatesV1`
+
+This API will list all the available Marketplace reconciliation report dates for the Seller.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.listReconciliationDatesV1({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  availableApReportDates?: string[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTaxForms
+
+`payments.listTaxForms`
+
+The Get Tax Forms API returns available tax forms for the authenticated seller, including form type and form ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.payments.listTaxForms({ partnerId: '123456789', tenantId: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string` | Yes | The partner (seller) identifier registered in Walmart Marketplace. |
+| `tenantId` | `string` | Yes | Specifies the tenant identifier for multi-tenant contexts. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    partnerId?: string | null,
+    paymentProcessorSummary?: {
+      payoutYear?: string | null,
+      taxForms?: {
+        formType?: string | null,
+        formId?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

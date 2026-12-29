@@ -1,0 +1,84 @@
+---
+title: "Leapsome API: Surveys"
+sidebarTitle: "Surveys"
+description: "Leapsome API reference for Surveys: 1 `leapsome.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`surveys.list`
+
+Get a paginated list of the account's surveys with their rounds and participation. Removed surveys are not included. Requires the surveys permission "Access all surveys" on an access role assigned to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.surveys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `draft \| scheduled \| live \| paused \| closed \| autorun` | No | Filter by the survey status as shown in Leapsome |
+| `offset` | `number` | No | Number of results to skip |
+| `limit` | `number` | No | Maximum number of results to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  frequency?: string | null | null,
+  isAnonymous?: boolean | null,
+  anonymityThreshold?: number | null | null,
+  rawDataExportEnabled?: boolean | null,
+  questionCount?: number | null,
+  createdAt?: string | null,
+  rounds?: {
+    id?: string | null,
+    start?: string | null | null,
+    end?: string | null | null,
+    deadline?: string | null | null,
+    participation?: {
+      invited?: number | null,
+      responded?: number | null,
+      rate?: number | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

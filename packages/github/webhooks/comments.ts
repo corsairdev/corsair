@@ -1,19 +1,7 @@
+import { saveChanges } from 'corsair/core';
 import type { GithubWebhooks } from '../index';
-import { commentRecordFromWebhook } from '../persistence';
-import type { Comment } from './types';
+import { toCommentChanges } from './changes';
 import { createGithubEventMatch, verifyGithubWebhookSignature } from './types';
-
-async function upsertComment(
-	ctx: Parameters<GithubWebhooks['commentCreated']['handler']>[0],
-	comment: Comment,
-	deletedAt?: Date | null,
-) {
-	if (!ctx.db.comments) return;
-	await ctx.db.comments.upsertByEntityId(
-		comment.id.toString(),
-		commentRecordFromWebhook(comment, { deletedAt }),
-	);
-}
 
 export const commentCreated: GithubWebhooks['commentCreated'] = {
 	match: createGithubEventMatch('issue_comment', 'created'),
@@ -32,12 +20,13 @@ export const commentCreated: GithubWebhooks['commentCreated'] = {
 			commenter: event.comment.user.login,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertComment(ctx, event.comment);
-		} catch (error) {
-			console.warn('Failed to save comment to database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toCommentChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -57,12 +46,13 @@ export const commentEdited: GithubWebhooks['commentEdited'] = {
 			issue: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertComment(ctx, event.comment);
-		} catch (error) {
-			console.warn('Failed to update comment in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toCommentChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -82,11 +72,12 @@ export const commentDeleted: GithubWebhooks['commentDeleted'] = {
 			issue: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertComment(ctx, event.comment, new Date());
-		} catch (error) {
-			console.warn('Failed to update comment in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toCommentChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };

@@ -1,0 +1,328 @@
+---
+title: "Weaviate API: Backups"
+sidebarTitle: "Backups"
+description: "Weaviate API reference for Backups: 7 `weaviate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Weaviate API reference](/plugins/weaviate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`backups.cancel`
+
+Cancel a backup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.backups.cancel({ backend: 'item', id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `bucket` | `string` | No | — |
+| `path` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## create
+
+`backups.create`
+
+Create a backup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.backups.create({
+	backend: 'item',
+	body: { id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  config?: {
+    Endpoint?: string,
+    Bucket?: string,
+    Path?: string,
+    CPUPercentage?: number,
+    ChunkSize?: number,
+    CompressionLevel?: DefaultCompression | BestSpeed | BestCompression | ZstdDefaultCompression | ZstdBestSpeed | ZstdBestCompression | NoCompression,
+    dedupeReplicas?: boolean,
+    dedupeConvergenceTimeoutSeconds?: number
+  },
+  include?: string[],
+  exclude?: string[],
+  includeUsers?: string[],
+  includeRoles?: string[],
+  incremental_base_backup_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `classes` | `string[] \| null` | No | — |
+| `backend` | `string \| null` | No | — |
+| `bucket` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `status` | `STARTED \| TRANSFERRING \| TRANSFERRED \| FINALIZING \| SUCCESS \| FAILED \| CANCELLING \| CANCELED \| null` | No | — |
+
+
+
+---
+
+## createStatus
+
+`backups.createStatus`
+
+Get backup creation status
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.backups.createStatus({ backend: 'item', id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `bucket` | `string` | No | — |
+| `path` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `backend` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `status` | `STARTED \| TRANSFERRING \| TRANSFERRED \| FINALIZING \| SUCCESS \| FAILED \| CANCELLING \| CANCELED \| null` | No | — |
+| `startedAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `incremental_base_backup_id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`backups.list`
+
+List all created backups
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.backups.list({ backend: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  classes?: string[] | null,
+  status?: STARTED | TRANSFERRING | TRANSFERRED | FINALIZING | SUCCESS | FAILED | CANCELLING | CANCELED | null,
+  startedAt?: string | null,
+  completedAt?: string | null,
+  size?: number | null,
+  incremental_base_backup_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`backups.restore`
+
+Restore from a backup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.backups.restore({
+	backend: 'item',
+	id: 'item',
+	body: {
+		config: { Endpoint: 'sample' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config?: {
+    Endpoint?: string,
+    Bucket?: string,
+    Path?: string,
+    CPUPercentage?: number,
+    rolesOptions?: noRestore | all,
+    usersOptions?: noRestore | all
+  },
+  include?: string[],
+  exclude?: string[],
+  node_mapping?: Record<string, string>,
+  overwriteAlias?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `classes` | `string[] \| null` | No | — |
+| `backend` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `status` | `STARTED \| TRANSFERRING \| TRANSFERRED \| FINALIZING \| SUCCESS \| FAILED \| CANCELLING \| CANCELED \| null` | No | — |
+
+
+
+---
+
+## restoreCancel
+
+`backups.restoreCancel`
+
+Cancel a backup restoration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.weaviate.api.backups.restoreCancel({ backend: 'item', id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `bucket` | `string` | No | — |
+| `path` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatus` | `204` | Yes | — |
+
+
+
+---
+
+## restoreStatus
+
+`backups.restoreStatus`
+
+Get backup restoration status
+
+**Risk:** `read`
+
+```ts
+await corsair.weaviate.api.backups.restoreStatus({ backend: 'item', id: 'item' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backend` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `bucket` | `string` | No | — |
+| `path` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `backend` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `status` | `STARTED \| TRANSFERRING \| TRANSFERRED \| FINALIZING \| SUCCESS \| FAILED \| CANCELLING \| CANCELED \| null` | No | — |
+
+
+
+---

@@ -1,0 +1,459 @@
+---
+title: "ContentStudio API: Queue"
+sidebarTitle: "Queue"
+description: "ContentStudio API reference for Queue: 5 `contentstudio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ContentStudio API reference](/plugins/contentstudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSlot
+
+`queue.addSlot`
+
+Add a time to a day of the queue and turn the day on. Posts that wait in the queue of the account get new times, so what goes out when can change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.queue.addSlot({
+	workspace_id: '610a1e660cb41530ca40d372',
+	account_id: '1329910333529595',
+	body: { day: 'monday', time: '09:30' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `account_id` | `number \| string` | Yes | Account `id` from accounts.list |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  day: sunday | monday | tuesday | wednesday | thursday | friday | saturday,
+  time: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: number | string | null,
+  platform?: string | null,
+  timezone?: string | null,
+  days?: {
+    sunday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    monday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    tuesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    wednesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    thursday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    friday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    saturday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null
+  } | null,
+  queued_posts_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`queue.get`
+
+Read the weekly queue of an account: the times at which queued posts go out, in the time zone of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.queue.get({ workspace_id: '610a1e660cb41530ca40d372', account_id: '1329910333529595' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `account_id` | `number \| string` | Yes | Account `id` from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: number | string | null,
+  platform?: string | null,
+  timezone?: string | null,
+  days?: {
+    sunday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    monday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    tuesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    wednesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    thursday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    friday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    saturday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null
+  } | null,
+  queued_posts_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOptimalTimes
+
+`queue.getOptimalTimes`
+
+Find the best times to post from the past results of the accounts. The times are in the time zone of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentstudio.api.queue.getOptimalTimes({
+	workspace_id: '610a1e660cb41530ca40d372',
+	body: { global_slots: 5, per_account_slots: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entities?: {
+    id: number | string,
+    type: facebook | instagram | linkedin | twitter | tiktok | youtube | pinterest | threads | gmb | tumblr | bluesky | telegram,
+    slots?: number
+  }[],
+  global_slots?: number,
+  per_account_slots?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `global` | `object \| null` | No | — |
+| `individual` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  generated_at?: string | null,
+  timezone?: string | null,
+  warnings?: string[] | null,
+  missing_entities?: string[] | null,
+  ai_fallback_entities?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="global full type">
+
+```text
+{
+  top_recommendations?: {
+    rank?: number | string | null,
+    day?: string | null,
+    date?: string | null,
+    time?: string | null,
+    score?: number | string | null,
+    platform_breakdown?: Record<string, JsonValue> | null
+  }[] | null,
+  heatmap_matrix?: JsonValue | null,
+  dates_key?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSlot
+
+`queue.removeSlot`
+
+Remove a time from a day of the queue. A day without a time is turned off. Posts that wait in the queue of the account get new times, so what goes out when can change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.queue.removeSlot({
+	workspace_id: '610a1e660cb41530ca40d372',
+	account_id: '1329910333529595',
+	day: 'monday',
+	time: '09:30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `account_id` | `number \| string` | Yes | Account `id` from accounts.list |
+| `day` | `sunday \| monday \| tuesday \| wednesday \| thursday \| friday \| saturday` | Yes | — |
+| `time` | `string` | Yes | 24-hour `HH:mm` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: number | string | null,
+  platform?: string | null,
+  timezone?: string | null,
+  days?: {
+    sunday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    monday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    tuesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    wednesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    thursday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    friday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    saturday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null
+  } | null,
+  queued_posts_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`queue.replace`
+
+Replace the whole weekly queue of an account. A day you leave out has no times any more. Posts that wait in the queue of the account get new times, so what goes out when can change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentstudio.api.queue.replace({
+	workspace_id: '610a1e660cb41530ca40d372',
+	account_id: '1329910333529595',
+	body: {
+		days: {
+			monday: {
+				enabled: true,
+				times: ['09:00', '17:30'],
+			},
+			friday: {
+				times: ['12:00'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | — |
+| `account_id` | `number \| string` | Yes | Account `id` from accounts.list |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  days: Record<sunday | monday | tuesday | wednesday | thursday | friday | saturday, {
+    enabled?: boolean,
+    times: string[]
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: number | string | null,
+  platform?: string | null,
+  timezone?: string | null,
+  days?: {
+    sunday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    monday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    tuesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    wednesday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    thursday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    friday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null,
+    saturday?: {
+      enabled?: boolean | null,
+      times?: string[] | null
+    } | null
+  } | null,
+  queued_posts_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

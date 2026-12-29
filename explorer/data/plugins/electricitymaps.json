@@ -1,0 +1,623 @@
+{
+  "id": "electricitymaps",
+  "displayName": "Electricity Maps",
+  "description": "Compare grid carbon intensity, renewable share and carbon-free electricity by zone or coordinates with Electricity Maps v5.",
+  "npmPackageName": "@corsair-dev/electricitymaps",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 8,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "none": "a key covers the zones of its plan, and no read works for every zone"
+    }
+  },
+  "api": [
+    {
+      "path": "electricitymaps.api.carbonFreeEnergy.getLatest",
+      "shortPath": "carbonFreeEnergy.getLatest",
+      "description": "Read the freshest available carbon-free energy share measurement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.carbonFreeEnergy.getRange",
+      "shortPath": "carbonFreeEnergy.getRange",
+      "description": "Read carbon-free energy share over an inclusive time range. Missing measurements have null values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": true,
+            "type": "5_minutes | 10_minutes | 15_minutes | 20_minutes | 30_minutes | hourly | daily | monthly | quarterly | yearly"
+          },
+          {
+            "key": "resamplingMethod",
+            "optional": true,
+            "type": "FFILL | NONE"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.carbonIntensity.getForecast",
+      "shortPath": "carbonIntensity.getForecast",
+      "description": "Get a carbon intensity forecast for the selected horizon.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "emissionFactorType",
+            "optional": true,
+            "type": "direct | lifecycle"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": true,
+            "type": "5_minutes | 10_minutes | 15_minutes | 20_minutes | 30_minutes | hourly"
+          },
+          {
+            "key": "resamplingMethod",
+            "optional": true,
+            "type": "FFILL | NONE"
+          },
+          {
+            "key": "horizonHours",
+            "optional": true,
+            "type": "6 | 24 | 48 | 72"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.carbonIntensity.getLatest",
+      "shortPath": "carbonIntensity.getLatest",
+      "description": "Read the freshest available carbon intensity measurement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "emissionFactorType",
+            "optional": true,
+            "type": "direct | lifecycle"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.carbonIntensity.getPast",
+      "shortPath": "carbonIntensity.getPast",
+      "description": "Read grid intensity at a specific time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": true,
+            "type": "5_minutes | 10_minutes | 15_minutes | 20_minutes | 30_minutes | hourly | daily | monthly | quarterly | yearly"
+          },
+          {
+            "key": "resamplingMethod",
+            "optional": true,
+            "type": "FFILL | NONE"
+          },
+          {
+            "key": "emissionFactorType",
+            "optional": true,
+            "type": "direct | lifecycle"
+          },
+          {
+            "key": "datetime",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.carbonIntensity.getRange",
+      "shortPath": "carbonIntensity.getRange",
+      "description": "Read carbon intensity over an inclusive time range. Missing measurements have null values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": true,
+            "type": "5_minutes | 10_minutes | 15_minutes | 20_minutes | 30_minutes | hourly | daily | monthly | quarterly | yearly"
+          },
+          {
+            "key": "resamplingMethod",
+            "optional": true,
+            "type": "FFILL | NONE"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emissionFactorType",
+            "optional": true,
+            "type": "direct | lifecycle"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.renewableEnergy.getLatest",
+      "shortPath": "renewableEnergy.getLatest",
+      "description": "Read the freshest available renewable energy share measurement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "electricitymaps.api.renewableEnergy.getRange",
+      "shortPath": "renewableEnergy.getRange",
+      "description": "Read renewable energy share over an inclusive time range. Missing measurements have null values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "flowTraced",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "disableEstimations",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": true,
+            "type": "5_minutes | 10_minutes | 15_minutes | 20_minutes | 30_minutes | hourly | daily | monthly | quarterly | yearly"
+          },
+          {
+            "key": "resamplingMethod",
+            "optional": true,
+            "type": "FFILL | NONE"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temporalGranularity",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ datetime: string, value: number | null, source?: string | null, isEstimated?: boolean | null, updatedAt?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,9 +1,8 @@
 ---
-title: API
+title: "OCR Web Service API reference"
+sidebarTitle: "API"
 description: "API reference for OCR Web Service: every `ocrwebservice.api.*` operation with input and output types."
 ---
-
-Every `ocrwebservice.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -55,12 +54,12 @@ await corsair.ocrwebservice.api.account.getInformation({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ErrorMessage` | `string` | No | — |
-| `AvailablePages` | `number` | No | — |
-| `MaxPages` | `number` | No | — |
-| `LastProcessingTime` | `string` | No | — |
-| `SubcriptionPlan` | `string` | No | — |
-| `ExpirationDate` | `string` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `AvailablePages` | `number \| null` | No | — |
+| `MaxPages` | `number \| null` | No | — |
+| `LastProcessingTime` | `string \| null` | No | — |
+| `SubcriptionPlan` | `string \| null` | No | — |
+| `ExpirationDate` | `string \| null` | No | — |
 
 
 
@@ -104,7 +103,7 @@ await corsair.ocrwebservice.api.account.log({});
 
 `ocr.recognize`
 
-OCR an image or document via REST processDocument
+OCR an image or document via REST processDocument. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.
 
 **Risk:** `write`
 
@@ -116,8 +115,8 @@ await corsair.ocrwebservice.api.ocr.recognize({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `file` | `custom` | Yes | — |
-| `language` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | The image or document to OCR: a public URL, &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125;; a Blob or File from TypeScript. On Corsair, pass a Files id (fil_…). |
+| `language` | `string` | No | Defaults to "english". |
 | `pagerange` | `string` | No | — |
 | `tobw` | `boolean` | No | — |
 | `zone` | `string` | No | — |
@@ -127,19 +126,36 @@ await corsair.ocrwebservice.api.ocr.recognize({});
 | `newline` | `boolean` | No | — |
 | `description` | `string` | No | — |
 
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 **Output**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ErrorMessage` | `string` | No | — |
-| `AvailablePages` | `number` | No | — |
-| `ProcessedPages` | `number` | No | — |
-| `OCRText` | `string[][]` | No | — |
-| `OutputFileUrl` | `string` | No | — |
-| `TaskDescription` | `string` | No | — |
-| `Reserved` | `any[]` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+| `AvailablePages` | `number \| null` | No | — |
+| `ProcessedPages` | `number \| null` | No | — |
+| `OCRText` | `string[][] \| null` | No | — |
+| `OutputFileUrl` | `string \| null` | No | — |
+| `TaskDescription` | `string \| null` | No | — |
+| `Reserved` | `any[] \| null` | No | — |
 
 
 

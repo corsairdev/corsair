@@ -57,16 +57,20 @@ export function exchangeCodeForTokens(
 	clientSecret: string,
 	oauthConfig: OAuthConfig,
 	redirectUri: string,
+	/** The PKCE verifier, for a provider with `pkce` (see oauth/pkce). */
+	codeVerifier?: string,
 ): Promise<TokenResponse> {
 	const tokenUrl = new URL(oauthConfig.tokenUrl);
 	const useBasicAuth = oauthConfig.tokenAuthMethod === 'basic';
 
 	return new Promise((resolve, reject) => {
 		const postDataParams: Record<string, string> = {
+			grant_type:
+				oauthConfig.codeExchangeParams?.grant_type ?? 'authorization_code',
 			code: code.trim(),
 			redirect_uri: redirectUri,
-			grant_type: 'authorization_code',
 		};
+		if (codeVerifier) postDataParams.code_verifier = codeVerifier;
 
 		if (!useBasicAuth) {
 			postDataParams.client_id = clientId;
@@ -100,7 +104,9 @@ export function exchangeCodeForTokens(
 					data += chunk;
 				});
 				res.on('end', () => {
-					if (res.statusCode !== 200) {
+					const status = res.statusCode ?? 0;
+					// Some providers answer a new token with 201 Created.
+					if (status < 200 || status >= 300) {
 						reject(
 							new Error(`Token exchange failed (${res.statusCode}): ${data}`),
 						);

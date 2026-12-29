@@ -1,0 +1,154 @@
+---
+title: "GoCanvas plugin"
+sidebarTitle: "Overview"
+description: "Manage mobile forms, submissions, dispatches, users, projects and reports in GoCanvas."
+---
+
+Use **GoCanvas** through Corsair: one client, typed API calls.
+
+In GoCanvas, open your profile, then API Settings, and create an OAuth application. Copy its client ID and the client secret you download. Corsair then works as the person who made the application, with the forms and departments they can use. The API is part of some GoCanvas plans only.
+
+To work as another GoCanvas user, let them sign in through your OAuth application instead.
+
+Start with forms.list, then forms.get, which lists the fields of a form. Their entry IDs are what submissions.create and dispatches.create fill in. submissions.list finds filled-in forms by form or by user.
+
+Lists return up to 100 records. Ask for the next page while `page` is below `pages`.
+
+A photo or file goes in two steps: put a new GUID in `content_guid` on the response, then send the file with submissions.uploadFile.
+
+GoCanvas webhooks are not signed, so Corsair does not receive them. formWebhooks.create can send them to an address of your own.
+
+**What you get:**
+
+- 98 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gocanvas better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gocanvas better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gocanvas better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gocanvas better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gocanvas } from '@corsair-dev/gocanvas';
+
+export const corsair = createCorsair({
+	plugins: [
+		gocanvas(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the GoCanvas credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+gocanvas()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Create an OAuth application in your GoCanvas profile under API Settings with the redirect URL shown here. Copy its client ID, and the client secret you download when you create it.
+
+```ts
+gocanvas({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gocanvas',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the user this connection acts as, with their company and default department**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gocanvas.api.account.get({});
+```
+
+
+**Add a customer, a person or a business**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gocanvas.api.customers.create({
+	body: { customer_type: 'business', business_name: 'Acme Repairs', contact_email: 'sam@example.org' },
+});
+```
+
+
+See the full list on the [API](/plugins/gocanvas/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gocanvas/api">
+    Every `gocanvas.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

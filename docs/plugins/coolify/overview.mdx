@@ -1,0 +1,135 @@
+---
+title: "Coolify plugin"
+sidebarTitle: "Overview"
+description: "Manage Coolify projects, apps, services, databases, deployments, teams and servers."
+---
+
+Use **Coolify** through Corsair: one client, typed API calls.
+
+Create a team token under Keys & Tokens → API tokens. Built for Coolify 4.6.0 or later. Use an HTTPS domain for your server and paste its dashboard URL. Reading logs requires read:sensitive. Reads preserve docker_compose_raw, which can include private settings you entered. Generated compose and proxy configuration are hidden. Supply plain text for service compose files, Dockerfiles, custom labels, nginx settings and database configuration files. The client encodes them for Coolify. The client uses its HTTPS origin, with HTTP allowed only on loopback. Connect lists projects. Give the token only the read, write, deploy or delete permissions you need. Deployment and server changes can interrupt service.
+
+See the [Coolify API reference](https://github.com/coollabsio/coolify/blob/v4.x/openapi.json).
+
+**What you get:**
+
+- 207 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/coolify better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/coolify better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/coolify better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/coolify better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { coolify } from '@corsair-dev/coolify';
+
+export const corsair = createCorsair({
+	plugins: [
+		coolify({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Coolify credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+coolify({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'coolify',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.coolify.api.projects.list({});
+```
+
+
+**`api.disable`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.coolify.api.api.disable({});
+```
+
+
+See the full list on the [API](/plugins/coolify/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/coolify/api">
+    Every `coolify.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

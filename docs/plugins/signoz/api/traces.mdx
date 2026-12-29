@@ -1,0 +1,671 @@
+---
+title: "SigNoz API: Traces"
+sidebarTitle: "Traces"
+description: "SigNoz API reference for Traces: 11 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFlamegraph
+
+`traces.getFlamegraph`
+
+Get flamegraph view for a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getFlamegraph({
+	traceID: '123',
+	body: {
+		selectFields: [{ name: 'sample' }],
+		selectedSpanId: '123',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  selectFields?: {
+    description?: string,
+    fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+    fieldDataType?: string | bool | float64 | int64 | number | "",
+    name: string,
+    signal?: traces | logs | metrics | "",
+    unit?: string
+  }[],
+  selectedSpanId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimestampMillis?: number | string | null,
+  hasMore?: boolean | null,
+  spans?: JsonValue[] | null,
+  startTimestampMillis?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpan
+
+`traces.getSpan`
+
+Get span of a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getSpan({ traceID: '123', spanID: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `spanID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: Record<string, JsonValue> | null,
+  db_name?: string | null,
+  db_operation?: string | null,
+  duration_nano?: number | string | null,
+  events?: JsonValue[] | null,
+  external_http_method?: string | null,
+  external_http_url?: string | null,
+  has_error?: boolean | null,
+  http_host?: string | null,
+  http_method?: string | null,
+  http_url?: string | null,
+  kind_string?: string | null,
+  name?: string | null,
+  parent_span_id?: string | number | null,
+  references?: JsonValue[] | null,
+  resource?: Record<string, JsonValue> | null,
+  response_status_code?: string | null,
+  scope?: {
+    name?: string | null
+  } | null,
+  span_id?: string | number | null,
+  status_code_string?: string | null,
+  status_message?: string | null,
+  time_unix?: number | string | null,
+  trace_id?: string | number | null,
+  trace_state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceAggregations
+
+`traces.getTraceAggregations`
+
+Get aggregations for a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getTraceAggregations({
+	traceID: '123',
+	body: {
+		aggregations: [{
+			aggregation: 'span_count',
+			field: { name: 'sample' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aggregations: {
+    aggregation: span_count | execution_time_percentage | duration,
+    field: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aggregations?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceHighlights
+
+`traces.getTraceHighlights`
+
+Get highlights of a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getTraceHighlights({
+	traceID: '123',
+	views: ['error_origins'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `views` | `(error_origins \| unmarked_failures \| time_spent \| ai_usage \| links)[]` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  aiUsage?: {
+  } | null,
+  errorOrigins?: {
+  } | null,
+  links?: {
+  } | null,
+  services?: JsonValue[] | null,
+  timeSpent?: {
+  } | null,
+  unmarkedFailures?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceSummary
+
+`traces.getTraceSummary`
+
+Get summary for a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getTraceSummary({ traceID: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ai?: {
+  } | null,
+  endTimestampMillis?: number | string | null,
+  hasMissingSpans?: boolean | null,
+  rootServiceEntryPoint?: string | null,
+  rootServiceName?: string | null,
+  rootSpanStatusCode?: string | null,
+  startTimestampMillis?: number | string | null,
+  totalErrorSpansCount?: number | string | null,
+  totalSpansCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraceThread
+
+`traces.getTraceThread`
+
+Get thread view for a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getTraceThread({ traceID: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `spanId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  nextCursor?: string | null,
+  prevCursor?: string | null,
+  spans?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWaterfall
+
+`traces.getWaterfall`
+
+Get waterfall view for a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.getWaterfall({
+	traceID: '123',
+	body: {
+		selectedSpanId: '123',
+		uncollapsedSpans: ['sample'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  selectedSpanId?: string | number,
+  uncollapsedSpans?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endTimestampMillis?: number | string | null,
+  hasMissingSpans?: boolean | null,
+  hasMore?: boolean | null,
+  rootServiceEntryPoint?: string | null,
+  rootServiceName?: string | null,
+  spans?: JsonValue[] | null,
+  startTimestampMillis?: number | string | null,
+  totalErrorSpansCount?: number | string | null,
+  totalSpansCount?: number | string | null,
+  uncollapsedSpans?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTraceSpanAncestors
+
+`traces.listTraceSpanAncestors`
+
+List ancestors of a span.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.listTraceSpanAncestors({
+	traceID: '123',
+	spanID: '123',
+	selectFields: ['sample'],
+	offset: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `spanID` | `string \| number` | Yes | — |
+| `view` | `error_origins \| unmarked_failures \| time_spent \| ai_usage \| links` | No | — |
+| `query` | `string` | No | — |
+| `selectFields` | `string[]` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null,
+  total?: number | string | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTraceSpanChildren
+
+`traces.listTraceSpanChildren`
+
+List children of a span.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.listTraceSpanChildren({
+	traceID: '123',
+	spanID: '123',
+	selectFields: ['sample'],
+	offset: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `spanID` | `string \| number` | Yes | — |
+| `view` | `error_origins \| unmarked_failures \| time_spent \| ai_usage \| links` | No | — |
+| `query` | `string` | No | — |
+| `selectFields` | `string[]` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null,
+  total?: number | string | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTraceSpanDescendants
+
+`traces.listTraceSpanDescendants`
+
+List descendants of a span.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.listTraceSpanDescendants({
+	traceID: '123',
+	spanID: '123',
+	selectFields: ['sample'],
+	offset: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `spanID` | `string \| number` | Yes | — |
+| `view` | `error_origins \| unmarked_failures \| time_spent \| ai_usage \| links` | No | — |
+| `query` | `string` | No | — |
+| `selectFields` | `string[]` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null,
+  total?: number | string | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTraceSpans
+
+`traces.listTraceSpans`
+
+List spans of a trace.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.traces.listTraceSpans({
+	traceID: '123',
+	selectFields: ['sample'],
+	offset: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traceID` | `string \| number` | Yes | — |
+| `view` | `error_origins \| unmarked_failures \| time_spent \| ai_usage \| links` | No | — |
+| `query` | `string` | No | — |
+| `selectFields` | `string[]` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null,
+  total?: number | string | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

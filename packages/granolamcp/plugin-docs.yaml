@@ -1,0 +1,34 @@
+# Display copy for the docs, the catalog, corsair.dev and Hub.
+displayName: "Granola MCP"
+description: Sign in with any Granola account to search meetings and read notes through Granola MCP. For API keys, webhooks and workspace administration on Business or Enterprise, use the Granola plugin (granola).
+domain: granola.ai
+category: calendar
+recommendedAuth: oauth_2
+overviewNote: |
+  Sign in with any Granola account using OAuth 2.0 with PKCE. Free accounts can read their own notes from the past 30 days. Transcripts, the agent brief and editing tools require a paid plan. Enterprise admins can restrict access.
+  For an API key on Business or Enterprise, use [Granola (public API)](/plugins/granola/overview) for notes, webhooks, legal holds and workspace analytics.
+
+  **Bring your own OAuth app.** Register a client once with Granola's [dynamic registration endpoint](https://mcp-auth.granola.ai/oauth2/register). Store the returned `client_id` and `client_secret` securely. Corsair uses these credentials for sign-in and refresh. The plugin does not register clients automatically. Granola may show an unverified app warning.
+
+  **Managed OAuth** is available only when Corsair has registered and enabled a Granola client for Hub. If Hub does not offer managed sign-in, use your own client.
+
+  For Hub, register its callback and enter the returned credentials in the OAuth app settings for Granola MCP.
+  ```bash
+  curl -X POST https://mcp-auth.granola.ai/oauth2/register -H "Content-Type: application/json" -d '{"client_name": "My app", "redirect_uris": ["https://auth.corsair.dev/oauth/callback"], "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "client_secret_post"}'
+  ```
+
+  For a local CLI flow, register your actual local callback instead. Set `redirect_url` to the same URL.
+  ```bash
+  curl -X POST https://mcp-auth.granola.ai/oauth2/register -H "Content-Type: application/json" -d '{"client_name": "My local app", "redirect_uris": ["http://localhost:3000/api/oauth/callback"], "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "client_secret_post"}'
+  ```
+
+  Results are Granola's MCP replies as returned: `content` holds text blocks. Meeting operations answer with tagged text written for a model to read; folders, templates and account operations answer with JSON text. Granola has deprecated `meetings.list` and `meetings.query`: use `meetings.search` to list or find meetings (omit `query` and `keywords` to browse by date) and `meetings.get` to read them. The deprecated operations still work.
+examples:
+  read:
+    path: meetings.search
+    title: Find this week's meetings about pricing
+    args: {"query": "pricing", "from_date": "2026-12-07"}
+  write:
+    path: folders.create
+    title: Create a private folder for customer calls
+    args: {"title": "Customer calls", "visibility": "private"}

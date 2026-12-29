@@ -1,0 +1,170 @@
+---
+title: "Buttondown webhooks"
+sidebarTitle: "Webhooks"
+description: "Buttondown incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Buttondown plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/buttondown/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `advertisingSlot`
+  - [`inquiry`](/plugins/buttondown/webhooks/advertising-slot#inquiry) (`advertisingSlot.inquiry`)
+  - [`purchased`](/plugins/buttondown/webhooks/advertising-slot#purchased) (`advertisingSlot.purchased`)
+- `automation`
+  - [`invoked`](/plugins/buttondown/webhooks/automation#invoked) (`automation.invoked`)
+- `bigcommerce`
+  - [`customerCreated`](/plugins/buttondown/webhooks/bigcommerce#customer-created) (`bigcommerce.customerCreated`)
+  - [`customerUpdated`](/plugins/buttondown/webhooks/bigcommerce#customer-updated) (`bigcommerce.customerUpdated`)
+  - [`orderCreated`](/plugins/buttondown/webhooks/bigcommerce#order-created) (`bigcommerce.orderCreated`)
+  - [`orderUpdated`](/plugins/buttondown/webhooks/bigcommerce#order-updated) (`bigcommerce.orderUpdated`)
+- `date`
+  - [`dayStarted`](/plugins/buttondown/webhooks/date#day-started) (`date.dayStarted`)
+  - [`monthStarted`](/plugins/buttondown/webhooks/date#month-started) (`date.monthStarted`)
+  - [`weekStarted`](/plugins/buttondown/webhooks/date#week-started) (`date.weekStarted`)
+  - [`yearStarted`](/plugins/buttondown/webhooks/date#year-started) (`date.yearStarted`)
+- `email`
+  - [`created`](/plugins/buttondown/webhooks/email#created) (`email.created`)
+  - [`deleted`](/plugins/buttondown/webhooks/email#deleted) (`email.deleted`)
+  - [`sendStarted`](/plugins/buttondown/webhooks/email#send-started) (`email.sendStarted`)
+  - [`sent`](/plugins/buttondown/webhooks/email#sent) (`email.sent`)
+  - [`statusChanged`](/plugins/buttondown/webhooks/email#status-changed) (`email.statusChanged`)
+  - [`updated`](/plugins/buttondown/webhooks/email#updated) (`email.updated`)
+- `export`
+  - [`completed`](/plugins/buttondown/webhooks/export#completed) (`export.completed`)
+  - [`created`](/plugins/buttondown/webhooks/export#created) (`export.created`)
+  - [`failed`](/plugins/buttondown/webhooks/export#failed) (`export.failed`)
+- `externalFeedItem`
+  - [`created`](/plugins/buttondown/webhooks/external-feed-item#created) (`externalFeedItem.created`)
+- `firewall`
+  - [`blocked`](/plugins/buttondown/webhooks/firewall#blocked) (`firewall.blocked`)
+- `form`
+  - [`created`](/plugins/buttondown/webhooks/form#created) (`form.created`)
+  - [`deleted`](/plugins/buttondown/webhooks/form#deleted) (`form.deleted`)
+  - [`updated`](/plugins/buttondown/webhooks/form#updated) (`form.updated`)
+- `memberful`
+  - [`memberUpdated`](/plugins/buttondown/webhooks/memberful#member-updated) (`memberful.memberUpdated`)
+  - [`subscriptionCreated`](/plugins/buttondown/webhooks/memberful#subscription-created) (`memberful.subscriptionCreated`)
+  - [`subscriptionDeleted`](/plugins/buttondown/webhooks/memberful#subscription-deleted) (`memberful.subscriptionDeleted`)
+- `mention`
+  - [`created`](/plugins/buttondown/webhooks/mention#created) (`mention.created`)
+- `note`
+  - [`created`](/plugins/buttondown/webhooks/note#created) (`note.created`)
+  - [`deleted`](/plugins/buttondown/webhooks/note#deleted) (`note.deleted`)
+- `patreon`
+  - [`membershipCreated`](/plugins/buttondown/webhooks/patreon#membership-created) (`patreon.membershipCreated`)
+  - [`membershipDeleted`](/plugins/buttondown/webhooks/patreon#membership-deleted) (`patreon.membershipDeleted`)
+  - [`memberUpdated`](/plugins/buttondown/webhooks/patreon#member-updated) (`patreon.memberUpdated`)
+- `shopify`
+  - [`customerCreated`](/plugins/buttondown/webhooks/shopify#customer-created) (`shopify.customerCreated`)
+  - [`customerUpdated`](/plugins/buttondown/webhooks/shopify#customer-updated) (`shopify.customerUpdated`)
+- `socialMention`
+  - [`created`](/plugins/buttondown/webhooks/social-mention#created) (`socialMention.created`)
+- `stripe`
+  - [`chargeSucceeded`](/plugins/buttondown/webhooks/stripe#charge-succeeded) (`stripe.chargeSucceeded`)
+  - [`checkoutSessionCompleted`](/plugins/buttondown/webhooks/stripe#checkout-session-completed) (`stripe.checkoutSessionCompleted`)
+  - [`customerUpdated`](/plugins/buttondown/webhooks/stripe#customer-updated) (`stripe.customerUpdated`)
+  - [`invoiceUpcoming`](/plugins/buttondown/webhooks/stripe#invoice-upcoming) (`stripe.invoiceUpcoming`)
+  - [`subscriptionActivated`](/plugins/buttondown/webhooks/stripe#subscription-activated) (`stripe.subscriptionActivated`)
+  - [`subscriptionChurning`](/plugins/buttondown/webhooks/stripe#subscription-churning) (`stripe.subscriptionChurning`)
+  - [`subscriptionDeactivated`](/plugins/buttondown/webhooks/stripe#subscription-deactivated) (`stripe.subscriptionDeactivated`)
+- `subscriber`
+  - [`activationBounced`](/plugins/buttondown/webhooks/subscriber#activation-bounced) (`subscriber.activationBounced`)
+  - [`activationClicked`](/plugins/buttondown/webhooks/subscriber#activation-clicked) (`subscriber.activationClicked`)
+  - [`activationComplained`](/plugins/buttondown/webhooks/subscriber#activation-complained) (`subscriber.activationComplained`)
+  - [`activationDeferred`](/plugins/buttondown/webhooks/subscriber#activation-deferred) (`subscriber.activationDeferred`)
+  - [`activationDelivered`](/plugins/buttondown/webhooks/subscriber#activation-delivered) (`subscriber.activationDelivered`)
+  - [`activationOpened`](/plugins/buttondown/webhooks/subscriber#activation-opened) (`subscriber.activationOpened`)
+  - [`activationRejected`](/plugins/buttondown/webhooks/subscriber#activation-rejected) (`subscriber.activationRejected`)
+  - [`bounced`](/plugins/buttondown/webhooks/subscriber#bounced) (`subscriber.bounced`)
+  - [`changedEmail`](/plugins/buttondown/webhooks/subscriber#changed-email) (`subscriber.changedEmail`)
+  - [`churned`](/plugins/buttondown/webhooks/subscriber#churned) (`subscriber.churned`)
+  - [`clicked`](/plugins/buttondown/webhooks/subscriber#clicked) (`subscriber.clicked`)
+  - [`commented`](/plugins/buttondown/webhooks/subscriber#commented) (`subscriber.commented`)
+  - [`complained`](/plugins/buttondown/webhooks/subscriber#complained) (`subscriber.complained`)
+  - [`confirmed`](/plugins/buttondown/webhooks/subscriber#confirmed) (`subscriber.confirmed`)
+  - [`created`](/plugins/buttondown/webhooks/subscriber#created) (`subscriber.created`)
+  - [`deferred`](/plugins/buttondown/webhooks/subscriber#deferred) (`subscriber.deferred`)
+  - [`deleted`](/plugins/buttondown/webhooks/subscriber#deleted) (`subscriber.deleted`)
+  - [`delivered`](/plugins/buttondown/webhooks/subscriber#delivered) (`subscriber.delivered`)
+  - [`droppedFromImport`](/plugins/buttondown/webhooks/subscriber#dropped-from-import) (`subscriber.droppedFromImport`)
+  - [`imported`](/plugins/buttondown/webhooks/subscriber#imported) (`subscriber.imported`)
+  - [`opened`](/plugins/buttondown/webhooks/subscriber#opened) (`subscriber.opened`)
+  - [`paid`](/plugins/buttondown/webhooks/subscriber#paid) (`subscriber.paid`)
+  - [`paused`](/plugins/buttondown/webhooks/subscriber#paused) (`subscriber.paused`)
+  - [`referred`](/plugins/buttondown/webhooks/subscriber#referred) (`subscriber.referred`)
+  - [`referredPaid`](/plugins/buttondown/webhooks/subscriber#referred-paid) (`subscriber.referredPaid`)
+  - [`rejected`](/plugins/buttondown/webhooks/subscriber#rejected) (`subscriber.rejected`)
+  - [`replied`](/plugins/buttondown/webhooks/subscriber#replied) (`subscriber.replied`)
+  - [`respondedToSurvey`](/plugins/buttondown/webhooks/subscriber#responded-to-survey) (`subscriber.respondedToSurvey`)
+  - [`resumed`](/plugins/buttondown/webhooks/subscriber#resumed) (`subscriber.resumed`)
+  - [`sent`](/plugins/buttondown/webhooks/subscriber#sent) (`subscriber.sent`)
+  - [`tagsChanged`](/plugins/buttondown/webhooks/subscriber#tags-changed) (`subscriber.tagsChanged`)
+  - [`trialEnded`](/plugins/buttondown/webhooks/subscriber#trial-ended) (`subscriber.trialEnded`)
+  - [`trialStarted`](/plugins/buttondown/webhooks/subscriber#trial-started) (`subscriber.trialStarted`)
+  - [`typeChanged`](/plugins/buttondown/webhooks/subscriber#type-changed) (`subscriber.typeChanged`)
+  - [`unsubscribed`](/plugins/buttondown/webhooks/subscriber#unsubscribed) (`subscriber.unsubscribed`)
+  - [`updated`](/plugins/buttondown/webhooks/subscriber#updated) (`subscriber.updated`)
+  - [`viewedCheckoutPage`](/plugins/buttondown/webhooks/subscriber#viewed-checkout-page) (`subscriber.viewedCheckoutPage`)
+- `survey`
+  - [`clearedResponses`](/plugins/buttondown/webhooks/survey#cleared-responses) (`survey.clearedResponses`)
+  - [`created`](/plugins/buttondown/webhooks/survey#created) (`survey.created`)
+  - [`deleted`](/plugins/buttondown/webhooks/survey#deleted) (`survey.deleted`)
+  - [`updated`](/plugins/buttondown/webhooks/survey#updated) (`survey.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Buttondown has 85 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Advertising Slot | 2 | [Advertising Slot](/plugins/buttondown/webhooks/advertising-slot) |
+| Automation | 1 | [Automation](/plugins/buttondown/webhooks/automation) |
+| Bigcommerce | 4 | [Bigcommerce](/plugins/buttondown/webhooks/bigcommerce) |
+| Date | 4 | [Date](/plugins/buttondown/webhooks/date) |
+| Email | 6 | [Email](/plugins/buttondown/webhooks/email) |
+| Export | 3 | [Export](/plugins/buttondown/webhooks/export) |
+| External Feed Item | 1 | [External Feed Item](/plugins/buttondown/webhooks/external-feed-item) |
+| Firewall | 1 | [Firewall](/plugins/buttondown/webhooks/firewall) |
+| Form | 3 | [Form](/plugins/buttondown/webhooks/form) |
+| Memberful | 3 | [Memberful](/plugins/buttondown/webhooks/memberful) |
+| Mention | 1 | [Mention](/plugins/buttondown/webhooks/mention) |
+| Note | 2 | [Note](/plugins/buttondown/webhooks/note) |
+| Patreon | 3 | [Patreon](/plugins/buttondown/webhooks/patreon) |
+| Shopify | 2 | [Shopify](/plugins/buttondown/webhooks/shopify) |
+| Social Mention | 1 | [Social Mention](/plugins/buttondown/webhooks/social-mention) |
+| Stripe | 7 | [Stripe](/plugins/buttondown/webhooks/stripe) |
+| Subscriber | 37 | [Subscriber](/plugins/buttondown/webhooks/subscriber) |
+| Survey | 4 | [Survey](/plugins/buttondown/webhooks/survey) |

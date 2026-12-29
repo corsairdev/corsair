@@ -1,5 +1,6 @@
 ---
-title: Overview
+title: "Google Meet plugin"
+sidebarTitle: "Overview"
 description: "Video conferencing service for scheduling and managing online meetings and calls."
 ---
 
@@ -17,16 +18,20 @@ Use **Google Meet** through Corsair: one client, typed API calls, local DB sync.
 <Step title="Install">
 <CodeGroup>
 ```bash npm
-npm install corsair @corsair-dev/googlemeet
+npm install corsair @corsair-dev/googlemeet better-sqlite3
+npm install --save-dev @types/better-sqlite3
 ```
 ```bash yarn
-yarn add corsair @corsair-dev/googlemeet
+yarn add corsair @corsair-dev/googlemeet better-sqlite3
+yarn add --dev @types/better-sqlite3
 ```
 ```bash pnpm
-pnpm install corsair @corsair-dev/googlemeet
+pnpm install corsair @corsair-dev/googlemeet better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
 ```
 ```bash bun
-bun add corsair @corsair-dev/googlemeet
+bun add corsair @corsair-dev/googlemeet better-sqlite3
+bun add --dev @types/better-sqlite3
 ```
 </CodeGroup>
 
@@ -40,10 +45,13 @@ import { googlemeet } from '@corsair-dev/googlemeet';
 
 export const corsair = createCorsair({
 	plugins: [
-		googlemeet(),
+		googlemeet({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
 	hub: {
 		projectApiKey: process.env.CORSAIR_API_KEY!,
 		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
@@ -51,13 +59,26 @@ export const corsair = createCorsair({
 });
 ```
 
-Multi-tenancy is the default — scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
 
 </Step>
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="OAuth 2.0 (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
+
+No setup required. Corsair hosts the OAuth app for **Google Meet** — your tenants connect through Hub when they sign in.
+
+```ts
+googlemeet({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
 
 Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Meet OAuth app.
 

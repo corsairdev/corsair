@@ -1,56 +1,61 @@
 import z from 'zod';
 
-export const SlackMessage = z.object({
-	id: z.string(),
-	ts: z.string().optional(),
-	type: z.string().optional(),
-	subtype: z.string().optional(),
-	text: z.string().optional(),
-	user: z.string().optional(),
-	bot_id: z.string().optional(),
-	app_id: z.string().optional(),
-	team: z.string().optional(),
-	username: z.string().optional(),
-	channel: z.string(),
-	createdAt: z.coerce.date().nullable().optional(),
-	authorId: z.string().optional(),
-	thread_ts: z.string().optional(),
-	reply_count: z.number().optional(),
-	is_locked: z.boolean().optional(),
-	subscribed: z.boolean().optional(),
-});
+export const SlackMessage = z
+	.object({
+		id: z.string(),
+		ts: z.string().optional(),
+		type: z.string().optional(),
+		subtype: z.string().optional(),
+		text: z.string().optional(),
+		user: z.string().optional(),
+		bot_id: z.string().optional(),
+		app_id: z.string().optional(),
+		team: z.string().optional(),
+		username: z.string().optional(),
+		channel: z.string(),
+		createdAt: z.coerce.date().nullable().optional(),
+		updatedAt: z.coerce.date().nullable().optional(),
+		authorId: z.string().optional(),
+		thread_ts: z.string().optional(),
+		reply_count: z.number().optional(),
+		is_locked: z.boolean().optional(),
+		subscribed: z.boolean().optional(),
+	})
+	.loose();
 
-export const SlackChannel = z.object({
-	id: z.string(),
-	name: z.string().optional(),
-	name_normalized: z.string().optional(),
-	is_channel: z.boolean().optional(),
-	is_group: z.boolean().optional(),
-	is_im: z.boolean().optional(),
-	is_mpim: z.boolean().optional(),
-	is_private: z.boolean().optional(),
-	is_archived: z.boolean().optional(),
-	is_general: z.boolean().optional(),
-	created: z.number().optional(),
-	createdAt: z.coerce.date().nullable().optional(),
-	creator: z.string().optional(),
-	is_member: z.boolean().optional(),
-	num_members: z.number().optional(),
-	topic: z
-		.object({
-			value: z.string(),
-			creator: z.string(),
-			last_set: z.number(),
-		})
-		.optional(),
-	purpose: z
-		.object({
-			value: z.string(),
-			creator: z.string(),
-			last_set: z.number(),
-		})
-		.optional(),
-});
+export const SlackChannel = z
+	.object({
+		id: z.string(),
+		name: z.string().optional(),
+		name_normalized: z.string().optional(),
+		is_channel: z.boolean().optional(),
+		is_group: z.boolean().optional(),
+		is_im: z.boolean().optional(),
+		is_mpim: z.boolean().optional(),
+		is_private: z.boolean().optional(),
+		is_archived: z.boolean().optional(),
+		is_general: z.boolean().optional(),
+		created: z.number().optional(),
+		createdAt: z.coerce.date().nullable().optional(),
+		creator: z.string().optional(),
+		is_member: z.boolean().optional(),
+		num_members: z.number().optional(),
+		topic: z
+			.object({
+				value: z.string(),
+				creator: z.string(),
+				last_set: z.number(),
+			})
+			.optional(),
+		purpose: z
+			.object({
+				value: z.string(),
+				creator: z.string(),
+				last_set: z.number(),
+			})
+			.optional(),
+	})
+	.loose();
 
 export const SlackUser = z.object({
 	id: z.string(),

@@ -1,0 +1,142 @@
+---
+title: "BigMarker API: Emails"
+sidebarTitle: "Emails"
+description: "BigMarker API reference for Emails: 3 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAnalytics
+
+`emails.getAnalytics`
+
+List who got, opened or clicked an email of a webinar. BigMarker returns one page at a time: total_pages says how many there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.emails.getAnalytics({ custom_email_id: 'e1a2b3c4', action_type: 'all', current_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_email_id` | `number \| string` | Yes | The id of an email, from emails.getStatistics. |
+| `date_start` | `number` | No | A Unix time in milliseconds, such as 1798761600000. |
+| `date_end` | `number` | No | A Unix time in milliseconds, such as 1798761600000. |
+| `action_type` | `all \| delivered \| opened \| clicked \| suppressed` | No | — |
+| `current_page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getStatistics
+
+`emails.getStatistics`
+
+Read the delivery, open and click rates of the emails of a webinar, with the ID of each email.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.emails.getStatistics({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | No | The ID of the webinar, from conferences.list. |
+| `custom_email_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email_type?: string | null,
+  email_list?: {
+    id?: number | string | null,
+    sent_to?: number | string | null,
+    delivery_rate?: number | string | null,
+    bounce_rate?: number | string | null,
+    open_rate?: number | string | null,
+    click_rate?: number | string | null,
+    unsubscribe_rate?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuppressed
+
+`emails.listSuppressed`
+
+List the people an email of a webinar did not go to.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.emails.listSuppressed({ custom_email_id: 'e1a2b3c4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_email_id` | `number \| string` | Yes | The id of an email, from emails.getStatistics. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  recipient?: string | null,
+  action_type?: string | null,
+  action_time?: string | null
+}[] | {
+  recipient?: string | null,
+  action_type?: string | null,
+  action_time?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

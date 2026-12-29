@@ -1,0 +1,346 @@
+---
+title: "Campaign Monitor API: Segments"
+sidebarTitle: "Segments"
+description: "Campaign Monitor API reference for Segments: 7 `campaignmonitor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Campaign Monitor API reference](/plugins/campaignmonitor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## active
+
+`segments.active`
+
+Page through active subscribers belonging to this segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.segments.active({
+	segmentId: '46aa5e01fd43381863d4e42cf277d3a9',
+	page: 1,
+	pagesize: 50,
+	orderdirection: 'desc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | — |
+| `orderdirection` | `asc \| desc` | No | — |
+| `date` | `string` | No | — |
+| `orderfield` | `email \| name \| date` | No | — |
+| `includetrackingpreference` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Results` | `object[]` | Yes | — |
+| `ResultsOrderedBy` | `string \| null` | No | — |
+| `OrderDirection` | `string \| null` | No | — |
+| `PageNumber` | `number \| string \| null` | No | — |
+| `PageSize` | `number \| string \| null` | No | — |
+| `RecordsOnThisPage` | `number \| string \| null` | No | — |
+| `TotalNumberOfRecords` | `number \| string \| null` | No | — |
+| `NumberOfPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  EmailAddress: string,
+  Name?: string | null,
+  MobileNumber?: string | null,
+  ListJoinedDate?: string | null,
+  Date?: string | null,
+  State?: string | null,
+  ReadsEmailWith?: string | null,
+  ConsentToTrack?: string | null,
+  ConsentToSendSms?: string | null,
+  CustomFields?: {
+    Key: string,
+    Value?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addRules
+
+`segments.addRules`
+
+Append a rule group to an existing segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.segments.addRules({
+	segmentId: '46aa5e01fd43381863d4e42cf277d3a9',
+	body: {
+		Rules: [{ RuleType: 'DateSubscribed', Clause: 'AFTER 2026-01-01' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Rules: {
+    RuleType: string,
+    Clause: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
+
+## clearRules
+
+`segments.clearRules`
+
+Remove every rule from the segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.segments.clearRules({ segmentId: '46aa5e01fd43381863d4e42cf277d3a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
+
+## create
+
+`segments.create`
+
+Create a segment from rule groups.
+
+**Risk:** `write`
+
+```ts
+await corsair.campaignmonitor.api.segments.create({
+	listId: 'a58ee1d3039b8bec838e6d1482a8a965',
+	body: {
+		Title: 'New subscribers',
+		RuleGroups: [{
+			Rules: [{ RuleType: 'DateSubscribed', Clause: 'AFTER 2026-01-01' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title: string,
+  RuleGroups: {
+    Rules: {
+      RuleType: string,
+      Clause: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete the selected segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.segments.delete({ segmentId: '46aa5e01fd43381863d4e42cf277d3a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Read a segment and its current rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.campaignmonitor.api.segments.get({ segmentId: '46aa5e01fd43381863d4e42cf277d3a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SegmentID` | `string` | Yes | — |
+| `ListID` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `ActiveSubscribers` | `number \| string \| null` | No | — |
+| `RuleGroups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="RuleGroups full type">
+
+```text
+{
+  Rules: {
+    RuleType: string,
+    Clause: string
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Replace a segment’s name and rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.campaignmonitor.api.segments.update({
+	segmentId: '46aa5e01fd43381863d4e42cf277d3a9',
+	body: {
+		Title: 'New subscribers',
+		RuleGroups: [{
+			Rules: [{ RuleType: 'DateSubscribed', Clause: 'AFTER 2026-01-01' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Title: string,
+  RuleGroups: {
+    Rules: {
+      RuleType: string,
+      Clause: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200 \| 204` | Yes | — |
+
+
+
+---

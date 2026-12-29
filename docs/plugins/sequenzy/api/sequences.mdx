@@ -1,0 +1,4427 @@
+---
+title: "Sequenzy API: Sequences"
+sidebarTitle: "Sequences"
+description: "Sequenzy API reference for Sequences: 30 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`sequences.archive`
+
+Archive sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.archive({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  key?: string | null,
+  managedBy?: dashboard | code | null,
+  name?: string | null,
+  publicName?: string | null,
+  description?: string | null,
+  userCancellable?: boolean | null,
+  activeSubscribersOnly?: boolean | null,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[] | null,
+  labelIds?: string[] | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  effectiveStatus?: draft | live | enrollment_paused | paused | archived | null,
+  acceptsNewEnrollments?: boolean | null,
+  processesExistingEnrollments?: boolean | null,
+  effectiveStatusSummary?: string | null,
+  pauseReason?: string | null,
+  pauseSource?: string | null,
+  pausedByUserId?: string | null,
+  pausedByUser?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  pausedAt?: string | null,
+  trigger?: string | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  frequencyCapEnabled?: boolean | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean | null,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    },
+    startsAt?: string | null,
+    lastSyncedAt?: string | null,
+    enabledAt?: string | null,
+    endedAt?: string | null,
+    endedReason?: countdown_ended | disabled | null
+  } | null | null,
+  recurringEnrollment?: {
+    enabled?: boolean | null,
+    audience?: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    } | null,
+    schedule?: {
+      frequency: daily | weekly | monthly,
+      weekdays?: number[] | null,
+      monthDays?: (number | last)[] | null,
+      time: string,
+      timezone: string
+    } | null,
+    enabledAt?: string | null,
+    nextRunAt?: string | null,
+    lastRunAt?: string | null,
+    lastRunId?: string | null,
+    lastSkippedAt?: string | null,
+    lastSkipReason?: not_accepting | missed | null,
+    endsAt?: string | null
+  } | null | null,
+  bccEmails?: string[] | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelSequenceAudienceEnrollment
+
+`sequences.cancelSequenceAudienceEnrollment`
+
+Cancel an audience enrollment run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.cancelSequenceAudienceEnrollment({ sequenceId: 'example', runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `audienceEnrollment` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceEnrollment full type">
+
+```text
+{
+  id: string,
+  sequenceId?: string | null,
+  status?: queued | running | completed | cancelled | failed | null,
+  audience?: {
+    type: all | lists | segment | filtered | rules,
+    listIds?: string[] | null,
+    segmentId?: string | null,
+    filters?: Record<string, JsonValue>[] | null,
+    filterJoinOperator?: and | or | null,
+    include?: Record<string, JsonValue>[] | null,
+    exclude?: Record<string, JsonValue>[] | null,
+    excludedSubscriberIds?: string[] | null,
+    includedSubscriberIds?: string[] | null
+  } | null,
+  includedSubscriberCount?: number | null,
+  data?: Record<string, JsonValue> | null,
+  targetNodeId?: string | null,
+  estimatedCount?: number | null,
+  processedCount?: number | null,
+  enrolledCount?: number | null,
+  skippedCount?: number | null,
+  source?: string | null,
+  error?: string | null,
+  createdAt?: string | null,
+  scheduledFor?: string | null,
+  spreadOverHours?: number | null,
+  nextBatchAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null,
+  cancelRequestedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelSequenceEnrollments
+
+`sequences.cancelSequenceEnrollments`
+
+Cancel sequence enrollments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.cancelSequenceEnrollments({
+	sequenceId: 'example',
+	body: { cancelAll: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cancelAll?: boolean,
+  subscriberId?: string,
+  subscriberIds?: string[],
+  fieldPath?: string,
+  fieldValues?: string[],
+  dryRun?: boolean,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `target` | `Record<string, JsonValue> \| null` | No | — |
+| `matchedCount` | `number \| null` | No | — |
+| `cancelledCount` | `number \| null` | No | — |
+| `remainingCount` | `number \| null` | No | — |
+| `enrollments` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="enrollments full type">
+
+```text
+{
+  tokenId?: string | null,
+  subscriberId?: string | null,
+  subscriberEmail?: string | null,
+  status: string,
+  enrollmentKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sequences.create`
+
+Create sequence.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.sequences.create({
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  userCancellable?: boolean,
+  publicName?: string | null,
+  activeSubscribersOnly?: boolean,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[],
+  bccEmails?: string[] | null,
+  fromEmail?: string,
+  fromName?: string,
+  senderProfileId?: string,
+  replyTo?: string,
+  replyToName?: string,
+  replyProfileId?: string,
+  name: string,
+  trigger?: contact_added | tag_added | segment_entered | segment_exited | field_changed | event_received | inbound_webhook | inactivity | frequency | manual,
+  listId?: string,
+  listIds?: string[],
+  listScope?: any_contact | any_list,
+  tagName?: string,
+  additionalTriggers?: (
+    {
+      triggerType: event_received,
+      eventName: string,
+      propertyFilters?: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: string | number | boolean | (string | number)[]
+      }[]
+    } | {
+      triggerType: tag_added,
+      tagName?: string,
+      tagNames?: string[]
+    } | {
+      triggerType: contact_added,
+      listId?: string,
+      listIds?: string[],
+      listName?: string,
+      listScope?: any_contact | any_list
+    } | {
+      triggerType: field_changed,
+      fieldName: string,
+      fieldOperator?: any_change | equals | not_equals | one_of | contains | not_contains | greater_than | less_than | is_set | is_empty,
+      fieldValue?: string,
+      fieldValues?: string[],
+      fieldFromValue?: string
+    } | {
+      triggerType: segment_entered,
+      segmentId: string,
+      segmentName?: string,
+      stopOnSegmentExit?: boolean
+    } | {
+      triggerType: segment_exited,
+      segmentId: string,
+      segmentName?: string
+    } | {
+      triggerType: inactivity,
+      eventName: string,
+      inactiveDays: number,
+      inactivityBaseline?: sequence_created_at | subscriber_created_at
+    } | {
+      triggerType: frequency,
+      eventName: string,
+      minCount: number,
+      timeWindowDays: number
+    }
+  )[],
+  tagNames?: string[],
+  segmentId?: string,
+  stopOnSegmentExit?: boolean,
+  fieldName?: string,
+  fieldOperator?: any_change | equals | not_equals | one_of | contains | not_contains | greater_than | less_than,
+  fieldValue?: string,
+  fieldValues?: string[],
+  fieldFromValue?: string,
+  eventName?: string,
+  integrationSlug?: string,
+  integrationEventKey?: string,
+  customIntegration?: Record<string, JsonValue>,
+  propertyFilters?: {
+    path: string,
+    operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+    value?: string | number | boolean | (string | number)[]
+  }[],
+  inactiveDays?: number,
+  inactivityBaseline?: sequence_created_at | subscriber_created_at,
+  minCount?: number,
+  timeWindowDays?: number,
+  enrollmentMode?: unlimited | one_time | matching_field,
+  enrollmentFieldPath?: string,
+  sendingWindow?: {
+    enabled?: boolean,
+    timezone?: string,
+    startTime?: string,
+    endTime?: string,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[]
+  } | null,
+  frequencyCapEnabled?: boolean,
+  keyDates?: {
+    timezone?: string,
+    dates: {
+      key?: string,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number
+    } | null
+  } | null,
+  emailCount?: number,
+  durationDays?: number,
+  emailStyle?: visual | plain,
+  goal?: string,
+  stopCondition?: {
+    type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received,
+    value?: string | null,
+    matchConfig?: {
+      mode: event_property_filter,
+      propertyFilters: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: JsonValue
+      }[]
+    } | {
+      mode: event_property,
+      rules: {
+        entryFieldPath: string,
+        eventFieldPath: string
+      }[]
+    } | {
+      mode: field_value,
+      operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+      value: string
+    } | {
+      mode: entry_audience,
+      audience: tag | list
+    } | null
+  },
+  steps?: {
+    type?: email | sms | push | create_discount | discount | update_subscriber,
+    nodeType?: action_email | action_sms | action_push | action_create_discount | action_update_attributes,
+    config?: {
+      label?: string,
+      firstName?: string | null,
+      lastName?: string | null,
+      status?: active | unsubscribed | bounced,
+      customAttributeUpdates?: {
+        name: string,
+        value: string | number | boolean | null,
+        valueType?: text | number | boolean
+      }[]
+    },
+    subject?: string,
+    previewText?: string,
+    text?: string,
+    imageUrls?: string[],
+    title?: string,
+    body?: string,
+    url?: string | null,
+    imageUrl?: string | null,
+    iconUrl?: string | null,
+    platforms?: (web | ios | android)[],
+    localizations?: {
+      locale: string,
+      title: string,
+      body: string,
+      url?: string | null,
+      imageUrl?: string | null,
+      sourceHash?: string | null,
+      origin?: ai | manual
+    }[],
+    ineligibleAction?: skip | exit,
+    blocks?: {
+      id?: string,
+      type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+      content?: string,
+      label?: string,
+      layout?: stack | row | grid | overlay,
+      columns?: number,
+      gap?: number,
+      stackOnMobile?: boolean,
+      padding?: number,
+      overlayColor?: string,
+      overlayShade?: number,
+      overlayPosition?: top | center | bottom,
+      children?: Record<string, JsonValue>[],
+      styles?: {
+        paddingTop?: number,
+        paddingBottom?: number,
+        paddingLeft?: number,
+        paddingRight?: number,
+        backgroundColor?: string,
+        backgroundOpacity?: number,
+        textColor?: string,
+        textAlign?: left | center | right,
+        keepAlign?: boolean,
+        borderRadius?: number,
+        borderColor?: string,
+        borderWidth?: number,
+        bleed?: boolean
+      },
+      conditions?: {
+        id: string,
+        field: variable | attribute | email | firstName | lastName,
+        operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+        value: string
+      }[],
+      variant?: string
+    }[],
+    html?: string,
+    isTransactional?: boolean,
+    senderProfileId?: string,
+    fromEmail?: string,
+    fromName?: string,
+    replyProfileId?: string,
+    replyTo?: string,
+    replyToName?: string,
+    ccEmails?: string[],
+    bccEmails?: string[],
+    attachments?: {
+      filename: string,
+      path: string
+    }[],
+    delay?: {
+      mode?: duration | until_date | until_weekday | until_key_date,
+      untilKeyDate?: string,
+      keyDate?: string,
+      untilPastAction?: continue | skip | exit,
+      pastAction?: continue | skip | exit,
+      days?: number,
+      hours?: number,
+      minutes?: number,
+      untilDateField?: string,
+      field?: string,
+      untilDateSource?: event | attribute,
+      source?: event | attribute,
+      untilOffsetDirection?: before | after,
+      direction?: before | after,
+      untilMissingAction?: continue | exit,
+      missingAction?: continue | exit,
+      untilDays?: string[],
+      untilStartTime?: string,
+      untilEndTime?: string,
+      untilTimezone?: string,
+      untilTimezoneSource?: fixed | subscriber
+    },
+    waitUntil?: {
+      field?: string,
+      untilDateField?: string,
+      source?: event | attribute,
+      untilDateSource?: event | attribute,
+      offset?: {
+        days?: number,
+        hours?: number,
+        minutes?: number
+      },
+      days?: number,
+      hours?: number,
+      minutes?: number,
+      direction?: before | after,
+      untilOffsetDirection?: before | after,
+      missingAction?: continue | exit,
+      untilMissingAction?: continue | exit,
+      pastAction?: continue | skip | exit,
+      untilPastAction?: continue | skip | exit
+    },
+    waitUntilWeekday?: {
+      day?: string,
+      days?: string[],
+      startTime?: string,
+      untilStartTime?: string,
+      endTime?: string,
+      untilEndTime?: string,
+      timezone?: string,
+      untilTimezone?: string,
+      timezoneSource?: fixed | subscriber,
+      untilTimezoneSource?: fixed | subscriber,
+      minimumWait?: {
+        days?: number,
+        hours?: number,
+        minutes?: number
+      }
+    },
+    waitUntilKeyDate?: {
+      key?: string,
+      untilKeyDate?: string,
+      offset?: {
+        days?: number,
+        hours?: number,
+        minutes?: number
+      },
+      days?: number,
+      hours?: number,
+      minutes?: number,
+      direction?: before | after,
+      untilOffsetDirection?: before | after,
+      pastAction?: continue | skip | exit,
+      untilPastAction?: continue | skip | exit,
+      missingAction?: continue | exit,
+      untilMissingAction?: continue | exit
+    },
+    delayMs?: number,
+    name?: string,
+    discount?: {
+      label?: string,
+      provider?: stripe | shopify,
+      discountType?: percent | amount,
+      percentOff?: number,
+      amountOff?: number,
+      currency?: string,
+      duration?: once | forever | repeating,
+      durationInMonths?: number,
+      appliesToAllPlans?: boolean,
+      planIds?: string[],
+      codePrefix?: string,
+      maxRedemptions?: number,
+      lockToSubscriber?: boolean,
+      expiresAt?: string,
+      expiresInHours?: number,
+      name?: string
+    },
+    label?: string,
+    provider?: stripe | shopify,
+    discountType?: percent | amount,
+    percentOff?: number,
+    amountOff?: number,
+    currency?: string,
+    duration?: once | forever | repeating,
+    durationInMonths?: number,
+    appliesToAllPlans?: boolean,
+    planIds?: string[],
+    codePrefix?: string,
+    maxRedemptions?: number,
+    lockToSubscriber?: boolean,
+    expiresAt?: string,
+    expiresInHours?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `eventTrackingCode` | `string \| null` | No | — |
+| `eventTracking` | `object \| null` | No | — |
+| `requiredEvents` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  publicName?: string | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  effectiveStatus?: draft | live | enrollment_paused | paused | archived | null,
+  acceptsNewEnrollments?: boolean | null,
+  processesExistingEnrollments?: boolean | null,
+  effectiveStatusSummary?: string | null,
+  trigger?: string | null,
+  emailCount?: number | null,
+  discountCount?: number | null,
+  subscriberUpdateCount?: number | null,
+  nodeCount?: number | null,
+  enrichmentStatus?: string | null,
+  stopCondition?: {
+    type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received | null,
+    value?: string | null,
+    matchConfig?: {
+      mode: event_property_filter,
+      propertyFilters: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: JsonValue | null
+      }[]
+    } | {
+      mode: event_property,
+      rules: {
+        entryFieldPath: string,
+        eventFieldPath: string
+      }[]
+    } | {
+      mode: field_value,
+      operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+      value: string
+    } | {
+      mode: entry_audience,
+      audience: tag | list
+    } | null | null
+  } | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  frequencyCapEnabled?: boolean | null,
+  activeSubscribersOnly?: boolean | null,
+  sendToNotSubscribed?: boolean | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eventTracking full type">
+
+```text
+{
+  endpoint?: string | null,
+  method?: string | null,
+  docsUrl?: string | null,
+  integrationGuide?: {
+    tool?: string | null,
+    arguments?: Record<string, JsonValue> | null
+  } | null,
+  payloadContract?: {
+    required?: string[] | null,
+    identity?: string | null,
+    event?: string | null,
+    properties?: string | null,
+    requiredPropertyPaths?: string[] | null,
+    propertyFilters?: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: string | number | boolean | (string | number)[] | null
+    }[] | null
+  } | null,
+  examplePayload?: Record<string, JsonValue> | null,
+  examplePayloadMatchesFilters?: boolean | null,
+  examplePayloadNote?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSequenceFromTemplate
+
+`sequences.createSequenceFromTemplate`
+
+Create sequence from template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.sequences.createSequenceFromTemplate({
+	body: { templateId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  templateId: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequence` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: string | null,
+  templateId?: string | null,
+  trigger?: Record<string, JsonValue> | null,
+  channels?: (push | in_app | email)[] | null,
+  channelStrategy?: push_first_email_fallback | null,
+  frequencyCapEnabled?: boolean | null,
+  goalId?: string | null,
+  emailCount?: number | null,
+  pushCount?: number | null,
+  inAppCount?: number | null,
+  enrichmentStatus?: processing | not_needed | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sequences.delete`
+
+Delete sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.delete({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequenceId` | `string \| null` | No | — |
+| `status` | `draft \| active \| paused \| archived \| null` | No | — |
+| `enrollmentPaused` | `boolean \| null` | No | — |
+| `effectiveStatus` | `draft \| live \| enrollment_paused \| paused \| archived \| null` | No | — |
+| `acceptsNewEnrollments` | `boolean \| null` | No | — |
+| `processesExistingEnrollments` | `boolean \| null` | No | — |
+| `effectiveStatusSummary` | `string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `contactsInSequence` | `number \| null` | No | — |
+
+
+
+---
+
+## disable
+
+`sequences.disable`
+
+Disable sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.disable({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequenceId` | `string \| null` | No | — |
+| `status` | `draft \| active \| paused \| archived \| null` | No | — |
+| `enrollmentPaused` | `boolean \| null` | No | — |
+| `effectiveStatus` | `draft \| live \| enrollment_paused \| paused \| archived \| null` | No | — |
+| `acceptsNewEnrollments` | `boolean \| null` | No | — |
+| `processesExistingEnrollments` | `boolean \| null` | No | — |
+| `effectiveStatusSummary` | `string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`sequences.duplicate`
+
+Duplicate sequence.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.sequences.duplicate({
+	sequenceId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  targetCompanyId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequence` | `object \| null` | No | — |
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  key?: string | null,
+  managedBy?: dashboard | code | null,
+  name?: string | null,
+  publicName?: string | null,
+  description?: string | null,
+  userCancellable?: boolean | null,
+  activeSubscribersOnly?: boolean | null,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[] | null,
+  labelIds?: string[] | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  effectiveStatus?: draft | live | enrollment_paused | paused | archived | null,
+  acceptsNewEnrollments?: boolean | null,
+  processesExistingEnrollments?: boolean | null,
+  effectiveStatusSummary?: string | null,
+  pauseReason?: string | null,
+  pauseSource?: string | null,
+  pausedByUserId?: string | null,
+  pausedByUser?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  pausedAt?: string | null,
+  trigger?: string | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  frequencyCapEnabled?: boolean | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean | null,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    },
+    startsAt?: string | null,
+    lastSyncedAt?: string | null,
+    enabledAt?: string | null,
+    endedAt?: string | null,
+    endedReason?: countdown_ended | disabled | null
+  } | null | null,
+  recurringEnrollment?: {
+    enabled?: boolean | null,
+    audience?: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    } | null,
+    schedule?: {
+      frequency: daily | weekly | monthly,
+      weekdays?: number[] | null,
+      monthDays?: (number | last)[] | null,
+      time: string,
+      timezone: string
+    } | null,
+    enabledAt?: string | null,
+    nextRunAt?: string | null,
+    lastRunAt?: string | null,
+    lastRunId?: string | null,
+    lastSkippedAt?: string | null,
+    lastSkipReason?: not_accepting | missed | null,
+    endsAt?: string | null
+  } | null | null,
+  bccEmails?: string[] | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  automationId?: string | null,
+  nodeType?: string | null,
+  config?: Record<string, JsonValue> | null,
+  structuralStepNumber?: number | null,
+  updatedAt?: string | null,
+  updateHints?: {
+    tool?: string | null,
+    editableFields?: string[] | null,
+    managedFields?: string[] | null,
+    notes?: string[] | null,
+    expectedUpdatedAt?: string | null
+  } | null,
+  position?: {
+    x?: number | null,
+    y?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  sourceNodeId: string,
+  targetNodeId: string,
+  condition?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editSequenceEmails
+
+`sequences.editSequenceEmails`
+
+Edit sequence emails with AI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.editSequenceEmails({
+	sequenceId: 'example',
+	body: { prompt: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  prompt: string,
+  emailIds?: string[],
+  sectionIds?: string[],
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `skipped` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  emailId?: string | null,
+  nodeId?: string | null,
+  label?: string | null,
+  status: changed | unchanged | failed,
+  saved?: boolean | null,
+  summary?: string | null,
+  error?: string | null,
+  subject?: string | null,
+  previewText?: string | null,
+  blocks?: Record<string, JsonValue>[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+{
+  nodeId?: string | null,
+  label?: string | null,
+  emailId?: string | null,
+  reason?: ab_test | no_email | shared_email | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`sequences.enable`
+
+Enable sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.enable({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequenceId` | `string \| null` | No | — |
+| `status` | `draft \| active \| paused \| archived \| null` | No | — |
+| `enrollmentPaused` | `boolean \| null` | No | — |
+| `effectiveStatus` | `draft \| live \| enrollment_paused \| paused \| archived \| null` | No | — |
+| `acceptsNewEnrollments` | `boolean \| null` | No | — |
+| `processesExistingEnrollments` | `boolean \| null` | No | — |
+| `effectiveStatusSummary` | `string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+## enrollSequenceAudience
+
+`sequences.enrollSequenceAudience`
+
+Enroll an audience in a sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.enrollSequenceAudience({
+	sequenceId: 'example',
+	body: {
+		audience: { type: 'all' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience: {
+    type: all | lists | segment | filtered | rules,
+    listIds?: string[],
+    segmentId?: string,
+    filters?: Record<string, JsonValue>[],
+    filterJoinOperator?: and | or,
+    include?: Record<string, JsonValue>[],
+    exclude?: Record<string, JsonValue>[],
+    excludedSubscriberIds?: string[],
+    includedSubscriberIds?: string[]
+  },
+  targetNodeId?: string | null,
+  scheduledFor?: string | null,
+  spreadOverHours?: number | null,
+  data?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `audienceEnrollment` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceEnrollment full type">
+
+```text
+{
+  id: string,
+  sequenceId?: string | null,
+  status?: queued | running | completed | cancelled | failed | null,
+  audience?: {
+    type: all | lists | segment | filtered | rules,
+    listIds?: string[] | null,
+    segmentId?: string | null,
+    filters?: Record<string, JsonValue>[] | null,
+    filterJoinOperator?: and | or | null,
+    include?: Record<string, JsonValue>[] | null,
+    exclude?: Record<string, JsonValue>[] | null,
+    excludedSubscriberIds?: string[] | null,
+    includedSubscriberIds?: string[] | null
+  } | null,
+  includedSubscriberCount?: number | null,
+  data?: Record<string, JsonValue> | null,
+  targetNodeId?: string | null,
+  estimatedCount?: number | null,
+  processedCount?: number | null,
+  enrolledCount?: number | null,
+  skippedCount?: number | null,
+  source?: string | null,
+  error?: string | null,
+  createdAt?: string | null,
+  scheduledFor?: string | null,
+  spreadOverHours?: number | null,
+  nextBatchAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null,
+  cancelRequestedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrollSubscribersInSequence
+
+`sequences.enrollSubscribersInSequence`
+
+Enroll subscribers in sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.enrollSubscribersInSequence({
+	sequenceId: 'example',
+	body: {
+		emails: ['customer@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails?: string[],
+  subscriberIds?: string[],
+  targetNodeId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `enrolled` | `number \| null` | No | — |
+| `skipped` | `number \| null` | No | — |
+| `notFound` | `string[] \| null` | No | — |
+| `targetNodeId` | `string \| null` | No | — |
+| `scheduledFor` | `string \| null` | No | — |
+
+
+
+---
+
+## estimateSequenceAudienceEnrollment
+
+`sequences.estimateSequenceAudienceEnrollment`
+
+Estimate a sequence audience enrollment.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.estimateSequenceAudienceEnrollment({
+	sequenceId: 'example',
+	body: {
+		audience: { type: 'all' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience: {
+    type: all | lists | segment | filtered | rules,
+    listIds?: string[],
+    segmentId?: string,
+    filters?: Record<string, JsonValue>[],
+    filterJoinOperator?: and | or,
+    include?: Record<string, JsonValue>[],
+    exclude?: Record<string, JsonValue>[],
+    excludedSubscriberIds?: string[],
+    includedSubscriberIds?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `matchingCount` | `number \| null` | No | — |
+| `alreadyEnrolledCount` | `number \| null` | No | — |
+| `enrollableCount` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sequences.get`
+
+Get sequence.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.get({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  key?: string | null,
+  managedBy?: dashboard | code | null,
+  name?: string | null,
+  publicName?: string | null,
+  description?: string | null,
+  userCancellable?: boolean | null,
+  activeSubscribersOnly?: boolean | null,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[] | null,
+  labelIds?: string[] | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  effectiveStatus?: draft | live | enrollment_paused | paused | archived | null,
+  acceptsNewEnrollments?: boolean | null,
+  processesExistingEnrollments?: boolean | null,
+  effectiveStatusSummary?: string | null,
+  pauseReason?: string | null,
+  pauseSource?: string | null,
+  pausedByUserId?: string | null,
+  pausedByUser?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  pausedAt?: string | null,
+  trigger?: string | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  frequencyCapEnabled?: boolean | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean | null,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    },
+    startsAt?: string | null,
+    lastSyncedAt?: string | null,
+    enabledAt?: string | null,
+    endedAt?: string | null,
+    endedReason?: countdown_ended | disabled | null
+  } | null | null,
+  recurringEnrollment?: {
+    enabled?: boolean | null,
+    audience?: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    } | null,
+    schedule?: {
+      frequency: daily | weekly | monthly,
+      weekdays?: number[] | null,
+      monthDays?: (number | last)[] | null,
+      time: string,
+      timezone: string
+    } | null,
+    enabledAt?: string | null,
+    nextRunAt?: string | null,
+    lastRunAt?: string | null,
+    lastRunId?: string | null,
+    lastSkippedAt?: string | null,
+    lastSkipReason?: not_accepting | missed | null,
+    endsAt?: string | null
+  } | null | null,
+  bccEmails?: string[] | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  nodes?: {
+    id: string,
+    automationId?: string | null,
+    nodeType?: string | null,
+    config?: Record<string, JsonValue> | null,
+    structuralStepNumber?: number | null,
+    updatedAt?: string | null,
+    updateHints?: {
+      tool?: string | null,
+      editableFields?: string[] | null,
+      managedFields?: string[] | null,
+      notes?: string[] | null,
+      expectedUpdatedAt?: string | null
+    } | null,
+    position?: {
+      x?: number | null,
+      y?: number | null
+    } | null
+  }[] | null,
+  edges?: {
+    sourceNodeId: string,
+    targetNodeId: string,
+    condition?: Record<string, JsonValue> | null
+  }[] | null,
+  graphRevision?: string | null,
+  emails?: {
+    nodeId?: string | null,
+    nodeType?: action_email | action_ab_test | null,
+    abTest?: {
+      id: string | null,
+      name?: string | null,
+      status?: string | null,
+      testType?: subject | content | null,
+      winnerCriteria?: string | null,
+      winnerThreshold?: number | null,
+      winningVariantId?: string | null,
+      variantCount?: number | null,
+      variants?: {
+        variantId?: string | null,
+        variantLabel?: string | null,
+        emailId?: string | null,
+        subject?: string | null,
+        previewText?: string | null,
+        isWinner?: boolean | null,
+        blockCount?: number | null,
+        blocks?: {
+          id?: string | null,
+          type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+          content?: string | null,
+          label?: string | null,
+          layout?: stack | row | grid | overlay | null,
+          columns?: number | null,
+          gap?: number | null,
+          stackOnMobile?: boolean | null,
+          padding?: number | null,
+          overlayColor?: string | null,
+          overlayShade?: number | null,
+          overlayPosition?: top | center | bottom | null,
+          children?: Record<string, JsonValue>[] | null,
+          styles?: {
+            paddingTop?: number | null,
+            paddingBottom?: number | null,
+            paddingLeft?: number | null,
+            paddingRight?: number | null,
+            backgroundColor?: string | null,
+            backgroundOpacity?: number | null,
+            textColor?: string | null,
+            textAlign?: left | center | right | null,
+            keepAlign?: boolean | null,
+            borderRadius?: number | null,
+            borderColor?: string | null,
+            borderWidth?: number | null,
+            bleed?: boolean | null
+          } | null,
+          conditions?: {
+            id: string,
+            field: variable | attribute | email | firstName | lastName,
+            operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+            value: string
+          }[] | null,
+          variant?: string | null
+        }[] | null
+      }[] | null,
+      contentEditing?: {
+        readTool: string,
+        writeTool: string,
+        requiredScopes: string[],
+        note: string
+      } | null
+    } | null | null,
+    emailId?: string | null,
+    stepNumber?: number | null,
+    structuralStepNumber?: number | null,
+    name: string | null,
+    subject?: string | null,
+    previewText?: string | null,
+    isTransactional?: boolean | null,
+    senderProfileId?: string | null,
+    replyProfileId?: string | null,
+    fromName?: string | null,
+    replyTo?: string | null,
+    ccEmails?: string[] | null,
+    bccEmails?: string[] | null,
+    attachments?: {
+      filename: string,
+      path: string
+    }[] | null,
+    emailPreset?: branded | minimal | null,
+    emailTheme?: Record<string, JsonValue> | null,
+    delayNodeId?: string | null,
+    delayMs?: number | null,
+    delayMode?: duration | until_date | until_weekday | until_key_date | null,
+    waitUntil?: {
+      field?: string | null,
+      untilDateField?: string | null,
+      source?: event | attribute | null,
+      untilDateSource?: event | attribute | null,
+      offset?: {
+        days?: number | null,
+        hours?: number | null,
+        minutes?: number | null
+      } | null,
+      days?: number | null,
+      hours?: number | null,
+      minutes?: number | null,
+      direction?: before | after | null,
+      untilOffsetDirection?: before | after | null,
+      missingAction?: continue | exit | null,
+      untilMissingAction?: continue | exit | null,
+      pastAction?: continue | skip | exit | null,
+      untilPastAction?: continue | skip | exit | null
+    } | null | null,
+    waitUntilWeekday?: {
+      day?: string | null,
+      days?: string[] | null,
+      startTime?: string | null,
+      untilStartTime?: string | null,
+      endTime?: string | null,
+      untilEndTime?: string | null,
+      timezone?: string | null,
+      untilTimezone?: string | null,
+      timezoneSource?: fixed | subscriber | null,
+      untilTimezoneSource?: fixed | subscriber | null,
+      minimumWait?: {
+        days?: number | null,
+        hours?: number | null,
+        minutes?: number | null
+      } | null
+    } | null | null,
+    waitUntilKeyDate?: {
+      key?: string | null,
+      untilKeyDate?: string | null,
+      offset?: {
+        days?: number | null,
+        hours?: number | null,
+        minutes?: number | null
+      } | null,
+      days?: number | null,
+      hours?: number | null,
+      minutes?: number | null,
+      direction?: before | after | null,
+      untilOffsetDirection?: before | after | null,
+      pastAction?: continue | skip | exit | null,
+      untilPastAction?: continue | skip | exit | null,
+      missingAction?: continue | exit | null,
+      untilMissingAction?: continue | exit | null
+    } | null | null,
+    delayDisplay?: string | null,
+    delayDescription?: string | null,
+    blocks?: {
+      id?: string | null,
+      type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+      content?: string | null,
+      label?: string | null,
+      layout?: stack | row | grid | overlay | null,
+      columns?: number | null,
+      gap?: number | null,
+      stackOnMobile?: boolean | null,
+      padding?: number | null,
+      overlayColor?: string | null,
+      overlayShade?: number | null,
+      overlayPosition?: top | center | bottom | null,
+      children?: Record<string, JsonValue>[] | null,
+      styles?: {
+        paddingTop?: number | null,
+        paddingBottom?: number | null,
+        paddingLeft?: number | null,
+        paddingRight?: number | null,
+        backgroundColor?: string | null,
+        backgroundOpacity?: number | null,
+        textColor?: string | null,
+        textAlign?: left | center | right | null,
+        keepAlign?: boolean | null,
+        borderRadius?: number | null,
+        borderColor?: string | null,
+        borderWidth?: number | null,
+        bleed?: boolean | null
+      } | null,
+      conditions?: {
+        id: string,
+        field: variable | attribute | email | firstName | lastName,
+        operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+        value: string
+      }[] | null,
+      variant?: string | null
+    }[] | null
+  }[] | null,
+  stopCondition?: {
+    type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received | null,
+    value?: string | null,
+    matchConfig?: {
+      mode: event_property_filter,
+      propertyFilters: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: JsonValue | null
+      }[]
+    } | {
+      mode: event_property,
+      rules: {
+        entryFieldPath: string,
+        eventFieldPath: string
+      }[]
+    } | {
+      mode: field_value,
+      operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+      value: string
+    } | {
+      mode: entry_audience,
+      audience: tag | list
+    } | null | null
+  } | null,
+  enrichmentStatus?: pending | in_progress | complete | null,
+  emailCount?: number | null,
+  abTestCount?: number | null,
+  discountCount?: number | null,
+  subscriberUpdateCount?: number | null,
+  enrichedCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSequenceAudienceEnrollment
+
+`sequences.getSequenceAudienceEnrollment`
+
+Get an audience enrollment run.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.getSequenceAudienceEnrollment({ sequenceId: 'example', runId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `runId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `audienceEnrollment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceEnrollment full type">
+
+```text
+{
+  id: string,
+  sequenceId?: string | null,
+  status?: queued | running | completed | cancelled | failed | null,
+  audience?: {
+    type: all | lists | segment | filtered | rules,
+    listIds?: string[] | null,
+    segmentId?: string | null,
+    filters?: Record<string, JsonValue>[] | null,
+    filterJoinOperator?: and | or | null,
+    include?: Record<string, JsonValue>[] | null,
+    exclude?: Record<string, JsonValue>[] | null,
+    excludedSubscriberIds?: string[] | null,
+    includedSubscriberIds?: string[] | null
+  } | null,
+  includedSubscriberCount?: number | null,
+  data?: Record<string, JsonValue> | null,
+  targetNodeId?: string | null,
+  estimatedCount?: number | null,
+  processedCount?: number | null,
+  enrolledCount?: number | null,
+  skippedCount?: number | null,
+  source?: string | null,
+  error?: string | null,
+  createdAt?: string | null,
+  scheduledFor?: string | null,
+  spreadOverHours?: number | null,
+  nextBatchAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null,
+  cancelRequestedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSequenceEnrollment
+
+`sequences.getSequenceEnrollment`
+
+Get sequence enrollment.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.getSequenceEnrollment({ sequenceId: 'example', enrollmentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `enrollmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string \| null` | No | — |
+| `sequenceName` | `string \| null` | No | — |
+| `stopCondition` | `object \| null` | No | — |
+| `enrollment` | `object \| null` | No | — |
+| `nodeHistory` | `object[] \| null` | No | — |
+| `nodeHistoryTruncated` | `boolean \| null` | No | — |
+| `nodeHistoryLimit` | `number \| null` | No | — |
+| `historySource` | `node_events \| token_context \| both \| none \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stopCondition full type">
+
+```text
+{
+  type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received | null,
+  value?: string | null,
+  matchConfig?: {
+    mode: event_property_filter,
+    propertyFilters: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: JsonValue | null
+    }[]
+  } | {
+    mode: event_property,
+    rules: {
+      entryFieldPath: string,
+      eventFieldPath: string
+    }[]
+  } | {
+    mode: field_value,
+    operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+    value: string
+  } | {
+    mode: entry_audience,
+    audience: tag | list
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enrollment full type">
+
+```text
+{
+  enrollmentId?: string | null,
+  sequenceId?: string | null,
+  subscriberId?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  subscriberStatus?: string | null,
+  status: active | waiting | paused | completed | failed | cancelled,
+  currentNodeId?: string | null,
+  currentNodeType?: string | null,
+  currentNodeLabel?: string | null,
+  currentNodeMissing?: boolean | null,
+  enrollmentKey?: string | null,
+  enrollmentStartedAt?: string | null,
+  waitUntil?: string | null,
+  lastUpdatedAt?: string | null,
+  failedReason?: string | null,
+  movedFromNodeId?: string | null,
+  movedAt?: string | null,
+  moveReason?: string | null,
+  pausedAt?: string | null,
+  pauseReason?: string | null,
+  stopConditionMatches?: boolean | null,
+  stopConditionMatchReason?: string | null,
+  enteredVia?: {
+    kind?: list | tag | segment | field | event | inactivity | frequency | manual | test_run | unknown | null,
+    value?: string | null,
+    name: string | null,
+    description?: string | null
+  } | null,
+  entryContext?: {
+    triggerType?: string | null,
+    eventId?: string | null,
+    eventName?: string | null,
+    hasEventProperties?: boolean | null,
+    eventPropertyKeys?: string[] | null,
+    hasFieldSnapshots?: boolean | null,
+    fieldSnapshotKeys?: string[] | null
+  } | null,
+  branchDecisions?: {
+    nodeId?: string | null,
+    decidedAt?: string | null,
+    splitMode?: condition | random | null,
+    selectedPath?: matched | else | null,
+    matchedBranchId?: string | null,
+    matchedBranchIndex?: number | null,
+    routedEdgeBranchId?: string | null,
+    evaluations?: {
+      branchId?: string | null,
+      branchIndex?: number | null,
+      conditionType?: string | null,
+      fieldName?: string | null,
+      outcome?: pass | fail | skip | null,
+      compared?: {
+        present?: boolean | null,
+        summary?: missing | empty | nonempty | equals_expected | null,
+        kind?: string | number | boolean | object | array | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  }[] | null,
+  branchDecisionCount?: number | null,
+  branchDecisionsTruncated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodeHistory full type">
+
+```text
+{
+  nodeId?: string | null,
+  nodeType?: string | null,
+  nodeLabel?: string | null,
+  eventType?: string | null,
+  eventTime?: string | null,
+  branchDecision?: {
+    nodeId?: string | null,
+    decidedAt?: string | null,
+    splitMode?: condition | random | null,
+    selectedPath?: matched | else | null,
+    matchedBranchId?: string | null,
+    matchedBranchIndex?: number | null,
+    routedEdgeBranchId?: string | null,
+    evaluations?: {
+      branchId?: string | null,
+      branchIndex?: number | null,
+      conditionType?: string | null,
+      fieldName?: string | null,
+      outcome?: pass | fail | skip | null,
+      compared?: {
+        present?: boolean | null,
+        summary?: missing | empty | nonempty | equals_expected | null,
+        kind?: string | number | boolean | object | array | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSequenceStats
+
+`sequences.getSequenceStats`
+
+Get sequence stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.getSequenceStats({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `period` | `1h \| 24h \| 7d \| 30d \| 90d` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `includeMachineEngagement` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string \| null` | No | — |
+| `period` | `string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `enrollmentCounts` | `object \| null` | No | — |
+| `pausedEnrollments` | `object \| null` | No | — |
+| `enrollmentSkipped` | `object \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+| `recommendations` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  sent?: number | null,
+  delivered?: number | null,
+  bounced?: number | null,
+  opened?: number | null,
+  clicked?: number | null,
+  replies?: number | null,
+  unsubscribed?: number | null,
+  deliveryRate?: number | null,
+  bounceRate?: number | null,
+  rateDenominator?: number | null,
+  rateDenominatorBasis?: delivered | sent | none | null,
+  openRate?: number | null,
+  clickRate?: number | null,
+  replyRate?: number | null,
+  unsubscribeRate?: number | null,
+  conversions?: number | null,
+  revenueCents?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enrollmentCounts full type">
+
+```text
+{
+  active: number,
+  waiting: number,
+  total: number,
+  byCurrentNode: {
+    currentNodeId: string,
+    currentNodeType?: string | null,
+    currentNodeLabel?: string | null,
+    currentNodeMissing: boolean,
+    active: number,
+    waiting: number,
+    total: number
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="pausedEnrollments full type">
+
+```text
+{
+  total: number,
+  byCurrentNode: {
+    currentNodeId: string,
+    currentNodeMissing: boolean,
+    count: number
+  }[]
+} | null
+```
+</Accordion>
+
+<Accordion title="enrollmentSkipped full type">
+
+```text
+{
+  count: number,
+  byReason?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  step?: number | null,
+  nodeId?: string | null,
+  subject?: string | null,
+  stats?: {
+    sent?: number | null,
+    delivered?: number | null,
+    bounced?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    replies?: number | null,
+    unsubscribed?: number | null,
+    deliveryRate?: number | null,
+    bounceRate?: number | null,
+    rateDenominator?: number | null,
+    rateDenominatorBasis?: delivered | sent | none | null,
+    openRate?: number | null,
+    clickRate?: number | null,
+    replyRate?: number | null,
+    unsubscribeRate?: number | null,
+    conversions?: number | null,
+    revenueCents?: number | null
+  } | null,
+  failedCount?: number | null,
+  failedSubscribers?: {
+    subscriberId?: string | null,
+    email?: string | null,
+    failedAt?: string | null,
+    failedReason?: string | null
+  }[] | null,
+  polls?: {
+    blockId?: string | null,
+    variant?: options | nps | null,
+    allowMultiple?: boolean | null,
+    question?: string | null,
+    attributeKey?: string | null,
+    totalResponses?: number | null,
+    answers?: {
+      answer?: string | null,
+      value?: string | null,
+      responses?: number | null,
+      percentage?: number | null
+    }[] | null,
+    nps?: {
+      score?: number | null,
+      average?: number | null,
+      promoters?: number | null,
+      passives?: number | null,
+      detractors?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recommendations full type">
+
+```text
+{
+  impressions?: number | null,
+  recipients?: number | null,
+  clicks?: number | null,
+  clickers?: number | null,
+  orders?: number | null,
+  revenueCents?: number | null,
+  revenueByCurrency?: {
+    currency?: string | null,
+    revenueCents?: number | null
+  }[] | null,
+  topProducts?: {
+    provider?: string | null,
+    providerProductId?: string | null,
+    impressions?: number | null,
+    clicks?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sequences.list`
+
+List sequences.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.list({ limit: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `draft \| active \| paused \| archived` | No | — |
+| `search` | `string` | No | — |
+| `labels` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `page` | `number` | No | — |
+| `label` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequences` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequences full type">
+
+```text
+{
+  id: string,
+  key?: string | null,
+  managedBy?: dashboard | code | null,
+  name?: string | null,
+  publicName?: string | null,
+  description?: string | null,
+  userCancellable?: boolean | null,
+  activeSubscribersOnly?: boolean | null,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[] | null,
+  labelIds?: string[] | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  effectiveStatus?: draft | live | enrollment_paused | paused | archived | null,
+  acceptsNewEnrollments?: boolean | null,
+  processesExistingEnrollments?: boolean | null,
+  effectiveStatusSummary?: string | null,
+  pauseReason?: string | null,
+  pauseSource?: string | null,
+  pausedByUserId?: string | null,
+  pausedByUser?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  pausedAt?: string | null,
+  trigger?: string | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  frequencyCapEnabled?: boolean | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean | null,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    },
+    startsAt?: string | null,
+    lastSyncedAt?: string | null,
+    enabledAt?: string | null,
+    endedAt?: string | null,
+    endedReason?: countdown_ended | disabled | null
+  } | null | null,
+  recurringEnrollment?: {
+    enabled?: boolean | null,
+    audience?: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    } | null,
+    schedule?: {
+      frequency: daily | weekly | monthly,
+      weekdays?: number[] | null,
+      monthDays?: (number | last)[] | null,
+      time: string,
+      timezone: string
+    } | null,
+    enabledAt?: string | null,
+    nextRunAt?: string | null,
+    lastRunAt?: string | null,
+    lastRunId?: string | null,
+    lastSkippedAt?: string | null,
+    lastSkipReason?: not_accepting | missed | null,
+    endsAt?: string | null
+  } | null | null,
+  bccEmails?: string[] | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  emailCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  count: number,
+  total?: number | null,
+  hasMore?: boolean | null,
+  page?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSequenceAudienceEnrollments
+
+`sequences.listSequenceAudienceEnrollments`
+
+List audience enrollment runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.listSequenceAudienceEnrollments({ sequenceId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `audienceEnrollments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceEnrollments full type">
+
+```text
+{
+  id: string,
+  sequenceId?: string | null,
+  status?: queued | running | completed | cancelled | failed | null,
+  audience?: {
+    type: all | lists | segment | filtered | rules,
+    listIds?: string[] | null,
+    segmentId?: string | null,
+    filters?: Record<string, JsonValue>[] | null,
+    filterJoinOperator?: and | or | null,
+    include?: Record<string, JsonValue>[] | null,
+    exclude?: Record<string, JsonValue>[] | null,
+    excludedSubscriberIds?: string[] | null,
+    includedSubscriberIds?: string[] | null
+  } | null,
+  includedSubscriberCount?: number | null,
+  data?: Record<string, JsonValue> | null,
+  targetNodeId?: string | null,
+  estimatedCount?: number | null,
+  processedCount?: number | null,
+  enrolledCount?: number | null,
+  skippedCount?: number | null,
+  source?: string | null,
+  error?: string | null,
+  createdAt?: string | null,
+  scheduledFor?: string | null,
+  spreadOverHours?: number | null,
+  nextBatchAt?: string | null,
+  startedAt?: string | null,
+  completedAt?: string | null,
+  cancelRequestedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSequenceEnrollments
+
+`sequences.listSequenceEnrollments`
+
+List sequence enrollments.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.listSequenceEnrollments({ sequenceId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `status` | `string` | No | — |
+| `currentNodeId` | `string` | No | — |
+| `subscriberId` | `string` | No | — |
+| `email` | `string` | No | — |
+| `sort` | `enrolled_at_desc \| enrolled_at_asc \| wait_until_asc \| wait_until_desc` | No | — |
+| `stopConditionMatch` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string \| null` | No | — |
+| `sequenceName` | `string \| null` | No | — |
+| `statuses` | `string[] \| null` | No | — |
+| `stopCondition` | `object \| null` | No | — |
+| `stopConditionMatchEvaluatedCount` | `number \| null` | No | — |
+| `enrollments` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stopCondition full type">
+
+```text
+{
+  type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received | null,
+  value?: string | null,
+  matchConfig?: {
+    mode: event_property_filter,
+    propertyFilters: {
+      path: string,
+      operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+      value?: JsonValue | null
+    }[]
+  } | {
+    mode: event_property,
+    rules: {
+      entryFieldPath: string,
+      eventFieldPath: string
+    }[]
+  } | {
+    mode: field_value,
+    operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+    value: string
+  } | {
+    mode: entry_audience,
+    audience: tag | list
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="enrollments full type">
+
+```text
+{
+  enrollmentId?: string | null,
+  sequenceId?: string | null,
+  subscriberId?: string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  subscriberStatus?: string | null,
+  status: active | waiting | paused | completed | failed | cancelled,
+  currentNodeId?: string | null,
+  currentNodeType?: string | null,
+  currentNodeLabel?: string | null,
+  currentNodeMissing?: boolean | null,
+  enrollmentKey?: string | null,
+  enrollmentStartedAt?: string | null,
+  waitUntil?: string | null,
+  lastUpdatedAt?: string | null,
+  failedReason?: string | null,
+  movedFromNodeId?: string | null,
+  movedAt?: string | null,
+  moveReason?: string | null,
+  pausedAt?: string | null,
+  pauseReason?: string | null,
+  stopConditionMatches?: boolean | null,
+  stopConditionMatchReason?: string | null,
+  enteredVia?: {
+    kind?: list | tag | segment | field | event | inactivity | frequency | manual | test_run | unknown | null,
+    value?: string | null,
+    name: string | null,
+    description?: string | null
+  } | null,
+  entryContext?: {
+    triggerType?: string | null,
+    eventId?: string | null,
+    eventName?: string | null,
+    hasEventProperties?: boolean | null,
+    eventPropertyKeys?: string[] | null,
+    hasFieldSnapshots?: boolean | null,
+    fieldSnapshotKeys?: string[] | null
+  } | null,
+  branchDecisions?: {
+    nodeId?: string | null,
+    decidedAt?: string | null,
+    splitMode?: condition | random | null,
+    selectedPath?: matched | else | null,
+    matchedBranchId?: string | null,
+    matchedBranchIndex?: number | null,
+    routedEdgeBranchId?: string | null,
+    evaluations?: {
+      branchId?: string | null,
+      branchIndex?: number | null,
+      conditionType?: string | null,
+      fieldName?: string | null,
+      outcome?: pass | fail | skip | null,
+      compared?: {
+        present?: boolean | null,
+        summary?: missing | empty | nonempty | equals_expected | null,
+        kind?: string | number | boolean | object | array | null | null
+      } | null,
+      reason?: string | null
+    }[] | null
+  }[] | null,
+  branchDecisionCount?: number | null,
+  branchDecisionsTruncated?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  count: number,
+  total?: number | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSequenceTemplates
+
+`sequences.listSequenceTemplates`
+
+List sequence templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.listSequenceTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteType` | `company \| all \| saas \| content \| ecommerce \| offline \| mobile_app \| other` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `websiteType` | `string \| null` | No | — |
+| `templates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  targetAudience?: Leads | Users | Customers | Churned | null,
+  websiteTypes?: (saas | content | ecommerce | offline | mobile_app | other)[] | null,
+  trigger?: {
+    type?: contact_added | tag_added | event_received | inactivity | manual | null,
+    eventName?: string | null,
+    tagName?: string | null,
+    inactiveDays?: number | null,
+    description?: string | null
+  } | null,
+  continueCondition?: Record<string, JsonValue> | null,
+  channels?: (push | in_app | email)[] | null,
+  channelStrategy?: push_first_email_fallback | null,
+  quietHours?: {
+    startTime?: string | null,
+    endTime?: string | null
+  } | null,
+  frequencyCapEnabled?: boolean | null,
+  goal?: {
+    name: string,
+    eventName?: string | null,
+    valuePropertyName?: string | null,
+    valuePropertyLabel?: string | null,
+    attributionWindowHours?: number | null
+  } | null,
+  requiresIntegration?: {
+    type?: stripe | app_subscriptions | mobile_sdk | null,
+    description?: string | null
+  } | null,
+  steps?: {
+    step?: number | null,
+    title?: string | null,
+    description?: string | null,
+    channel?: push | in_app | email | null,
+    absoluteDay?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveSequenceEnrollments
+
+`sequences.moveSequenceEnrollments`
+
+Move sequence enrollments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.moveSequenceEnrollments({
+	sequenceId: 'example',
+	body: { fromNodeId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fromNodeId: string,
+  targetNodeId?: string,
+  limit?: number,
+  sort?: wait_until_asc | wait_until_desc | enrolled_at_asc | enrolled_at_desc,
+  subscriberIds?: string[],
+  dailyLimit?: number,
+  tags?: string[],
+  reason?: string,
+  dryRun?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `fromNodeId` | `string \| null` | No | — |
+| `targetNodeId` | `string \| null` | No | — |
+| `sort` | `string \| null` | No | — |
+| `requestedLimit` | `number \| null` | No | — |
+| `effectiveLimit` | `number \| null` | No | — |
+| `matchedCount` | `number \| null` | No | — |
+| `movedCount` | `number \| null` | No | — |
+| `remainingCount` | `number \| null` | No | — |
+| `skippedCount` | `number \| null` | No | — |
+| `dailyLimit` | `number \| null` | No | — |
+| `movedInWindow` | `number \| null` | No | — |
+| `dailyRemaining` | `number \| null` | No | — |
+| `enqueuedCount` | `number \| null` | No | — |
+| `enqueueErrors` | `object[] \| null` | No | — |
+| `tagResult` | `Record<string, JsonValue> \| null` | No | — |
+| `enrollments` | `object[] \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="enqueueErrors full type">
+
+```text
+{
+  tokenId?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="enrollments full type">
+
+```text
+{
+  tokenId?: string | null,
+  subscriberId?: string | null,
+  subscriberEmail?: string | null,
+  status: string,
+  enrollmentKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseSequenceEnrollments
+
+`sequences.pauseSequenceEnrollments`
+
+Pause sequence enrollments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.pauseSequenceEnrollments({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequenceId` | `string \| null` | No | — |
+| `status` | `draft \| active \| paused \| archived \| null` | No | — |
+| `enrollmentPaused` | `boolean \| null` | No | — |
+| `effectiveStatus` | `draft \| live \| enrollment_paused \| paused \| archived \| null` | No | — |
+| `acceptsNewEnrollments` | `boolean \| null` | No | — |
+| `processesExistingEnrollments` | `boolean \| null` | No | — |
+| `effectiveStatusSummary` | `string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+## pauseSequenceSubscribers
+
+`sequences.pauseSequenceSubscribers`
+
+Pause subscribers in a sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.pauseSequenceSubscribers({
+	sequenceId: 'example',
+	body: {
+		subscriberIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberIds?: string[],
+  emails?: string[],
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string` | Yes | — |
+| `enrollments` | `object[]` | Yes | — |
+| `notEnrolled` | `object[]` | Yes | — |
+| `notFound` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `pausedCount` | `number` | Yes | — |
+| `alreadyPausedCount` | `number` | Yes | — |
+| `inProgressCount` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="enrollments full type">
+
+```text
+{
+  enrollmentId: string,
+  subscriberId: string,
+  subscriberEmail: string | null,
+  currentNodeId: string,
+  status: active | waiting | paused,
+  waitUntil: string | null,
+  pausedAt: string | null,
+  outcome: paused | already_paused | in_progress | resumed | not_paused
+}[]
+```
+</Accordion>
+
+<Accordion title="notEnrolled full type">
+
+```text
+{
+  subscriberId?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="notFound full type">
+
+```text
+{
+  subscriberIds?: string[] | null,
+  emails?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeSequenceEnrollments
+
+`sequences.resumeSequenceEnrollments`
+
+Resume sequence enrollments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.resumeSequenceEnrollments({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequenceId` | `string \| null` | No | — |
+| `status` | `draft \| active \| paused \| archived \| null` | No | — |
+| `enrollmentPaused` | `boolean \| null` | No | — |
+| `effectiveStatus` | `draft \| live \| enrollment_paused \| paused \| archived \| null` | No | — |
+| `acceptsNewEnrollments` | `boolean \| null` | No | — |
+| `processesExistingEnrollments` | `boolean \| null` | No | — |
+| `effectiveStatusSummary` | `string \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+## resumeSequenceSubscribers
+
+`sequences.resumeSequenceSubscribers`
+
+Resume paused subscribers in a sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.resumeSequenceSubscribers({
+	sequenceId: 'example',
+	body: {
+		subscriberIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberIds?: string[],
+  emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string` | Yes | — |
+| `enrollments` | `object[]` | Yes | — |
+| `notEnrolled` | `object[]` | Yes | — |
+| `notFound` | `object` | Yes | — |
+| `message` | `string` | Yes | — |
+| `resumedCount` | `number` | Yes | — |
+| `notPausedCount` | `number` | Yes | — |
+| `sequenceRunning` | `boolean` | Yes | — |
+| `enqueuedCount` | `number` | Yes | — |
+| `enqueueErrors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="enrollments full type">
+
+```text
+{
+  enrollmentId: string,
+  subscriberId: string,
+  subscriberEmail: string | null,
+  currentNodeId: string,
+  status: active | waiting | paused,
+  waitUntil: string | null,
+  pausedAt: string | null,
+  outcome: paused | already_paused | in_progress | resumed | not_paused
+}[]
+```
+</Accordion>
+
+<Accordion title="notEnrolled full type">
+
+```text
+{
+  subscriberId?: string | null,
+  email?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="notFound full type">
+
+```text
+{
+  subscriberIds?: string[] | null,
+  emails?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="enqueueErrors full type">
+
+```text
+{
+  enrollmentId?: string | null,
+  error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendSequenceTestEmail
+
+`sequences.sendSequenceTestEmail`
+
+Send a sequence step test.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.sendSequenceTestEmail({
+	sequenceId: 'example',
+	nodeId: 'example',
+	body: {
+		recipients: ['customer@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `nodeId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipients: string[],
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `sequenceId` | `string` | Yes | — |
+| `nodeId` | `string` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  recipientEmail: string,
+  emailSendId: string,
+  jobId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulate
+
+`sequences.simulate`
+
+Simulate sequence.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.sequences.simulate({ sequenceId: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `subscriberId` | `string` | No | — |
+| `email` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceId` | `string` | Yes | — |
+| `sequenceName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sendsMail` | `boolean` | Yes | — |
+| `enrollment` | `Record<string, JsonValue>` | Yes | — |
+| `readiness` | `object` | Yes | — |
+| `path` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="readiness full type">
+
+```text
+{
+  ready?: boolean | null,
+  errors?: string[] | null,
+  warnings?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`sequences.unarchive`
+
+Restore archived sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.sequences.unarchive({ sequenceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  key?: string | null,
+  managedBy?: dashboard | code | null,
+  name?: string | null,
+  publicName?: string | null,
+  description?: string | null,
+  userCancellable?: boolean | null,
+  activeSubscribersOnly?: boolean | null,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[] | null,
+  labelIds?: string[] | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  effectiveStatus?: draft | live | enrollment_paused | paused | archived | null,
+  acceptsNewEnrollments?: boolean | null,
+  processesExistingEnrollments?: boolean | null,
+  effectiveStatusSummary?: string | null,
+  pauseReason?: string | null,
+  pauseSource?: string | null,
+  pausedByUserId?: string | null,
+  pausedByUser?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  pausedAt?: string | null,
+  trigger?: string | null,
+  triggerConfig?: Record<string, JsonValue> | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  frequencyCapEnabled?: boolean | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean | null,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    },
+    startsAt?: string | null,
+    lastSyncedAt?: string | null,
+    enabledAt?: string | null,
+    endedAt?: string | null,
+    endedReason?: countdown_ended | disabled | null
+  } | null | null,
+  recurringEnrollment?: {
+    enabled?: boolean | null,
+    audience?: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    } | null,
+    schedule?: {
+      frequency: daily | weekly | monthly,
+      weekdays?: number[] | null,
+      monthDays?: (number | last)[] | null,
+      time: string,
+      timezone: string
+    } | null,
+    enabledAt?: string | null,
+    nextRunAt?: string | null,
+    lastRunAt?: string | null,
+    lastRunId?: string | null,
+    lastSkippedAt?: string | null,
+    lastSkipReason?: not_accepting | missed | null,
+    endsAt?: string | null
+  } | null | null,
+  bccEmails?: string[] | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sequences.update`
+
+Update sequence.
+
+**Risk:** `write`
+
+```ts
+await corsair.sequenzy.api.sequences.update({
+	sequenceId: 'example',
+	body: { description: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sequenceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  userCancellable?: boolean,
+  publicName?: string | null,
+  activeSubscribersOnly?: boolean,
+  sendToNotSubscribed?: boolean | null,
+  labels?: string[],
+  fromEmail?: string,
+  fromName?: string,
+  senderProfileId?: string,
+  replyTo?: string,
+  replyToName?: string,
+  replyProfileId?: string,
+  name?: string,
+  trigger?: contact_added | tag_added | segment_entered | segment_exited | field_changed | event_received | inbound_webhook | inactivity | frequency | manual,
+  listId?: string,
+  listIds?: string[],
+  listScope?: any_contact | any_list,
+  tagName?: string,
+  additionalTriggers?: (
+    {
+      triggerType: event_received,
+      eventName: string,
+      propertyFilters?: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: string | number | boolean | (string | number)[]
+      }[]
+    } | {
+      triggerType: tag_added,
+      tagName?: string,
+      tagNames?: string[]
+    } | {
+      triggerType: contact_added,
+      listId?: string,
+      listIds?: string[],
+      listName?: string,
+      listScope?: any_contact | any_list
+    } | {
+      triggerType: field_changed,
+      fieldName: string,
+      fieldOperator?: any_change | equals | not_equals | one_of | contains | not_contains | greater_than | less_than | is_set | is_empty,
+      fieldValue?: string,
+      fieldValues?: string[],
+      fieldFromValue?: string
+    } | {
+      triggerType: segment_entered,
+      segmentId: string,
+      segmentName?: string,
+      stopOnSegmentExit?: boolean
+    } | {
+      triggerType: segment_exited,
+      segmentId: string,
+      segmentName?: string
+    } | {
+      triggerType: inactivity,
+      eventName: string,
+      inactiveDays: number,
+      inactivityBaseline?: sequence_created_at | subscriber_created_at
+    } | {
+      triggerType: frequency,
+      eventName: string,
+      minCount: number,
+      timeWindowDays: number
+    }
+  )[],
+  tagNames?: string[],
+  segmentId?: string,
+  stopOnSegmentExit?: boolean,
+  fieldName?: string,
+  fieldOperator?: any_change | equals | not_equals | one_of | contains | not_contains | greater_than | less_than,
+  fieldValue?: string,
+  fieldValues?: string[],
+  fieldFromValue?: string,
+  eventName?: string,
+  propertyFilters?: {
+    path: string,
+    operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+    value?: string | number | boolean | (string | number)[]
+  }[],
+  integrationSlug?: string,
+  integrationEventKey?: string,
+  customIntegration?: Record<string, JsonValue>,
+  inactiveDays?: number,
+  inactivityBaseline?: sequence_created_at | subscriber_created_at,
+  minCount?: number,
+  timeWindowDays?: number,
+  enrollmentPaused?: boolean,
+  confirmStructuralChange?: boolean,
+  confirmLiveChange?: boolean,
+  enrollmentMode?: unlimited | one_time | matching_field,
+  enrollmentFieldPath?: string | null,
+  sendingWindow?: {
+    enabled?: boolean,
+    timezone?: string,
+    startTime?: string,
+    endTime?: string,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[]
+  } | null,
+  frequencyCapEnabled?: boolean,
+  keyDates?: {
+    timezone?: string,
+    dates: {
+      key?: string,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number
+    } | null
+  } | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[],
+      segmentId?: string,
+      filters?: Record<string, JsonValue>[],
+      filterJoinOperator?: and | or,
+      include?: Record<string, JsonValue>[],
+      exclude?: Record<string, JsonValue>[],
+      excludedSubscriberIds?: string[],
+      includedSubscriberIds?: string[]
+    },
+    startsAt?: string | null
+  } | null,
+  bccEmails?: string[] | null,
+  stopCondition?: {
+    type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received,
+    value?: string | null,
+    matchConfig?: {
+      mode: event_property_filter,
+      propertyFilters: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: JsonValue
+      }[]
+    } | {
+      mode: event_property,
+      rules: {
+        entryFieldPath: string,
+        eventFieldPath: string
+      }[]
+    } | {
+      mode: field_value,
+      operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+      value: string
+    } | {
+      mode: entry_audience,
+      audience: tag | list
+    } | null
+  },
+  branch?: {
+    afterNodeId: string,
+    label?: string,
+    splitMode?: condition | random,
+    randomPercentages?: number[],
+    branches: {
+      id?: string,
+      label?: string,
+      conditionType?: has_tag | does_not_have_tag | in_list | in_segment | in_sequence | not_in_sequence | completed_sequence | not_completed_sequence | event_received | link_clicked | field_equals | field_not_equals | field_contains | field_greater_than | field_less_than | field_exists | field_not_exists | field_one_of | has_phone | sms_subscribed | has_push_device,
+      tagId?: string,
+      tagName?: string,
+      listId?: string,
+      segmentId?: string,
+      segmentName?: string,
+      automationId?: string,
+      automationName?: string,
+      eventName?: string,
+      linkUrl?: string,
+      activityScope?: ever | this_sequence | previous_email,
+      fieldName?: string,
+      fieldValue?: string,
+      targetNodeId?: string,
+      steps?: {
+        type?: email | sms | push | delay | create_discount | discount | update_subscriber | condition | wait_until | webhook | ai,
+        nodeType?: logic_delay | action_email | action_sms | action_push | action_create_discount | action_add_tag | action_remove_tag | action_add_to_list | action_remove_from_list | action_update_attributes | logic_wait_for_event | logic_wait_until | logic_condition | action_webhook | action_ai,
+        config?: {
+          label?: string,
+          firstName?: string | null,
+          lastName?: string | null,
+          status?: active | unsubscribed | bounced,
+          customAttributeUpdates?: {
+            name: string,
+            value: string | number | boolean | null,
+            valueType?: text | number | boolean
+          }[],
+          tagId?: string,
+          tagName?: string,
+          listId?: string,
+          listName?: string,
+          eventName?: string,
+          timeoutDays?: number,
+          timeoutAction?: continue | exit,
+          conditions?: {
+            conditionType: string,
+            tagName?: string,
+            tagId?: string
+          }[],
+          conditionLogic?: all | any,
+          timeout?: {
+            value: number,
+            unit: minutes | hours | days | weeks
+          } | null,
+          conditionType?: has_tag | does_not_have_tag | in_list | in_segment | in_sequence | not_in_sequence | completed_sequence | not_completed_sequence | event_received | link_clicked | field_equals | field_not_equals | field_contains | field_greater_than | field_less_than | field_exists | field_not_exists | field_one_of | has_phone | sms_subscribed | has_push_device,
+          segmentId?: string,
+          segmentName?: string,
+          automationId?: string,
+          automationName?: string,
+          linkUrl?: string,
+          activityScope?: ever | this_sequence | previous_email,
+          fieldName?: string,
+          fieldValue?: string,
+          url?: string,
+          method?: POST | GET | PUT | PATCH | DELETE,
+          headers?: Record<string, string>,
+          body?: string,
+          resultKey?: string,
+          onError?: continue | exit | fail,
+          prompt?: string,
+          outputFields?: {
+            key: string,
+            description?: string,
+            maxLength?: number,
+            fallback?: string
+          }[],
+          includeTags?: boolean,
+          includeEventProperties?: boolean,
+          includeRecentEvents?: boolean,
+          recentEventLimit?: number,
+          includeAttributes?: string[],
+          delayDays?: number,
+          delayHours?: number,
+          delayMinutes?: number
+        },
+        subject?: string,
+        previewText?: string | null,
+        text?: string,
+        imageUrls?: string[],
+        title?: string,
+        body?: string,
+        url?: string | null,
+        imageUrl?: string | null,
+        iconUrl?: string | null,
+        platforms?: (web | ios | android)[],
+        localizations?: {
+          locale: string,
+          title: string,
+          body: string,
+          url?: string | null,
+          imageUrl?: string | null,
+          sourceHash?: string | null,
+          origin?: ai | manual
+        }[],
+        ineligibleAction?: skip | exit,
+        label?: string,
+        blocks?: {
+          id?: string,
+          type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+          content?: string,
+          label?: string,
+          layout?: stack | row | grid | overlay,
+          columns?: number,
+          gap?: number,
+          stackOnMobile?: boolean,
+          padding?: number,
+          overlayColor?: string,
+          overlayShade?: number,
+          overlayPosition?: top | center | bottom,
+          children?: Record<string, JsonValue>[],
+          styles?: {
+            paddingTop?: number,
+            paddingBottom?: number,
+            paddingLeft?: number,
+            paddingRight?: number,
+            backgroundColor?: string,
+            backgroundOpacity?: number,
+            textColor?: string,
+            textAlign?: left | center | right,
+            keepAlign?: boolean,
+            borderRadius?: number,
+            borderColor?: string,
+            borderWidth?: number,
+            bleed?: boolean
+          },
+          conditions?: {
+            id: string,
+            field: variable | attribute | email | firstName | lastName,
+            operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+            value: string
+          }[],
+          variant?: string
+        }[],
+        html?: string,
+        delay?: {
+          mode?: duration | until_date | until_weekday | until_key_date,
+          untilKeyDate?: string,
+          keyDate?: string,
+          untilPastAction?: continue | skip | exit,
+          pastAction?: continue | skip | exit,
+          days?: number,
+          hours?: number,
+          minutes?: number,
+          untilDateField?: string,
+          field?: string,
+          untilDateSource?: event | attribute,
+          source?: event | attribute,
+          untilOffsetDirection?: before | after,
+          direction?: before | after,
+          untilMissingAction?: continue | exit,
+          missingAction?: continue | exit,
+          untilDays?: string[],
+          untilStartTime?: string,
+          untilEndTime?: string,
+          untilTimezone?: string,
+          untilTimezoneSource?: fixed | subscriber
+        },
+        waitUntil?: {
+          field?: string,
+          untilDateField?: string,
+          source?: event | attribute,
+          untilDateSource?: event | attribute,
+          offset?: {
+            days?: number,
+            hours?: number,
+            minutes?: number
+          },
+          days?: number,
+          hours?: number,
+          minutes?: number,
+          direction?: before | after,
+          untilOffsetDirection?: before | after,
+          missingAction?: continue | exit,
+          untilMissingAction?: continue | exit,
+          pastAction?: continue | skip | exit,
+          untilPastAction?: continue | skip | exit
+        },
+        waitUntilWeekday?: {
+          day?: string,
+          days?: string[],
+          startTime?: string,
+          untilStartTime?: string,
+          endTime?: string,
+          untilEndTime?: string,
+          timezone?: string,
+          untilTimezone?: string,
+          timezoneSource?: fixed | subscriber,
+          untilTimezoneSource?: fixed | subscriber,
+          minimumWait?: {
+            days?: number,
+            hours?: number,
+            minutes?: number
+          }
+        },
+        waitUntilKeyDate?: {
+          key?: string,
+          untilKeyDate?: string,
+          offset?: {
+            days?: number,
+            hours?: number,
+            minutes?: number
+          },
+          days?: number,
+          hours?: number,
+          minutes?: number,
+          direction?: before | after,
+          untilOffsetDirection?: before | after,
+          pastAction?: continue | skip | exit,
+          untilPastAction?: continue | skip | exit,
+          missingAction?: continue | exit,
+          untilMissingAction?: continue | exit
+        },
+        delayMs?: number,
+        name?: string,
+        senderProfileId?: string,
+        fromEmail?: string,
+        fromName?: string,
+        replyProfileId?: string,
+        replyTo?: string,
+        replyToName?: string,
+        discount?: Record<string, JsonValue>
+      }[]
+    }[],
+    elseSteps?: {
+      type?: email | sms | push | delay | create_discount | discount | update_subscriber | condition | wait_until | webhook | ai,
+      nodeType?: logic_delay | action_email | action_sms | action_push | action_create_discount | action_add_tag | action_remove_tag | action_add_to_list | action_remove_from_list | action_update_attributes | logic_wait_for_event | logic_wait_until | logic_condition | action_webhook | action_ai,
+      config?: {
+        label?: string,
+        firstName?: string | null,
+        lastName?: string | null,
+        status?: active | unsubscribed | bounced,
+        customAttributeUpdates?: {
+          name: string,
+          value: string | number | boolean | null,
+          valueType?: text | number | boolean
+        }[],
+        tagId?: string,
+        tagName?: string,
+        listId?: string,
+        listName?: string,
+        eventName?: string,
+        timeoutDays?: number,
+        timeoutAction?: continue | exit,
+        conditions?: {
+          conditionType: string,
+          tagName?: string,
+          tagId?: string
+        }[],
+        conditionLogic?: all | any,
+        timeout?: {
+          value: number,
+          unit: minutes | hours | days | weeks
+        } | null,
+        conditionType?: has_tag | does_not_have_tag | in_list | in_segment | in_sequence | not_in_sequence | completed_sequence | not_completed_sequence | event_received | link_clicked | field_equals | field_not_equals | field_contains | field_greater_than | field_less_than | field_exists | field_not_exists | field_one_of | has_phone | sms_subscribed | has_push_device,
+        segmentId?: string,
+        segmentName?: string,
+        automationId?: string,
+        automationName?: string,
+        linkUrl?: string,
+        activityScope?: ever | this_sequence | previous_email,
+        fieldName?: string,
+        fieldValue?: string,
+        url?: string,
+        method?: POST | GET | PUT | PATCH | DELETE,
+        headers?: Record<string, string>,
+        body?: string,
+        resultKey?: string,
+        onError?: continue | exit | fail,
+        prompt?: string,
+        outputFields?: {
+          key: string,
+          description?: string,
+          maxLength?: number,
+          fallback?: string
+        }[],
+        includeTags?: boolean,
+        includeEventProperties?: boolean,
+        includeRecentEvents?: boolean,
+        recentEventLimit?: number,
+        includeAttributes?: string[],
+        delayDays?: number,
+        delayHours?: number,
+        delayMinutes?: number
+      },
+      subject?: string,
+      previewText?: string | null,
+      text?: string,
+      imageUrls?: string[],
+      title?: string,
+      body?: string,
+      url?: string | null,
+      imageUrl?: string | null,
+      iconUrl?: string | null,
+      platforms?: (web | ios | android)[],
+      localizations?: {
+        locale: string,
+        title: string,
+        body: string,
+        url?: string | null,
+        imageUrl?: string | null,
+        sourceHash?: string | null,
+        origin?: ai | manual
+      }[],
+      ineligibleAction?: skip | exit,
+      label?: string,
+      blocks?: {
+        id?: string,
+        type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+        content?: string,
+        label?: string,
+        layout?: stack | row | grid | overlay,
+        columns?: number,
+        gap?: number,
+        stackOnMobile?: boolean,
+        padding?: number,
+        overlayColor?: string,
+        overlayShade?: number,
+        overlayPosition?: top | center | bottom,
+        children?: Record<string, JsonValue>[],
+        styles?: {
+          paddingTop?: number,
+          paddingBottom?: number,
+          paddingLeft?: number,
+          paddingRight?: number,
+          backgroundColor?: string,
+          backgroundOpacity?: number,
+          textColor?: string,
+          textAlign?: left | center | right,
+          keepAlign?: boolean,
+          borderRadius?: number,
+          borderColor?: string,
+          borderWidth?: number,
+          bleed?: boolean
+        },
+        conditions?: {
+          id: string,
+          field: variable | attribute | email | firstName | lastName,
+          operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+          value: string
+        }[],
+        variant?: string
+      }[],
+      html?: string,
+      delay?: {
+        mode?: duration | until_date | until_weekday | until_key_date,
+        untilKeyDate?: string,
+        keyDate?: string,
+        untilPastAction?: continue | skip | exit,
+        pastAction?: continue | skip | exit,
+        days?: number,
+        hours?: number,
+        minutes?: number,
+        untilDateField?: string,
+        field?: string,
+        untilDateSource?: event | attribute,
+        source?: event | attribute,
+        untilOffsetDirection?: before | after,
+        direction?: before | after,
+        untilMissingAction?: continue | exit,
+        missingAction?: continue | exit,
+        untilDays?: string[],
+        untilStartTime?: string,
+        untilEndTime?: string,
+        untilTimezone?: string,
+        untilTimezoneSource?: fixed | subscriber
+      },
+      waitUntil?: {
+        field?: string,
+        untilDateField?: string,
+        source?: event | attribute,
+        untilDateSource?: event | attribute,
+        offset?: {
+          days?: number,
+          hours?: number,
+          minutes?: number
+        },
+        days?: number,
+        hours?: number,
+        minutes?: number,
+        direction?: before | after,
+        untilOffsetDirection?: before | after,
+        missingAction?: continue | exit,
+        untilMissingAction?: continue | exit,
+        pastAction?: continue | skip | exit,
+        untilPastAction?: continue | skip | exit
+      },
+      waitUntilWeekday?: {
+        day?: string,
+        days?: string[],
+        startTime?: string,
+        untilStartTime?: string,
+        endTime?: string,
+        untilEndTime?: string,
+        timezone?: string,
+        untilTimezone?: string,
+        timezoneSource?: fixed | subscriber,
+        untilTimezoneSource?: fixed | subscriber,
+        minimumWait?: {
+          days?: number,
+          hours?: number,
+          minutes?: number
+        }
+      },
+      waitUntilKeyDate?: {
+        key?: string,
+        untilKeyDate?: string,
+        offset?: {
+          days?: number,
+          hours?: number,
+          minutes?: number
+        },
+        days?: number,
+        hours?: number,
+        minutes?: number,
+        direction?: before | after,
+        untilOffsetDirection?: before | after,
+        pastAction?: continue | skip | exit,
+        untilPastAction?: continue | skip | exit,
+        missingAction?: continue | exit,
+        untilMissingAction?: continue | exit
+      },
+      delayMs?: number,
+      name?: string,
+      senderProfileId?: string,
+      fromEmail?: string,
+      fromName?: string,
+      replyProfileId?: string,
+      replyTo?: string,
+      replyToName?: string,
+      discount?: Record<string, JsonValue>
+    }[],
+    elseTargetNodeId?: string,
+    allowEmptyPaths?: boolean
+  },
+  insertSteps?: {
+    afterNodeId?: string,
+    steps: {
+      type?: email | sms | push | delay | create_discount | discount | update_subscriber | condition | wait_until | webhook | ai,
+      nodeType?: logic_delay | action_email | action_sms | action_push | action_create_discount | action_add_tag | action_remove_tag | action_add_to_list | action_remove_from_list | action_update_attributes | logic_wait_for_event | logic_wait_until | logic_condition | action_webhook | action_ai,
+      config?: {
+        label?: string,
+        firstName?: string | null,
+        lastName?: string | null,
+        status?: active | unsubscribed | bounced,
+        customAttributeUpdates?: {
+          name: string,
+          value: string | number | boolean | null,
+          valueType?: text | number | boolean
+        }[],
+        tagId?: string,
+        tagName?: string,
+        listId?: string,
+        listName?: string,
+        eventName?: string,
+        timeoutDays?: number,
+        timeoutAction?: continue | exit,
+        conditions?: {
+          conditionType: string,
+          tagName?: string,
+          tagId?: string
+        }[],
+        conditionLogic?: all | any,
+        timeout?: {
+          value: number,
+          unit: minutes | hours | days | weeks
+        } | null,
+        conditionType?: has_tag | does_not_have_tag | in_list | in_segment | in_sequence | not_in_sequence | completed_sequence | not_completed_sequence | event_received | link_clicked | field_equals | field_not_equals | field_contains | field_greater_than | field_less_than | field_exists | field_not_exists | field_one_of | has_phone | sms_subscribed | has_push_device,
+        segmentId?: string,
+        segmentName?: string,
+        automationId?: string,
+        automationName?: string,
+        linkUrl?: string,
+        activityScope?: ever | this_sequence | previous_email,
+        fieldName?: string,
+        fieldValue?: string,
+        url?: string,
+        method?: POST | GET | PUT | PATCH | DELETE,
+        headers?: Record<string, string>,
+        body?: string,
+        resultKey?: string,
+        onError?: continue | exit | fail,
+        prompt?: string,
+        outputFields?: {
+          key: string,
+          description?: string,
+          maxLength?: number,
+          fallback?: string
+        }[],
+        includeTags?: boolean,
+        includeEventProperties?: boolean,
+        includeRecentEvents?: boolean,
+        recentEventLimit?: number,
+        includeAttributes?: string[],
+        delayDays?: number,
+        delayHours?: number,
+        delayMinutes?: number
+      },
+      subject?: string,
+      previewText?: string | null,
+      text?: string,
+      imageUrls?: string[],
+      title?: string,
+      body?: string,
+      url?: string | null,
+      imageUrl?: string | null,
+      iconUrl?: string | null,
+      platforms?: (web | ios | android)[],
+      localizations?: {
+        locale: string,
+        title: string,
+        body: string,
+        url?: string | null,
+        imageUrl?: string | null,
+        sourceHash?: string | null,
+        origin?: ai | manual
+      }[],
+      ineligibleAction?: skip | exit,
+      label?: string,
+      blocks?: {
+        id?: string,
+        type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+        content?: string,
+        label?: string,
+        layout?: stack | row | grid | overlay,
+        columns?: number,
+        gap?: number,
+        stackOnMobile?: boolean,
+        padding?: number,
+        overlayColor?: string,
+        overlayShade?: number,
+        overlayPosition?: top | center | bottom,
+        children?: Record<string, JsonValue>[],
+        styles?: {
+          paddingTop?: number,
+          paddingBottom?: number,
+          paddingLeft?: number,
+          paddingRight?: number,
+          backgroundColor?: string,
+          backgroundOpacity?: number,
+          textColor?: string,
+          textAlign?: left | center | right,
+          keepAlign?: boolean,
+          borderRadius?: number,
+          borderColor?: string,
+          borderWidth?: number,
+          bleed?: boolean
+        },
+        conditions?: {
+          id: string,
+          field: variable | attribute | email | firstName | lastName,
+          operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+          value: string
+        }[],
+        variant?: string
+      }[],
+      html?: string,
+      delay?: {
+        mode?: duration | until_date | until_weekday | until_key_date,
+        untilKeyDate?: string,
+        keyDate?: string,
+        untilPastAction?: continue | skip | exit,
+        pastAction?: continue | skip | exit,
+        days?: number,
+        hours?: number,
+        minutes?: number,
+        untilDateField?: string,
+        field?: string,
+        untilDateSource?: event | attribute,
+        source?: event | attribute,
+        untilOffsetDirection?: before | after,
+        direction?: before | after,
+        untilMissingAction?: continue | exit,
+        missingAction?: continue | exit,
+        untilDays?: string[],
+        untilStartTime?: string,
+        untilEndTime?: string,
+        untilTimezone?: string,
+        untilTimezoneSource?: fixed | subscriber
+      },
+      waitUntil?: {
+        field?: string,
+        untilDateField?: string,
+        source?: event | attribute,
+        untilDateSource?: event | attribute,
+        offset?: {
+          days?: number,
+          hours?: number,
+          minutes?: number
+        },
+        days?: number,
+        hours?: number,
+        minutes?: number,
+        direction?: before | after,
+        untilOffsetDirection?: before | after,
+        missingAction?: continue | exit,
+        untilMissingAction?: continue | exit,
+        pastAction?: continue | skip | exit,
+        untilPastAction?: continue | skip | exit
+      },
+      waitUntilWeekday?: {
+        day?: string,
+        days?: string[],
+        startTime?: string,
+        untilStartTime?: string,
+        endTime?: string,
+        untilEndTime?: string,
+        timezone?: string,
+        untilTimezone?: string,
+        timezoneSource?: fixed | subscriber,
+        untilTimezoneSource?: fixed | subscriber,
+        minimumWait?: {
+          days?: number,
+          hours?: number,
+          minutes?: number
+        }
+      },
+      waitUntilKeyDate?: {
+        key?: string,
+        untilKeyDate?: string,
+        offset?: {
+          days?: number,
+          hours?: number,
+          minutes?: number
+        },
+        days?: number,
+        hours?: number,
+        minutes?: number,
+        direction?: before | after,
+        untilOffsetDirection?: before | after,
+        pastAction?: continue | skip | exit,
+        untilPastAction?: continue | skip | exit,
+        missingAction?: continue | exit,
+        untilMissingAction?: continue | exit
+      },
+      delayMs?: number,
+      name?: string,
+      senderProfileId?: string,
+      fromEmail?: string,
+      fromName?: string,
+      replyProfileId?: string,
+      replyTo?: string,
+      replyToName?: string,
+      discount?: Record<string, JsonValue>
+    }[]
+  },
+  graphEdit?: {
+    action: move_node | delete_node | duplicate_node | replace_edges,
+    expectedRevision: string,
+    nodeId?: string,
+    afterNodeId?: string,
+    beforeNodeId?: string,
+    edges?: {
+      sourceNodeId: string,
+      targetNodeId: string,
+      condition?: Record<string, JsonValue> | null
+    }[]
+  },
+  nodeUpdates?: {
+    nodeId: string,
+    changes: {
+      emailPreset?: branded | minimal,
+      emailTheme?: {
+        presetId?: default | soft | editorial | bold,
+        buttonStyle?: solid | outline,
+        colors?: {
+          primary?: string,
+          background?: string,
+          content?: string,
+          surface?: string,
+          text?: string,
+          mutedText?: string,
+          heading?: string,
+          border?: string,
+          link?: string,
+          buttonText?: string
+        },
+        typography?: {
+          baseFontSize?: number,
+          leadFontSize?: number,
+          baseLineHeight?: number,
+          heading1Size?: number,
+          heading2Size?: number,
+          heading3Size?: number,
+          buttonFontSize?: number,
+          buttonFontWeight?: number,
+          headingFontWeight?: number,
+          headingFontFamily?: string,
+          headingLetterSpacing?: number,
+          footerFontFamily?: string | null,
+          footerFontSize?: number | null,
+          footerLineHeight?: number | null
+        },
+        layout?: {
+          contentWidth?: number,
+          contentAlign?: center | left,
+          contentWidthMode?: fixed | fluid,
+          containerPaddingX?: number,
+          containerPaddingY?: number,
+          blockSpacing?: number,
+          blockSpacingMode?: auto | manual,
+          baseRadius?: number,
+          buttonRadius?: number,
+          sectionPadding?: number,
+… 266 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `warnings` | `string[] \| null` | No | — |
+| `sequence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  publicName?: string | null,
+  status?: draft | active | paused | archived | null,
+  enrollmentPaused?: boolean | null,
+  updatedEmailCount?: number | null,
+  updatedSmsStepCount?: number | null,
+  updatedSubscriberStepCount?: number | null,
+  sendToNotSubscribed?: boolean | null,
+  stopCondition?: {
+    type?: none | has_tag | does_not_have_tag | added_to_list | removed_from_list | entered_segment | goal_met | field_changed | event_received | null,
+    value?: string | null,
+    matchConfig?: {
+      mode: event_property_filter,
+      propertyFilters: {
+        path: string,
+        operator: exists | not_exists | equals | not_equals | one_of | contains | greater_than | less_than,
+        value?: JsonValue | null
+      }[]
+    } | {
+      mode: event_property,
+      rules: {
+        entryFieldPath: string,
+        eventFieldPath: string
+      }[]
+    } | {
+      mode: field_value,
+      operator: equals | not_equals | greater_than | less_than | contains | not_contains,
+      value: string
+    } | {
+      mode: entry_audience,
+      audience: tag | list
+    } | null | null
+  } | null,
+  sendingWindow?: {
+    enabled?: boolean | null,
+    timezone?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    days?: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[] | null
+  } | null | null,
+  keyDates?: {
+    timezone?: string | null,
+    dates: {
+      key?: string | null,
+      label: string,
+      at: string
+    }[],
+    sendWindow?: {
+      spreadOverHours?: number | null
+    } | null
+  } | null | null,
+  audienceAutoEnroll?: {
+    enabled?: boolean | null,
+    audience: {
+      type: all | lists | segment | filtered | rules,
+      listIds?: string[] | null,
+      segmentId?: string | null,
+      filters?: Record<string, JsonValue>[] | null,
+      filterJoinOperator?: and | or | null,
+      include?: Record<string, JsonValue>[] | null,
+      exclude?: Record<string, JsonValue>[] | null,
+      excludedSubscriberIds?: string[] | null,
+      includedSubscriberIds?: string[] | null
+    },
+    startsAt?: string | null,
+    lastSyncedAt?: string | null,
+    enabledAt?: string | null,
+    endedAt?: string | null,
+    endedReason?: countdown_ended | disabled | null
+  } | null | null,
+  bccEmails?: string[] | null,
+  addedBranchNodeId?: string | null,
+  addedBranchPathNodeIds?: Record<string, string[]> | null,
+  insertedNodeIds?: string[] | null,
+  insertedEmailIds?: string[] | null,
+  insertedEmailCount?: number | null,
+  graphEditAction?: move_node | delete_node | duplicate_node | replace_edges | null,
+  movedNodeId?: string | null,
+  deletedNodeId?: string | null,
+  duplicatedNodeId?: string | null,
+  replacedEdgeCount?: number | null,
+  graphRevision?: string | null,
+  migratedRecipientCount?: number | null,
+  completedRecipientCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

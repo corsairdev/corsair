@@ -1,0 +1,291 @@
+---
+title: "OnePageCRM API: Statuses"
+sidebarTitle: "Statuses"
+description: "OnePageCRM API reference for Statuses: 5 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`statuses.create`
+
+Creates a contact status. text (max 20 characters) and color are required, description (max 33) is optional. Admin only. color must be one of the allowed palette values; the system id is server-assigned.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.statuses.create({
+	body: { text: 'Prospect', color: 'f96600' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  description?: string,
+  color: 666666 | 3399ff | cc0000 | f96600 | 000000 | ff00ff | 009900
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: {
+    id?: number | string | null,
+    status?: string | null,
+    text?: string | null,
+    description?: string | null,
+    color?: string | null,
+    counts?: number | string | null,
+    total_count?: number | string | null,
+    action_stream_count?: number | string | null,
+    team_counts?: {
+      user_id?: number | string | null,
+      counts?: number | string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`statuses.delete`
+
+Deletes a contact status. Contacts that had it go back to lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.statuses.delete({ status_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | Status ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`statuses.get`
+
+Returns one contact status with its counts. The path id is the status's own ObjectId, not the short system id in the status field — note this differs from lead sources, which are addressed by system id.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.statuses.get({ status_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | Status ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: {
+    id?: number | string | null,
+    status?: string | null,
+    text?: string | null,
+    description?: string | null,
+    color?: string | null,
+    counts?: number | string | null,
+    total_count?: number | string | null,
+    action_stream_count?: number | string | null,
+    team_counts?: {
+      user_id?: number | string | null,
+      counts?: number | string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`statuses.list`
+
+Returns the account's contact statuses with per-user and total counts, in their configured order. The status field carries the system id (lead, custom1…) that contacts reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.statuses.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: {
+    id?: number | string | null,
+    status?: string | null,
+    text?: string | null,
+    description?: string | null,
+    color?: string | null,
+    counts?: number | string | null,
+    total_count?: number | string | null,
+    action_stream_count?: number | string | null,
+    team_counts?: {
+      user_id?: number | string | null,
+      counts?: number | string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`statuses.update`
+
+Updates a contact status. Only the fields you send change. Only admins can.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.statuses.update({
+	status_id: '1201',
+	body: { text: 'Prospect' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status_id` | `string \| number` | Yes | Status ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text?: string,
+  description?: string,
+  color?: 666666 | 3399ff | cc0000 | f96600 | 000000 | ff00ff | 009900
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: {
+    id?: number | string | null,
+    status?: string | null,
+    text?: string | null,
+    description?: string | null,
+    color?: string | null,
+    counts?: number | string | null,
+    total_count?: number | string | null,
+    action_stream_count?: number | string | null,
+    team_counts?: {
+      user_id?: number | string | null,
+      counts?: number | string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

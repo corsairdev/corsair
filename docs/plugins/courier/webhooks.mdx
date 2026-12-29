@@ -1,0 +1,752 @@
+---
+title: "Courier webhooks"
+sidebarTitle: "Webhooks"
+description: "Courier incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Courier plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/courier/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `events`
+  - `audiencesCalculated` (`events.audiencesCalculated`)
+  - `audiencesCreated` (`events.audiencesCreated`)
+  - `audiencesDeleted` (`events.audiencesDeleted`)
+  - `audiencesUpdated` (`events.audiencesUpdated`)
+  - `audiencesUserMatched` (`events.audiencesUserMatched`)
+  - `audiencesUserUnmatched` (`events.audiencesUserUnmatched`)
+  - `messageUpdated` (`events.messageUpdated`)
+  - `notificationPublished` (`events.notificationPublished`)
+  - `notificationSubmissionCanceled` (`events.notificationSubmissionCanceled`)
+  - `notificationSubmitted` (`events.notificationSubmitted`)
+  - `preferencesUserUpdated` (`events.preferencesUserUpdated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Events
+
+### Audiences Calculated
+
+`events.audiencesCalculated`
+
+Courier audiences:calculated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:calculated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesCalculated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences Created
+
+`events.audiencesCreated`
+
+Courier audiences:created notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:created` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences Deleted
+
+`events.audiencesDeleted`
+
+Courier audiences:deleted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:deleted` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesDeleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences Updated
+
+`events.audiencesUpdated`
+
+Courier audiences:updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:updated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences User Matched
+
+`events.audiencesUserMatched`
+
+Courier audiences:user:matched notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:user:matched` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesUserMatched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Audiences User Unmatched
+
+`events.audiencesUserUnmatched`
+
+Courier audiences:user:unmatched notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `audiences:user:unmatched` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            audiencesUserUnmatched: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Message Updated
+
+`events.messageUpdated`
+
+Courier message:updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `message:updated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            messageUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Notification Published
+
+`events.notificationPublished`
+
+Courier notification:published notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `notification:published` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            notificationPublished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Notification Submission Canceled
+
+`events.notificationSubmissionCanceled`
+
+Courier notification:submission_canceled notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `notification:submission_canceled` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            notificationSubmissionCanceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Notification Submitted
+
+`events.notificationSubmitted`
+
+Courier notification:submitted notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `notification:submitted` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            notificationSubmitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Preferences User Updated
+
+`events.preferencesUserUpdated`
+
+Courier preferences:user:updated notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `preferences:user:updated` | Yes | — |
+| `id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: message:updated | notification:submitted | notification:submission_canceled | notification:published | audiences:calculated | audiences:user:matched | audiences:user:unmatched | preferences:user:updated | audiences:created | audiences:updated | audiences:deleted,
+  tenantId: string,
+  resourceId: string,
+  status: string,
+  submissionId: number | string,
+  userId: string,
+  topicId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+courier({
+    webhookHooks: {
+        events: {
+            preferencesUserUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

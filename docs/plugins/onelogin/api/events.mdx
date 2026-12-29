@@ -1,0 +1,221 @@
+---
+title: "OneLogin API: Events"
+sidebarTitle: "Events"
+description: "OneLogin API reference for Events: 3 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`events.get`
+
+Read one event.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.events.get({ event_id: '999999999' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `account_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `event_type_id` | `number \| string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `ipaddr` | `string \| null` | No | — |
+| `actor_user_id` | `number \| string \| null` | No | — |
+| `assuming_acting_user_id` | `JsonValue \| null` | No | — |
+| `role_id` | `JsonValue \| null` | No | — |
+| `app_id` | `number \| string \| null` | No | — |
+| `group_id` | `JsonValue \| null` | No | — |
+| `otp_device_id` | `JsonValue \| null` | No | — |
+| `policy_id` | `JsonValue \| null` | No | — |
+| `actor_system` | `string \| null` | No | — |
+| `custom_message` | `JsonValue \| null` | No | — |
+| `role_name` | `JsonValue \| null` | No | — |
+| `app_name` | `string \| null` | No | — |
+| `group_name` | `JsonValue \| null` | No | — |
+| `actor_user_name` | `string \| null` | No | — |
+| `user_name` | `string \| null` | No | — |
+| `policy_name` | `JsonValue \| null` | No | — |
+| `otp_device_name` | `JsonValue \| null` | No | — |
+| `directory_sync_run_id` | `JsonValue \| null` | No | — |
+| `directory_id` | `JsonValue \| null` | No | — |
+| `resolution` | `JsonValue \| null` | No | — |
+| `client_id` | `JsonValue \| null` | No | — |
+| `api_credential_name` | `JsonValue \| null` | No | — |
+| `resource_type_id` | `JsonValue \| null` | No | — |
+| `error_description` | `JsonValue \| null` | No | — |
+| `proxy_ip` | `JsonValue \| null` | No | — |
+| `risk_score` | `number \| string \| null` | No | — |
+| `risk_reasons` | `string \| null` | No | — |
+| `risk_cookie_id` | `number \| string \| null` | No | — |
+| `browser_fingerprint` | `string \| null` | No | — |
+| `privilege_id` | `JsonValue \| null` | No | — |
+| `privilege_name` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`events.list`
+
+Search what happened in the account, newest first: sign-ins, changes, failures. Filter by type, person, app, time, IP address or risk. A window from since to until can span 365 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.events.list({
+	limit: 50,
+	event_type_id: [5, 6],
+	since: '2027-01-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The default is 50. |
+| `after_cursor` | `string` | No | next_cursor of the page before. Give the same filters again. |
+| `event_type_id` | `(number \| string)[]` | No | From events.listTypes. 5 is a sign-in, 6 a failed one. |
+| `user_id` | `number \| string` | No | — |
+| `app_id` | `number \| string` | No | — |
+| `role_id` | `number \| string` | No | — |
+| `group_id` | `number \| string` | No | — |
+| `directory_id` | `number \| string` | No | — |
+| `resource_type_id` | `number \| string` | No | — |
+| `client_id` | `string` | No | — |
+| `actor_system` | `string` | No | — |
+| `resolution` | `0 \| 1 \| 2` | No | Only problems: 0 open, 1 ignored, 2 unlocked. |
+| `since` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `until` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `ip` | `string` | No | — |
+| `risk_score_min` | `number` | No | — |
+| `risk_score_max` | `number` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  account_id?: number | string | null,
+  user_id?: number | string | null,
+  event_type_id?: number | string | null,
+  notes?: string | null,
+  ipaddr?: string | null,
+  actor_user_id?: number | string | null,
+  assuming_acting_user_id?: JsonValue | null,
+  role_id?: JsonValue | null,
+  app_id?: JsonValue | null,
+  group_id?: JsonValue | null,
+  otp_device_id?: JsonValue | null,
+  policy_id?: JsonValue | null,
+  actor_system?: string | null,
+  custom_message?: JsonValue | null,
+  role_name?: JsonValue | null,
+  app_name?: JsonValue | null,
+  group_name?: JsonValue | null,
+  actor_user_name?: string | null,
+  user_name?: string | null,
+  policy_name?: JsonValue | null,
+  otp_device_name?: JsonValue | null,
+  directory_sync_run_id?: JsonValue | null,
+  directory_id?: JsonValue | null,
+  resolution?: JsonValue | null,
+  client_id?: number | string | null,
+  api_credential_name?: string | null,
+  resource_type_id?: JsonValue | null,
+  error_description?: JsonValue | null,
+  proxy_ip?: JsonValue | null,
+  risk_score?: number | string | null,
+  risk_reasons?: string | null,
+  risk_cookie_id?: number | string | null,
+  browser_fingerprint?: string | null,
+  privilege_id?: JsonValue | null,
+  privilege_name?: JsonValue | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  has_more?: boolean | null,
+  size?: number | string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`events.listTypes`
+
+List the kinds of event with their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.events.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

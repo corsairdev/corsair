@@ -1,0 +1,311 @@
+---
+title: "RepairDesk API: Sms"
+sidebarTitle: "Sms"
+description: "RepairDesk API reference for Sms: 5 `repairdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RepairDesk API reference](/plugins/repairdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConversation
+
+`sms.getConversation`
+
+Get one text conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.sms.getConversation({ conversation_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  phone?: string | number | null,
+  contact_name?: string | number | null,
+  customer_id?: string | number | null,
+  status?: string | number | null,
+  priority?: string | number | null,
+  unread_count?: number | string | null,
+  last_message_preview?: string | number | null,
+  last_message_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnread
+
+`sms.getUnread`
+
+Count unread text conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.sms.getUnread({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unread_messages?: number | string | null,
+  unread_conversations?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`sms.listConversations`
+
+List text conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.sms.listConversations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| closed \| archived` | No | — |
+| `unread` | `boolean` | No | true: only conversations with unread messages; false: none. |
+| `search` | `string` | No | Partial match on the contact name or subject, or on the customer's number (digits only are compared). |
+| `date_from` | `string` | No | Latest message on or after this day, YYYY-MM-DD. |
+| `date_to` | `string` | No | Latest message on or before this day, YYYY-MM-DD. |
+| `pagesize` | `number` | No | Rows per page, at most 50. |
+| `page` | `number` | No | — |
+| `sort_column` | `string` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    phone?: string | number | null,
+    contact_name?: string | number | null,
+    customer_id?: string | number | null,
+    status?: string | number | null,
+    priority?: string | number | null,
+    unread_count?: number | string | null,
+    last_message_preview?: string | number | null,
+    last_message_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`sms.listLogs`
+
+List sent and received texts.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.sms.listLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_column` | `id \| date_time` | No | — |
+| `dates` | `string[]` | No | Date range in the store's time zone, YYYY-MM-DD, from then to, at most 90 days: dates[]=2025-10-01&dates[]=2025-10-31. Defaults to today. |
+| `direction` | `inbound \| outbound` | No | — |
+| `status` | `not_sent \| sent \| queued \| delivered \| received \| undelivered \| failed` | No | — |
+| `number` | `string` | No | Partial match on the customer's number (from for inbound, to for outbound, either otherwise). |
+| `page` | `number` | No | — |
+| `pagesize` | `number` | No | Rows per page, at most 100. |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    date_time?: string | number | null,
+    from?: string | number | null,
+    to?: string | number | null,
+    message?: string | number | null,
+    status?: string | number | null,
+    direction?: string | number | null,
+    queued_time?: string | number | null,
+    sent_time?: string | number | null,
+    delivered_time?: string | number | null,
+    error?: string | number | null,
+    credits_used?: number | string | null,
+    receiver_name?: string | number | null,
+    media?: {
+      type?: string | number | null
+    }[] | null,
+    module?: string | number | null,
+    module_id?: string | number | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`sms.listMessages`
+
+List the texts of a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.repairdesk.api.sms.listMessages({ conversation_id: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | — |
+| `pagesize` | `number` | No | Rows per page, at most 50. |
+| `page` | `number` | No | — |
+| `sort_column` | `string` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statusCode` | `number \| string \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  records?: {
+    id?: string | number | null,
+    direction?: string | number | null,
+    body?: string | number | null,
+    created_at?: string | number | null,
+    status?: string | number | null,
+    attachments?: {
+      type?: string | number | null,
+      filename?: string | number | null,
+      size?: number | string | null
+    }[] | null
+  }[] | null,
+  limit?: number | string | null,
+  total_records?: number | string | null,
+  page?: number | string | null,
+  nextPage?: number | string | null,
+  prevPage?: number | string | null,
+  lastPage?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

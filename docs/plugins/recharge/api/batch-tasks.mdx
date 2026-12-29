@@ -1,0 +1,168 @@
+---
+title: "Recharge API: Batch Tasks"
+sidebarTitle: "Batch Tasks"
+description: "Recharge API reference for Batch Tasks: 3 `recharge.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recharge API reference](/plugins/recharge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`batchTasks.create`
+
+Create a batch task
+
+**Risk:** `destructive`
+
+```ts
+await corsair.recharge.api.batchTasks.create({
+	batch_id: 'sample 42',
+	body: {
+		tasks: [{
+			body: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tasks: {
+    body: Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+## get
+
+`batchTasks.get`
+
+Retrieve a batch task
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.batchTasks.get({ batch_id: 'sample 42', task_id: 'sample 42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `task_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `async_batch_task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="async_batch_task full type">
+
+```text
+{
+  id: number,
+  batch_id?: number | null,
+  status?: string | null,
+  result?: JsonValue | null,
+  queued_at?: JsonValue | null,
+  started_at?: JsonValue | null,
+  stalled_at?: JsonValue | null,
+  completed_at?: JsonValue | null,
+  deleted_at?: JsonValue | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batchTasks.list`
+
+List batch tasks
+
+**Risk:** `read`
+
+```ts
+await corsair.recharge.api.batchTasks.list({
+	batch_id: 'sample 42',
+	limit: 1,
+	page: 1,
+	cursor: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | — |
+| `ids` | `string` | No | — |
+| `status` | `pending \| queued \| processing \| success \| fail` | No | — |
+| `completed` | `boolean` | No | — |
+| `sort_by` | `id-asc \| id-desc` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_cursor` | `string \| null` | No | — |
+| `previous_cursor` | `string \| null` | No | — |
+| `async_batch_tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="async_batch_tasks full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

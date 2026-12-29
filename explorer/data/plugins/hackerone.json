@@ -1,0 +1,5480 @@
+{
+  "id": "hackerone",
+  "displayName": "HackerOne",
+  "description": "Manage HackerOne reports, triage, bounties, programs, assets, structured scope and attachments.",
+  "npmPackageName": "@corsair-dev/hackerone",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 137,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "username"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API token from HackerOne organization settings"
+      },
+      "username": {
+        "required": true,
+        "label": "API identifier issued with the token",
+        "example": "example-team"
+      }
+    },
+    "check": {
+      "op": "programs.list",
+      "args": {
+        "page[size]": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "hackerone.api.activities.get",
+      "shortPath": "activities.get",
+      "description": "Get activity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.activities.query",
+      "shortPath": "activities.query",
+      "description": "Query activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "report_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updated_at_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[type][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.analytics.get",
+      "shortPath": "analytics.get",
+      "description": "Get analytics data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "interval",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+      }
+    },
+    {
+      "path": "hackerone.api.assets.addToScope",
+      "shortPath": "assets.addToScope",
+      "description": "Add asset to scope.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { eligible_for_submission: boolean, eligible_for_bounty: boolean, instruction?: string, notify_subscribers_on_changes?: boolean }, relationships: { programs: { data: { id?: number, type: string }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.archive",
+      "shortPath": "assets.archive",
+      "description": "Archive assets.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { id?: number, type?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.archiveScopes",
+      "shortPath": "assets.archiveScopes",
+      "description": "Archive asset scopes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { id?: number, type?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.attachScreenshot",
+      "shortPath": "assets.attachScreenshot",
+      "description": "Attach screenshot to asset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: { fileName: string, contentType: string, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, asset_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.create",
+      "shortPath": "assets.create",
+      "description": "Create asset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { asset_type: string, identifier: string, description?: string, max_severity?: string, confidentiality_requirement?: string, integrity_requirement?: string, availability_requirement?: string, reference?: string }, relationships?: { asset_tags?: { data: { id?: number }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.createPort",
+      "shortPath": "assets.createPort",
+      "description": "Create asset port.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { port: number, protocol?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.createTag",
+      "shortPath": "assets.createTag",
+      "description": "Create asset tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { category_id: number, name: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.createTagCategory",
+      "shortPath": "assets.createTagCategory",
+      "description": "Create asset tag category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { name: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.deletePort",
+      "shortPath": "assets.deletePort",
+      "description": "Remove a port from the asset inventory.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hackerone.api.assets.disableScanner",
+      "shortPath": "assets.disableScanner",
+      "description": "Disable the existing automatic scanning schedule for this asset.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: asset_scanner_profile, attributes: { enabled: false } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Get asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.getImport",
+      "shortPath": "assets.getImport",
+      "description": "Retrieve an assets import.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_import_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.getReachability",
+      "shortPath": "assets.getReachability",
+      "description": "Read the last recorded reachability status without starting a check.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.getScannerSettings",
+      "shortPath": "assets.getScannerSettings",
+      "description": "Read the scanner settings for an existing asset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.importCsv",
+      "shortPath": "assets.importCsv",
+      "description": "Import assets with csv file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: { fileName: string, contentType: string, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "Get all assets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "filter[asset_tag_ids][]",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "filter[asset_types][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[coverage]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[identifier]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[state][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[archived]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[id__gt]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter[created_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[created_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.listPorts",
+      "shortPath": "assets.listPorts",
+      "description": "List asset ports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.listTagCategories",
+      "shortPath": "assets.listTagCategories",
+      "description": "Get all asset tag categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.listTags",
+      "shortPath": "assets.listTags",
+      "description": "Get all asset tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.update",
+      "shortPath": "assets.update",
+      "description": "Update asset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { description?: string, max_severity?: string, confidentiality_requirement?: string, integrity_requirement?: string, availability_requirement?: string, reference?: string }, relationships?: { asset_tags?: { data: { id?: number }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.assets.updateScope",
+      "shortPath": "assets.updateScope",
+      "description": "Update asset scope.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "asset_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { eligible_for_submission?: boolean, eligible_for_bounty?: boolean, instruction?: string, notify_subscribers_of_changes?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.create",
+      "shortPath": "automations.create",
+      "description": "Create an organization automation. Enabled automations can run on matching events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { title: string, code: string, template_identifier: string, config?: Record<string, any>, events?: string[], enabled?: boolean, run_once_per_report?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Get automation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.getRun",
+      "shortPath": "automations.getRun",
+      "description": "Get automation run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.getRunLogs",
+      "shortPath": "automations.getRunLogs",
+      "description": "Read the execution log for one automation run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "Get all automations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.listRuns",
+      "shortPath": "automations.listRuns",
+      "description": "Get all automation runs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "filter[status]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.run",
+      "shortPath": "automations.run",
+      "description": "Start an existing organization automation for an activity.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes?: { activity_database_id?: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.automations.update",
+      "shortPath": "automations.update",
+      "description": "Change an automation and its triggers for future events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes?: { title?: string, code?: string, config?: Record<string, any>, events?: string[], enabled?: boolean, run_once_per_report?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.email.send",
+      "shortPath": "email.send",
+      "description": "Send an email to the selected recipients on behalf of the program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { email: string, subject: string, markdown_content: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.createView",
+      "shortPath": "findings.createView",
+      "description": "Create view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workboard_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { name: string, query?: string, sort?: { field?: string, direction?: string }, columns?: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.createWorkboard",
+      "shortPath": "findings.createWorkboard",
+      "description": "Create workboard.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { name: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.deleteView",
+      "shortPath": "findings.deleteView",
+      "description": "Delete view.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workboard_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.deleteWorkboard",
+      "shortPath": "findings.deleteWorkboard",
+      "description": "Delete workboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.getView",
+      "shortPath": "findings.getView",
+      "description": "Get view.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workboard_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.getViewReports",
+      "shortPath": "findings.getViewReports",
+      "description": "Get view reports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workboard_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "view_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.getWorkboard",
+      "shortPath": "findings.getWorkboard",
+      "description": "Get workboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.listViews",
+      "shortPath": "findings.listViews",
+      "description": "Get all views.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workboard_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[after]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.listWorkboards",
+      "shortPath": "findings.listWorkboards",
+      "description": "Get all workboards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[after]",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.updateView",
+      "shortPath": "findings.updateView",
+      "description": "Update view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workboard_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { query?: string, sort?: { field?: string, direction?: string }, columns?: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.findings.updateWorkboard",
+      "shortPath": "findings.updateWorkboard",
+      "description": "Update workboard.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { name: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.createGroup",
+      "shortPath": "organizations.createGroup",
+      "description": "Create a group that can be assigned access to program reports.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { name: string, permissions: string[], eligibility_setting_id?: number }, relationships?: { organization_members?: { data: { id?: number, type: string }[] }, programs?: { data: { id?: number, type: string }[] }, inboxes?: { data: { id?: number, type: string }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.getAuditLog",
+      "shortPath": "organizations.getAuditLog",
+      "description": "Get audit log.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.getEligibilitySetting",
+      "shortPath": "organizations.getEligibilitySetting",
+      "description": "Get Eligibility Setting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.getGroup",
+      "shortPath": "organizations.getGroup",
+      "description": "Get Group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.getMember",
+      "shortPath": "organizations.getMember",
+      "description": "Get Member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.getPendingInvitations",
+      "shortPath": "organizations.getPendingInvitations",
+      "description": "Get pending invitations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.invite",
+      "shortPath": "organizations.invite",
+      "description": "Invite someone to join the organization by email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { email: string, organization_member_group_ids?: number[], organization_admin?: boolean, notify?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "Get Your Organizations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.listEligibilitySettings",
+      "shortPath": "organizations.listEligibilitySettings",
+      "description": "Get All Eligibility Settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.listGroups",
+      "shortPath": "organizations.listGroups",
+      "description": "Get All Groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.listInboxes",
+      "shortPath": "organizations.listInboxes",
+      "description": "Get All Inboxes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.listMembers",
+      "shortPath": "organizations.listMembers",
+      "description": "Get All Members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.listPrograms",
+      "shortPath": "organizations.listPrograms",
+      "description": "Get All Programs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.removeMember",
+      "shortPath": "organizations.removeMember",
+      "description": "Revoke the member’s access to this organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.updateGroup",
+      "shortPath": "organizations.updateGroup",
+      "description": "Change the settings of an organization group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { name?: string, eligibility_setting_id?: number, permissions?: string[] }, relationships?: { organization_members?: { data: { id?: number | string, type: string }[] }, programs?: { data: { id?: number | string, type: string }[] }, inboxes?: { data: { id?: number | string, type: string }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.organizations.updateMember",
+      "shortPath": "organizations.updateMember",
+      "description": "Change an organization member’s access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { organization_admin?: boolean }, relationships?: { organization_member_groups?: { data: { id?: number | string, type: string }[] } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.awardBounty",
+      "shortPath": "programs.awardBounty",
+      "description": "Award the reporter a bounty from the program budget.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { recipient?: string, recipient_id?: string, amount: number, reference: string, title: string, currency: string, severity_rating?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.createCampaign",
+      "shortPath": "programs.createCampaign",
+      "description": "Schedule a campaign that can multiply bounty payments for eligible reports.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { campaign_type: string, campaign_objective_id: number, researchers_information?: string, critical: number, high: number, medium?: number, low?: number, bounty_pool_limit?: number | null, start_date: string, end_date: string, structured_scope_ids?: number[], bounty_table_row_id?: number | null } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.createCveRequest",
+      "shortPath": "programs.createCveRequest",
+      "description": "Create a cve request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { team_handle: string, versions: { vendor: string, product: string, func: string, version: string, versionUpperBound?: string, versionType: string, affected: boolean }[], metrics: { vectorString: string }[], credits?: { lang: string, value: string, type: string }[], weakness_id: number, description: string, workaround?: string, vulnerability_discovered_at: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.createScopeExclusion",
+      "shortPath": "programs.createScopeExclusion",
+      "description": "Create scope exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { category?: string, details?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.deleteScopeExclusion",
+      "shortPath": "programs.deleteScopeExclusion",
+      "description": "Remove a scope exclusion from the program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hackerone.api.programs.endCampaignPrematurely",
+      "shortPath": "programs.endCampaignPrematurely",
+      "description": "End campaign prematurely.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.get",
+      "shortPath": "programs.get",
+      "description": "Get Program.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getAllowedReporterActivities",
+      "shortPath": "programs.getAllowedReporterActivities",
+      "description": "Get allowed reporter activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "allowed_reporter_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getAllowedReportersHistory",
+      "shortPath": "programs.getAllowedReportersHistory",
+      "description": "Get allowed reporters history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getAllowedReporterUsernameHistory",
+      "shortPath": "programs.getAllowedReporterUsernameHistory",
+      "description": "Get allowed reporter username history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "allowed_reporter_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getAuditLog",
+      "shortPath": "programs.getAuditLog",
+      "description": "Get audit log.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getBalance",
+      "shortPath": "programs.getBalance",
+      "description": "Get your programs balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getBountyTable",
+      "shortPath": "programs.getBountyTable",
+      "description": "Get Bounty Table.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getCampaign",
+      "shortPath": "programs.getCampaign",
+      "description": "Get campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getHackerInvitations",
+      "shortPath": "programs.getHackerInvitations",
+      "description": "Get hacker invitations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getIntegrations",
+      "shortPath": "programs.getIntegrations",
+      "description": "Get integrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getPaymentTransactions",
+      "shortPath": "programs.getPaymentTransactions",
+      "description": "Get payment transactions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "month",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "year",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getScopeExclusions",
+      "shortPath": "programs.getScopeExclusions",
+      "description": "Get scope exclusions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getStructuredScopes",
+      "shortPath": "programs.getStructuredScopes",
+      "description": "Get structured scopes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.getWeaknesses",
+      "shortPath": "programs.getWeaknesses",
+      "description": "Get weaknesses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.inviteHackers",
+      "shortPath": "programs.inviteHackers",
+      "description": "Invite hackers to program.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { usernames?: string[], email_addresses?: string[], message: string, context: string, bcc_me?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.launchCampaign",
+      "shortPath": "programs.launchCampaign",
+      "description": "Launch the campaign and apply its bounty rules to eligible reports.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.list",
+      "shortPath": "programs.list",
+      "description": "Get Your Programs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listAllowedReporters",
+      "shortPath": "programs.listAllowedReporters",
+      "description": "Get Allowed Reporters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listCampaigns",
+      "shortPath": "programs.listCampaigns",
+      "description": "Get All Campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listCommonResponses",
+      "shortPath": "programs.listCommonResponses",
+      "description": "Get Common Responses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, attributes: { title?: string | null } }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listCveRequests",
+      "shortPath": "programs.listCveRequests",
+      "description": "Get all cve requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listMembers",
+      "shortPath": "programs.listMembers",
+      "description": "Get Program Members.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "filter[exclude_system_users]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listReporters",
+      "shortPath": "programs.listReporters",
+      "description": "Get Reporters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listSwag",
+      "shortPath": "programs.listSwag",
+      "description": "Get Awarded Swag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listThanks",
+      "shortPath": "programs.listThanks",
+      "description": "Get Thanks to Hackers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.listTriageReviews",
+      "shortPath": "programs.listTriageReviews",
+      "description": "Get Triage Reviews.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.markSwagAsSent",
+      "shortPath": "programs.markSwagAsSent",
+      "description": "Mark swag as sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{}",
+            "description": "Defaults to {}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.notifyExternalPlatform",
+      "shortPath": "programs.notifyExternalPlatform",
+      "description": "Notify external platform.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { message: string, targets: string[], integration_id: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.sendMessagesToHackers",
+      "shortPath": "programs.sendMessagesToHackers",
+      "description": "Send messages to hackers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { message: string, subject?: string, reply_to_address?: string, send_me_copy?: boolean, recipients?: string, message_invited_hackers?: boolean, message_top_hackers?: boolean, message_participating_hackers?: boolean, message_bounty_claimed_hackers?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.updateCampaign",
+      "shortPath": "programs.updateCampaign",
+      "description": "Change a campaign’s dates, researcher message or bounty multipliers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { researchers_information?: string, critical?: number, high?: number, medium?: number, low?: number, start_date: string, end_date: string, structured_scope_ids?: number[], bounty_table_row_id?: number | null } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.updatePolicy",
+      "shortPath": "programs.updatePolicy",
+      "description": "Update policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { policy: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.updateScopeExclusion",
+      "shortPath": "programs.updateScopeExclusion",
+      "description": "Update scope exclusion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "program_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { category?: string, details?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.programs.uploadPolicyAttachments",
+      "shortPath": "programs.uploadPolicyAttachments",
+      "description": "Upload policy attachments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: { fileName: string, contentType: string, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.addParticipant",
+      "shortPath": "reports.addParticipant",
+      "description": "Add participant.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { email?: string, username?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.addSummary",
+      "shortPath": "reports.addSummary",
+      "description": "Add summary.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { content: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.approveRetest",
+      "shortPath": "reports.approveRetest",
+      "description": "Approve retest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes?: { message?: string, award_amount?: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.awardBounty",
+      "shortPath": "reports.awardBounty",
+      "description": "Award bounty.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { message: string, amount?: number, bonus_amount?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.awardSwag",
+      "shortPath": "reports.awardSwag",
+      "description": "Award swag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { message: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.cancelDisclosureRequest",
+      "shortPath": "reports.cancelDisclosureRequest",
+      "description": "Cancel disclosure request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes?: { message?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.cancelRetest",
+      "shortPath": "reports.cancelRetest",
+      "description": "Cancel retest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes?: { message?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.changeState",
+      "shortPath": "reports.changeState",
+      "description": "Change state.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { message: string, state: string, original_report_id?: number, attachment_ids?: number[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.closeComments",
+      "shortPath": "reports.closeComments",
+      "description": "Close comments.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.create",
+      "shortPath": "reports.create",
+      "description": "Create report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { team_handle: string, title: string, vulnerability_information: string, impact: string, severity_rating?: string, weakness_id?: number, structured_scope_id?: number, source: string, attachment_ids?: number[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.createBountySuggestion",
+      "shortPath": "reports.createBountySuggestion",
+      "description": "Create bounty suggestion.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { message: string, amount?: number, bonus_amount?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.createComment",
+      "shortPath": "reports.createComment",
+      "description": "Create comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { message: string, internal: boolean, attachment_ids?: number[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.deleteAttachments",
+      "shortPath": "reports.deleteAttachments",
+      "description": "Permanently delete all attachments on the report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "report_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "hackerone.api.reports.escalateReport",
+      "shortPath": "reports.escalateReport",
+      "description": "Escalate report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { integration_id: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.generatePdf",
+      "shortPath": "reports.generatePdf",
+      "description": "Generate pdf.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "pdf_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.get",
+      "shortPath": "reports.get",
+      "description": "Get Report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.list",
+      "shortPath": "reports.list",
+      "description": "Get All Reports.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter[program][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[inbox_ids][]",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "filter[reporter][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[assignee][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[state][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[id][]",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "filter[weakness_id][]",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "filter[severity][]",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "filter[asset_ids][]",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "filter[hacker_published]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[hai_is_priority]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[created_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[created_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[submitted_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[submitted_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[triaged_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[triaged_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[triaged_at__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[closed_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[closed_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[closed_at__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[disclosed_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[disclosed_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[disclosed_at__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[reporter_agreed_on_going_public]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[bounty_awarded_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[bounty_awarded_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[bounty_awarded_at__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[swag_awarded_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[swag_awarded_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[swag_awarded_at__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[last_reporter_activity_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_reporter_activity_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[first_program_activity_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[first_program_activity_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[first_program_activity_at__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[last_program_activity_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_program_activity_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_activity_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_activity_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_public_activity_at__gt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[last_public_activity_at__lt]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[keyword]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[issue_tracker_reference_id]",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter[issue_tracker_reference_id__null]",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "filter[custom_fields][]",
+            "optional": true,
+            "type": "{ id__eq: string, value__eq: string }[]"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page[number]",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page[size]",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type: string, attributes?: { title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.listBountySuggestions",
+      "shortPath": "reports.listBountySuggestions",
+      "description": "List bounty suggestions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.manageCustomFieldValues",
+      "shortPath": "reports.manageCustomFieldValues",
+      "description": "Manage custom field values.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { custom_field_attribute_id: number, value?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.markAsIneligibleForBounty",
+      "shortPath": "reports.markAsIneligibleForBounty",
+      "description": "Mark as ineligible for bounty.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.redactReport",
+      "shortPath": "reports.redactReport",
+      "description": "Redact report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { string_to_redact: string, include_internal?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.rejectRetest",
+      "shortPath": "reports.rejectRetest",
+      "description": "Reject retest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes?: { message: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.removeEscalation",
+      "shortPath": "reports.removeEscalation",
+      "description": "Remove escalation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.requestRetest",
+      "shortPath": "reports.requestRetest",
+      "description": "Request retest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes?: { message?: string, retest_award_amount?: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.transferReport",
+      "shortPath": "reports.transferReport",
+      "description": "Transfer report.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { target_team_id: number, no_notifications?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "was_successful",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateAssignee",
+      "shortPath": "reports.updateAssignee",
+      "description": "Update assignee.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { id?: number | string, type: string, attributes?: { message?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateCves",
+      "shortPath": "reports.updateCves",
+      "description": "Update cves.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { cve_ids: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateDisclosureRequest",
+      "shortPath": "reports.updateDisclosureRequest",
+      "description": "Update disclosure request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { attributes: { substate: string, message?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateInboxes",
+      "shortPath": "reports.updateInboxes",
+      "description": "Replace the report’s custom inboxes, which can change group access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { organization_inbox_ids: number[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateReference",
+      "shortPath": "reports.updateReference",
+      "description": "Update reference.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { reference: string, message?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relationships",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateSeverity",
+      "shortPath": "reports.updateSeverity",
+      "description": "Update severity.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { rating?: string, attack_vector?: string | null, attack_complexity?: string, attack_requirements?: string, privileges_required?: string, user_interaction?: string, scope?: string | null, confidentiality?: string, integrity?: string, availability?: string, vulnerable_confidentiality?: string, vulnerable_integrity?: string, vulnerable_availability?: string, subsequent_confidentiality?: string, subsequent_integrity?: string, subsequent_availability?: string, calculation_method?: string, message?: string, override_max_severity?: boolean } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateStructuredScope",
+      "shortPath": "reports.updateStructuredScope",
+      "description": "Update structured scope.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { structured_scope_id: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateTags",
+      "shortPath": "reports.updateTags",
+      "description": "Replace all tags on this report. Omitted tags are removed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { report_tags: string[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateTitle",
+      "shortPath": "reports.updateTitle",
+      "description": "Update title.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { title: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, attributes?: Record<string, any> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.updateWeakness",
+      "shortPath": "reports.updateWeakness",
+      "description": "Update weakness.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ data: { type: string, attributes: { weakness_id: number } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.reports.uploadAttachments",
+      "shortPath": "reports.uploadAttachments",
+      "description": "Upload attachments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: { fileName: string, contentType: string, contentBase64: string } | string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{ title?: string | null, vulnerability_information?: string | null, impact?: string | null, message?: string | null, name?: string | null, state?: string | null, created_at?: string | null, updated_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.users.getById",
+      "shortPath": "users.getById",
+      "description": "Get user by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hackerone.api.users.getByUsername",
+      "shortPath": "users.getByUsername",
+      "description": "Get user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "any"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "hackerone.webhooks.events.received",
+      "shortPath": "events.received",
+      "description": "Signed HackerOne delivery. Customer content is omitted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ activity: { id: string | number, type: string }, report?: { id: string | number }, program?: { id: string | number } }"
+          }
+        ]
+      },
+      "responseType": "{ eventType: string, deliveryId: string | number, resourceId: string | number, reportId: string | number, programId: string | number, organizationId: string | number, userId: string | number }",
+      "usageExample": "hackerone({\n    webhookHooks: {\n        events: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

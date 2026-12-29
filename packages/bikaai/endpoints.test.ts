@@ -1,0 +1,228 @@
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { resolveApiKey } from './client';
+import { bikaai } from './index';
+import { smoke } from './smoke';
+
+// Promise rejections can be arbitrary values. Check the error before inspecting it.
+function rejectedError(reason: unknown) {
+	if (!(reason instanceof Error)) throw reason;
+	return reason;
+}
+
+const key = 'stored+/?&';
+const fixture = {
+	success: true,
+	code: 200,
+	data: [{ id: 'spcOperations', name: 'Operations' }],
+};
+const api = createCorsair({ plugins: [bikaai({ key })] }).bikaai.api;
+const openApi = createCorsair({
+	plugins: [bikaai({ permissions: { mode: 'open' }, key })],
+}).bikaai.api;
+it('runs the stored-account smoke path', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture));
+	expect(await smoke(key)).toMatchObject(fixture);
+	const [target, init] = wire.mock.calls[0]!;
+	const url = new URL(String(target));
+	expect(init?.redirect).toBe('manual');
+	expect(url.protocol).toBe('https:');
+	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
+	expect(url.toString()).not.toContain(encodeURIComponent(key));
+});
+it.each([false, true])(
+	'isolates selected accounts with storage %s',
+	async (storage) => {
+		const db = storage ? createTestDatabase() : undefined;
+		try {
+			if (db) await createIntegrationAndAccount(db.db, 'bikaai');
+			const plugin = bikaai({ key: 'configured' });
+			const client = createCorsair({
+				plugins: [plugin],
+				multiTenancy: true,
+				multiAccount: true,
+				...(db
+					? { database: db.db, kek: Buffer.alloc(32, 7).toString('base64') }
+					: {}),
+			});
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json(fixture));
+			const account = client.withTenant('default', {
+				accounts: { bikaai: 'bikaai-account' },
+				connectLinks: false,
+			}).bikaai;
+			const api = account.api;
+			if (db) await account.keys.issue_new_dek();
+			await expect(api.spaces.list({})).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+			expect(wire).not.toHaveBeenCalled();
+			if (db) {
+				await account.keys.set_api_key(key);
+				await expect(api.spaces.list({})).resolves.toMatchObject(fixture);
+				const [target, init] = wire.mock.calls[0]!;
+				const url = new URL(String(target));
+				expect(init?.redirect).toBe('manual');
+				expect(url.protocol).toBe('https:');
+				expect(new Headers(init?.headers).get('Authorization')).toBe(
+					'Bearer ' + key,
+				);
+				expect(url.toString()).not.toContain(encodeURIComponent(key));
+			}
+		} finally {
+			db?.cleanup();
+		}
+	},
+);
+it.each([undefined, { get_api_key: async () => '' }])(
+	'fails closed on older SDKs and other tenants',
+	async (keys) => {
+		const scope = { tenantId: 'default', keys };
+		for (const ctx of [
+			scope,
+			{ ...scope, hasExplicitAccount: true },
+			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
+		]) {
+			await expect(resolveApiKey(ctx, key)).rejects.toBeInstanceOf(
+				AuthMissingError,
+			);
+		}
+		await expect(
+			resolveApiKey({ ...scope, hasExplicitAccount: false }, key),
+		).resolves.toBe(key);
+	},
+);
+it.each(['123', '!?%', 'secret+/?&'])(
+	'keeps status and Retry-After without echoing the URL or request details (%#)',
+	async (secret) => {
+		const api = createCorsair({ plugins: [bikaai({ key: secret })] }).bikaai
+			.api;
+		const echo =
+			secret + ' ' + encodeURIComponent(secret) + ' 40.71281,-74.00602';
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error: echo, message: echo },
+					{ status: 429, headers: { 'Retry-After': '17' } },
+				),
+			);
+		const error = await api.spaces.list({}).catch(rejectedError);
+		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
+		for (const value of [
+			secret,
+			encodeURIComponent(secret),
+			'40.71281',
+			'-74.00602',
+		])
+			expect(String(error) + JSON.stringify(error)).not.toContain(value);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('preserves a documented reason alongside empty fields', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ key: '', note: '', error: 'invalid request' },
+				{ status: 400 },
+			),
+		);
+	await expect(api.spaces.list({})).rejects.toThrow('Invalid request');
+});
+it('rejects empty and malformed successful responses', async () => {
+	for (const body of [null, '', '{}', '{', '{"error":"sensitive"}']) {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(body));
+		await expect(api.spaces.list({})).rejects.toThrow(/response/);
+	}
+});
+it('bounds diagnostics and hides transport exceptions', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error(key))
+		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+	await expect(api.spaces.list({})).rejects.toThrow('connection failed');
+	const start = performance.now();
+	await expect(api.spaces.list({})).rejects.toThrow('Invalid request');
+	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+});
+it('rejects invalid fields before sending requests', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(api.spaces.get({ spaceId: '..' })).rejects.toThrow(/Invalid/);
+	expect(wire).not.toHaveBeenCalled();
+});
+it('rejects a 200 error envelope even alongside result fields', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...fixture,
+			success: false,
+			error: { code: 400, type: 'request_failed', info: key },
+		}),
+	);
+	const error = await api.spaces.list({}).catch(rejectedError);
+	expect(String(error)).toContain('API response');
+	expect(String(error)).not.toContain(key);
+});
+it('does not follow a redirect carrying account credentials', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(null, {
+			status: 302,
+			headers: { location: 'https://example.org' },
+		}),
+	);
+	await expect(api.spaces.list({})).rejects.toMatchObject({ status: 302 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('prefers stored credentials in the default scope', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+
+	await expect(
+		resolveApiKey(
+			{
+				tenantId: 'default',
+				hasExplicitAccount: false,
+				keys: { get_api_key: async () => 'stored' },
+			},
+			key,
+		),
+	).resolves.toBe('stored');
+	expect(wire).not.toHaveBeenCalled();
+});
+it('does not replay a record creation after an ambiguous failure', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 503 }));
+	await expect(
+		openApi.records.create({
+			spaceId: 'spcExample',
+			databaseId: 'datExample',
+			records: [{ fields: { Stage: 'New' } }],
+		}),
+	).rejects.toMatchObject({ status: 503 });
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+
+it('requires approval for records.create by default before HTTP', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.records.create({
+			spaceId: 'spcOperations',
+			databaseId: 'datIntake',
+			fieldKey: 'name',
+			records: [{ fields: { Stage: 'Review' } }],
+		}),
+	).rejects.toThrow(/permission policy|approval/i);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('preserves explicit permission settings', () => {
+	const permissions = {
+		mode: 'readonly',
+		overrides: { 'records.create': 'deny' },
+		accounts: { restricted: 'strict' },
+	} as const;
+	expect(bikaai({ permissions }).options?.permissions).toEqual(permissions);
+});

@@ -1,0 +1,67 @@
+const privateFields =
+	/^(?:accesstoken|refreshtoken|oauthcode|clientsecret|privatekey|apikey|password|secret|cvc|cvv|pin|cardnumber|bankaccountnumber|accountnumber|routingnumber|iban|taxid|tin|ssn|downloadurl)$/i;
+
+export function protectTremendousOutput(
+	value: unknown,
+	allowIssuanceLink = false,
+): unknown {
+	if (
+		typeof value === 'string' &&
+		/^https?:/i.test(value) &&
+		!allowIssuanceLink
+	) {
+		try {
+			const url = new URL(value);
+			if (
+				url.username ||
+				url.password ||
+				[...url.searchParams.keys()].some((key) =>
+					/^(?:sig|signature|token|key|secret|code|x-amz-.+|x-goog-.+)$/i.test(
+						key,
+					),
+				)
+			)
+				return '[REDACTED]';
+		} catch {
+			return '[REDACTED]';
+		}
+	}
+	if (Array.isArray(value))
+		return value.map((item) =>
+			protectTremendousOutput(item, allowIssuanceLink),
+		);
+	if (value === null || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([key]) => {
+				const compact = key.replace(/[_-]/g, '');
+				return (
+					!privateFields.test(compact) &&
+					(allowIssuanceLink ||
+						!/^(?:link|url|rewardurl|redemptionurl|redeemurl)$/i.test(compact))
+				);
+			})
+			.map(([key, item]) => [
+				key,
+				protectTremendousOutput(item, allowIssuanceLink),
+			]),
+	);
+}
+
+// Webhook receivers need resource identifiers and state. Keep identifying
+// contact fields out of the results forwarded to downstream hooks.
+const webhookPersonalField =
+	/^(?:name|firstname|lastname|fullname|displayname|contactname|contactemail|contactphone|customername|customeremail|customerphone|recipientname|recipientemail|recipientphone|email|emailaddress|phone|phonenumber|mobile|mobilenumber|address|addresses|billingaddress|shippingaddress|street|streetaddress|addressline[12]|postalcode|zipcode|taxidnumber|nationalidnumber|recipient|billingcontact|shippingcontact|latitude|longitude|browserip|ipaddress)$/i;
+
+export function protectTremendousWebhookOutput(value: unknown): unknown {
+	const redact = (item: unknown): unknown => {
+		if (Array.isArray(item)) return item.map(redact);
+		if (item === null || typeof item !== 'object') return item;
+		return Object.fromEntries(
+			Object.entries(item)
+				.filter(([key]) => !webhookPersonalField.test(key.replace(/[_-]/g, '')))
+				.map(([key, child]) => [key, redact(child)]),
+		);
+	};
+	return redact(protectTremendousOutput(value));
+}

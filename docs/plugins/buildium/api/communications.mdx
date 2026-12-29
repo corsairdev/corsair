@@ -1,0 +1,740 @@
+---
+title: "Buildium API: Communications"
+sidebarTitle: "Communications"
+description: "Buildium API reference for Communications: 15 `buildium.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Buildium API reference](/plugins/buildium/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAnnouncement
+
+`communications.createAnnouncement`
+
+Create an announcement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.communications.createAnnouncement({
+	body: {
+		Subject: 'support',
+		Body: 'support',
+		NotifyAssociationTenants: false,
+		IncludeAlternateEmail: false,
+		PropertyIds: [12],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Subject: string,
+  Body: string,
+  ExpirationDate?: string | null,
+  NotifyAssociationTenants: boolean,
+  IncludeAlternateEmail: boolean,
+  PropertyIds: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Body` | `number \| string \| boolean \| null` | No | — |
+| `AnnouncementDate` | `number \| string \| boolean \| null` | No | — |
+| `ExpirationDate` | `number \| string \| boolean \| null` | No | — |
+| `Channels` | `JsonValue[] \| null` | No | — |
+| `Sender` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Sender full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  DisplayName?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEmail
+
+`communications.createEmail`
+
+Send an email
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.communications.createEmail({
+	body: {
+		TemplateId: 12,
+		Subject: 'support',
+		IncludeAlternateEmails: false,
+		ExcludeDelinquentRecipients: false,
+		IncludeAssociationTenants: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TemplateId: number | string,
+  Subject: string,
+  IncludeAlternateEmails: boolean,
+  ExcludeDelinquentRecipients: boolean,
+  IncludeAssociationTenants: boolean,
+  PropertyIds?: (number | string)[] | null,
+  RecipientIds?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## createPhoneLog
+
+`communications.createPhoneLog`
+
+Create a phone log
+
+**Risk:** `write`
+
+```ts
+await corsair.buildium.api.communications.createPhoneLog({
+	body: {
+		Participant: { EntityType: 'Vendor', EntityId: 12 },
+		Subject: 'support',
+		Description: 'support',
+		CallDateTime: 'support',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Participant: {
+    EntityType: string,
+    EntityId: number | string,
+    UnitAgreement?: {
+      Id?: number | string | null,
+      Type?: string | null
+    } | null
+  },
+  Subject: string,
+  Description: string,
+  CallDateTime: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Participant` | `object \| null` | No | — |
+| `LoggedByStaffUser` | `object \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `CallDateTime` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Participant full type">
+
+```text
+{
+  EntityId?: JsonValue | null,
+  EntityResources?: JsonValue | null,
+  UnitAgreement?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggedByStaffUser full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expireAnnouncement
+
+`communications.expireAnnouncement`
+
+Expire an announcement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.communications.expireAnnouncement({ announcementId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcementId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## getAnnouncement
+
+`communications.getAnnouncement`
+
+Retrieve an announcement
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getAnnouncement({ announcementId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcementId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Body` | `number \| string \| boolean \| null` | No | — |
+| `AnnouncementDate` | `number \| string \| boolean \| null` | No | — |
+| `ExpirationDate` | `number \| string \| boolean \| null` | No | — |
+| `Channels` | `JsonValue[] \| null` | No | — |
+| `Sender` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Sender full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  DisplayName?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnnouncementProperties
+
+`communications.getAnnouncementProperties`
+
+Retrieve all announcement properties
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getAnnouncementProperties({ offset: 0, limit: 10, announcementId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `announcementId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getEmail
+
+`communications.getEmail`
+
+Retrieve an email
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getEmail({ emailId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `SentDateTime` | `number \| string \| boolean \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Sender` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Sender full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailRecipients
+
+`communications.getEmailRecipients`
+
+Retrieve all email recipients
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getEmailRecipients({ offset: 0, limit: 10, emailId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `emailId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getEmails
+
+`communications.getEmails`
+
+Retrieve all emails
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getEmails({
+	sentdatetimefrom: 'support',
+	sentdatetimeto: 'support',
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sentdatetimefrom` | `string` | Yes | — |
+| `sentdatetimeto` | `string` | Yes | — |
+| `subject` | `string` | No | — |
+| `recipientnameoremail` | `string` | No | — |
+| `senderuserid` | `number` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getMailingTemplates
+
+`communications.getMailingTemplates`
+
+Retrieve all communication templates
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getMailingTemplates({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getMailingTemplatesById
+
+`communications.getMailingTemplatesById`
+
+Retrieve a communication template
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getMailingTemplatesById({ templateId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `RecipientType` | `number \| string \| boolean \| null` | No | — |
+
+
+
+---
+
+## getPhoneLog
+
+`communications.getPhoneLog`
+
+Retrieve a phone log
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getPhoneLog({ phoneLogId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneLogId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Participant` | `object \| null` | No | — |
+| `LoggedByStaffUser` | `object \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `CallDateTime` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Participant full type">
+
+```text
+{
+  EntityId?: JsonValue | null,
+  EntityResources?: JsonValue | null,
+  UnitAgreement?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggedByStaffUser full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPhoneLogs
+
+`communications.getPhoneLogs`
+
+Retrieve all phone logs
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.getPhoneLogs({
+	loggedbystaffuserids: [12],
+	offset: 0,
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromdate` | `string` | No | — |
+| `todate` | `string` | No | — |
+| `loggedbystaffuserids` | `number[]` | No | — |
+| `subject` | `string` | No | — |
+| `participantentityid` | `number` | No | — |
+| `participantentitytype` | `string` | No | — |
+| `unitagreementid` | `number` | No | — |
+| `unitagreementtype` | `string` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## listAnnouncements
+
+`communications.listAnnouncements`
+
+Retrieve all announcements
+
+**Risk:** `read`
+
+```ts
+await corsair.buildium.api.communications.listAnnouncements({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcementdatefrom` | `string` | No | — |
+| `announcementdateto` | `string` | No | — |
+| `entityid` | `number` | No | — |
+| `entitytype` | `string` | No | — |
+| `senderid` | `number` | No | — |
+| `orderby` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## updatePhoneLog
+
+`communications.updatePhoneLog`
+
+Update a phone log. This replaces the record. Include fields that should be kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.buildium.api.communications.updatePhoneLog({
+	phoneLogId: 12,
+	body: { Subject: 'support', Description: 'support', CallDateTime: 'support' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneLogId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Subject: string,
+  Description: string,
+  CallDateTime: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Participant` | `object \| null` | No | — |
+| `LoggedByStaffUser` | `object \| null` | No | — |
+| `Subject` | `number \| string \| boolean \| null` | No | — |
+| `Description` | `number \| string \| boolean \| null` | No | — |
+| `CallDateTime` | `number \| string \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Participant full type">
+
+```text
+{
+  EntityId?: JsonValue | null,
+  EntityResources?: JsonValue | null,
+  UnitAgreement?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LoggedByStaffUser full type">
+
+```text
+{
+  Id?: JsonValue | null,
+  FirstName?: JsonValue | null,
+  LastName?: JsonValue | null,
+  Href?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

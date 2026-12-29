@@ -1,0 +1,163 @@
+---
+title: "HubRise plugin"
+sidebarTitle: "Overview"
+description: "Manage restaurant orders, catalogs, deliveries, customers and inventory."
+---
+
+Use **HubRise** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Connect a HubRise application with OAuth 2 and scope it to a location or account. Named tenants use their own access token. List operations with cursor pagination return items and nextCursor. ISO timestamps, decimal strings and currency strings use HubRise wire formats.
+
+Callbacks can be active or passive. For active callbacks, include a connection-specific `hubrise_route` in the callback URL. Store `hubrise_route`, `hubrise_callback_secret` (the OAuth client signing secret), and `hubrise_callback_scope` on the selected account. The scope is JSON mapping signed parent fields to the allowed IDs, for example `{"location_id":["3r4s3-1"],"customer_list_id":["sdakm"]}`. Supported fields are `account_id`, `location_id`, `catalog_id`, and `customer_list_id`. A delivery must carry at least one configured signed ID, and every configured field present must match. The default tenant can use the `webhookRoute`, `webhookSecret`, and `webhookScope` factory options for missing stored callback credentials. HubRise does not send the originating client its own events.
+
+Active callbacks expose resource identifiers and known lifecycle statuses. Use a scoped API read when you need other resource fields.
+
+**What you get:**
+
+- 71 typed API operations
+- 18 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hubrise better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hubrise better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hubrise better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hubrise better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hubrise } from '@corsair-dev/hubrise';
+
+export const corsair = createCorsair({
+	plugins: [
+		hubrise({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your HubRise OAuth app.
+
+```ts
+hubrise({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hubrise',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List orders for this location**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hubrise.api.orders.list({ count: 10 });
+```
+
+
+**Patch inventory for this location**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hubrise.api.inventory.patch({
+	body: [{ sku_ref: 'PIZZA', stock: '5' }],
+});
+```
+
+
+See the full list on the [API](/plugins/hubrise/api) page.
+
+## Webhooks
+
+This plugin registers **18** webhook event types. Example: `orders.created`.
+
+```ts
+hubrise({
+    webhookHooks: {
+        orders: {
+            created: {
+                after: async (ctx, result) => {
+                    // handle orders.created
+                }
+            },
+        },
+    },
+})
+```
+
+Mount your framework handler once (see [Frameworks](/frameworks/next)), then point the provider at that URL. Full event list: [Webhooks](/plugins/hubrise/webhooks). Concepts: [Webhooks](/concepts/webhooks), [Hooks](/concepts/hooks).
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hubrise/api">
+    Every `hubrise.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hubrise/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

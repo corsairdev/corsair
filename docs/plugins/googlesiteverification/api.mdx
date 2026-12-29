@@ -1,0 +1,371 @@
+---
+title: "Google Site Verification API reference"
+sidebarTitle: "API"
+description: "API reference for Google Site Verification: every `googlesiteverification.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Web Resource
+
+### create
+
+`webResource.create`
+
+Attempt verification of a website or domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.googlesiteverification.api.webResource.create({
+	verificationMethod: 'DNS_TXT',
+	body: {
+		site: { type: 'INET_DOMAIN', identifier: 'example.test' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verificationMethod` | `ANALYTICS \| DNS \| DNS_CNAME \| DNS_TXT \| FILE \| META \| TAG_MANAGER` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  site: {
+    type: ANDROID_APP | INET_DOMAIN | SITE,
+    identifier: string
+  },
+  owners?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `object \| null` | No | — |
+| `owners` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  type?: string | null,
+  identifier?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webResource.delete`
+
+Relinquish ownership of a website or domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlesiteverification.api.webResource.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`webResource.get`
+
+Get the most current data for a website or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlesiteverification.api.webResource.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `object \| null` | No | — |
+| `owners` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  type?: string | null,
+  identifier?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getToken
+
+`webResource.getToken`
+
+Get a verification token for placing on a website or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlesiteverification.api.webResource.getToken({
+	body: {
+		site: { type: 'INET_DOMAIN', identifier: 'example.test' },
+		verificationMethod: 'DNS_TXT',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  site: {
+    type: ANDROID_APP | INET_DOMAIN | SITE,
+    identifier: string
+  },
+  verificationMethod: ANALYTICS | DNS | DNS_CNAME | DNS_TXT | FILE | META | TAG_MANAGER
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | — |
+| `method` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webResource.list`
+
+Get the list of your verified websites and domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.googlesiteverification.api.webResource.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    site?: {
+      type?: string | null,
+      identifier?: string | null
+    } | null,
+    owners?: (string | null)[] | null,
+    id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`webResource.patch`
+
+Modify the list of owners for your website or domain. This method supports patch semantics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlesiteverification.api.webResource.patch({
+	id: 'example.test',
+	body: {
+		owners: ['owner@example.test'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  site?: {
+    type: ANDROID_APP | INET_DOMAIN | SITE,
+    identifier: string
+  },
+  owners: string[],
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `object \| null` | No | — |
+| `owners` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  type?: string | null,
+  identifier?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webResource.update`
+
+Modify the list of owners for your website or domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlesiteverification.api.webResource.update({
+	id: 'example.test',
+	body: {
+		owners: ['owner@example.test'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  site?: {
+    type: ANDROID_APP | INET_DOMAIN | SITE,
+    identifier: string
+  },
+  owners: string[],
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site` | `object \| null` | No | — |
+| `owners` | `(string \| null)[] \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  type?: string | null,
+  identifier?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

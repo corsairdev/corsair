@@ -1,0 +1,1204 @@
+---
+title: "Airwallex API: Payment Consents"
+sidebarTitle: "Payment Consents"
+description: "Airwallex API reference for Payment Consents: 7 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPaymentConsent
+
+`paymentConsents.createPaymentConsent`
+
+Create a Payment Consent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.paymentConsents.createPaymentConsent({
+	body: { customer_id: 'sample', next_triggered_by: 'customer', request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  connected_account_id?: string,
+  customer_id: string,
+  merchant_trigger_reason?: installments | scheduled | unscheduled,
+  metadata?: Record<string, JsonValue>,
+  next_triggered_by: customer | merchant,
+  request_id: string,
+  terms_of_use?: {
+    billing_cycle_charge_day?: number,
+    billing_cycle_charge_month?: number,
+    end_date?: string,
+    first_payment_amount?: number,
+    fixed_payment_amount?: number,
+    max_payment_amount?: number,
+    min_payment_amount?: number,
+    payment_amount_type: string,
+    payment_currency?: string,
+    payment_schedule?: {
+      period?: number,
+      period_unit?: string
+    },
+    start_date?: string,
+    total_billing_cycles?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `disable_reason` | `string \| null` | No | — |
+| `failure_reason` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `initial_payment_intent_id` | `string \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `merchant_trigger_reason` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `next_triggered_by` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `terms_of_use` | `object \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, JsonValue> | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accepted_at?: string | null,
+  bacs_direct_debit?: {
+    ddi_reference?: string | null,
+    service_user_number?: string | null
+  } | null,
+  sepa_direct_debit?: {
+    creditor_identifier?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  content_type?: string | null,
+  data?: Record<string, JsonValue> | null,
+  fallback_url?: string | null,
+  method?: string | null,
+  micro_deposit_count?: number | null,
+  package_name?: string | null,
+  qrcode?: string | null,
+  remaining_attempts?: number | null,
+  stage?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terms_of_use full type">
+
+```text
+{
+  billing_cycle_charge_day?: number | null,
+  billing_cycle_charge_month?: number | null,
+  end_date?: string | null,
+  first_payment_amount?: number | null,
+  fixed_payment_amount?: number | null,
+  max_payment_amount?: number | null,
+  min_payment_amount?: number | null,
+  payment_amount_type: string,
+  payment_currency?: string | null,
+  payment_schedule?: {
+    period?: number | null,
+    period_unit?: string | null
+  } | null,
+  start_date?: string | null,
+  total_billing_cycles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentConsents
+
+`paymentConsents.listPaymentConsents`
+
+List all Payment Consents
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.paymentConsents.listPaymentConsents({ page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | — |
+| `from_created_at` | `string` | No | — |
+| `merchant_trigger_reason` | `string` | No | — |
+| `next_triggered_by` | `string` | No | — |
+| `page_num` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `payment_method_id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  connected_account_id?: string | null,
+  created_at: string,
+  customer_id: string,
+  disable_reason?: string | null,
+  failure_reason?: {
+    code?: string | null,
+    details?: Record<string, JsonValue> | null,
+    message?: string | null
+  } | null,
+  id: string,
+  initial_payment_intent_id?: string | null,
+  mandate?: {
+    accepted_at?: string | null,
+    bacs_direct_debit?: {
+      ddi_reference?: string | null,
+      service_user_number?: string | null
+    } | null,
+    sepa_direct_debit?: {
+      creditor_identifier?: string | null,
+      reference?: string | null
+    } | null,
+    type?: string | null,
+    version?: string | null
+  } | null,
+  merchant_trigger_reason?: string | null,
+  next_action?: {
+    content_type?: string | null,
+    data?: Record<string, JsonValue> | null,
+    fallback_url?: string | null,
+    method?: string | null,
+    micro_deposit_count?: number | null,
+    package_name?: string | null,
+    qrcode?: string | null,
+    remaining_attempts?: number | null,
+    stage?: string | null,
+    type?: string | null
+  } | null,
+  next_triggered_by: string,
+  request_id: string,
+  status: string,
+  terms_of_use?: {
+    billing_cycle_charge_day?: number | null,
+    billing_cycle_charge_month?: number | null,
+    end_date?: string | null,
+    first_payment_amount?: number | null,
+    fixed_payment_amount?: number | null,
+    max_payment_amount?: number | null,
+    min_payment_amount?: number | null,
+    payment_amount_type: string,
+    payment_currency?: string | null,
+    payment_schedule?: {
+      period?: number | null,
+      period_unit?: string | null
+    } | null,
+    start_date?: string | null,
+    total_billing_cycles?: number | null
+  } | null,
+  updated_at: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## paymentConsentsDisable
+
+`paymentConsents.paymentConsentsDisable`
+
+Disable a Payment Consent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.paymentConsents.paymentConsentsDisable({
+	id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `disable_reason` | `string \| null` | No | — |
+| `failure_reason` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `initial_payment_intent_id` | `string \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `merchant_trigger_reason` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `next_triggered_by` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `terms_of_use` | `object \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, JsonValue> | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accepted_at?: string | null,
+  bacs_direct_debit?: {
+    ddi_reference?: string | null,
+    service_user_number?: string | null
+  } | null,
+  sepa_direct_debit?: {
+    creditor_identifier?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  content_type?: string | null,
+  data?: Record<string, JsonValue> | null,
+  fallback_url?: string | null,
+  method?: string | null,
+  micro_deposit_count?: number | null,
+  package_name?: string | null,
+  qrcode?: string | null,
+  remaining_attempts?: number | null,
+  stage?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terms_of_use full type">
+
+```text
+{
+  billing_cycle_charge_day?: number | null,
+  billing_cycle_charge_month?: number | null,
+  end_date?: string | null,
+  first_payment_amount?: number | null,
+  fixed_payment_amount?: number | null,
+  max_payment_amount?: number | null,
+  min_payment_amount?: number | null,
+  payment_amount_type: string,
+  payment_currency?: string | null,
+  payment_schedule?: {
+    period?: number | null,
+    period_unit?: string | null
+  } | null,
+  start_date?: string | null,
+  total_billing_cycles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrievePaymentConsent
+
+`paymentConsents.retrievePaymentConsent`
+
+Retrieve a Payment Consent
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.paymentConsents.retrievePaymentConsent({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `disable_reason` | `string \| null` | No | — |
+| `failure_reason` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `initial_payment_intent_id` | `string \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `merchant_trigger_reason` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `next_triggered_by` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `terms_of_use` | `object \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, JsonValue> | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accepted_at?: string | null,
+  bacs_direct_debit?: {
+    ddi_reference?: string | null,
+    service_user_number?: string | null
+  } | null,
+  sepa_direct_debit?: {
+    creditor_identifier?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  content_type?: string | null,
+  data?: Record<string, JsonValue> | null,
+  fallback_url?: string | null,
+  method?: string | null,
+  micro_deposit_count?: number | null,
+  package_name?: string | null,
+  qrcode?: string | null,
+  remaining_attempts?: number | null,
+  stage?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terms_of_use full type">
+
+```text
+{
+  billing_cycle_charge_day?: number | null,
+  billing_cycle_charge_month?: number | null,
+  end_date?: string | null,
+  first_payment_amount?: number | null,
+  fixed_payment_amount?: number | null,
+  max_payment_amount?: number | null,
+  min_payment_amount?: number | null,
+  payment_amount_type: string,
+  payment_currency?: string | null,
+  payment_schedule?: {
+    period?: number | null,
+    period_unit?: string | null
+  } | null,
+  start_date?: string | null,
+  total_billing_cycles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePaymentConsent
+
+`paymentConsents.updatePaymentConsent`
+
+Update a Payment Consent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.paymentConsents.updatePaymentConsent({
+	id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata?: Record<string, JsonValue>,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `disable_reason` | `string \| null` | No | — |
+| `failure_reason` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `initial_payment_intent_id` | `string \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `merchant_trigger_reason` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `next_triggered_by` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `terms_of_use` | `object \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, JsonValue> | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accepted_at?: string | null,
+  bacs_direct_debit?: {
+    ddi_reference?: string | null,
+    service_user_number?: string | null
+  } | null,
+  sepa_direct_debit?: {
+    creditor_identifier?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  content_type?: string | null,
+  data?: Record<string, JsonValue> | null,
+  fallback_url?: string | null,
+  method?: string | null,
+  micro_deposit_count?: number | null,
+  package_name?: string | null,
+  qrcode?: string | null,
+  remaining_attempts?: number | null,
+  stage?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terms_of_use full type">
+
+```text
+{
+  billing_cycle_charge_day?: number | null,
+  billing_cycle_charge_month?: number | null,
+  end_date?: string | null,
+  first_payment_amount?: number | null,
+  fixed_payment_amount?: number | null,
+  max_payment_amount?: number | null,
+  min_payment_amount?: number | null,
+  payment_amount_type: string,
+  payment_currency?: string | null,
+  payment_schedule?: {
+    period?: number | null,
+    period_unit?: string | null
+  } | null,
+  start_date?: string | null,
+  total_billing_cycles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`paymentConsents.verify`
+
+Verify a Payment Consent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.paymentConsents.verify({
+	id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  descriptor?: string,
+  device_data?: {
+    accept_header?: string,
+    browser?: {
+      java_enabled?: boolean,
+      javascript_enabled?: boolean,
+      user_agent?: string
+    },
+    device_id?: string,
+    ip_address?: string,
+    language?: string,
+    location?: {
+      lat?: string,
+      lon?: string
+    },
+    mobile?: {
+      device_model?: string,
+      os_type?: string,
+      os_version?: string
+    },
+    screen_color_depth?: number,
+    screen_height?: number,
+    screen_width?: number,
+    timezone?: string
+  },
+  payment_method?: {
+    ach_direct_debit?: {
+      aba_routing_number?: string,
+      account_number?: string,
+      business_account?: boolean,
+      mandate_version?: string,
+      owner_email?: string,
+      owner_name?: string,
+      verification_method?: string
+    },
+    alipaycn?: {
+      flow: string,
+      os_type?: string
+    },
+    alipayhk?: {
+      flow: string,
+      os_type?: string
+    },
+    applepay?: {
+      billing?: {
+        address?: {
+          city?: string,
+          country_code: string,
+          postcode?: string,
+          state?: string,
+          street?: string
+        },
+        email?: string,
+        first_name?: string,
+        last_name?: string,
+        phone_number?: string
+      },
+      encrypted_payment_token?: string,
+      payment_data_type?: string,
+      tokenized_card?: {
+        authentication_method?: {
+          emv?: {
+            emv_data: string,
+            encrypted_pin_data?: string
+          },
+          three_ds?: {
+            eci_indicator?: string,
+            online_payment_cryptogram: string
+          },
+          type: string
+        },
+        device_manufacturer_identifier?: string,
+        expiry_month: string,
+        expiry_year: string,
+        name?: string,
+        number: string
+      }
+    },
+    bacs_direct_debit?: {
+      account_number?: string,
+      address?: {
+        country_code?: string,
+        line1: string,
+        line2?: string,
+        postcode: string,
+        state?: string,
+        town: string
+      },
+      bank_name?: string,
+      business_account?: boolean,
+      mandate_version?: string,
+      owner_email?: string,
+      owner_name?: string,
+      sort_code?: string,
+      verification_method?: string
+    },
+    becs_direct_debit?: {
+      account_number: string,
+      bsb_number: string,
+      business_account?: boolean,
+      mandate_version?: string,
+      owner_email: string,
+      owner_name: string
+    },
+    card?: {
+      additional_info?: {
+        merchant_verification_value?: string,
+        token_requestor_id?: string
+      },
+      billing?: {
+        address?: {
+          city?: string,
+          country_code: string,
+          postcode?: string,
+          state?: string,
+          street?: string
+        },
+        email?: string,
+        first_name?: string,
+        last_name?: string,
+        phone_number?: string
+      },
+      cryptogram?: string,
+      cvc?: string,
+      expiry_month?: string,
+      expiry_year?: string,
+      external_three_ds?: {
+        authentication_value?: string,
+        ds_transaction_id?: string,
+        eci?: string,
+        three_ds_exemption?: string,
+        three_ds_server_transaction_id?: string,
+        version?: string
+      },
+      name?: string,
+      number?: string,
+      number_type?: string,
+      three_ds_action?: string
+    },
+    dana?: {
+      flow: string,
+      os_type?: string
+    },
+    eft_direct_debit?: {
+      account_number?: string,
+      business_account?: boolean,
+      institution_number?: string,
+      mandate_version?: string,
+      owner_email?: string,
+      owner_name?: string,
+      transit_number?: string,
+      verification_method?: string
+    },
+    gcash?: {
+      flow: string,
+      os_type?: string
+    },
+    googlepay?: {
+      billing?: {
+        address?: {
+          city?: string,
+          country_code: string,
+          postcode?: string,
+          state?: string,
+          street?: string
+        },
+        email?: string,
+        first_name?: string,
+        last_name?: string,
+        phone_number?: string
+      },
+      encrypted_payment_token?: string,
+      external_three_ds?: {
+        authentication_value?: string,
+        ds_transaction_id?: string,
+        eci?: string,
+        three_ds_exemption?: string,
+        three_ds_server_transaction_id?: string,
+        version?: string
+      },
+      payment_data_type?: string,
+      tokenized_card?: {
+        authentication_method?: {
+          emv?: {
+            emv_data: string,
+            encrypted_pin_data?: string
+          },
+          three_ds?: {
+            eci_indicator?: string,
+            online_payment_cryptogram: string
+          },
+          type: string
+        },
+        device_manufacturer_identifier?: string,
+        expiry_month: string,
+        expiry_year: string,
+        name?: string,
+        number: string
+      }
+    },
+    id?: string,
+    kakaopay?: {
+      flow: string,
+      os_type?: string
+    },
+    payto?: {
+      bsb?: {
+        account_name: string,
+        account_number: string,
+        bsb_number: string
+      },
+      pay_id?: {
+        australian_business_number?: string,
+        organisation_id?: string,
+        owner_email?: string,
+        payer_name?: string,
+        phone_number?: string
+      }
+    },
+    rabbit_line_pay?: {
+      flow: string,
+      os_type?: string
+    },
+    sepa_direct_debit?: {
+      address?: {
+        country_code?: string,
+        postcode: string,
+        street: string,
+        town: string
+      },
+      bank_name?: string,
+      business_account?: boolean,
+      country_code?: string,
+      iban?: string,
+      mandate_version?: string,
+      owner_email?: string,
+      owner_name?: string,
+      verification_method?: string
+    },
+    tng?: {
+      flow: string,
+      os_type?: string
+    },
+    truemoney?: {
+      flow: string,
+      os_type?: string
+    },
+    type: string,
+    wechatpay?: {
+      channel?: pos | ecom,
+      flow: string,
+      open_id?: string
+    }
+  },
+  request_id: string,
+  return_url?: string,
+  risk_control_options?: {
+    skip_risk_processing?: boolean,
+    tra_applicable?: boolean
+  },
+  verification_options?: {
+    applepay?: {
+      amount?: number,
+      currency: string
+    },
+    card?: {
+      amount?: number,
+      currency: string
+    },
+    googlepay?: {
+      amount?: number,
+      currency: string,
+      external_three_ds?: {
+        authentication_value?: string,
+        ds_transaction_id?: string,
+        eci?: string,
+        three_ds_exemption?: string,
+        three_ds_server_transaction_id?: string,
+        version?: string
+      },
+      three_ds_action?: string
+    },
+    wechatpay?: {
+      currency?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `disable_reason` | `string \| null` | No | — |
+| `failure_reason` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `initial_payment_intent_id` | `string \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `merchant_trigger_reason` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `next_triggered_by` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `terms_of_use` | `object \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, JsonValue> | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accepted_at?: string | null,
+  bacs_direct_debit?: {
+    ddi_reference?: string | null,
+    service_user_number?: string | null
+  } | null,
+  sepa_direct_debit?: {
+    creditor_identifier?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  content_type?: string | null,
+  data?: Record<string, JsonValue> | null,
+  fallback_url?: string | null,
+  method?: string | null,
+  micro_deposit_count?: number | null,
+  package_name?: string | null,
+  qrcode?: string | null,
+  remaining_attempts?: number | null,
+  stage?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terms_of_use full type">
+
+```text
+{
+  billing_cycle_charge_day?: number | null,
+  billing_cycle_charge_month?: number | null,
+  end_date?: string | null,
+  first_payment_amount?: number | null,
+  fixed_payment_amount?: number | null,
+  max_payment_amount?: number | null,
+  min_payment_amount?: number | null,
+  payment_amount_type: string,
+  payment_currency?: string | null,
+  payment_schedule?: {
+    period?: number | null,
+    period_unit?: string | null
+  } | null,
+  start_date?: string | null,
+  total_billing_cycles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyContinue
+
+`paymentConsents.verifyContinue`
+
+Continue To Verify a Payment Consent
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.paymentConsents.verifyContinue({
+	id: 'sample',
+	body: { request_id: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  micro_deposit?: {
+    amounts?: number[]
+  },
+  request_id: string,
+  type?: retry_micro_debit | verify_micro_deposits
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connected_account_id` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | — |
+| `disable_reason` | `string \| null` | No | — |
+| `failure_reason` | `object \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `initial_payment_intent_id` | `string \| null` | No | — |
+| `mandate` | `object \| null` | No | — |
+| `merchant_trigger_reason` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `next_triggered_by` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `terms_of_use` | `object \| null` | No | — |
+| `updated_at` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="failure_reason full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, JsonValue> | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mandate full type">
+
+```text
+{
+  accepted_at?: string | null,
+  bacs_direct_debit?: {
+    ddi_reference?: string | null,
+    service_user_number?: string | null
+  } | null,
+  sepa_direct_debit?: {
+    creditor_identifier?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null,
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  content_type?: string | null,
+  data?: Record<string, JsonValue> | null,
+  fallback_url?: string | null,
+  method?: string | null,
+  micro_deposit_count?: number | null,
+  package_name?: string | null,
+  qrcode?: string | null,
+  remaining_attempts?: number | null,
+  stage?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terms_of_use full type">
+
+```text
+{
+  billing_cycle_charge_day?: number | null,
+  billing_cycle_charge_month?: number | null,
+  end_date?: string | null,
+  first_payment_amount?: number | null,
+  fixed_payment_amount?: number | null,
+  max_payment_amount?: number | null,
+  min_payment_amount?: number | null,
+  payment_amount_type: string,
+  payment_currency?: string | null,
+  payment_schedule?: {
+    period?: number | null,
+    period_unit?: string | null
+  } | null,
+  start_date?: string | null,
+  total_billing_cycles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

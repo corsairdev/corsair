@@ -1,0 +1,329 @@
+---
+title: "Planyo API reference"
+sidebarTitle: "API"
+description: "API reference for the Planyo plugin in Corsair: every `planyo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Addons
+
+### list
+
+`addons.list`
+
+List Planyo add-on products
+
+**Risk:** `read`
+
+```ts
+await corsair.planyo.api.addons.list({});
+```
+
+**Input:** _empty object_
+
+List add-on product ids and names.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="addons full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Availability
+
+### get
+
+`availability.get`
+
+Check whether a Planyo resource is available
+
+**Risk:** `read`
+
+```ts
+await corsair.planyo.api.availability.get({
+	resource_id: 12,
+	start_time: '2027-06-01 09:00:00',
+	end_time: '2027-06-01 10:00:00',
+	quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string` | Yes | — |
+| `quantity` | `number` | Yes | — |
+
+Check whether a resource is available for a time range.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_available` | `boolean` | Yes | — |
+| `quantity_available` | `number` | Yes | — |
+
+
+
+---
+
+## Blackouts
+
+### list
+
+`blackouts.list`
+
+List Planyo resource vacations
+
+**Risk:** `read`
+
+```ts
+await corsair.planyo.api.blackouts.list({
+	resource_id: 12,
+	start_time: '2027-06-01',
+	end_time: '2027-06-30',
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+List resource vacations, which Planyo uses for blocked time. Pages start at zero and page_size can be up to 5000.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blackouts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="blackouts full type">
+
+```text
+{
+  id: string,
+  start_time: string,
+  end_time: string,
+  resource_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Coupons
+
+### list
+
+`coupons.list`
+
+List Planyo coupon ids
+
+**Risk:** `read`
+
+```ts
+await corsair.planyo.api.coupons.list({ page: 0, page_size: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+List coupon ids and types. Pages start at zero and page_size can be up to 5000. Emails and coupon codes are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupons` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="coupons full type">
+
+```text
+{
+  id: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reservations
+
+### create
+
+`reservations.create`
+
+Create a Planyo reservation and send customer notifications
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planyo.api.reservations.create({
+	user_id: 34,
+	resource_id: 12,
+	start_time: '2027-06-01 09:00:00',
+	end_time: '2027-06-01 10:00:00',
+	quantity: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `end_time` | `string` | Yes | — |
+| `quantity` | `number` | Yes | — |
+| `user_id` | `number` | No | — |
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+
+Pass user_id or both email and first_name. Booking sends customer notifications by default and may incur commission on PRO-COMM plans.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+## Reviews
+
+### list
+
+`reviews.list`
+
+List Planyo review ratings
+
+**Risk:** `read`
+
+```ts
+await corsair.planyo.api.reviews.list({ resource_id: 12, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+
+List review ratings and dates. Reviewer names are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  rating: number,
+  date: string,
+  resource_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Create or update a Planyo user
+
+**Risk:** `write`
+
+```ts
+await corsair.planyo.api.users.create({ email: 'ada@example.com', first_name: 'Ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | Yes | — |
+
+Create a user or update the personal details of an existing user. No password is sent.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `is_new` | `boolean` | Yes | — |
+
+
+
+---
+

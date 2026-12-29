@@ -1,0 +1,145 @@
+displayName: EZ Texting
+domain: eztexting.com
+category: chat
+description: "Send and schedule texts, read replies and delivery reports, and manage contacts, groups, templates and keywords in EZ Texting."
+recommendedAuth: api_key
+connect:
+  fields:
+    key_id: { label: "API key ID", required: true, placeholder: "ezk_0a1b2c3d4e5f" }
+    api_key: { label: "API key secret", required: true, placeholder: "Your key secret" }
+  check:
+    op: credits.get
+overviewNote: |
+  In EZ Texting, open **My Account > API**, create an API key and copy its ID and secret. The secret is shown once. A key only reaches what its scopes allow, so tick **Read** for credits, which the connection check uses, and read or write for each part you want to use. For events, tick read and write for webhooks.
+
+  `messages.send` texts `toNumbers`, `groupIds` or both, now or at `sendAt`. It costs credits: 1 for each part of a text and 3 for an MMS. Write numbers as 11 digits, such as 15551234567. EZ Texting reaches the US and Canada.
+
+  An answer means the message was accepted. Read `messageReports.get` a minute later to see whether it arrived. If a send ends in an unclear error, look for it with `messages.list` before you send again.
+
+  Texts, purchases, blocks, deletes and keyword changes are destructive. Adding a contact to a group is not, though it can start a workflow you built in EZ Texting.
+
+  Pages start at 0. EZ Texting allows 200 calls a minute.
+
+  Three signed events are checked: a text someone sent you, a keyword opt-in and a new contact. Delivery results have no event. Corsair Cloud adds the webhooks itself. In your own code, add your address with `webhooks.create` for each event, always with the same secret, and store that secret as `webhook_signature`.
+
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
+
+  [API reference](https://developers.eztexting.com/reference)
+examples:
+  read:
+    path: conversations.list
+    title: "List unread conversations"
+    args: {"unread": true, "size": 50}
+  write:
+    path: contacts.save
+    title: "Add a contact to a group"
+    args: {"phoneNumber": "15551234567", "firstName": "Jane", "lastName": "Doe", "groupIdsAdd": ["51207"], "values": {"LastVisit": "11-05-2026"}}
+apiExamples:
+  messages.send:
+    args: {"toNumbers": ["15551234567"], "message": "Your appointment is tomorrow at 9am.", "messageType": "SMS", "strictValidation": true}
+  messages.list:
+    args: {"incoming": false, "contactNumber": "15551234567", "sentAfter": "2026-11-05T00:00:00Z", "sort": "created,desc", "size": 50}
+  messages.get:
+    args: {"id": "128443910003"}
+  messages.remove:
+    args: {"ids": [128443910003]}
+  messages.listScheduled:
+    args: {"sentAfter": "11-01-2026", "sentBefore": "11-30-2026"}
+  messageReports.get:
+    args: {"id": "128443910003"}
+  messageReports.listDelivery:
+    args: {"id": "128443910003", "status": "bounced", "size": 200}
+  messageReports.listEngagement:
+    args: {"id": "128443910003", "status": "replied"}
+  messageReports.listClicks:
+    args: {"id": "128443910003", "status": "clicked", "fullUrl": "https://acme.co/fall"}
+  conversations.list:
+    args: {"unread": true, "size": 50}
+  conversations.listMessages:
+    args: {"userNumber": "18885550199", "contactNumber": "15551234567", "size": 50}
+  conversations.archive:
+    args: {"userNumber": "18885550199", "contactNumber": "15551234567"}
+  conversations.restore:
+    args: {"userNumber": "18885550199", "contactNumber": "15551234567"}
+  conversations.markRead:
+    args: {"idList": ["EZ_128443910003_5064631149003_15551234567"]}
+  conversations.markUnread:
+    args: {"idList": ["EZ_128443910003_5064631149003_15551234567"]}
+  contacts.list:
+    args: {"groupName": "VIP", "optOut": false, "size": 100, "page": 2}
+  contacts.get:
+    args: {"phoneNumber": "15551234567"}
+  contacts.save:
+    args: {"phoneNumber": "15551234567", "firstName": "Jane", "lastName": "Doe", "groupIdsAdd": ["51207"], "values": {"LastVisit": "11-05-2026"}}
+  contacts.saveMany:
+    args: {"contacts": [{"phoneNumber": "15551234567", "firstName": "Jane"}, {"phoneNumber": "15559876543", "firstName": "Sam"}], "groupIdsAdd": ["51207"]}
+  contacts.remove:
+    args: {"phoneNumber": "15551234567"}
+  groups.list:
+    args: {}
+  groups.get:
+    args: {"id": "128443910003"}
+  groups.create:
+    args: {"name": "VIP", "phoneNumbers": ["15551234567"]}
+  groups.update:
+    args: {"id": "51207", "name": "VIP", "note": "Regulars"}
+  groups.remove:
+    args: {"id": "128443910003"}
+  groups.addContacts:
+    args: {"id": "128443910003", "phoneNumbers": ["15551234567", "15559876543"]}
+  groups.removeContacts:
+    args: {"id": "128443910003", "phoneNumbers": ["15551234567", "15559876543"]}
+  contactFields.list:
+    args: {}
+  contactFields.create:
+    args: {"label": "Last Visit", "type": "Date"}
+  contactFields.update:
+    args: {"id": "9127", "label": "Last Order", "type": "Date"}
+  contactFields.remove:
+    args: {"id": "128443910003"}
+  blocks.create:
+    args: {"phoneNumbers": ["15551234567"]}
+  templates.list:
+    args: {"nameContains": "Booking"}
+  templates.get:
+    args: {"id": "128443910003"}
+  templates.create:
+    args: {"name": "Booking", "message": "Hi ${FirstName}, see you on ${LastVisit}."}
+  templates.update:
+    args: {"id": "9127", "name": "Booking", "message": "Hi ${FirstName}, see you soon."}
+  templates.remove:
+    args: {"id": "128443910003"}
+  media.list:
+    args: {}
+  media.get:
+    args: {"id": "128443910003"}
+  media.create:
+    args: {"mediaUrl": "https://example.com/menu.jpg"}
+  media.remove:
+    args: {"id": "128443910003"}
+  keywords.list:
+    args: {}
+  keywords.get:
+    args: {"keyword": "JOIN"}
+  keywords.check:
+    args: {"keyword": "JOIN"}
+  keywords.update:
+    args: {"keyword": "JOIN", "joinMessage": "Welcome to the club.", "contactGroupIds": [51207]}
+  keywords.acquire:
+    args: {"keyword": "JOIN", "creditCardLastFour": "4242"}
+  keywords.buy:
+    args: {"keyword": "JOIN", "creditCardLastFour": "4242"}
+  keywords.release:
+    args: {"keyword": "JOIN"}
+  credits.get:
+    args: {}
+  credits.buy:
+    args: {"credits": 500, "creditCardLastFour": "4242"}
+  webhooks.list:
+    args: {}
+  webhooks.get:
+    args: {"id": "128443910003"}
+  webhooks.create:
+    args: {"type": "inbound_text.received", "callbackUrl": "https://api.example.com/webhooks/eztexting", "secret": "a-long-random-string"}
+  webhooks.remove:
+    args: {"id": "128443910003"}

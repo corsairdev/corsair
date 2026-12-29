@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'crypto';
 import { promisify } from 'util';
+import { CorsairKekMissingError } from './errors/kek-missing';
 
 const scryptAsync = promisify(scrypt);
 
@@ -38,8 +39,11 @@ export function generateDEK(): string {
  * @param dek - The plaintext DEK to encrypt
  * @param kek - The Key Encryption Key (master key)
  * @returns The encrypted DEK string
+ * @throws CorsairKekMissingError without a KEK: scrypt takes an empty one, and
+ * the DEK it sealed would never open again once the real KEK is back
  */
 export async function encryptDEK(dek: string, kek: string): Promise<string> {
+	if (!kek) throw new CorsairKekMissingError();
 	const salt = randomBytes(SALT_LENGTH);
 	const derivedKey = (await scryptAsync(kek, salt, KEY_LENGTH)) as Buffer;
 
@@ -59,6 +63,11 @@ export async function encryptDEK(dek: string, kek: string): Promise<string> {
 	].join(':');
 }
 
+// Pure function of (kek, ciphertext), so memoizing is safe: a rotated DEK has
+// a new ciphertext and misses. Only successes are stored.
+const DEK_MEMO_MAX = 1024;
+const dekMemo = new Map<string, { kek: string; dek: string }>();
+
 /**
  * Decrypts a DEK using the Key Encryption Key (KEK).
  *
@@ -71,6 +80,17 @@ export async function decryptDEK(
 	encryptedDek: string,
 	kek: string,
 ): Promise<string> {
+	const hit = dekMemo.get(encryptedDek);
+	if (hit && hit.kek === kek) return hit.dek;
+	const dek = await unwrapDEK(encryptedDek, kek);
+	if (!dekMemo.has(encryptedDek) && dekMemo.size >= DEK_MEMO_MAX) {
+		dekMemo.delete(dekMemo.keys().next().value as string);
+	}
+	dekMemo.set(encryptedDek, { kek, dek });
+	return dek;
+}
+
+async function unwrapDEK(encryptedDek: string, kek: string): Promise<string> {
 	const [saltB64, ivB64, authTagB64, encryptedB64] = encryptedDek.split(':');
 
 	if (!saltB64 || !ivB64 || !authTagB64 || !encryptedB64) {

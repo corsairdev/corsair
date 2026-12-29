@@ -1,0 +1,4426 @@
+{
+  "id": "bitrise",
+  "displayName": "Bitrise",
+  "description": "Manage Bitrise apps and pipelines, trigger builds, inspect logs and artifacts, and maintain workspace permissions and secret names.",
+  "npmPackageName": "@corsair-dev/bitrise",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 115,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal or workspace API token"
+      }
+    },
+    "check": {
+      "op": "apps.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "bitrise.api.activity.listActivity",
+      "shortPath": "activity.listActivity",
+      "description": "Get list of Bitrise activity events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, title?: string | null, created_at?: string | null, description?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.addons.listAddonByApp",
+      "shortPath": "addons.listAddonByApp",
+      "description": "Get list of the addons for apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title?: string | null, description?: string | null, id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.addons.listAddonByOrganization",
+      "shortPath": "addons.listAddonByOrganization",
+      "description": "Get list of the addons for organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title?: string | null, id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.addons.listAddonByUser",
+      "shortPath": "addons.listAddonByUser",
+      "description": "Get list of the addons for user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ title?: string | null, id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.appleApiCredentials.createAppleApiCredentials",
+      "shortPath": "appleApiCredentials.createAppleApiCredentials",
+      "description": "Create Apple API Credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_enterprise_account?: boolean, issuer_id?: string | number, key_id?: string | number, name?: string, private_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: string | null, is_enterprise_account?: boolean | null, issuer_id?: string | number | null, key_id?: string | number | null, name?: string | null, slug?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.appleApiCredentials.deleteAppleApiCredentials",
+      "shortPath": "appleApiCredentials.deleteAppleApiCredentials",
+      "description": "Delete Apple API Credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.appleApiCredentials.listAppleApiCredentials",
+      "shortPath": "appleApiCredentials.listAppleApiCredentials",
+      "description": "List Apple API credentials for a specific organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, created_at?: string | null, name?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.appleApiCredentials.listMine",
+      "shortPath": "appleApiCredentials.listMine",
+      "description": "List Apple API credentials for a specific user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, created_at?: string | null, name?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.delete",
+      "shortPath": "apps.delete",
+      "description": "Deletes an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.editDetails",
+      "shortPath": "apps.editDetails",
+      "description": "Change an app title or default branch without changing repository access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title?: string, default_branch?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.get",
+      "shortPath": "apps.get",
+      "description": "Get a specific app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar_url?: string | null, is_disabled?: boolean | null, is_github_checks_enabled?: boolean | null, is_public?: boolean | null, owner?: { name?: string | null } | null, project_id?: string | number | null, project_type?: string | null, provider?: string | null, repo_owner?: string | null, repo_slug?: string | null, repo_url?: string | null, slug?: string | null, status?: number | string | null, title?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.list",
+      "shortPath": "apps.list",
+      "description": "Get list of the apps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "last_build_at | created_at"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, title?: string | null, project_id?: string | number | null, project_type?: string | null, status?: number | string | null, is_public?: boolean | null, repo_url?: string | null, repo_slug?: string | null, repo_owner?: string | null, provider?: string | null, owner?: { name?: string | null, slug?: string | null, account_type?: string | null } | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.listBranch",
+      "shortPath": "apps.listBranch",
+      "description": "List the branches with existing builds of an app's repository.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.listByOrganization",
+      "shortPath": "apps.listByOrganization",
+      "description": "Get list of the apps for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "last_build_at | created_at"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, title?: string | null, project_id?: string | number | null, project_type?: string | null, status?: number | string | null, is_public?: boolean | null, repo_url?: string | null, repo_slug?: string | null, repo_owner?: string | null, provider?: string | null, owner?: { name?: string | null, slug?: string | null, account_type?: string | null } | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.listByUser",
+      "shortPath": "apps.listByUser",
+      "description": "Get list of the apps for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "last_build_at | created_at"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, title?: string | null, project_id?: string | number | null, project_type?: string | null, status?: number | string | null, is_public?: boolean | null, repo_url?: string | null, repo_slug?: string | null, repo_owner?: string | null, provider?: string | null, owner?: { name?: string | null, slug?: string | null, account_type?: string | null } | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.queryRoles",
+      "shortPath": "apps.queryRoles",
+      "description": "Lists group roles for an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role-name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.removeRepositoryAuthorization",
+      "shortPath": "apps.removeRepositoryAuthorization",
+      "description": "Remove repository authorization of an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.apps.removeServiceCredentialUser",
+      "shortPath": "apps.removeServiceCredentialUser",
+      "description": "Remove service credential user of an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.apps.setChangeConnectionType",
+      "shortPath": "apps.setChangeConnectionType",
+      "description": "Change the connection type of an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ connection_type: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.apps.update",
+      "shortPath": "apps.update",
+      "description": "Updates an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ apple_api_credential_slug?: string, apple_credential_user_id?: number | string, apple_credential_user_slug?: string, default_branch?: string, is_public?: boolean, repository_url?: string, services_credential_user_id?: number | string, title?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.updateGitHubConnection",
+      "shortPath": "apps.updateGitHubConnection",
+      "description": "Change Github app connection configuration of an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ use_full_permission_set: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.apps.updateLinkedRepositories",
+      "shortPath": "apps.updateLinkedRepositories",
+      "description": "Change the linked repositories of a Github app connection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ repositories?: string[], unlimited_repo_access?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.apps.updateNotifications",
+      "shortPath": "apps.updateNotifications",
+      "description": "Updates the app's notification settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ on_failure?: string, on_success?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.apps.updateRoles",
+      "shortPath": "apps.updateRoles",
+      "description": "Replaces group roles for an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role-name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ groups?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.artifacts.delete",
+      "shortPath": "artifacts.delete",
+      "description": "Delete a build artifact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "artifact-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ artifact_meta?: Record<string, JsonValue> | null, artifact_type?: string | null, file_size_bytes?: number | string | null, intermediate_file_info?: Record<string, JsonValue> | null, is_public_page_enabled?: boolean | null, public_install_page_url?: string | null, slug?: string | null, title?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.artifacts.download",
+      "shortPath": "artifacts.download",
+      "description": "Download the build artifact as a file (up to 128 MiB).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "artifact-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.artifacts.get",
+      "shortPath": "artifacts.get",
+      "description": "Get a specific build artifact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "artifact-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ artifact_meta?: Record<string, JsonValue> | null, artifact_type?: string | null, file_size_bytes?: number | string | null, intermediate_file_info?: Record<string, JsonValue> | null, is_public_page_enabled?: boolean | null, public_install_page_url?: string | null, slug?: string | null, title?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.artifacts.list",
+      "shortPath": "artifacts.list",
+      "description": "Get a list of all build artifacts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, artifact_type?: string | null, title?: string | null, file_size_bytes?: number | string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.artifacts.update",
+      "shortPath": "artifacts.update",
+      "description": "Change public install page access to this build artifact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "artifact-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_public_page_enabled: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ artifact_meta?: Record<string, JsonValue> | null, artifact_type?: string | null, file_size_bytes?: number | string | null, intermediate_file_info?: Record<string, JsonValue> | null, is_public_page_enabled?: boolean | null, public_install_page_url?: string | null, slug?: string | null, title?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.buildRequests.list",
+      "shortPath": "buildRequests.list",
+      "description": "List the open build requests for an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, created_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.buildRequests.update",
+      "shortPath": "buildRequests.update",
+      "description": "Approve or reject a build request. Approval can start a billable build.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-request-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_approved: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ build_params?: Record<string, JsonValue> | null, created_at?: string | null, pull_request_url?: string | null, slug?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.abort",
+      "shortPath": "builds.abort",
+      "description": "Abort the running build. Completed steps are not rolled back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ abort_reason: string, abort_with_success: boolean, skip_git_status_report: boolean, skip_notifications: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.downloadLog",
+      "shortPath": "builds.downloadLog",
+      "description": "Download the complete build log as a file (up to 128 MiB).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.get",
+      "shortPath": "builds.get",
+      "description": "Get a build of a given app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ abort_reason?: string | null, branch?: string | null, build_number?: number | string | null, commit_hash?: string | null, commit_message?: string | null, commit_view_url?: string | null, credit_cost?: number | string | null, environment_prepare_finished_at?: string | null, finished_at?: string | null, is_on_hold?: boolean | null, is_processed?: boolean | null, is_status_sent?: boolean | null, log_format?: string | null, machine_type_id?: string | number | null, original_build_params?: Record<string, JsonValue> | null, pipeline_workflow_id?: string | number | null, pull_request_id?: string | number | null, pull_request_target_branch?: string | null, pull_request_view_url?: string | null, rebuildable?: boolean | null, slug?: string | null, stack_identifier?: string | null, started_on_worker_at?: string | null, status?: number | string | null, status_text?: string | null, tag?: string | null, triggered_at?: string | null, triggered_by?: string | null, triggered_workflow?: string | null, utility?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.getAiSummary",
+      "shortPath": "builds.getAiSummary",
+      "description": "Get AI-generated summary of a failed build.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { summary?: string | null, data?: JsonValue }"
+      }
+    },
+    {
+      "path": "bitrise.api.builds.getConfig",
+      "shortPath": "builds.getConfig",
+      "description": "Read the bitrise.yml text for this build.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "bitrise.api.builds.getLog",
+      "shortPath": "builds.getLog",
+      "description": "Get the log preview for a build. The signed full-log link is omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "log_chunks",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.getLogSummary",
+      "shortPath": "builds.getLogSummary",
+      "description": "Get the step summary of a build.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(not_started | started | success | failed | failed_skippable | preparation_failed | skipped | skipped_with_run_if | aborted | aborted_with_custom_timeout | aborted_with_no_output)[]"
+          },
+          {
+            "key": "step_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_info",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "cli_info",
+            "optional": true,
+            "type": "{ bitrise_cli_version?: string | null, ci_mode?: boolean | null, debug_mode?: boolean | null, log_format_version?: string | null, no_output_timeout_mode?: boolean | null, pr_mode?: boolean | null, secret_envs_filtering_mode?: boolean | null, secret_filtering_mode?: boolean | null } | null"
+          },
+          {
+            "key": "execution",
+            "optional": true,
+            "type": "{ build_environment_setup?: { status?: string | null } | null, step_bundles?: Record<string, JsonValue> | null, with_groups?: Record<string, JsonValue> | null, workflows?: JsonValue[] | null } | null"
+          },
+          {
+            "key": "has_build_environment_setup_logs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_log_archived",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.getTestCases",
+      "shortPath": "builds.getTestCases",
+      "description": "List the test cases of a build.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(passed | failed | skipped | error)[]"
+          },
+          {
+            "key": "suite",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "class_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "flaky",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "duration | name | status"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test_cases",
+            "optional": true,
+            "type": "{ name?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.getTestResults",
+      "shortPath": "builds.getTestResults",
+      "description": "Get the test results of a build.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(passed | failed | skipped | error)[]"
+          },
+          {
+            "key": "suite",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "class_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "flaky",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "duration | name | status"
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test_suites",
+            "optional": true,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.list",
+      "shortPath": "builds.list",
+      "description": "List all builds of an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "running_first | created_at"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "workflow",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "commit_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trigger_event_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pull_request_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "build_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "is_pipeline_build",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, status?: number | string | null, build_number?: number | string | null, branch?: string | null, commit_hash?: string | null, triggered_at?: string | null, finished_at?: string | null, triggered_workflow?: string | null, commit_message?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.listAll",
+      "shortPath": "builds.listAll",
+      "description": "List all builds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_on_hold",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, status?: number | string | null, build_number?: number | string | null, branch?: string | null, commit_hash?: string | null, triggered_at?: string | null, finished_at?: string | null, triggered_workflow?: string | null, commit_message?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.listArchivedBuilds",
+      "shortPath": "builds.listArchivedBuilds",
+      "description": "List up to 1,000 archived builds. Narrow the after and before Unix timestamps to retrieve additional time windows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "after",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, status?: number | string | null, build_number?: number | string | null, branch?: string | null, commit_hash?: string | null, triggered_at?: string | null, finished_at?: string | null, triggered_workflow?: string | null, commit_message?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.listWorkflows",
+      "shortPath": "builds.listWorkflows",
+      "description": "List the workflows of an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.rebuild",
+      "shortPath": "builds.rebuild",
+      "description": "Run this build again. This can consume credits and repeat deployment steps.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_remote?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "build_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "build_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "build_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ status?: string | null }[] | null"
+          },
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "triggered_workflow",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.builds.trigger",
+      "shortPath": "builds.trigger",
+      "description": "Trigger a build or pipeline. This can consume credits. Check the returned build slug before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ build_params: { base_repository_url?: string, branch?: string, branch_dest?: string, branch_dest_repo_owner?: string, branch_repo_owner?: string, build_request_slug?: string, commit_hash?: string, commit_message?: string, commit_paths?: { added?: string[], modified?: string[], removed?: string[] }[], diff_url?: string, environments?: { is_expand?: boolean, key?: string, mapped_to?: string, value?: string }[], head_repository_url?: string, machine_type_id?: string | number, pipeline_id?: string | number, priority?: number, pull_request_author?: string, pull_request_head_branch?: string, pull_request_id?: JsonValue, pull_request_merge_branch?: string, pull_request_repository_url?: string, pull_request_unverified_merge_branch?: string, secrets?: { is_expand?: boolean, key?: string, value?: string }[], skip_git_status_report?: boolean, stack?: string, tag?: string, workflow_id?: string | number }, hook_info: { type: bitrise } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "build_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "build_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "build_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ status?: string | null }[] | null"
+          },
+          {
+            "key": "service",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "triggered_workflow",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.cache.clear",
+      "shortPath": "cache.clear",
+      "description": "Deletes all key-value cache items belonging to an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.cache.deleteItem",
+      "shortPath": "cache.deleteItem",
+      "description": "Deletes a key-value cache item.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "cache-item-id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.cache.list",
+      "shortPath": "cache.list",
+      "description": "List the key-value cache items belonging to an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ cache_key?: string | null, created_at?: string | null, id?: string | number | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.certificates.delete",
+      "shortPath": "certificates.delete",
+      "description": "Delete a build certificate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-certificate-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ certificates?: JsonValue[] | null, file_sha256?: string | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "Get a list of the build certificates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, upload_file_name?: string | null, user_env_key?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.certificates.update",
+      "shortPath": "certificates.update",
+      "description": "Update a build certificate. Enabling protection cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "build-certificate-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ certificate_password?: string, is_expose?: boolean, is_protected?: boolean, processed?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ certificates?: JsonValue[] | null, file_sha256?: string | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.configuration.get",
+      "shortPath": "configuration.get",
+      "description": "Read the bitrise.yml text for this application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "bitrise.api.configuration.getStepInputs",
+      "shortPath": "configuration.getStepInputs",
+      "description": "List step inputs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "step_ref",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_value?: string | null, description?: string | null, is_required?: boolean | null, is_sensitive?: boolean | null, name?: string | null, summary?: string | null, title?: string | null, value_options?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "bitrise.api.configuration.listAvailableStacks",
+      "shortPath": "configuration.listAvailableStacks",
+      "description": "List available stacks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "bitrise.api.configuration.listOrganizationAvailableStacks",
+      "shortPath": "configuration.listOrganizationAvailableStacks",
+      "description": "List available stacks for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "bitrise.api.configuration.searchSteps",
+      "shortPath": "configuration.searchSteps",
+      "description": "Find steps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "(build | code-sign | test | deploy | notification | access-control | artifact-info | installer | dependency | utility)[]"
+          },
+          {
+            "key": "maintainers",
+            "optional": true,
+            "type": "(bitrise | verified | community)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ description?: string | null, id?: string | number | null, inputs?: JsonValue[] | null, is_deprecated?: boolean | null, is_latest?: boolean | null, latest_version_number?: string | null, maintainer?: string | null, outputs?: JsonValue[] | null, step_ref?: string | null, summary?: string | null, title?: string | null, version?: string | null }[]"
+      }
+    },
+    {
+      "path": "bitrise.api.configuration.validate",
+      "shortPath": "configuration.validate",
+      "description": "Validate a Bitrise YAML file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ bitrise_yml: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete a generic project file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "generic-project-file-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ exposed_meta_datastore?: Record<string, JsonValue> | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null, user_env_key?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.files.list",
+      "shortPath": "files.list",
+      "description": "Get a list of the generic project files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, upload_file_name?: string | null, user_env_key?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.files.update",
+      "shortPath": "files.update",
+      "description": "Update a generic project file. Enabling protection cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "generic-project-file-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ exposed_meta_datastore?: Record<string, JsonValue>, is_expose?: boolean, is_protected?: boolean, processed?: boolean, user_env_key?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ exposed_meta_datastore?: Record<string, JsonValue> | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null, user_env_key?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.googleServiceCredentials.createGoogleServiceCredentials",
+      "shortPath": "googleServiceCredentials.createGoogleServiceCredentials",
+      "description": "Create Google Service Credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ credentials?: string, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: string | null, id?: string | number | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.googleServiceCredentials.deleteGoogleServiceCredentials",
+      "shortPath": "googleServiceCredentials.deleteGoogleServiceCredentials",
+      "description": "Delete Google Service Credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.googleServiceCredentials.listGoogleServiceCredentials",
+      "shortPath": "googleServiceCredentials.listGoogleServiceCredentials",
+      "description": "List Google Service credentials for a specific organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, created_at?: string | null, name?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.groups.addGroupMember",
+      "shortPath": "groups.addGroupMember",
+      "description": "Add a member to a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.keystores.delete",
+      "shortPath": "keystores.delete",
+      "description": "Delete an android keystore file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "android-keystore-file-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ exposed_meta_datastore?: Record<string, JsonValue> | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null, user_env_key?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.keystores.list",
+      "shortPath": "keystores.list",
+      "description": "Get a list of the android keystore files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, upload_file_name?: string | null, user_env_key?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.addGroup",
+      "shortPath": "organizations.addGroup",
+      "description": "Adds a group to the organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.addMember",
+      "shortPath": "organizations.addMember",
+      "description": "Adds a member to the organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Get a specified organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar_icon_url?: string | null, concurrency_count?: number | string | null, name?: string | null, owners?: JsonValue[] | null, slug?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List the organizations that the user is part of.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.listMember",
+      "shortPath": "organizations.listMember",
+      "description": "List the members of the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string | null, slug?: string | null, username?: string | null }[]"
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.listOrganizationGroup",
+      "shortPath": "organizations.listOrganizationGroup",
+      "description": "List organizations groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, slug?: string | null }[]"
+      }
+    },
+    {
+      "path": "bitrise.api.organizations.updateOrganizationMachineType",
+      "shortPath": "organizations.updateOrganizationMachineType",
+      "description": "Migrate machine types.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_machine?: string, to_machine?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "migrated_apps",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.pipelines.abort",
+      "shortPath": "pipelines.abort",
+      "description": "Abort the running pipeline. Completed steps are not rolled back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "pipeline-id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ abort_reason: string, abort_with_success: boolean, skip_notifications: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.pipelines.get",
+      "shortPath": "pipelines.get",
+      "description": "Get a pipeline of a given app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "pipeline-id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "abort_reason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "app",
+            "optional": true,
+            "type": "{ slug?: string | null } | null"
+          },
+          {
+            "key": "attempts",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | null }[] | null"
+          },
+          {
+            "key": "credit_cost",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "current_attempt_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "finished_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number_in_app_scope",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "put_on_hold_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "rebuildable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "stages",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trigger_params",
+            "optional": true,
+            "type": "{ branch?: string | null, branch_dest?: string | null, branch_dest_repo_owner?: string | null, branch_repo_owner?: string | null, commit_hash?: string | null, commit_message?: string | null, commit_messages?: string[] | null, commit_paths?: JsonValue[] | null, environments?: JsonValue[] | null, pull_request_author?: string | null, pull_request_head_branch?: string | null, pull_request_id?: string | number | null, pull_request_merge_branch?: string | null, pull_request_repository_url?: string | null, pull_request_unverified_merge_branch?: string | null, tag?: string | null } | null"
+          },
+          {
+            "key": "triggered_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "triggered_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workflows",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.pipelines.list",
+      "shortPath": "pipelines.list",
+      "description": "List all pipelines and standalone builds of an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "branch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "build_number",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "commit_message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pipeline",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trigger_event_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "workflow",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, status?: number | string | null, build_number?: number | string | null, branch?: string | null, commit_hash?: string | null, triggered_at?: string | null, finished_at?: string | null, triggered_workflow?: string | null, commit_message?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.pipelines.listAll",
+      "shortPath": "pipelines.listAll",
+      "description": "List all pipelines/standalone builds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, status?: number | string | null, build_number?: number | string | null, branch?: string | null, commit_hash?: string | null, triggered_at?: string | null, finished_at?: string | null, triggered_workflow?: string | null, commit_message?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.pipelines.rebuild",
+      "shortPath": "pipelines.rebuild",
+      "description": "Run this pipeline again. This can consume credits and repeat deployment steps.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "pipeline-id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ partial?: boolean, triggered_by?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.profiles.delete",
+      "shortPath": "profiles.delete",
+      "description": "Delete a provisioning profile.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "provisioning-profile-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ expiry_date?: string | null, file_sha256?: string | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null, uuid?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "Get a list of the provisioning profiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug: string, upload_file_name?: string | null, user_env_key?: string | null, uuid?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.profiles.update",
+      "shortPath": "profiles.update",
+      "description": "Update a provisioning profile. Enabling protection cannot be undone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "provisioning-profile-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ is_expose?: boolean, is_protected?: boolean, processed?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ expiry_date?: string | null, file_sha256?: string | null, is_expose?: boolean | null, is_protected?: boolean | null, processed?: boolean | null, slug?: string | null, upload_file_name?: string | null, upload_file_size?: number | string | null, uuid?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.quarantine.create",
+      "shortPath": "quarantine.create",
+      "description": "Quarantine a test.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ build_slug?: string, class_name?: string, comment?: string, filters?: { branches?: string[] | null, targets?: string[] | null } | null, test_case_identifier?: string, test_case_name: string, test_suite_name: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ branches?: string[] | null, targets?: string[] | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarantined_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quarantined_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quarantined_from",
+            "optional": true,
+            "type": "{ number?: number | string | null, slug?: string | null, source?: string | null } | null"
+          },
+          {
+            "key": "test_case_identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "test_case_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "test_suite_name",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.quarantine.delete",
+      "shortPath": "quarantine.delete",
+      "description": "Remove a test from quarantine.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "quarantined-test-id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.quarantine.get",
+      "shortPath": "quarantine.get",
+      "description": "Get a quarantined test.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "quarantined-test-id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ branches?: string[] | null, targets?: string[] | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarantined_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quarantined_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quarantined_from",
+            "optional": true,
+            "type": "{ number?: number | string | null, slug?: string | null, source?: string | null } | null"
+          },
+          {
+            "key": "test_case_identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "test_case_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "test_suite_name",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.quarantine.list",
+      "shortPath": "quarantine.list",
+      "description": "List the quarantined tests of an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quarantined_tests",
+            "optional": true,
+            "type": "{ id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.quarantine.update",
+      "shortPath": "quarantine.update",
+      "description": "Update a quarantined test.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "quarantined-test-id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ comment?: string, filters?: { branches?: string[] | null, targets?: string[] | null } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "class_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ branches?: string[] | null, targets?: string[] | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarantined_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quarantined_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "quarantined_from",
+            "optional": true,
+            "type": "{ number?: number | string | null, slug?: string | null, source?: string | null } | null"
+          },
+          {
+            "key": "test_case_identifier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "test_case_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "test_suite_name",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.create",
+      "shortPath": "secrets.create",
+      "description": "Create a new app secret. Replies omit secret values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expand_in_step_inputs?: boolean, is_exposed_for_pull_requests?: boolean, name: string, value: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expand_in_step_inputs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_exposed_for_pull_requests",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.createOrganizationSecret",
+      "shortPath": "secrets.createOrganizationSecret",
+      "description": "Create a new organization secret. Replies omit secret values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expand_in_step_inputs?: boolean, is_exposed_for_pull_requests?: boolean, name: string, scope?: string, value: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expand_in_step_inputs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_exposed_for_pull_requests",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.delete",
+      "shortPath": "secrets.delete",
+      "description": "Delete an application secret. Replies omit secret values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "secret-name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.deleteOrganizationSecret",
+      "shortPath": "secrets.deleteOrganizationSecret",
+      "description": "Delete a secret by name. Replies omit secret values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "secret-name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.get",
+      "shortPath": "secrets.get",
+      "description": "Get a single app secret by name. Replies omit secret values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "secret-name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expand_in_step_inputs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_exposed_for_pull_requests",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.getOrganizationSecret",
+      "shortPath": "secrets.getOrganizationSecret",
+      "description": "Get a single secret by name. Replies omit secret values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "secret-name",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expand_in_step_inputs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_exposed_for_pull_requests",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.list",
+      "shortPath": "secrets.list",
+      "description": "List the application secrets (with no values). Replies omit secret values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secrets",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.listOrganizationSecrets",
+      "shortPath": "secrets.listOrganizationSecrets",
+      "description": "Get the secrets of an organization. Replies omit secret values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secrets",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.update",
+      "shortPath": "secrets.update",
+      "description": "Update an existing app secret. Replies omit secret values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "secret-name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expand_in_step_inputs?: boolean, is_exposed_for_pull_requests?: boolean, value: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expand_in_step_inputs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_exposed_for_pull_requests",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.secrets.updateOrganizationSecret",
+      "shortPath": "secrets.updateOrganizationSecret",
+      "description": "Update an existing secret. Replies omit secret values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "org-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "secret-name",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ expand_in_step_inputs?: boolean, is_exposed_for_pull_requests?: boolean, value?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expand_in_step_inputs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_exposed_for_pull_requests",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.setup.create",
+      "shortPath": "setup.create",
+      "description": "Add a new app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ default_branch_name?: string, git_owner?: string, git_repo_slug?: string, is_public: boolean, manual_approval_enabled?: boolean, organization_slug?: string, provider?: string, repo_url: string, title?: string, type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.setup.createConfig",
+      "shortPath": "setup.createConfig",
+      "description": "Replace the entire bitrise.yml configuration. Read configuration.get first and keep every workflow you still need.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ app_config_datastore_yaml: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "bitrise.api.setup.createSshKey",
+      "shortPath": "setup.createSshKey",
+      "description": "Add an SSH-key to a specific app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ auth_ssh_private_key: string, auth_ssh_public_key: string, is_register_key_into_provider_service?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.setup.createWebhook",
+      "shortPath": "setup.createWebhook",
+      "description": "Register an incoming webhook for a specific application.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.setup.finish",
+      "shortPath": "setup.finish",
+      "description": "Save the application at the end of the app registration process.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ config?: string, envs?: Record<string, JsonValue>, is_public?: boolean, mode?: string, organization_slug?: string, project_type: string, stack_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "branch_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_webhook_auto_reg_supported",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.setup.getBitriseYmlConfig",
+      "shortPath": "setup.getBitriseYmlConfig",
+      "description": "Getting the location of the application's bitrise.yaml.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.setup.updateBitriseYmlConfig",
+      "shortPath": "setup.updateBitriseYmlConfig",
+      "description": "Changing the location of the application's bitrise.yaml.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ location?: bitrise.io | repository }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bitrise.api.testDevices.listTestDevice",
+      "shortPath": "testDevices.listTestDevice",
+      "description": "List the test devices for an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.users.getProfile",
+      "shortPath": "users.getProfile",
+      "description": "Get your profile info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar_url?: string | null, created_at?: string | null, data_id?: string | number | null, email?: string | null, has_used_organization_trial?: boolean | null, payment_processor?: string | null, slug?: string | null, unconfirmed_email?: string | null, username?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.users.getUser",
+      "shortPath": "users.getUser",
+      "description": "Get a specific user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ avatar_url?: string | null, created_at?: string | null, data_id?: string | number | null, email?: string | null, has_used_organization_trial?: boolean | null, payment_processor?: string | null, slug?: string | null, unconfirmed_email?: string | null, username?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.users.updateUserMachineType",
+      "shortPath": "users.updateUserMachineType",
+      "description": "Migrate machine types.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ from_machine?: string, to_machine?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "migrated_apps",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create an outgoing webhook for an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ events: string[], headers?: Record<string, JsonValue>, secret: string, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: string | null, events?: string[] | null, registered_by_addon?: boolean | null, slug?: string | null, updated_at?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete an outgoing webhook of an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "app-webhook-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: string | null, events?: string[] | null, registered_by_addon?: boolean | null, slug?: string | null, updated_at?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.getDelivery",
+      "shortPath": "webhooks.getDelivery",
+      "description": "Read webhook delivery IDs, response status and timing without request content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "app-webhook-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhook-delivery-item-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "response_http_status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the outgoing webhooks of an app.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, destinationHost?: string, created_at?: string | null, updated_at?: string | null, url?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null, page_item_limit?: number | string | null, total_item_count?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.listDeliveries",
+      "shortPath": "webhooks.listDeliveries",
+      "description": "Read webhook delivery IDs, response status and timing without request content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "app-webhook-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ slug?: string | null, response_http_status?: number | string | null, created_at?: string | null } | { slug?: string | null, response_http_status?: number | string | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ next?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.redeliver",
+      "shortPath": "webhooks.redeliver",
+      "description": "Re-deliver the webhook delivery items of an app.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "app-webhook-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webhook-delivery-item-slug",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bitrise.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Replace outgoing webhook settings. Supply the complete URL and headers. Reads show only the destination host.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "app-webhook-slug",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ events: string[], headers?: Record<string, JsonValue>, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ created_at?: string | null, events?: string[] | null, registered_by_addon?: boolean | null, slug?: string | null, updated_at?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

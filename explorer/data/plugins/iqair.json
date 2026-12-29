@@ -1,0 +1,371 @@
+{
+  "id": "iqair",
+  "displayName": "IQAir",
+  "description": "Read worldwide AirVisual air quality, weather and station data.",
+  "npmPackageName": "@corsair-dev/iqair",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "countries.list"
+    }
+  },
+  "api": [
+    {
+      "path": "iqair.api.cities.get",
+      "shortPath": "cities.get",
+      "description": "Read current city air quality and weather. Richer readings depend on your API plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "city",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ city?: string | null, state?: string | null, country?: string | null, location?: { type?: string | null, coordinates?: number[] | null } | null, current?: { pollution?: { ts?: string | null, aqius?: number | null, mainus?: string | null, aqicn?: number | null, maincn?: string | null, p2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, p1?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, o3?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, n2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, s2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, co?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null } | null, weather?: { ts?: string | null, ic?: string | null, hu?: number | null, pr?: number | null, tp?: number | null, wd?: number | null, ws?: number | null, heatIndex?: number | null } | null } | null, units?: { p2?: string | null, p1?: string | null, o3?: string | null, n2?: string | null, s2?: string | null, co?: string | null, pm25?: string | null, pm10?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.cities.getNearest",
+      "shortPath": "cities.getNearest",
+      "description": "Read the nearest city by GPS coordinates or a supplied IP address. An empty request uses the server or proxy outbound IP.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 or IPv6 address to geolocate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ city?: string | null, state?: string | null, country?: string | null, location?: { type?: string | null, coordinates?: number[] | null } | null, current?: { pollution?: { ts?: string | null, aqius?: number | null, mainus?: string | null, aqicn?: number | null, maincn?: string | null } | null, weather?: { ts?: string | null, ic?: string | null, hu?: number | null, pr?: number | null, tp?: number | null, wd?: number | null, ws?: number | null, heatIndex?: number | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.cities.list",
+      "shortPath": "cities.list",
+      "description": "List supported cities by English state and country names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ city?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.cities.listRanking",
+      "shortPath": "cities.listRanking",
+      "description": "List ranked cities worldwide or in one country. Availability depends on your subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ city?: string | null, state?: string | null, country?: string | null, ranking?: { current_aqi?: number | null, current_aqi_cn?: number | null, last_aqi?: number | null, last_aqi_cn?: number | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.countries.list",
+      "shortPath": "countries.list",
+      "description": "List countries with AirVisual air quality data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ country?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.states.list",
+      "shortPath": "states.list",
+      "description": "List supported states and regions by English country name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ state?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.stations.get",
+      "shortPath": "stations.get",
+      "description": "Read air quality and weather for a monitoring station by English station, city, state and country names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "station",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "city",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, city?: string | null, state?: string | null, country?: string | null, location?: { type?: string | null, coordinates?: number[] | null } | null, units?: { p2?: string | null, p1?: string | null, o3?: string | null, n2?: string | null, s2?: string | null, co?: string | null, pm25?: string | null, pm10?: string | null } | null, current?: { pollution?: { ts?: string | null, aqius?: number | null, mainus?: string | null, aqicn?: number | null, maincn?: string | null, p2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, p1?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, o3?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, n2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, s2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, co?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null } | null, weather?: { ts?: string | null, ic?: string | null, hu?: number | null, pr?: number | null, tp?: number | null, wd?: number | null, ws?: number | null, heatIndex?: number | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.stations.getNearest",
+      "shortPath": "stations.getNearest",
+      "description": "Read the nearest reporting station by GPS coordinates or a supplied IP address. An empty request uses the server or proxy outbound IP.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string",
+            "description": "IPv4 or IPv6 address to geolocate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, city?: string | null, state?: string | null, country?: string | null, location?: { type?: string | null, coordinates?: number[] | null } | null, units?: { p2?: string | null, p1?: string | null, o3?: string | null, n2?: string | null, s2?: string | null, co?: string | null, pm25?: string | null, pm10?: string | null } | null, current?: { pollution?: { ts?: string | null, aqius?: number | null, mainus?: string | null, aqicn?: number | null, maincn?: string | null, p2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, p1?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, o3?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, n2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, s2?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null, co?: { conc?: number | null, aqius?: number | null, aqicn?: number | null } | null } | null, weather?: { ts?: string | null, ic?: string | null, hu?: number | null, pr?: number | null, tp?: number | null, wd?: number | null, ws?: number | null, heatIndex?: number | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "iqair.api.stations.list",
+      "shortPath": "stations.list",
+      "description": "List monitoring stations operating in the specified city, state and country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "city",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ location?: { type?: string | null, coordinates?: number[] | null } | null, station?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,1556 @@
+---
+title: "WeTravel API: Trips"
+sidebarTitle: "Trips"
+description: "WeTravel API reference for Trips: 5 `wetravel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trips.create`
+
+Create a trip and publish its booking page at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.trips.create({
+	title: 'Epic London Trip',
+	description: 'This trip is going to be epic',
+	currency: 'USD',
+	min_people: 1,
+	max_people: 25,
+	visibility: 'public',
+	participant_fees: 'none',
+	images: [{ url: 'https://filestack.com/12345' }],
+	destination: { title: 'London' },
+	trip_options: [{ name: 'Standard Package', type: 'package' }],
+	start_date: '2027-05-07',
+	end_date: '2027-05-12',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the trip |
+| `description` | `string` | Yes | Description of the trip. In v2, publishing required a first paragraph; in v3, this requirement is replaced by the description field. |
+| `editor` | `basic \| advanced` | No | Set to advanced to author this trip in the itinerary editor. Only valid on multiday trips. Omit to create the trip with the classic (basic) editor. |
+| `external_id` | `string \| number` | No | Optional trip reference set by you. Not visible to participants; only visible in your WeTravel dashboard and reporting. In v2, this field was named trip_id. |
+| `owner_id` | `string \| number` | No | User ID of the team member account you want to assign ownership to. |
+| `currency` | `string` | Yes | Currency code for the trip (ISO 4217). |
+| `start_date` | `string` | No | Trip start date (ISO 8601 YYYY-MM-DD). Required when recurring is false. |
+| `end_date` | `string` | No | Trip end date (ISO 8601 YYYY-MM-DD). Required when recurring is false. |
+| `length` | `number` | No | Trip duration in days. Required when recurring is true. |
+| `min_people` | `number` | Yes | Minimum number of participants required |
+| `max_people` | `number` | Yes | Maximum number of participants allowed |
+| `visibility` | `public \| private` | Yes | Controls whether the trip is publicly accessible or only visible to the organizer. |
+| `participants_visibility` | `me \| everyone \| participants` | No | Controls who can see the list of booked participants on the trip page. |
+| `welcome_message` | `string` | No | Optional message that appears in both the booking confirmation email and the payment confirmation page shown to participants. |
+| `participant_fees` | `none \| credit_card \| service \| all` | Yes | This setting allows you to choose how the payment fees are handled. The options are: "credit_card" - Bank account payments are free to the participant, but if they choose to pay by credit card, a card fee is added to the price "all" - all fees are paid by the participant "service" - Service fees are paid by the participant. Payment method fees are covered by the organizer. "none" - all fees are paid by the organizer |
+| `recurring` | `boolean` | No | Indicates whether the trip repeats on multiple dates instead of fixed start/end dates. |
+| `images` | `object[]` | Yes | Publicly accessible images displayed on the trip page. |
+| `destination` | `object` | Yes | Trip destination information (e.g., city, country, coordinates). |
+| `trip_options` | `object[]` | Yes | List of bookable trip packages or add-ons. Must include at least one package. |
+| `carbon_offset` | `object` | No | Configuration for offering a carbon offset contribution on a trip. |
+| `contribution` | `object` | No | Whether the participant is allowed to create a contribution / fundraising page after booking this trip. |
+| `waitlist` | `object` | No | Whether the trip has a waitlist or not in case it’s sold out. |
+| `custom_brochure` | `object` | No | Controls whether the trip displays a custom brochure and which brochure asset should be used. |
+| `esignature` | `object` | No | Configuration for electronic signatures on a trip, including provider, signer requirements, and template settings. |
+| `paragraphs` | `object[]` | No | List of paragraphs displayed on the trip page. |
+| `included_items` | `object[]` | No | Items or services included in the trip price (e.g., meals, activities). |
+| `excluded_items` | `object[]` | No | Items or services excluded from the trip price (e.g., flights, insurance). |
+| `overviews` | `object[]` | No | High-level daily or sectional itinerary elements (e.g., Day 1, Day 2). |
+| `discounts` | `object[]` | No | Discount rules applied to the trip, such as early-bird or volume discounts. |
+| `departures` | `string[]` | No | List of trip start dates (ISO 8601 YYYY-MM-DD) for recurring trips. Required when recurring is true. Ignored when recurring is false. |
+| `price_adjustments` | `object[]` | No | Price changes applied to the trip within a specific date range (increase or decrease). |
+| `surveys` | `object[]` | No | Surveys participants may be required to complete (at checkout or after booking), with due/lock scheduling. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  google_id?: string | number,
+  title: string,
+  country?: string,
+  longitude?: number,
+  latitude?: number
+}
+```
+</Accordion>
+
+<Accordion title="trip_options full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  price?: number,
+  deposit?: number,
+  quantity?: number,
+  participants_per_package?: number,
+  days_before_departure?: number,
+  type: package | option | personal_option,
+  payment_plan?: {
+    allow_auto_payment?: boolean,
+    allow_partial_payment?: boolean,
+    auto_adjust_late_payments?: boolean,
+    installments?: {
+      amount: number,
+      days_before_departure: number
+    }[]
+  },
+  images?: {
+    url: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="carbon_offset full type">
+
+```text
+{
+  enabled?: boolean,
+  percentage?: number,
+  participant_pays?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="contribution full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="waitlist full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="custom_brochure full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="esignature full type">
+
+```text
+{
+  enabled?: boolean,
+  mandatory?: boolean,
+  provider?: wt_esign,
+  signer_type?: everyone | buyer_only,
+  template_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="paragraphs full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="included_items full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="excluded_items full type">
+
+```text
+{
+  title?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overviews full type">
+
+```text
+{
+  title?: string,
+  name?: string,
+  image_url: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  name: string,
+  amount: number,
+  type: percentage | amount,
+  quantity?: number | null,
+  duration_reference?: always | absolute | trip_start_date,
+  start_date?: string,
+  end_date?: string,
+  start_offset_days?: number,
+  end_offset_days?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="price_adjustments full type">
+
+```text
+{
+  title: string,
+  amount: number,
+  type: percentage | amount,
+  price_change: increase | decrease,
+  start_date: string,
+  end_date: string
+}[]
+```
+</Accordion>
+
+<Accordion title="surveys full type">
+
+```text
+{
+  title?: string,
+  type: checkout | post_checkout,
+  due_at_reference?: checkout | trip_start_date | trip_end_date | booking_date,
+  due_at_relation?: before | after,
+  due_at_days?: number,
+  lock_at_reference?: due_date | trip_start_date | trip_end_date | booking_date,
+  lock_at_relation?: before | after,
+  lock_at_days?: number,
+  reminders_enabled?: boolean,
+  questions?: {
+    type: text | checkbox | radio | date | file | dropdown | phone | country,
+    options?: string[],
+    question: string,
+    required?: boolean,
+    has_other?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `checkout_url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `editor` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `min_people` | `number \| string \| null` | No | — |
+| `max_people` | `number \| string \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `participants_visibility` | `string \| number \| null` | No | — |
+| `welcome_message` | `string \| number \| null` | No | — |
+| `participant_fees` | `string \| number \| null` | No | — |
+| `recurring` | `boolean \| number \| string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+| `trip_options` | `object[] \| null` | No | — |
+| `carbon_offset` | `object \| null` | No | — |
+| `contribution` | `object \| null` | No | — |
+| `waitlist` | `object \| null` | No | — |
+| `custom_brochure` | `object \| null` | No | — |
+| `esignature` | `object \| null` | No | — |
+| `paragraphs` | `object[] \| null` | No | — |
+| `included_items` | `object[] \| null` | No | — |
+| `excluded_items` | `object[] \| null` | No | — |
+| `overviews` | `object[] \| null` | No | — |
+| `discounts` | `object[] \| null` | No | — |
+| `departures` | `(string \| number)[] \| null` | No | — |
+| `next_departure_date` | `string \| number \| null` | No | — |
+| `overall_end_date` | `string \| number \| null` | No | — |
+| `price_adjustments` | `object[] \| null` | No | — |
+| `surveys` | `object[] \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `deactivated_at` | `string \| number \| null` | No | — |
+| `archived_at` | `string \| number \| null` | No | — |
+| `published_at` | `string \| number \| null` | No | — |
+| `overviews_enabled` | `boolean \| number \| string \| null` | No | — |
+| `discounts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `options_enabled` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  google_id?: string | number | null,
+  title?: string | number | null,
+  country?: string | number | null,
+  longitude?: number | string | null,
+  latitude?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trip_options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  quantity?: number | string | null,
+  participants_per_package?: number | string | null,
+  days_before_departure?: number | string | null,
+  type?: string | number | null,
+  payment_plan?: {
+    allow_auto_payment?: boolean | number | string | null,
+    allow_partial_payment?: boolean | number | string | null,
+    auto_adjust_late_payments?: boolean | number | string | null,
+    installments?: {
+      amount?: number | string | null,
+      days_before_departure?: number | string | null
+    }[] | null
+  } | null,
+  images?: {
+    id?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  library_trip_option?: {
+    id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="carbon_offset full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  percentage?: number | string | null,
+  participant_pays?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contribution full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlist full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_brochure full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="esignature full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  mandatory?: boolean | number | string | null,
+  provider?: string | number | null,
+  signer_type?: string | number | null,
+  template_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paragraphs full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="excluded_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overviews full type">
+
+```text
+{
+  id?: string | number | null,
+  image_url?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  quantity?: number | string | null,
+  duration_reference?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  start_offset_days?: number | string | null,
+  end_offset_days?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="price_adjustments full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  price_change?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="surveys full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  due_at_reference?: string | number | null,
+  due_at_relation?: string | number | null,
+  due_at_days?: number | string | null,
+  lock_at_reference?: string | number | null,
+  lock_at_relation?: string | number | null,
+  lock_at_days?: number | string | null,
+  reminders_enabled?: boolean | number | string | null,
+  questions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    options?: (string | number)[] | null,
+    question?: string | number | null,
+    required?: boolean | number | string | null,
+    has_other?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  full_name?: string | number | null,
+  avatar_url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`trips.delete`
+
+Delete a trip.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wetravel.api.trips.delete({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Trip uuid |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`trips.get`
+
+Get one trip with its packages, add-ons, discounts, surveys and texts.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.trips.get({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Trip uuid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `checkout_url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `editor` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `min_people` | `number \| string \| null` | No | — |
+| `max_people` | `number \| string \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `participants_visibility` | `string \| number \| null` | No | — |
+| `welcome_message` | `string \| number \| null` | No | — |
+| `participant_fees` | `string \| number \| null` | No | — |
+| `recurring` | `boolean \| number \| string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+| `trip_options` | `object[] \| null` | No | — |
+| `carbon_offset` | `object \| null` | No | — |
+| `contribution` | `object \| null` | No | — |
+| `waitlist` | `object \| null` | No | — |
+| `custom_brochure` | `object \| null` | No | — |
+| `esignature` | `object \| null` | No | — |
+| `paragraphs` | `object[] \| null` | No | — |
+| `included_items` | `object[] \| null` | No | — |
+| `excluded_items` | `object[] \| null` | No | — |
+| `overviews` | `object[] \| null` | No | — |
+| `discounts` | `object[] \| null` | No | — |
+| `departures` | `(string \| number)[] \| null` | No | — |
+| `next_departure_date` | `string \| number \| null` | No | — |
+| `overall_end_date` | `string \| number \| null` | No | — |
+| `price_adjustments` | `object[] \| null` | No | — |
+| `surveys` | `object[] \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `deactivated_at` | `string \| number \| null` | No | — |
+| `archived_at` | `string \| number \| null` | No | — |
+| `published_at` | `string \| number \| null` | No | — |
+| `overviews_enabled` | `boolean \| number \| string \| null` | No | — |
+| `discounts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `options_enabled` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  google_id?: string | number | null,
+  title?: string | number | null,
+  country?: string | number | null,
+  longitude?: number | string | null,
+  latitude?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trip_options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  quantity?: number | string | null,
+  participants_per_package?: number | string | null,
+  days_before_departure?: number | string | null,
+  type?: string | number | null,
+  payment_plan?: {
+    allow_auto_payment?: boolean | number | string | null,
+    allow_partial_payment?: boolean | number | string | null,
+    auto_adjust_late_payments?: boolean | number | string | null,
+    installments?: {
+      amount?: number | string | null,
+      days_before_departure?: number | string | null
+    }[] | null
+  } | null,
+  images?: {
+    id?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  library_trip_option?: {
+    id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="carbon_offset full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  percentage?: number | string | null,
+  participant_pays?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contribution full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlist full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_brochure full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="esignature full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  mandatory?: boolean | number | string | null,
+  provider?: string | number | null,
+  signer_type?: string | number | null,
+  template_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paragraphs full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="excluded_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overviews full type">
+
+```text
+{
+  id?: string | number | null,
+  image_url?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  quantity?: number | string | null,
+  duration_reference?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  start_offset_days?: number | string | null,
+  end_offset_days?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="price_adjustments full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  price_change?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="surveys full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  due_at_reference?: string | number | null,
+  due_at_relation?: string | number | null,
+  due_at_days?: number | string | null,
+  lock_at_reference?: string | number | null,
+  lock_at_relation?: string | number | null,
+  lock_at_days?: number | string | null,
+  reminders_enabled?: boolean | number | string | null,
+  questions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    options?: (string | number)[] | null,
+    question?: string | number | null,
+    required?: boolean | number | string | null,
+    has_other?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  full_name?: string | number | null,
+  avatar_url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trips.list`
+
+List trips, or search by title or your own reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.trips.list({ query: 'London' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Number of trips per page |
+| `page` | `number` | No | Page number |
+| `query` | `string` | No | Query to search for trips by title or external_id |
+| `owner_id` | `string \| number` | No | Filter by owner ID |
+| `archived` | `boolean` | No | Filter by archived status |
+| `deactivated` | `boolean` | No | Filter by deactivated status |
+| `currency` | `string` | No | Filter by currency |
+| `departure_date_gte` | `string` | No | Trips that start on or after this date |
+| `departure_date_lte` | `string` | No | Trips that start on or before this date |
+| `recurring` | `boolean` | No | Filter by recurring status |
+| `visibility` | `public \| private` | No | Filter by visibility |
+| `sort_by` | `date_created \| departure_date \| title` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Direction of sorting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  checkout_url?: string | number | null,
+  editor?: string | number | null,
+  external_id?: string | number | null,
+  organizer_id?: string | number | null,
+  creator_id?: string | number | null,
+  owner_id?: string | number | null,
+  currency?: string | number | null,
+  min_people?: number | string | null,
+  max_people?: number | string | null,
+  visibility?: string | number | null,
+  recurring?: boolean | number | string | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  length?: number | string | null,
+  departures?: (string | number)[] | null,
+  next_departure_date?: string | number | null,
+  deactivated_at?: string | number | null,
+  archived_at?: string | number | null,
+  published_at?: string | number | null,
+  destination?: {
+    google_id?: string | number | null,
+    title?: string | number | null,
+    country?: string | number | null,
+    longitude?: number | string | null,
+    latitude?: number | string | null
+  } | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  has_previous?: boolean | number | string | null,
+  has_next?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`trips.update`
+
+Change a trip. The published page changes at once. Values you leave out stay. In lists, an entry with an id is changed, one without an id is added, and _delete true removes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.trips.update({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Trip uuid |
+| `owner_id` | `string \| number` | No | User ID of the team member account you want to assign ownership to. |
+| `title` | `string` | No | Title of the trip |
+| `description` | `string` | No | Description of the trip. In v2, publishing required a first paragraph; in v3, this requirement is replaced by the description field. |
+| `editor` | `basic \| advanced` | No | Set to advanced to author this trip in the itinerary editor. basic is accepted only while the trip still uses the classic editor, because the advanced editor cannot be switched off once enabled. Omit to leave the current editor unchanged. |
+| `external_id` | `string \| number` | No | Optional trip reference set by you. Not visible to participants; only visible in your WeTravel dashboard and reporting. In v2, this field was named trip_id. |
+| `currency` | `string` | No | Currency code for the trip (ISO 4217). |
+| `start_date` | `string` | No | Trip start date (ISO 8601 YYYY-MM-DD). Required when recurring is false. |
+| `end_date` | `string` | No | Trip end date (ISO 8601 YYYY-MM-DD). Required when recurring is false. |
+| `length` | `number` | No | Trip duration in days. Required when recurring is true. |
+| `min_people` | `number` | No | Minimum number of participants required |
+| `max_people` | `number` | No | Maximum number of participants allowed |
+| `visibility` | `public \| private` | No | Controls whether the trip is publicly accessible or only visible to the organizer. |
+| `participants_visibility` | `me \| everyone \| participants` | No | Controls who can see the list of booked participants on the trip page. |
+| `welcome_message` | `string` | No | Optional message that appears in both the booking confirmation email and the payment confirmation page shown to participants. |
+| `participant_fees` | `none \| credit_card \| service \| all` | No | This setting allows you to choose how the payment fees are handled. The options are: "credit_card" - Bank account payments are free to the participant, but if they choose to pay by credit card, a card fee is added to the price "all" - all fees are paid by the participant "service" - Service fees are paid by the participant. Payment method fees are covered by the organizer. "none" - all fees are paid by the organizer |
+| `recurring` | `boolean` | No | Indicates whether the trip repeats on multiple dates instead of fixed start/end dates. |
+| `images` | `object[]` | No | Publicly accessible images displayed on the trip page. |
+| `destination` | `object` | No | Trip destination information (e.g., city, country, coordinates). |
+| `trip_options` | `object[]` | No | List of bookable trip packages or add-ons. |
+| `carbon_offset` | `object` | No | Configuration for offering a carbon offset contribution on a trip. |
+| `contribution` | `object` | No | Whether the participant is allowed to create a contribution / fundraising page after booking this trip. |
+| `waitlist` | `object` | No | Whether the trip has a waitlist or not in case it’s sold out. |
+| `custom_brochure` | `object` | No | Controls whether the trip displays a custom brochure and which brochure asset should be used. |
+| `esignature` | `object` | No | Configuration for electronic signatures on a trip, including provider, signer requirements, and template settings. |
+| `paragraphs` | `object[]` | No | List of paragraphs displayed on the trip page. |
+| `included_items` | `object[]` | No | Items or services included in the trip price (e.g., meals, activities). |
+| `excluded_items` | `object[]` | No | Items or services excluded from the trip price (e.g., flights, insurance). |
+| `overviews` | `object[]` | No | High-level daily or sectional itinerary elements (e.g., Day 1, Day 2). |
+| `discounts` | `object[]` | No | Discount rules applied to the trip, such as early-bird or volume discounts. |
+| `departures` | `string[]` | No | List of trip start dates (ISO 8601 YYYY-MM-DD) for recurring trips. Ignored when recurring is false. |
+| `price_adjustments` | `object[]` | No | Price changes applied to the trip within a specific date range (increase or decrease). |
+| `surveys` | `object[]` | No | Surveys participants may be required to complete (at checkout or after booking), with due/lock scheduling. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  id?: string | number,
+  url?: string,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  google_id?: string | number,
+  title?: string,
+  country?: string,
+  longitude?: number,
+  latitude?: number
+}
+```
+</Accordion>
+
+<Accordion title="trip_options full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  description?: string,
+  price?: number,
+  deposit?: number,
+  quantity?: number,
+  participants_per_package?: number,
+  days_before_departure?: number,
+  type?: package | option | personal_option,
+  payment_plan?: {
+    allow_auto_payment?: boolean,
+    allow_partial_payment?: boolean,
+    auto_adjust_late_payments?: boolean,
+    installments?: {
+      amount?: number,
+      days_before_departure?: number
+    }[]
+  },
+  images?: {
+    id?: string | number,
+    url?: string,
+    _order?: number,
+    _delete?: boolean
+  }[],
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="carbon_offset full type">
+
+```text
+{
+  enabled?: boolean,
+  percentage?: number,
+  participant_pays?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="contribution full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="waitlist full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="custom_brochure full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="esignature full type">
+
+```text
+{
+  enabled?: boolean,
+  mandatory?: boolean,
+  provider?: wt_esign,
+  signer_type?: everyone | buyer_only,
+  template_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="paragraphs full type">
+
+```text
+{
+  id?: string | number,
+  title?: string,
+  description?: string,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="included_items full type">
+
+```text
+{
+  id?: string | number,
+  title?: string,
+  description?: string,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="excluded_items full type">
+
+```text
+{
+  id?: string | number,
+  title?: string,
+  description?: string,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="overviews full type">
+
+```text
+{
+  id?: string | number,
+  image_url?: string,
+  title?: string,
+  name?: string,
+  description?: string,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | number,
+  name?: string,
+  amount?: number,
+  type?: percentage | amount,
+  quantity?: number | null,
+  duration_reference?: always | absolute | trip_start_date,
+  start_date?: string,
+  end_date?: string,
+  start_offset_days?: number,
+  end_offset_days?: number,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="price_adjustments full type">
+
+```text
+{
+  id?: string | number,
+  title?: string,
+  amount?: number,
+  type?: percentage | amount,
+  price_change?: increase | decrease,
+  start_date?: string,
+  end_date?: string,
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="surveys full type">
+
+```text
+{
+  id?: string | number,
+  title?: string,
+  type?: checkout | post_checkout,
+  due_at_reference?: checkout | trip_start_date | trip_end_date | booking_date,
+  due_at_relation?: before | after,
+  due_at_days?: number,
+  lock_at_reference?: due_date | trip_start_date | trip_end_date | booking_date,
+  lock_at_relation?: before | after,
+  lock_at_days?: number,
+  reminders_enabled?: boolean,
+  questions?: {
+    id?: string | number,
+    type?: text | checkbox | radio | date | file | dropdown | phone | country,
+    options?: string[],
+    question?: string,
+    required?: boolean,
+    has_other?: boolean,
+    _order?: number,
+    _delete?: boolean
+  }[],
+  _order?: number,
+  _delete?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `checkout_url` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `editor` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `length` | `number \| string \| null` | No | — |
+| `min_people` | `number \| string \| null` | No | — |
+| `max_people` | `number \| string \| null` | No | — |
+| `visibility` | `string \| number \| null` | No | — |
+| `participants_visibility` | `string \| number \| null` | No | — |
+| `welcome_message` | `string \| number \| null` | No | — |
+| `participant_fees` | `string \| number \| null` | No | — |
+| `recurring` | `boolean \| number \| string \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+| `destination` | `object \| null` | No | — |
+| `trip_options` | `object[] \| null` | No | — |
+| `carbon_offset` | `object \| null` | No | — |
+| `contribution` | `object \| null` | No | — |
+| `waitlist` | `object \| null` | No | — |
+| `custom_brochure` | `object \| null` | No | — |
+| `esignature` | `object \| null` | No | — |
+| `paragraphs` | `object[] \| null` | No | — |
+| `included_items` | `object[] \| null` | No | — |
+| `excluded_items` | `object[] \| null` | No | — |
+| `overviews` | `object[] \| null` | No | — |
+| `discounts` | `object[] \| null` | No | — |
+| `departures` | `(string \| number)[] \| null` | No | — |
+| `next_departure_date` | `string \| number \| null` | No | — |
+| `overall_end_date` | `string \| number \| null` | No | — |
+| `price_adjustments` | `object[] \| null` | No | — |
+| `surveys` | `object[] \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `deactivated_at` | `string \| number \| null` | No | — |
+| `archived_at` | `string \| number \| null` | No | — |
+| `published_at` | `string \| number \| null` | No | — |
+| `overviews_enabled` | `boolean \| number \| string \| null` | No | — |
+| `discounts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `options_enabled` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  google_id?: string | number | null,
+  title?: string | number | null,
+  country?: string | number | null,
+  longitude?: number | string | null,
+  latitude?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trip_options full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  price?: number | string | null,
+  deposit?: number | string | null,
+  quantity?: number | string | null,
+  participants_per_package?: number | string | null,
+  days_before_departure?: number | string | null,
+  type?: string | number | null,
+  payment_plan?: {
+    allow_auto_payment?: boolean | number | string | null,
+    allow_partial_payment?: boolean | number | string | null,
+    auto_adjust_late_payments?: boolean | number | string | null,
+    installments?: {
+      amount?: number | string | null,
+      days_before_departure?: number | string | null
+    }[] | null
+  } | null,
+  images?: {
+    id?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  library_trip_option?: {
+    id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="carbon_offset full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  percentage?: number | string | null,
+  participant_pays?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contribution full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="waitlist full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_brochure full type">
+
+```text
+{
+  enabled?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="esignature full type">
+
+```text
+{
+  enabled?: boolean | number | string | null,
+  mandatory?: boolean | number | string | null,
+  provider?: string | number | null,
+  signer_type?: string | number | null,
+  template_id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paragraphs full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="excluded_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overviews full type">
+
+```text
+{
+  id?: string | number | null,
+  image_url?: string | number | null,
+  title?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  quantity?: number | string | null,
+  duration_reference?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  start_offset_days?: number | string | null,
+  end_offset_days?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="price_adjustments full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  amount?: number | string | null,
+  type?: string | number | null,
+  price_change?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="surveys full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  due_at_reference?: string | number | null,
+  due_at_relation?: string | number | null,
+  due_at_days?: number | string | null,
+  lock_at_reference?: string | number | null,
+  lock_at_relation?: string | number | null,
+  lock_at_days?: number | string | null,
+  reminders_enabled?: boolean | number | string | null,
+  questions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    options?: (string | number)[] | null,
+    question?: string | number | null,
+    required?: boolean | number | string | null,
+    has_other?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  full_name?: string | number | null,
+  avatar_url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

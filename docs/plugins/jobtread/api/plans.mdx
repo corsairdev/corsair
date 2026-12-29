@@ -1,0 +1,395 @@
+---
+title: "JobTread API: Plans"
+sidebarTitle: "Plans"
+description: "JobTread API reference for Plans: 5 `jobtread.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [JobTread API reference](/plugins/jobtread/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`plans.create`
+
+Creates a plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.plans.create({ jobId: '22NSjob9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string \| null` | No | A JobTread id |
+| `jobId` | `string` | Yes | A JobTread id |
+| `name` | `string` | Yes | — |
+| `page` | `number \| null` | No | — |
+| `scale` | `number \| null` | No | — |
+| `annotations` | `object[] \| null` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```text
+(
+  {
+    type: path,
+    page?: number,
+    id: string,
+    isNegative?: boolean,
+    strokeWidth: number,
+    strokeColor: string,
+    fillColor?: string,
+    fillOpacity?: number,
+    isClosed?: true,
+    points: JsonValue
+  } | {
+    type: text,
+    page?: number,
+    id: string,
+    text: string,
+    fontSize: number,
+    fontColor: string,
+    fillColor?: string,
+    fillOpacity?: number,
+    fontWeight: string,
+    fontStyle: string,
+    x: number,
+    y: number,
+    rotation: number,
+    elbow?: {
+      annotationId: string
+    },
+    targets?: Record<string, JsonValue>[]
+  } | {
+    type: point,
+    page?: number,
+    id: string,
+    x: number,
+    y: number,
+    strokeColor?: string,
+    fillColor?: string,
+    strokeWidth?: number
+  } | {
+    type: image,
+    page?: number,
+    id: string,
+    url: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    rotation: number,
+    opacity?: number
+  } | {
+    type: meta,
+    page?: number,
+    width: number,
+    height: number,
+    rotation?: JsonValue
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`plans.delete`
+
+Deletes a plan. This cannot be undone here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobtread.api.plans.delete({ id: '22NSid9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Returns a plan by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.plans.get({ id: '22NSrec5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | A JobTread id |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plans.list`
+
+Lists plans of a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobtread.api.plans.list({ jobId: '22NSpar3', size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | A JobTread id |
+| `size` | `number` | No | — |
+| `page` | `string` | No | nextPage from the last reply |
+| `where` | `JsonValue` | No | A filter, such as ["name","=","Smith"] |
+| `sortBy` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  field: string | string[],
+  order?: asc | asc nulls first | desc | desc nulls last
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `nextPage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  createdAt?: string | null,
+  page?: number | string | null,
+  position?: string | null,
+  job?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plans.update`
+
+Updates a plan. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobtread.api.plans.update({ id: '22NSid9q', name: 'Smith Residence' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | No | A JobTread id |
+| `id` | `string` | Yes | A JobTread id |
+| `name` | `string` | No | — |
+| `page` | `number` | No | — |
+| `positionAfterPlanId` | `string \| null` | No | A JobTread id |
+| `scale` | `number \| null` | No | — |
+| `annotations` | `object[]` | No | — |
+| `fields` | `Record<string, JsonValue>` | No | Fields to return in place of the usual ones, such as &#123;"name":&#123;&#125;,"job":&#123;"id":&#123;&#125;,"name":&#123;&#125;&#125;&#125;. JobTread wants an id on every nested record |
+
+<AccordionGroup>
+<Accordion title="annotations full type">
+
+```text
+(
+  {
+    type: path,
+    page?: number,
+    id: string,
+    isNegative?: boolean,
+    strokeWidth: number,
+    strokeColor: string,
+    fillColor?: string,
+    fillOpacity?: number,
+    isClosed?: true,
+    points: JsonValue
+  } | {
+    type: text,
+    page?: number,
+    id: string,
+    text: string,
+    fontSize: number,
+    fontColor: string,
+    fillColor?: string,
+    fillOpacity?: number,
+    fontWeight: string,
+    fontStyle: string,
+    x: number,
+    y: number,
+    rotation: number,
+    elbow?: {
+      annotationId: string
+    },
+    targets?: Record<string, JsonValue>[]
+  } | {
+    type: point,
+    page?: number,
+    id: string,
+    x: number,
+    y: number,
+    strokeColor?: string,
+    fillColor?: string,
+    strokeWidth?: number
+  } | {
+    type: image,
+    page?: number,
+    id: string,
+    url: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    rotation: number,
+    opacity?: number
+  } | {
+    type: meta,
+    page?: number,
+    width: number,
+    height: number,
+    rotation?: JsonValue
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `position` | `string \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1079 @@
+---
+title: "Expo API reference"
+sidebarTitle: "API"
+description: "API reference for the Expo plugin in Corsair: every `expo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### current
+
+`account.current`
+
+Read the current actor and the account names to use with projects.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.account.current({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meActor: {
+    id: string,
+    __typename: string,
+    accounts?: {
+      id: string,
+      name: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Builds
+
+### cancel
+
+`builds.cancel`
+
+Cancel a running build.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.builds.cancel({ buildId: 'id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  build: {
+    cancelBuild: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`builds.get`
+
+Read the state of a build. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.builds.get({ buildId: 'build-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buildId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  builds: {
+    byId: {
+      error?: {
+        errorCode?: string | null,
+        message?: string | null,
+        docsUrl?: string | null
+      } | null,
+      buildProfile?: string | null,
+      appVersion?: string | null,
+      gitCommitHash?: string | null,
+      id: string,
+      status: string,
+      platform: string,
+      createdAt?: string | null,
+      completedAt?: string | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`builds.list`
+
+List builds by project with a zero-based offset. Includes failure details and the build profile. Open the Expo project dashboard for logs and artifacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.builds.list({ appId: 'app-id', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      builds: {
+        error?: {
+          errorCode?: string | null,
+          message?: string | null,
+          docsUrl?: string | null
+        } | null,
+        buildProfile?: string | null,
+        appVersion?: string | null,
+        gitCommitHash?: string | null,
+        id: string,
+        status: string,
+        platform: string,
+        createdAt?: string | null,
+        completedAt?: string | null
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Channels
+
+### list
+
+`channels.list`
+
+List recent update channels for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.channels.list({ appId: 'demo', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      updateChannels: {
+        id: string,
+        name: string,
+        isPaused?: boolean,
+        isProtected?: boolean
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Read a project by EAS project ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.projects.get({ appId: 'app-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      slug: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Find project IDs using the account name, offset and limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.projects.list({ accountName: 'acme', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountName` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  account: {
+    byName: {
+      id: string,
+      name: string,
+      apps: {
+        id: string,
+        slug: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Push
+
+### receipts
+
+`push.receipts`
+
+Check receipt status for up to 1,000 ticket IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.push.receipts({
+	body: {
+		ids: ['ticket-id'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  status: error,
+  details?: {
+    error?: string | null
+  } | null
+} | {
+  status: ok
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`push.send`
+
+Send up to 100 push notifications, counting each recipient. Check each ticket for delivery errors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.push.send({
+	body: [{ to: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]', sound: 'default', body: 'Hello world!' }, { to: 'ExponentPushToken[yyyyyyyyyyyyyyyyyyyyyy]', badge: 1, body: 'You\'ve got mail' }, {
+		to: ['ExponentPushToken[zzzzzzzzzzzzzzzzzzzzzz]', 'ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]'],
+		body: 'Breaking news!',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string | string[],
+  title?: string,
+  body?: string,
+  subtitle?: string,
+  categoryId?: string,
+  expiration?: number,
+  collapseId?: string,
+  _contentAvailable?: boolean,
+  mutableContent?: boolean,
+  interruptionLevel?: active | critical | passive | time-sensitive,
+  richContent?: {
+    image: string
+  },
+  sound?: string | null,
+  contentAvailable?: boolean,
+  tag?: string,
+  threadId?: string,
+  icon?: string,
+  targetContentId?: string,
+  relevanceScore?: number,
+  filterCriteria?: string,
+  badge?: number,
+  channelId?: string,
+  ttl?: number,
+  priority?: default | normal | high,
+  data?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    status: error,
+    details?: {
+      error?: string | null
+    } | null
+  } | {
+    status: ok,
+    id: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Simulators
+
+### create
+
+`simulators.create`
+
+Create a metered simulator session. For iOS only, network capture can record sensitive request data. Open the returned url with /preview appended.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.simulators.create({
+	body: { appId: '147a3212-49fd-446f-b4e3-a6519acf264a', platform: 'android', maxDurationMinutes: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appId: string | number,
+  platform: android | ios,
+  name?: string,
+  tags?: string[],
+  type?: agent-device | appium | argent | web-preview-only,
+  packageVersion?: string,
+  deviceIdentifier?: string,
+  maxDurationMinutes?: number,
+  maxIdleTimeMinutes?: number,
+  buildId?: string | number,
+  buildFingerprint?: string,
+  applicationArchiveUrl?: string,
+  expoGo?: boolean,
+  sdkVersion?: string,
+  launchArgs?: string[],
+  openUrl?: string,
+  frameAncestors?: string[],
+  corsOrigins?: string[],
+  networkCapture?: boolean,
+  networkCaptureRecording?: boolean,
+  networkCaptureFields?: (header | query | request-body | response-body)[],
+  android?: {
+    logSources: string[]
+  },
+  publicPreview?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  appId?: string | null,
+  status?: string | null,
+  platform?: android | ios | null,
+  jobRunId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  finishedAt?: string | null,
+  artifacts?: {
+    id: string,
+    name?: string | null,
+    filename?: string | null,
+    kind?: string | null,
+    fileSizeBytes?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`simulators.get`
+
+Inspect a session without remote connection credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.simulators.get({ id: '147a3212-49fd-446f-b4e3-a6519acf264a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  appId?: string | null,
+  status?: string | null,
+  platform?: android | ios | null,
+  jobRunId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  finishedAt?: string | null,
+  artifacts?: {
+    id: string,
+    name?: string | null,
+    filename?: string | null,
+    kind?: string | null,
+    fileSizeBytes?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`simulators.list`
+
+List sessions for one project. Pass data.nextCursor as cursor on the next request.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.simulators.list({ appId: '147a3212-49fd-446f-b4e3-a6519acf264a', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `statuses` | `string[]` | No | — |
+| `platforms` | `(android \| ios)[]` | No | — |
+| `types` | `string[]` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sessions: {
+    id: string,
+    appId?: string | null,
+    status?: string | null,
+    platform?: android | ios | null,
+    jobRunId?: string | null,
+    name?: string | null,
+    type?: string | null,
+    tags?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    finishedAt?: string | null,
+    artifacts?: {
+      id: string,
+      name?: string | null,
+      filename?: string | null,
+      kind?: string | null,
+      fileSizeBytes?: number | null
+    }[] | null
+  }[],
+  nextCursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`simulators.stop`
+
+Stop a simulator session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.simulators.stop({ id: '147a3212-49fd-446f-b4e3-a6519acf264a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  appId?: string | null,
+  status?: string | null,
+  platform?: android | ios | null,
+  jobRunId?: string | null,
+  name?: string | null,
+  type?: string | null,
+  tags?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  finishedAt?: string | null,
+  artifacts?: {
+    id: string,
+    name?: string | null,
+    filename?: string | null,
+    kind?: string | null,
+    fileSizeBytes?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Submissions
+
+### list
+
+`submissions.list`
+
+List recent submissions for a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.submissions.list({ appId: 'demo', offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string` | Yes | — |
+| `offset` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      submissions: {
+        id: string,
+        status: string,
+        platform: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workflows
+
+### cancel
+
+`workflows.cancel`
+
+Cancel a running workflow run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.workflows.cancel({ workflowRunId: 'id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowRunId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workflowRun: {
+    cancelWorkflowRun: {
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### dispatch
+
+`workflows.dispatch`
+
+Dispatch a workflow at a Git ref.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.expo.api.workflows.dispatch({
+	body: { appId: '147a3212-49fd-446f-b4e3-a6519acf264a', gitRef: 'main', fileName: 'release.yml' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  appId: string | number,
+  gitRef: string,
+  fileName: string,
+  inputs?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id: string,
+    url?: string | null
+  }
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`workflows.get`
+
+Check the status and jobs of one workflow run.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.workflows.get({ id: '147a3212-49fd-446f-b4e3-a6519acf264a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  url?: string | null,
+  status?: string | null,
+  gitCommitHash?: string | null,
+  requestedGitRef?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  jobs?: {
+    id: string,
+    status?: string | null,
+    name?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRuns
+
+`workflows.listRuns`
+
+List workflow runs. If pageInfo.hasNextPage is true, pass pageInfo.endCursor as after.
+
+**Risk:** `read`
+
+```ts
+await corsair.expo.api.workflows.listRuns({ appId: 'demo', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `appId` | `string` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app: {
+    byId: {
+      id: string,
+      runs: {
+        pageInfo: {
+          hasNextPage: boolean,
+          endCursor?: string | null
+        },
+        edges: {
+          node: {
+            id: string,
+            status: string
+          }
+        }[]
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

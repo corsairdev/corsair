@@ -1,0 +1,137 @@
+---
+title: "Ticket Tailor API: Check Ins"
+sidebarTitle: "Check Ins"
+description: "Ticket Tailor API reference for Check Ins: 2 `tickettailor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ticket Tailor API reference](/plugins/tickettailor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkIns.create`
+
+Record a check-in (1) or check-out (-1). Reuse local_unique_id to prevent duplicates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tickettailor.api.checkIns.create({
+	body: { issued_ticket_id: 'it_123', quantity: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  check_in_at?: number,
+  issued_ticket_id: string,
+  local_unique_id?: string,
+  quantity: -1 | 1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `check_in_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `issued_ticket_id` | `string \| null` | No | — |
+| `local_unique_id` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`checkIns.list`
+
+List check-ins.
+
+**Risk:** `read`
+
+```ts
+await corsair.tickettailor.api.checkIns.list({ limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `event_series_id` | `string` | No | — |
+| `issued_ticket_id` | `string` | No | — |
+| `created_at` | `number` | No | — |
+| `created_at.gt` | `number` | No | — |
+| `created_at.gte` | `number` | No | — |
+| `created_at.lt` | `number` | No | — |
+| `created_at.lte` | `number` | No | — |
+| `check_in_at` | `number` | No | — |
+| `check_in_at.gt` | `number` | No | — |
+| `check_in_at.gte` | `number` | No | — |
+| `check_in_at.lt` | `number` | No | — |
+| `check_in_at.lte` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  check_in_at?: number | string | null,
+  created_at?: number | string | null,
+  event_id?: string | null,
+  issued_ticket_id?: string | null,
+  local_unique_id?: string | null,
+  quantity?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

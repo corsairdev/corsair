@@ -1,0 +1,106 @@
+displayName: Zeffy
+domain: zeffy.com
+description: Look up Zeffy donations, donors and campaigns, record offline gifts and keep donor contacts current.
+category: crm
+readmeAuthLine: As the organization owner, open Settings → Integrations in Zeffy and create a key. Zeffy shows it once, and
+  you can have up to 10, so make one for Corsair.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: campaigns.list
+overviewNote: 'As the organization owner, open Settings → Integrations in Zeffy and create a key. Zeffy shows it once, and
+  you can have up to 10, so make one for Corsair.
+
+
+  Amounts are in cents and times are Unix seconds. Lists return up to 100 records: pass `next_cursor` as `starting_after`
+  while `has_more` is true.
+
+
+  To record a cash or cheque gift, read the campaign first. `campaigns.get` returns the rate IDs a ticketed campaign needs
+  and the questions a donor must answer. Zeffy refuses every change until the organization has finished its Stripe verification,
+  but reads work before that.
+
+
+  For events, add an address in Settings → Integrations → Webhook and save its `whsec_` secret as `webhook_signature`. Updated
+  and deleted events carry only the record ID, so read the payment or contact for its current state.
+
+
+  [API reference](https://api.zeffy.com/api/docs)'
+examples:
+  read:
+    path: campaigns.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  payments.list:
+    args:
+      status: succeeded
+      limit: 25
+      created:
+        gte: 1764547200
+  payments.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  payments.create:
+    args:
+      body:
+        campaign_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        amount: 5000
+        payment_method: cheque
+        email: sam@example.org
+        first_name: Sam
+        last_name: Lee
+        generate_tax_receipt: false
+        send_confirmation_email: false
+        payment_date: '2026-12-01'
+  payments.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  contacts.list:
+    args:
+      email: sam@example.org
+      updated:
+        gt: 1764547200
+  contacts.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  contacts.create:
+    args:
+      body:
+        email: sam@example.org
+        first_name: Sam
+        last_name: Lee
+        phone_number: '+15145550100'
+  contacts.upsert:
+    args:
+      body:
+        email: sam@example.org
+        first_name: Sam
+        phone_number: null
+  contacts.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        email: sam.lee@example.org
+        last_name: null
+  contacts.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  campaigns.list:
+    args:
+      limit: 10
+      created:
+        lte: 1764547200
+  campaigns.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  users.list:
+    args:
+      status: active
+  users.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d

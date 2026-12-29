@@ -1,0 +1,625 @@
+{
+  "id": "tenable",
+  "displayName": "Tenable",
+  "description": "Review Tenable Vulnerability Management assets, recorded findings, remediation advice, scan history, policies, networks and asset tags.",
+  "npmPackageName": "@corsair-dev/tenable",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "access_key"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "access_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "scans.list"
+    }
+  },
+  "api": [
+    {
+      "path": "tenable.api.assets.affected",
+      "shortPath": "assets.affected",
+      "description": "List assets with finding counts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ id: string, last_seen?: string | null, has_agent?: boolean | null, name?: string | null, total?: number | null }[]"
+          },
+          {
+            "key": "total_asset_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.assets.get",
+      "shortPath": "assets.get",
+      "description": "Read asset status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_seen",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_agent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "List assets in inventory",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ id: string, last_seen?: string | null, has_agent?: boolean | null, name?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.assets.recent",
+      "shortPath": "assets.recent",
+      "description": "List recently observed assets",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ id: string, last_seen?: string | null, has_agent?: boolean | null, name?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.assets.tags",
+      "shortPath": "assets.tags",
+      "description": "List tags assigned to an asset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ value_uuid: string, category_name: string, value: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.findings.assetRemediation",
+      "shortPath": "findings.assetRemediation",
+      "description": "Read recommended remediation for one asset finding",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pluginId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ count?: number | null, severity?: number | null, synopsis?: string | null, solution?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.findings.byAsset",
+      "shortPath": "findings.byAsset",
+      "description": "List findings for an asset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "assetId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vulnerabilities",
+            "optional": false,
+            "type": "{ plugin_id: number, plugin_name?: string | null, severity?: number | null, count?: number | null, vpr_score?: number | null, vulnerability_state?: string | null }[]"
+          },
+          {
+            "key": "total_vulnerability_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_asset_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.findings.list",
+      "shortPath": "findings.list",
+      "description": "List recorded vulnerabilities",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vulnerabilities",
+            "optional": false,
+            "type": "{ plugin_id: number, plugin_name?: string | null, severity?: number | null, count?: number | null, vpr_score?: number | null, vulnerability_state?: string | null }[]"
+          },
+          {
+            "key": "total_vulnerability_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_asset_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.findings.remediation",
+      "shortPath": "findings.remediation",
+      "description": "Read recommended remediation for a plugin",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pluginId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ count?: number | null, severity?: number | null, synopsis?: string | null, solution?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List folders",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folders",
+            "optional": false,
+            "type": "{ id: number, name: string, type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.networks.list",
+      "shortPath": "networks.list",
+      "description": "List networks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "networks",
+            "optional": false,
+            "type": "{ uuid: string, name: string, is_default?: boolean | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit?: number | null, offset?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.policies.list",
+      "shortPath": "policies.list",
+      "description": "List policies",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "policies",
+            "optional": false,
+            "type": "{ id: number, name: string, description?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.scans.details",
+      "shortPath": "scans.details",
+      "description": "Read current or historical scan findings",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scanId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "history_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": false,
+            "type": "{ name: string, status?: string | null, is_archived?: boolean | null }"
+          },
+          {
+            "key": "vulnerabilities",
+            "optional": true,
+            "type": "{ plugin_id: number, plugin_name?: string | null, severity?: number | null, count?: number | null, vpr_score?: number | null, vulnerability_state?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.scans.history",
+      "shortPath": "scans.history",
+      "description": "List previous scan runs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "scanId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "exclude_rollover",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "history",
+            "optional": false,
+            "type": "{ id: number, status: string, is_archived?: boolean | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit?: number | null, offset?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.scans.list",
+      "shortPath": "scans.list",
+      "description": "List configured scans",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_modification_date",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scans",
+            "optional": false,
+            "type": "{ id: number, name: string, status?: string | null, enabled?: boolean | null, last_modification_date?: number | null }[]"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.scans.status",
+      "shortPath": "scans.status",
+      "description": "Check latest scan status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scanId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.tags.categories",
+      "shortPath": "tags.categories",
+      "description": "List tags categories",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "{ uuid: string, name: string }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit?: number | null, offset?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tenable.api.tags.values",
+      "shortPath": "tags.values",
+      "description": "List tags values",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "values",
+            "optional": false,
+            "type": "{ uuid: string, value: string, category_uuid?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total: number, limit?: number | null, offset?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

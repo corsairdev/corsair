@@ -1,0 +1,362 @@
+---
+title: "Kernel API reference"
+sidebarTitle: "API"
+description: "API reference for the Kernel plugin in Corsair: every `kernel.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Kernel has 183 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Api Keys
+
+Reference: [Api Keys](/plugins/kernel/api/api-keys)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apiKeys.create`](/plugins/kernel/api/api-keys#create) | `destructive` | Create a Kernel API key. |
+| [`apiKeys.delete`](/plugins/kernel/api/api-keys#delete) | `destructive` · irreversible | Delete an API key; anything using it stops working. |
+| [`apiKeys.get`](/plugins/kernel/api/api-keys#get) | `read` | Get an API key's metadata. |
+| [`apiKeys.list`](/plugins/kernel/api/api-keys#list) | `read` | List API keys (names, scopes, last used; never the secrets). |
+| [`apiKeys.rotate`](/plugins/kernel/api/api-keys#rotate) | `destructive` · irreversible | Replace an API key's secret. |
+| [`apiKeys.update`](/plugins/kernel/api/api-keys#update) | `write` | Rename an API key or change its settings. |
+
+## Apps
+
+Reference: [Apps](/plugins/kernel/api/apps)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`apps.list`](/plugins/kernel/api/apps#list) | `read` | List deployed Kernel apps and their versions and actions. |
+
+## Audit Logs
+
+Reference: [Audit Logs](/plugins/kernel/api/audit-logs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auditLogs.exportChunk`](/plugins/kernel/api/audit-logs#exportchunk) | `read` | Download one chunk of the audit log as JSONL (gzipped by default). |
+| [`auditLogs.exportDestinations.create`](/plugins/kernel/api/audit-logs#exportdestinations-create) | `write` | Add a destination (such as an S3 bucket) that receives continuous audit log exports. |
+| [`auditLogs.exportDestinations.delete`](/plugins/kernel/api/audit-logs#exportdestinations-delete) | `destructive` · irreversible | Delete an audit log export destination. |
+| [`auditLogs.exportDestinations.get`](/plugins/kernel/api/audit-logs#exportdestinations-get) | `read` | Get an audit log export destination. |
+| [`auditLogs.exportDestinations.list`](/plugins/kernel/api/audit-logs#exportdestinations-list) | `read` | List audit log export destinations. |
+| [`auditLogs.exportDestinations.test`](/plugins/kernel/api/audit-logs#exportdestinations-test) | `write` | Send a test export to an audit log destination to check it works. |
+| [`auditLogs.exportDestinations.update`](/plugins/kernel/api/audit-logs#exportdestinations-update) | `write` | Update an audit log export destination. |
+| [`auditLogs.list`](/plugins/kernel/api/audit-logs#list) | `read` | Search the org's audit log (who called what, when), newest first. |
+
+## Auth
+
+Reference: [Auth](/plugins/kernel/api/auth)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`auth.connections.create`](/plugins/kernel/api/auth#connections-create) | `write` | Set up managed login for a site: one connection per profile and domain (the profile is created if missing). |
+| [`auth.connections.delete`](/plugins/kernel/api/auth#connections-delete) | `destructive` · irreversible | Delete a managed auth connection and stop its health checks and logins. |
+| [`auth.connections.exchange`](/plugins/kernel/api/auth#connections-exchange) | `write` | Exchange a login handoff code for a short-lived token, as Kernel's hosted login page does. |
+| [`auth.connections.get`](/plugins/kernel/api/auth#connections-get) | `read` | Get a managed auth connection and its current login flow: status, step, the fields it is waiting for, and hosted_url or live_view_url for a… |
+| [`auth.connections.list`](/plugins/kernel/api/auth#connections-list) | `read` | List managed auth connections (site logins Kernel keeps signed in), filtered by profile or domain. |
+| [`auth.connections.login`](/plugins/kernel/api/auth#connections-login) | `write` | Start a login for a managed auth connection. |
+| [`auth.connections.submit`](/plugins/kernel/api/auth#connections-submit) | `write` | Send the values a running login asks for (a username, password, one-time code, or a choice) to a managed auth connection. |
+| [`auth.connections.timeline`](/plugins/kernel/api/auth#connections-timeline) | `read` | List a managed auth connection's history (logins, re-auths, health checks), newest first. |
+| [`auth.connections.update`](/plugins/kernel/api/auth#connections-update) | `write` | Change a managed auth connection's settings: health checks, auto re-auth, credential, proxy, login URL. |
+| [`auth.context.get`](/plugins/kernel/api/auth#context-get) | `read` | Show who the API key is: its organization, project and scopes. |
+
+## Browser Pools
+
+Reference: [Browser Pools](/plugins/kernel/api/browser-pools)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`browserPools.acquire`](/plugins/kernel/api/browser-pools#acquire) | `write` | Take a ready browser from a pool (waits up to acquire_timeout_seconds). |
+| [`browserPools.create`](/plugins/kernel/api/browser-pools#create) | `write` | Create a pool of pre-started browsers with one configuration, for instant browserPools.acquire. |
+| [`browserPools.delete`](/plugins/kernel/api/browser-pools#delete) | `destructive` · irreversible | Delete a browser pool and its browsers. |
+| [`browserPools.flush`](/plugins/kernel/api/browser-pools#flush) | `write` | Delete a pool's idle browsers so it refills with fresh ones. |
+| [`browserPools.get`](/plugins/kernel/api/browser-pools#get) | `read` | Get a browser pool: configuration, size, and how many browsers are available or leased. |
+| [`browserPools.list`](/plugins/kernel/api/browser-pools#list) | `read` | List browser pools and their sizes. |
+| [`browserPools.release`](/plugins/kernel/api/browser-pools#release) | `write` | Return an acquired browser to its pool (optionally reusing it rather than replacing it). |
+| [`browserPools.update`](/plugins/kernel/api/browser-pools#update) | `write` | Change a browser pool's size or browser configuration. |
+
+## Browsers
+
+Reference: [Browsers](/plugins/kernel/api/browsers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`browsers.computer.batch`](/plugins/kernel/api/browsers#computer-batch) | `write` | Run a list of computer actions (click_mouse, type_text, press_key, scroll, move_mouse, drag_mouse, sleep and more) in order in one call… |
+| [`browsers.computer.captureScreenshot`](/plugins/kernel/api/browsers#computer-capturescreenshot) | `read` | Take a PNG screenshot of the browser screen (optionally a region). |
+| [`browsers.computer.clickMouse`](/plugins/kernel/api/browsers#computer-clickmouse) | `write` | Click at screen coordinates x, y (left, right or middle button; num_clicks for double-click). |
+| [`browsers.computer.dragMouse`](/plugins/kernel/api/browsers#computer-dragmouse) | `write` | Press the mouse, drag it along a path of [x, y] points, and release. |
+| [`browsers.computer.getMousePosition`](/plugins/kernel/api/browsers#computer-getmouseposition) | `read` | Get the mouse cursor's current screen coordinates. |
+| [`browsers.computer.moveMouse`](/plugins/kernel/api/browsers#computer-movemouse) | `write` | Move the mouse cursor to screen coordinates x, y (hover). |
+| [`browsers.computer.pressKey`](/plugins/kernel/api/browsers#computer-presskey) | `write` | Press keys or a combination on the browser's keyboard, e.g. |
+| [`browsers.computer.readClipboard`](/plugins/kernel/api/browsers#computer-readclipboard) | `read` | Read the text on the browser VM's clipboard. |
+| [`browsers.computer.scroll`](/plugins/kernel/api/browsers#computer-scroll) | `write` | Scroll the mouse wheel by delta_x/delta_y at screen coordinates x, y. |
+| [`browsers.computer.setCursorVisibility`](/plugins/kernel/api/browsers#computer-setcursorvisibility) | `write` | Show or hide the mouse cursor in screenshots and live view. |
+| [`browsers.computer.typeText`](/plugins/kernel/api/browsers#computer-typetext) | `write` | Type text into the focused field, as keystrokes (optional delay between keys). |
+| [`browsers.computer.writeClipboard`](/plugins/kernel/api/browsers#computer-writeclipboard) | `write` | Put text on the browser VM's clipboard. |
+| [`browsers.create`](/plugins/kernel/api/browsers#create) | `write` | Start a cloud Chromium browser and get its session_id, cdp_ws_url and browser_live_view_url. |
+| [`browsers.curl`](/plugins/kernel/api/browsers#curl) | `write` | Send an HTTP request from inside the browser (its cookies, proxy and network fingerprint) and get status, headers and body back. |
+| [`browsers.delete`](/plugins/kernel/api/browsers#delete) | `write` | End a browser session now and stop its billing; frees its concurrency slot. |
+| [`browsers.fs.createDirectory`](/plugins/kernel/api/browsers#fs-createdirectory) | `write` | Create a directory (and its parents) in the browser VM. |
+| [`browsers.fs.deleteDirectory`](/plugins/kernel/api/browsers#fs-deletedirectory) | `destructive` · irreversible | Delete a directory and everything in it from the browser VM. |
+| [`browsers.fs.deleteFile`](/plugins/kernel/api/browsers#fs-deletefile) | `destructive` · irreversible | Delete a file from the browser VM. |
+| [`browsers.fs.downloadDirZip`](/plugins/kernel/api/browsers#fs-downloaddirzip) | `read` | Download a directory from the browser VM as a zip. |
+| [`browsers.fs.fileInfo`](/plugins/kernel/api/browsers#fs-fileinfo) | `read` | Get a file's or directory's size, mode and modified time in the browser VM. |
+| [`browsers.fs.listFiles`](/plugins/kernel/api/browsers#fs-listfiles) | `read` | List the files and folders in a directory of the browser VM, with sizes and times. |
+| [`browsers.fs.move`](/plugins/kernel/api/browsers#fs-move) | `write` | Move or rename a file or directory in the browser VM. |
+| [`browsers.fs.readFile`](/plugins/kernel/api/browsers#fs-readfile) | `read` | Read a file from the browser VM (for example a download in /tmp/downloads). |
+| [`browsers.fs.setFilePermissions`](/plugins/kernel/api/browsers#fs-setfilepermissions) | `write` | Change a file's mode or owner in the browser VM. |
+| [`browsers.fs.upload`](/plugins/kernel/api/browsers#fs-upload) | `write` | Upload one or more files into the browser VM, each &#123;file, dest_path&#125;; a file is a public URL, &#123;url&#125; or &#123;base64&#125;. |
+| [`browsers.fs.uploadZip`](/plugins/kernel/api/browsers#fs-uploadzip) | `write` | Upload a zip archive and unpack it into dest_path in the browser VM. |
+| [`browsers.fs.watch.start`](/plugins/kernel/api/browsers#fs-watch-start) | `write` | Start watching a directory in the browser VM for changes; returns a watch_id. |
+| [`browsers.fs.watch.stop`](/plugins/kernel/api/browsers#fs-watch-stop) | `write` | Stop a directory watch by its watch_id. |
+| [`browsers.fs.writeFile`](/plugins/kernel/api/browsers#fs-writefile) | `write` | Write a file into the browser VM at path (creates or replaces it). |
+| [`browsers.get`](/plugins/kernel/api/browsers#get) | `read` | Get a browser session: status, URLs (cdp_ws_url, browser_live_view_url), profile, proxy, timeout and usage cost so far. |
+| [`browsers.list`](/plugins/kernel/api/browsers#list) | `read` | List browser sessions in the project, newest first; filter by status (active, deleted, all), tags or name query. |
+| [`browsers.liveView.create`](/plugins/kernel/api/browsers#liveview-create) | `write` | Make a live view link for a headful browser so a person can watch (scope read) or take over (scope control): log in, solve a captcha… |
+| [`browsers.loadExtensions`](/plugins/kernel/api/browsers#loadextensions) | `write` | Load unpacked Chrome extensions (each a zip, as a URL or base64) into a running browser. |
+| [`browsers.playwright.execute`](/plugins/kernel/api/browsers#playwright-execute) | `write` | The simplest way to act on a page: run Playwright code in the browser's VM in one call and get its return value as result (plus… |
+| [`browsers.playwright.executors.delete`](/plugins/kernel/api/browsers#playwright-executors-delete) | `destructive` · irreversible | Stop and remove a named Playwright executor on a browser; a later call with that name starts a fresh one. |
+| [`browsers.playwright.executors.list`](/plugins/kernel/api/browsers#playwright-executors-list) | `read` | List the Playwright executors (worker processes) on a browser and whether each is busy. |
+| [`browsers.process.exec`](/plugins/kernel/api/browsers#process-exec) | `write` | Run a shell command in the browser VM and wait for it: returns exit code, stdout and stderr (base64). |
+| [`browsers.process.kill`](/plugins/kernel/api/browsers#process-kill) | `write` | Send a signal to a spawned process. |
+| [`browsers.process.resize`](/plugins/kernel/api/browsers#process-resize) | `write` | Resize the terminal of a process spawned with allocate_tty. |
+| [`browsers.process.spawn`](/plugins/kernel/api/browsers#process-spawn) | `write` | Start a command in the browser VM without waiting; returns a process_id for browsers.process.status, stdin and kill. |
+| [`browsers.process.status`](/plugins/kernel/api/browsers#process-status) | `read` | Get a spawned process's state, exit code and resource use. |
+| [`browsers.process.stdin`](/plugins/kernel/api/browsers#process-stdin) | `write` | Write data (base64) to a spawned process's stdin. |
+| [`browsers.repl`](/plugins/kernel/api/browsers#repl) | `write` | Run JavaScript in a persistent Node.js REPL inside the browser VM; variables persist between calls (reset: true starts fresh). |
+| [`browsers.replays.download`](/plugins/kernel/api/browsers#replays-download) | `read` | Download a replay recording as MP4. |
+| [`browsers.replays.list`](/plugins/kernel/api/browsers#replays-list) | `read` | List a browser's replay recordings with their ids and view URLs. |
+| [`browsers.replays.start`](/plugins/kernel/api/browsers#replays-start) | `write` | Start recording the browser screen as a video replay (headful browsers); returns a replay_id. |
+| [`browsers.replays.stop`](/plugins/kernel/api/browsers#replays-stop) | `write` | Stop a replay recording; download it with browsers.replays.download once it is processed. |
+| [`browsers.saveProfile`](/plugins/kernel/api/browsers#saveprofile) | `write` | Save the running browser's cookies and storage to a profile now, without ending the session: by id (overwrite) or by name (overwrite or… |
+| [`browsers.telemetry.events`](/plugins/kernel/api/browsers#telemetry-events) | `read` | Read a page of telemetry events for a browser (console, network, page, interaction, captcha and more), filtered by category, type and time. |
+| [`browsers.update`](/plugins/kernel/api/browsers#update) | `write` | Change a running browser: rename it, change its proxy, viewport or tags, or attach a profile it was started without. |
+| [`browsers.webmcp.customTools.add`](/plugins/kernel/api/browsers#webmcp-customtools-add) | `write` | Register custom WebMCP tools (JavaScript run in a page) on a browser's tabs. |
+| [`browsers.webmcp.customTools.list`](/plugins/kernel/api/browsers#webmcp-customtools-list) | `read` | List the custom WebMCP tools registered on a browser. |
+| [`browsers.webmcp.customTools.remove`](/plugins/kernel/api/browsers#webmcp-customtools-remove) | `destructive` · irreversible | Remove a custom WebMCP tool from a browser by its id. |
+| [`browsers.webmcp.invokeTool`](/plugins/kernel/api/browsers#webmcp-invoketool) | `write` | Call a WebMCP tool a page exposes, by the tool_ref from browsers.webmcp.listTools, with its input. |
+| [`browsers.webmcp.listTools`](/plugins/kernel/api/browsers#webmcp-listtools) | `read` | List the WebMCP tools that open pages expose (native and custom), each with a tool_ref to call it with browsers.webmcp.invokeTool. |
+
+## Config Registry
+
+Reference: [Config Registry](/plugins/kernel/api/config-registry)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`configRegistry.analyses.cancel`](/plugins/kernel/api/config-registry#analyses-cancel) | `write` | Cancel a running config analysis. |
+| [`configRegistry.analyses.get`](/plugins/kernel/api/config-registry#analyses-get) | `read` | Get a config analysis and its result. |
+| [`configRegistry.analyses.list`](/plugins/kernel/api/config-registry#analyses-list) | `read` | List config analyses. |
+| [`configRegistry.list`](/plugins/kernel/api/config-registry#list) | `read` | List known site configurations. |
+| [`configRegistry.lookup`](/plugins/kernel/api/config-registry#lookup) | `read` | Look up Kernel's recommended browser and proxy settings for a bot-protected site (no side effects). |
+| [`configRegistry.resolve`](/plugins/kernel/api/config-registry#resolve) | `write` | Ask Kernel to analyse a site and work out the browser and proxy settings that get through its bot protection; poll… |
+
+## Credential Providers
+
+Reference: [Credential Providers](/plugins/kernel/api/credential-providers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`credentialProviders.create`](/plugins/kernel/api/credential-providers#create) | `write` | Connect an external credential provider (such as 1Password) so managed auth can read logins from it. |
+| [`credentialProviders.delete`](/plugins/kernel/api/credential-providers#delete) | `destructive` · irreversible | Disconnect and delete a credential provider. |
+| [`credentialProviders.get`](/plugins/kernel/api/credential-providers#get) | `read` | Get a credential provider. |
+| [`credentialProviders.list`](/plugins/kernel/api/credential-providers#list) | `read` | List connected credential providers (such as 1Password). |
+| [`credentialProviders.listItems`](/plugins/kernel/api/credential-providers#listitems) | `read` | List the logins a credential provider makes available (no secret values). |
+| [`credentialProviders.test`](/plugins/kernel/api/credential-providers#test) | `read` | Check that a credential provider's connection works. |
+| [`credentialProviders.update`](/plugins/kernel/api/credential-providers#update) | `write` | Change a credential provider's settings or token. |
+
+## Credentials
+
+Reference: [Credentials](/plugins/kernel/api/credentials)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`credentials.create`](/plugins/kernel/api/credentials#create) | `write` | Store login values (username, password, TOTP secret) for a domain so managed auth can sign in by itself. |
+| [`credentials.delete`](/plugins/kernel/api/credentials#delete) | `destructive` · irreversible | Delete a stored credential. |
+| [`credentials.get`](/plugins/kernel/api/credentials#get) | `read` | Get a stored credential's metadata (values are never returned). |
+| [`credentials.list`](/plugins/kernel/api/credentials#list) | `read` | List stored credentials (names and domains; values are never returned). |
+| [`credentials.totpCode`](/plugins/kernel/api/credentials#totpcode) | `read` | Get the current one-time code for a credential that has a TOTP secret, and when it expires. |
+| [`credentials.update`](/plugins/kernel/api/credentials#update) | `write` | Change a stored credential's values or settings. |
+
+## Deployments
+
+Reference: [Deployments](/plugins/kernel/api/deployments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`deployments.create`](/plugins/kernel/api/deployments#create) | `write` | Deploy a Kernel app from a zip (URL or base64) with its entrypoint, or from a source repository. |
+| [`deployments.delete`](/plugins/kernel/api/deployments#delete) | `destructive` · irreversible | Delete an app deployment. |
+| [`deployments.get`](/plugins/kernel/api/deployments#get) | `read` | Get a deployment and its status. |
+| [`deployments.list`](/plugins/kernel/api/deployments#list) | `read` | List app deployments. |
+
+## Extensions
+
+Reference: [Extensions](/plugins/kernel/api/extensions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`extensions.delete`](/plugins/kernel/api/extensions#delete) | `destructive` · irreversible | Delete an uploaded extension. |
+| [`extensions.download`](/plugins/kernel/api/extensions#download) | `read` | Download an uploaded extension's zip. |
+| [`extensions.downloadFromChromeStore`](/plugins/kernel/api/extensions#downloadfromchromestore) | `read` | Download an extension from the Chrome Web Store as an unpacked zip, ready for extensions.upload. |
+| [`extensions.get`](/plugins/kernel/api/extensions#get) | `read` | Get an uploaded extension's metadata. |
+| [`extensions.list`](/plugins/kernel/api/extensions#list) | `read` | List uploaded Chrome extensions. |
+| [`extensions.upload`](/plugins/kernel/api/extensions#upload) | `write` | Upload a Chrome extension (a zip of the unpacked extension, as a URL or base64) to use in browsers by name. |
+
+## Invocations
+
+Reference: [Invocations](/plugins/kernel/api/invocations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`invocations.create`](/plugins/kernel/api/invocations#create) | `destructive` · irreversible | Run an action of a deployed Kernel app (billed per second). |
+| [`invocations.deleteBrowsers`](/plugins/kernel/api/invocations#deletebrowsers) | `destructive` · irreversible | Delete every browser an invocation started. |
+| [`invocations.get`](/plugins/kernel/api/invocations#get) | `read` | Get an invocation: status, output and timing. |
+| [`invocations.list`](/plugins/kernel/api/invocations#list) | `read` | List app action invocations, filtered by app, action, status or time. |
+| [`invocations.listBrowsers`](/plugins/kernel/api/invocations#listbrowsers) | `read` | List the browsers an invocation started. |
+| [`invocations.update`](/plugins/kernel/api/invocations#update) | `write` | Change an invocation's status, for example mark it succeeded or failed with output. |
+
+## Organization
+
+Reference: [Organization](/plugins/kernel/api/organization)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`organization.entitlements.get`](/plugins/kernel/api/organization#entitlements-get) | `read` | Get what the org's plan includes (features and quotas). |
+| [`organization.limits.get`](/plugins/kernel/api/organization#limits-get) | `read` | Get the org's limits and current use: concurrent browsers, managed auth connections, vaults. |
+| [`organization.limits.update`](/plugins/kernel/api/organization#limits-update) | `write` | Set the default concurrent-browser cap for projects without their own. |
+
+## Profiles
+
+Reference: [Profiles](/plugins/kernel/api/profiles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`profiles.create`](/plugins/kernel/api/profiles#create) | `write` | Create an empty browser profile (saved cookies and storage) to start browsers signed in. |
+| [`profiles.delete`](/plugins/kernel/api/profiles#delete) | `destructive` · irreversible | Delete a browser profile and its saved cookies and storage. |
+| [`profiles.download`](/plugins/kernel/api/profiles#download) | `read` | Download a profile's saved state as a tar.zst (or tar) archive. |
+| [`profiles.get`](/plugins/kernel/api/profiles#get) | `read` | Get a browser profile by id or name. |
+| [`profiles.list`](/plugins/kernel/api/profiles#list) | `read` | List saved browser profiles (name, id, last used). |
+| [`profiles.update`](/plugins/kernel/api/profiles#update) | `write` | Rename a browser profile. |
+
+## Projects
+
+Reference: [Projects](/plugins/kernel/api/projects)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`projects.create`](/plugins/kernel/api/projects#create) | `write` | Create a project to keep browsers, profiles and keys separate within the org. |
+| [`projects.delete`](/plugins/kernel/api/projects#delete) | `destructive` · irreversible | Delete a project. |
+| [`projects.get`](/plugins/kernel/api/projects#get) | `read` | Get a project. |
+| [`projects.limits.get`](/plugins/kernel/api/projects#limits-get) | `read` | Get a project's concurrency limit and use. |
+| [`projects.limits.update`](/plugins/kernel/api/projects#limits-update) | `write` | Set a project's concurrent-browser cap. |
+| [`projects.list`](/plugins/kernel/api/projects#list) | `read` | List the org's projects. |
+| [`projects.update`](/plugins/kernel/api/projects#update) | `write` | Rename or change a project. |
+
+## Proxies
+
+Reference: [Proxies](/plugins/kernel/api/proxies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`proxies.check`](/plugins/kernel/api/proxies#check) | `read` | Check that a proxy works and see its exit IP. |
+| [`proxies.create`](/plugins/kernel/api/proxies#create) | `write` | Create a proxy configuration (datacenter, ISP, residential, mobile or your own) for browsers to route through. |
+| [`proxies.delete`](/plugins/kernel/api/proxies#delete) | `destructive` · irreversible | Delete a proxy configuration. |
+| [`proxies.get`](/plugins/kernel/api/proxies#get) | `read` | Get a proxy configuration. |
+| [`proxies.list`](/plugins/kernel/api/proxies#list) | `read` | List proxy configurations. |
+| [`proxies.update`](/plugins/kernel/api/proxies#update) | `write` | Change a proxy configuration. |
+
+## Proxy IPs
+
+Reference: [Proxy IPs](/plugins/kernel/api/proxy-i-ps)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`proxyIPs.get`](/plugins/kernel/api/proxy-i-ps#get) | `read` | Get a reserved ISP proxy IP. |
+| [`proxyIPs.list`](/plugins/kernel/api/proxy-i-ps#list) | `read` | List the org's reserved ISP proxy IPs. |
+
+## Reports
+
+Reference: [Reports](/plugins/kernel/api/reports)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reports.create`](/plugins/kernel/api/reports#create) | `write` | Submit a typed report against a task (validated against the report type's schema). |
+| [`reports.get`](/plugins/kernel/api/reports#get) | `read` | Get a report. |
+| [`reports.list`](/plugins/kernel/api/reports#list) | `read` | List a task's reports, oldest first. |
+
+## Report Types
+
+Reference: [Report Types](/plugins/kernel/api/report-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`reportTypes.get`](/plugins/kernel/api/report-types#get) | `read` | Get a report type and its schema. |
+| [`reportTypes.list`](/plugins/kernel/api/report-types#list) | `read` | List report types. |
+| [`reportTypes.versions.get`](/plugins/kernel/api/report-types#versions-get) | `read` | Get one version of a report type's schema. |
+
+## Search
+
+Reference: [Search](/plugins/kernel/api/search)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`search.contents.fetch`](/plugins/kernel/api/search#contents-fetch) | `read` | Fetch the page contents of chosen results from an earlier search (by result_ids or the top limit results). |
+| [`search.create`](/plugins/kernel/api/search#create) | `read` | Search the web through one of Kernel's search providers and get ranked results (titles, URLs, snippets), kept for search.contents.fetch. |
+| [`search.get`](/plugins/kernel/api/search#get) | `read` | Get a search that was run earlier, with its results. |
+| [`search.providers.list`](/plugins/kernel/api/search#providers-list) | `read` | List the search providers and the options each supports. |
+
+## Tasks
+
+Reference: [Tasks](/plugins/kernel/api/tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tasks.create`](/plugins/kernel/api/tasks#create) | `write` | Record a task an agent is working on, optionally with the browsers it uses; submit reports against it. |
+| [`tasks.get`](/plugins/kernel/api/tasks#get) | `read` | Get a task. |
+| [`tasks.linkBrowsers`](/plugins/kernel/api/tasks#linkbrowsers) | `write` | Link browser sessions to a task. |
+| [`tasks.list`](/plugins/kernel/api/tasks#list) | `read` | List tasks, newest first. |
+
+## Telemetry
+
+Reference: [Telemetry](/plugins/kernel/api/telemetry)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`telemetry.destinations.create`](/plugins/kernel/api/telemetry#destinations-create) | `write` | Add an OTLP destination that browser sessions export telemetry to. |
+| [`telemetry.destinations.delete`](/plugins/kernel/api/telemetry#destinations-delete) | `destructive` · irreversible | Delete an OTLP telemetry destination. |
+| [`telemetry.destinations.get`](/plugins/kernel/api/telemetry#destinations-get) | `read` | Get an OTLP telemetry destination. |
+| [`telemetry.destinations.list`](/plugins/kernel/api/telemetry#destinations-list) | `read` | List OTLP telemetry destinations. |
+| [`telemetry.destinations.update`](/plugins/kernel/api/telemetry#destinations-update) | `write` | Update an OTLP telemetry destination. |
+
+## Vault Provider Configs
+
+Reference: [Vault Provider Configs](/plugins/kernel/api/vault-provider-configs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`vaultProviderConfigs.create`](/plugins/kernel/api/vault-provider-configs#create) | `write` | Register a vault provider configuration (card or payment provider settings shared by the org's projects). |
+| [`vaultProviderConfigs.delete`](/plugins/kernel/api/vault-provider-configs#delete) | `destructive` · irreversible | Delete an unused vault provider configuration. |
+| [`vaultProviderConfigs.get`](/plugins/kernel/api/vault-provider-configs#get) | `read` | Get a vault provider configuration. |
+| [`vaultProviderConfigs.list`](/plugins/kernel/api/vault-provider-configs#list) | `read` | List vault provider configurations. |
+| [`vaultProviderConfigs.update`](/plugins/kernel/api/vault-provider-configs#update) | `write` | Update a vault provider configuration. |
+
+## Vaults
+
+Reference: [Vaults](/plugins/kernel/api/vaults)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`vaults.delete`](/plugins/kernel/api/vaults#delete) | `destructive` · irreversible | Delete a vault and invalidate every item in it. |
+| [`vaults.get`](/plugins/kernel/api/vaults#get) | `read` | Get a vault. |
+| [`vaults.getEncryptionKey`](/plugins/kernel/api/vaults#getencryptionkey) | `read` | Get a vault's public key, for encrypting credential values in a browser before they are sent. |
+| [`vaults.items.delete`](/plugins/kernel/api/vaults#items-delete) | `destructive` · irreversible | Delete a vault item and invalidate its secret. |
+| [`vaults.items.events`](/plugins/kernel/api/vaults#items-events) | `read` | List a vault item's audit events. |
+| [`vaults.items.get`](/plugins/kernel/api/vaults#items-get) | `read` | Get a vault item and the operations it currently offers (wait up to 60 s for a change). |
+| [`vaults.items.list`](/plugins/kernel/api/vaults#items-list) | `read` | List a vault's items (no secret values). |
+| [`vaults.items.performOperation`](/plugins/kernel/api/vaults#items-performoperation) | `destructive` · irreversible | Run an operation a vault item offers, such as fill, authorize, confirm_transaction or add_payment_method. |
+| [`vaults.items.update`](/plugins/kernel/api/vaults#items-update) | `write` | Update a vault item's card specification or credential values. |
+| [`vaults.items.upsert`](/plugins/kernel/api/vaults#items-upsert) | `write` | Create a vault item (card, credential, wallet or payment request) under a key, or get the identical existing one. |
+| [`vaults.list`](/plugins/kernel/api/vaults#list) | `read` | List vaults in the project. |
+| [`vaults.upsert`](/plugins/kernel/api/vaults#upsert) | `write` | Create a vault (a project-scoped store of secrets, cards and credentials for browsers to use), or get the existing one with that name. |

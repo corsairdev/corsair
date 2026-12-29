@@ -1,0 +1,89 @@
+---
+title: "Housecall Pro webhooks"
+sidebarTitle: "Webhooks"
+description: "Housecall Pro incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Housecall Pro plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/housecallpro/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `customers`
+  - [`created`](/plugins/housecallpro/webhooks/customers#created) (`customers.created`)
+  - [`deleted`](/plugins/housecallpro/webhooks/customers#deleted) (`customers.deleted`)
+  - [`updated`](/plugins/housecallpro/webhooks/customers#updated) (`customers.updated`)
+- `estimates`
+  - [`completed`](/plugins/housecallpro/webhooks/estimates#completed) (`estimates.completed`)
+  - [`copyToJob`](/plugins/housecallpro/webhooks/estimates#copy-to-job) (`estimates.copyToJob`)
+  - [`created`](/plugins/housecallpro/webhooks/estimates#created) (`estimates.created`)
+  - [`onMyWay`](/plugins/housecallpro/webhooks/estimates#on-my-way) (`estimates.onMyWay`)
+  - [`scheduled`](/plugins/housecallpro/webhooks/estimates#scheduled) (`estimates.scheduled`)
+  - [`sent`](/plugins/housecallpro/webhooks/estimates#sent) (`estimates.sent`)
+  - [`updated`](/plugins/housecallpro/webhooks/estimates#updated) (`estimates.updated`)
+- `invoices`
+  - [`amountUpdated`](/plugins/housecallpro/webhooks/invoices#amount-updated) (`invoices.amountUpdated`)
+  - [`canceled`](/plugins/housecallpro/webhooks/invoices#canceled) (`invoices.canceled`)
+  - [`created`](/plugins/housecallpro/webhooks/invoices#created) (`invoices.created`)
+  - [`paid`](/plugins/housecallpro/webhooks/invoices#paid) (`invoices.paid`)
+  - [`sent`](/plugins/housecallpro/webhooks/invoices#sent) (`invoices.sent`)
+  - [`voided`](/plugins/housecallpro/webhooks/invoices#voided) (`invoices.voided`)
+- `jobs`
+  - [`canceled`](/plugins/housecallpro/webhooks/jobs#canceled) (`jobs.canceled`)
+  - [`completed`](/plugins/housecallpro/webhooks/jobs#completed) (`jobs.completed`)
+  - [`created`](/plugins/housecallpro/webhooks/jobs#created) (`jobs.created`)
+  - [`deleted`](/plugins/housecallpro/webhooks/jobs#deleted) (`jobs.deleted`)
+  - [`onMyWay`](/plugins/housecallpro/webhooks/jobs#on-my-way) (`jobs.onMyWay`)
+  - [`paid`](/plugins/housecallpro/webhooks/jobs#paid) (`jobs.paid`)
+  - [`scheduled`](/plugins/housecallpro/webhooks/jobs#scheduled) (`jobs.scheduled`)
+  - [`started`](/plugins/housecallpro/webhooks/jobs#started) (`jobs.started`)
+  - [`updated`](/plugins/housecallpro/webhooks/jobs#updated) (`jobs.updated`)
+- `leads`
+  - [`converted`](/plugins/housecallpro/webhooks/leads#converted) (`leads.converted`)
+  - [`created`](/plugins/housecallpro/webhooks/leads#created) (`leads.created`)
+  - [`deleted`](/plugins/housecallpro/webhooks/leads#deleted) (`leads.deleted`)
+  - [`lost`](/plugins/housecallpro/webhooks/leads#lost) (`leads.lost`)
+  - [`updated`](/plugins/housecallpro/webhooks/leads#updated) (`leads.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Housecall Pro has 30 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Customers | 3 | [Customers](/plugins/housecallpro/webhooks/customers) |
+| Estimates | 7 | [Estimates](/plugins/housecallpro/webhooks/estimates) |
+| Invoices | 6 | [Invoices](/plugins/housecallpro/webhooks/invoices) |
+| Jobs | 9 | [Jobs](/plugins/housecallpro/webhooks/jobs) |
+| Leads | 5 | [Leads](/plugins/housecallpro/webhooks/leads) |

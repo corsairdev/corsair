@@ -1,0 +1,157 @@
+---
+title: "Service Fusion plugin"
+sidebarTitle: "Overview"
+description: "Field service management with Service Fusion: customers, equipment, jobs, estimates, invoices, technicians, crews and free time slots."
+---
+
+Use **Service Fusion** through Corsair: one client, typed API calls.
+
+The Service Fusion API needs the Pro plan. The connection acts as the user who signs in, so it sees what that user may see.
+
+Lists and records come back short. Name related data in `expand`, such as `visits` or `contacts.phones`, to get it too. Lists return 10 records unless you set `per_page`, 50 at most, and `_meta.pageCount` says how many pages there are. `availability.list` returns 50 free slots, 100 at most.
+
+When you create a job or an estimate, most fields take the ID or the name of a saved record: customer, status, category, product, service. Use the ID of a customer where you have it, because two can have the same name. Service Fusion can create and read records through its API, but not change or delete them.
+
+A job can take a few seconds to show new visits, since Service Fusion keeps related data for a short time. The API allows 60 calls a minute.
+
+**What you get:**
+
+- 32 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/servicefusion better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/servicefusion better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/servicefusion better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/servicefusion better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { servicefusion } from '@corsair-dev/servicefusion';
+
+export const corsair = createCorsair({
+	plugins: [
+		servicefusion(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In Service Fusion, open My Office, Developer Settings, Connected Apps and add an OAuth app with your Corsair redirect URL. Copy its client ID and client secret. The API needs the Pro plan.
+
+```ts
+servicefusion()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for servicefusion. Until both are enabled, use your own OAuth app.
+
+```ts
+servicefusion({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'servicefusion',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read who this connection acts for**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.servicefusion.api.account.get({});
+```
+
+
+**Create a customer with contacts and locations**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.servicefusion.api.customers.create({
+	body: {
+		customer_name: 'Doe Plumbing',
+		contacts: [{
+			fname: 'Jane',
+			lname: 'Doe',
+			emails: [{ email: 'jane@example.com', class: 'Business' }],
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/servicefusion/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/servicefusion/api">
+    Every `servicefusion.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

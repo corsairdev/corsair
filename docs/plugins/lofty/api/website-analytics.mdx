@@ -1,0 +1,436 @@
+---
+title: "Lofty API: Website Analytics"
+sidebarTitle: "Website Analytics"
+description: "Lofty API reference for Website Analytics: 8 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getActivityByHour
+
+`websiteAnalytics.getActivityByHour`
+
+Visitors for every weekday (0 = Sunday … 6 = Saturday) and hour (0-23), plus the busiest cell. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getActivityByHour({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxVisitors` | `number \| string \| null` | No | — |
+| `cells` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cells full type">
+
+```text
+{
+  dayOfWeek?: number | string | null,
+  hour?: number | string | null,
+  visitors?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActivityBySource
+
+`websiteAnalytics.getActivityBySource`
+
+Average listing-detail views and listing searches per visitor, overall and per traffic source. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getActivityBySource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avgViewed` | `number \| string \| null` | No | — |
+| `avgSearched` | `number \| string \| null` | No | — |
+| `bySource` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bySource full type">
+
+```text
+{
+  channel?: string | null,
+  viewedPageViews?: number | string | null,
+  viewedVisitors?: number | string | null,
+  avgViewed?: number | string | null,
+  searchedPageViews?: number | string | null,
+  searchedVisitors?: number | string | null,
+  avgSearched?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPageViewsByDevice
+
+`websiteAnalytics.getPageViewsByDevice`
+
+Desktop and mobile page views, their shares and the share change against the previous period. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getPageViewsByDevice({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasData` | `boolean \| null` | No | — |
+| `mobile` | `object \| null` | No | — |
+| `desktop` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mobile full type">
+
+```text
+{
+  pageViews?: number | string | null,
+  ratio?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="desktop full type">
+
+```text
+{
+  pageViews?: number | string | null,
+  ratio?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTraffic
+
+`websiteAnalytics.getTraffic`
+
+Visitors, page views and page views per visitor for the period, each with the change rate against the previous period (the previous value itself is not available yet and is null). Same numbers as the CRM Traffic Report. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getTraffic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+| `visitors` | `object \| null` | No | — |
+| `pageViews` | `object \| null` | No | — |
+| `pageViewsPerVisitor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="visitors full type">
+
+```text
+{
+  value?: number | string | null,
+  lastValue?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pageViews full type">
+
+```text
+{
+  value?: number | string | null,
+  lastValue?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pageViewsPerVisitor full type">
+
+```text
+{
+  value?: number | string | null,
+  lastValue?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficByPageType
+
+`websiteAnalytics.getTrafficByPageType`
+
+Page views, visitors and page views per visitor broken down by page type (Home, Listing Detail, …) and traffic source. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getTrafficByPageType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageViews` | `object[] \| null` | No | — |
+| `visitors` | `object[] \| null` | No | — |
+| `pageViewsPerVisitor` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageViews full type">
+
+```text
+{
+  pageType?: string | null,
+  paid?: number | string | null,
+  organicSearch?: number | string | null,
+  organicSocial?: number | string | null,
+  email?: number | string | null,
+  ai?: number | string | null,
+  direct?: number | string | null,
+  other?: number | string | null,
+  total?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="visitors full type">
+
+```text
+{
+  pageType?: string | null,
+  paid?: number | string | null,
+  organicSearch?: number | string | null,
+  organicSocial?: number | string | null,
+  email?: number | string | null,
+  ai?: number | string | null,
+  direct?: number | string | null,
+  other?: number | string | null,
+  total?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageViewsPerVisitor full type">
+
+```text
+{
+  pageType?: string | null,
+  paid?: number | string | null,
+  organicSearch?: number | string | null,
+  organicSocial?: number | string | null,
+  email?: number | string | null,
+  ai?: number | string | null,
+  direct?: number | string | null,
+  other?: number | string | null,
+  total?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrafficTrend
+
+`websiteAnalytics.getTrafficTrend`
+
+Visitors, page views and page views per visitor for every day of the period, dated in the agent's CRM time zone. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getTrafficTrend({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output:** `Record<string, any>[] \| Record<string, any>`
+
+
+---
+
+## getVisitorsBySource
+
+`websiteAnalytics.getVisitorsBySource`
+
+Visitors per channel (Direct, Paid, Search Organic, Social Organic, Email, AI, Other) and each channel's share. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getVisitorsBySource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output:** `Record<string, any>[] \| Record<string, any>`
+
+
+---
+
+## getVisitorTypes
+
+`websiteAnalytics.getVisitorTypes`
+
+How many visitors were new and how many returning, their shares and how the shares moved against the previous period. The period is at most 365 days and defaults to the last 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.websiteAnalytics.getVisitorTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string \| number` | No | Website to read. |
+| `startDate` | `string` | No | First day of the period, yyyy-MM-dd, in the agent's CRM time zone. |
+| `endDate` | `string` | No | Last day of the period, yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newVisitors` | `object \| null` | No | — |
+| `returningVisitors` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="newVisitors full type">
+
+```text
+{
+  count?: number | string | null,
+  ratio?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returningVisitors full type">
+
+```text
+{
+  count?: number | string | null,
+  ratio?: number | string | null,
+  changeRate?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

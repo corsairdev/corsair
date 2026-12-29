@@ -1,0 +1,226 @@
+---
+title: "OwnerRez API: Fields"
+sidebarTitle: "Fields"
+description: "OwnerRez API reference for Fields: 6 `ownerrez.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OwnerRez API reference](/plugins/ownerrez/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Give a record a value for a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.fields.create({
+	entity_id: 77120,
+	entity_type: 'booking',
+	field_definition_id: 12,
+	value: 'Bay 4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | — |
+| `entity_type` | `booking \| property \| quote \| user \| guest \| owner` | Yes | Entity types that support custom fields. This is a subset of EntityType enum values for entities that implement IFieldableEntity. Values must match the corresponding EntityType enum values to allow for translation. |
+| `field_definition_id` | `string \| number` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `field_definition_id` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete a custom field value.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.fields.delete({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the field to remove. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteByDefinition
+
+`fields.deleteByDefinition`
+
+Delete the value of one custom field from a record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ownerrez.api.fields.deleteByDefinition({ field_definition_id: 12, entity_id: 77120, entity_type: 'booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_definition_id` | `string \| number` | Yes | The ID of the field definition to remove. |
+| `entity_id` | `string \| number` | Yes | The ID of the entity. |
+| `entity_type` | `booking \| property \| quote \| user \| guest \| owner` | Yes | The type of the entity. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`fields.get`
+
+Get one custom field value.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.fields.get({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The field unqiue Id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `field_definition_id` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`fields.list`
+
+List the custom field values of one record.
+
+**Risk:** `read`
+
+```ts
+await corsair.ownerrez.api.fields.list({ entity_id: 77120, entity_type: 'booking' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_id` | `string \| number` | Yes | The ID of the entity. |
+| `entity_type` | `booking \| property \| quote \| user \| guest \| owner` | Yes | The type of the entity. |
+| `limit` | `number` | No | Maximum records to return. Default 20, maximum 100. |
+| `cursor` | `string` | No | The cursor value inside next_page_url of the reply before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `next_page_url` | `string \| number \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  entity_id?: string | number | null,
+  entity_type?: string | number | null,
+  field_definition_id?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fields.update`
+
+Change a custom field value.
+
+**Risk:** `write`
+
+```ts
+await corsair.ownerrez.api.fields.update({ id: 1201, value: 'Bay 5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `entity_id` | `string \| number \| null` | No | — |
+| `entity_type` | `string \| number \| null` | No | — |
+| `field_definition_id` | `string \| number \| null` | No | — |
+| `value` | `string \| number \| null` | No | — |
+
+
+
+---
+

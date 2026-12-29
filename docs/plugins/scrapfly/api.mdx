@@ -1,0 +1,131 @@
+---
+title: "Scrapfly API reference"
+sidebarTitle: "API"
+description: "API reference for the Scrapfly plugin in Corsair: every `scrapfly.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Scrapfly has 50 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/scrapfly/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/scrapfly/api/account#get) | `read` | Get the account, project and subscription details, with the credits used and left. |
+
+## Alerts
+
+Reference: [Alerts](/plugins/scrapfly/api/alerts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`alerts.get`](/plugins/scrapfly/api/alerts#get) | `destructive` | Get one alert definition, including its webhook signing secret (hmac_key). |
+| [`alerts.listMetricFamilies`](/plugins/scrapfly/api/alerts#listmetricfamilies) | `read` | List the metrics an alert can watch, with their unit, product and allowed dimensions. |
+| [`alerts.test`](/plugins/scrapfly/api/alerts#test) | `destructive` | Send a test notification (transition test_fire) to every channel configured on an alert. |
+
+## Crawls
+
+Reference: [Crawls](/plugins/scrapfly/api/crawls)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`crawls.cancel`](/plugins/scrapfly/api/crawls#cancel) | `write` | Cancel a running crawl; the pages already crawled stay available. |
+| [`crawls.create`](/plugins/scrapfly/api/crawls#create) | `destructive` | Start a crawl of a website from a seed URL or a URL list, with content formats, extraction and limits. |
+| [`crawls.extract`](/plugins/scrapfly/api/crawls#extract) | `read` | Extract structured data matching a JSON Schema from the pages of one or more crawls. |
+| [`crawls.getArtifact`](/plugins/scrapfly/api/crawls#getartifact) | `read` | Download a finished crawl as a WARC or HAR archive file. |
+| [`crawls.getContents`](/plugins/scrapfly/api/crawls#getcontents) | `read` | Get the extracted content of a crawl's pages, one page by URL or every page in pages of up to 50. |
+| [`crawls.getStatus`](/plugins/scrapfly/api/crawls#getstatus) | `read` | Get the status, counters, stop reason, search index and refresh state of a crawl. |
+| [`crawls.listRefreshHistory`](/plugins/scrapfly/api/crawls#listrefreshhistory) | `read` | List a crawl's refresh runs, oldest first, with URLs added, updated, removed and failed. |
+| [`crawls.listUrls`](/plugins/scrapfly/api/crawls#listurls) | `read` | List the URLs of a crawl, one per line, filtered by status (first 50). |
+| [`crawls.prompt`](/plugins/scrapfly/api/crawls#prompt) | `read` | Ask a question answered from the pages of one or more crawls, with citations. |
+| [`crawls.promptOne`](/plugins/scrapfly/api/crawls#promptone) | `read` | Ask a question answered from the pages of one crawl, with citations. |
+| [`crawls.refresh`](/plugins/scrapfly/api/crawls#refresh) | `destructive` | Re-crawl a crawl's URLs now (needs refresh enabled), spending credits like the first run. |
+| [`crawls.search`](/plugins/scrapfly/api/crawls#search) | `read` | Search the pages of one or more crawls created with search enabled (semantic and full-text). |
+| [`crawls.searchOne`](/plugins/scrapfly/api/crawls#searchone) | `read` | Search the pages of one crawl that was created with search enabled (semantic and full-text). |
+| [`crawls.updateRefresh`](/plugins/scrapfly/api/crawls#updaterefresh) | `destructive` | Turn a crawl's automatic refresh on or off, or change its interval. |
+
+## Crawl Schedules
+
+Reference: [Crawl Schedules](/plugins/scrapfly/api/crawl-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`crawlSchedules.cancel`](/plugins/scrapfly/api/crawl-schedules#cancel) | `destructive` | Cancel a crawl schedule for good (it cannot be resumed). |
+| [`crawlSchedules.create`](/plugins/scrapfly/api/crawl-schedules#create) | `destructive` | Create a recurring crawl schedule that posts each result to a webhook. |
+| [`crawlSchedules.execute`](/plugins/scrapfly/api/crawl-schedules#execute) | `destructive` | Fire a crawl schedule now, outside its recurrence. |
+| [`crawlSchedules.get`](/plugins/scrapfly/api/crawl-schedules#get) | `read` | Get one crawl schedule. |
+| [`crawlSchedules.list`](/plugins/scrapfly/api/crawl-schedules#list) | `read` | List the crawl schedules of the key's project and environment. |
+| [`crawlSchedules.pause`](/plugins/scrapfly/api/crawl-schedules#pause) | `write` | Pause a crawl schedule; missed fires are not replayed. |
+| [`crawlSchedules.resume`](/plugins/scrapfly/api/crawl-schedules#resume) | `destructive` | Resume a paused crawl schedule. |
+| [`crawlSchedules.update`](/plugins/scrapfly/api/crawl-schedules#update) | `destructive` | Change an active crawl schedule's recurrence, configuration, retries or notes. |
+
+## Extraction
+
+Reference: [Extraction](/plugins/scrapfly/api/extraction)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`extraction.extract`](/plugins/scrapfly/api/extraction#extract) | `read` | Extract structured data from a document you send, with a template, an LLM prompt or an AI model. |
+
+## Schedules
+
+Reference: [Schedules](/plugins/scrapfly/api/schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`schedules.list`](/plugins/scrapfly/api/schedules#list) | `read` | List every schedule (scrape, screenshot and crawl) of the key's project and environment. |
+
+## Scrape
+
+Reference: [Scrape](/plugins/scrapfly/api/scrape)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scrape.classify`](/plugins/scrapfly/api/scrape#classify) | `read` | Check whether an HTTP response you already have is a block page, and which anti-bot sent it. |
+| [`scrape.get`](/plugins/scrapfly/api/scrape#get) | `read` | Scrape a web page with optional JavaScript rendering, proxies, the Unblocker, screenshots and data extraction. |
+| [`scrape.patch`](/plugins/scrapfly/api/scrape#patch) | `destructive` | Send a PATCH request to a web page through Scrapfly, forwarding a body to the target. |
+| [`scrape.post`](/plugins/scrapfly/api/scrape#post) | `destructive` | Send a POST request to a web page through Scrapfly, forwarding a body to the target. |
+| [`scrape.put`](/plugins/scrapfly/api/scrape#put) | `destructive` | Send a PUT request to a web page through Scrapfly, forwarding a body to the target. |
+
+## Scrape Schedules
+
+Reference: [Scrape Schedules](/plugins/scrapfly/api/scrape-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scrapeSchedules.cancel`](/plugins/scrapfly/api/scrape-schedules#cancel) | `destructive` | Cancel a scrape schedule for good (it cannot be resumed). |
+| [`scrapeSchedules.create`](/plugins/scrapfly/api/scrape-schedules#create) | `destructive` | Create a recurring scrape schedule that posts each result to a webhook. |
+| [`scrapeSchedules.execute`](/plugins/scrapfly/api/scrape-schedules#execute) | `destructive` | Fire a scrape schedule now, outside its recurrence. |
+| [`scrapeSchedules.get`](/plugins/scrapfly/api/scrape-schedules#get) | `read` | Get one scrape schedule. |
+| [`scrapeSchedules.list`](/plugins/scrapfly/api/scrape-schedules#list) | `read` | List the scrape schedules of the key's project and environment. |
+| [`scrapeSchedules.pause`](/plugins/scrapfly/api/scrape-schedules#pause) | `write` | Pause a scrape schedule; missed fires are not replayed. |
+| [`scrapeSchedules.resume`](/plugins/scrapfly/api/scrape-schedules#resume) | `destructive` | Resume a paused scrape schedule. |
+| [`scrapeSchedules.update`](/plugins/scrapfly/api/scrape-schedules#update) | `destructive` | Change an active scrape schedule's recurrence, configuration, retries or notes. |
+
+## Screenshots
+
+Reference: [Screenshots](/plugins/scrapfly/api/screenshots)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`screenshots.capture`](/plugins/scrapfly/api/screenshots#capture) | `read` | Take a screenshot of a web page (viewport, full page or one element) and return the image. |
+
+## Screenshot Schedules
+
+Reference: [Screenshot Schedules](/plugins/scrapfly/api/screenshot-schedules)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`screenshotSchedules.cancel`](/plugins/scrapfly/api/screenshot-schedules#cancel) | `destructive` | Cancel a screenshot schedule for good (it cannot be resumed). |
+| [`screenshotSchedules.create`](/plugins/scrapfly/api/screenshot-schedules#create) | `destructive` | Create a recurring screenshot schedule that posts each result to a webhook. |
+| [`screenshotSchedules.execute`](/plugins/scrapfly/api/screenshot-schedules#execute) | `destructive` | Fire a screenshot schedule now, outside its recurrence. |
+| [`screenshotSchedules.get`](/plugins/scrapfly/api/screenshot-schedules#get) | `read` | Get one screenshot schedule. |
+| [`screenshotSchedules.list`](/plugins/scrapfly/api/screenshot-schedules#list) | `read` | List the screenshot schedules of the key's project and environment. |
+| [`screenshotSchedules.pause`](/plugins/scrapfly/api/screenshot-schedules#pause) | `write` | Pause a screenshot schedule; missed fires are not replayed. |
+| [`screenshotSchedules.resume`](/plugins/scrapfly/api/screenshot-schedules#resume) | `destructive` | Resume a paused screenshot schedule. |
+| [`screenshotSchedules.update`](/plugins/scrapfly/api/screenshot-schedules#update) | `destructive` | Change an active screenshot schedule's recurrence, configuration, retries or notes. |

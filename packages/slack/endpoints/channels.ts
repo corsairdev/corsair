@@ -1,7 +1,13 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeSlackRequest } from '../client';
-import type { SlackBoundEndpoints, SlackEndpoints } from '../index';
+import { makeSlackRequest, SlackAPIError } from '../client';
+import type {
+	SlackBoundEndpoints,
+	SlackContext,
+	SlackEndpoints,
+} from '../index';
 import type { SlackEndpointOutputs } from './types';
+import { SlackEndpointInputSchemas, SlackEndpointOutputSchemas } from './types';
+import { userKey } from './user-key';
 
 export const archive: SlackEndpoints['channelsArchive'] = async (
 	ctx,
@@ -112,40 +118,86 @@ export const get: SlackEndpoints['channelsGet'] = async (ctx, input) => {
 	return result;
 };
 
-export const list: SlackEndpoints['channelsList'] = async (ctx, input) => {
-	const result = await makeSlackRequest<SlackEndpointOutputs['channelsList']>(
-		'conversations.list',
-		ctx.key,
-		{
-			method: 'POST',
-			query: {
-				exclude_archived: input.exclude_archived,
-				types: input.types,
-				team_id: input.team_id,
-				cursor: input.cursor,
-				limit: input.limit,
-			},
-		},
-	);
-
-	if (result.ok && result.channels && ctx.db.channels) {
-		try {
-			for (const channel of result.channels) {
-				if (channel.id) {
-					await ctx.db.channels.upsertByEntityId(channel.id, {
-						...channel,
-					});
-				}
+const saveChannels = async (
+	ctx: SlackContext,
+	result: SlackEndpointOutputs['channelsList'],
+) => {
+	if (!result.ok || !result.channels || !ctx.db.channels) return;
+	try {
+		for (const channel of result.channels) {
+			if (channel.id) {
+				const existing = await ctx.db.channels.findByEntityId(channel.id);
+				await ctx.db.channels.upsertByEntityId(channel.id, {
+					...existing?.data,
+					...channel,
+				});
 			}
-		} catch (error) {
-			console.warn('Failed to save channels to database:', error);
 		}
+	} catch (error) {
+		console.warn('Failed to save channels to database:', error);
 	}
+};
+
+export const list: SlackEndpoints['channelsList'] = async (ctx, input) => {
+	const call = (key: string) =>
+		makeSlackRequest<SlackEndpointOutputs['channelsList']>(
+			'conversations.list',
+			key,
+			{
+				method: 'POST',
+				query: {
+					exclude_archived: input.exclude_archived,
+					types: input.types,
+					team_id: input.team_id,
+					cursor: input.cursor,
+					limit: input.limit,
+				},
+			},
+		);
+	const token = await userKey(ctx);
+	let result: SlackEndpointOutputs['channelsList'];
+	try {
+		result = await call(token);
+	} catch (error) {
+		// The person may not have granted the list scope the bot holds: list as the bot, as before.
+		const botHasIt =
+			token !== ctx.key &&
+			error instanceof SlackAPIError &&
+			error.code === 'missing_scope';
+		if (!botHasIt) throw error;
+		result = await call(ctx.key);
+	}
+
+	await saveChannels(ctx, result);
 
 	await logEventFromContext(
 		ctx,
 		'slack.channels.list',
 		{ ...input },
+		'completed',
+	);
+	return result;
+};
+
+export const listMine: SlackEndpoints['channelsListMine'] = async (
+	ctx,
+	input,
+) => {
+	const query = SlackEndpointInputSchemas.channelsListMine.parse(input);
+	const result = SlackEndpointOutputSchemas.channelsListMine.parse(
+		await makeSlackRequest<SlackEndpointOutputs['channelsListMine']>(
+			'users.conversations',
+			await userKey(ctx),
+			{ method: 'GET', query },
+		),
+	);
+
+	await saveChannels(ctx, result);
+
+	await logEventFromContext(
+		ctx,
+		'slack.channels.listMine',
+		{ ...query },
 		'completed',
 	);
 	return result;
@@ -157,7 +209,7 @@ export const getHistory: SlackEndpoints['channelsGetHistory'] = async (
 ) => {
 	const result = await makeSlackRequest<
 		SlackEndpointOutputs['channelsGetHistory']
-	>('conversations.history', ctx.key, {
+	>('conversations.history', await userKey(ctx), {
 		method: 'GET',
 		query: {
 			channel: input.channel,
@@ -407,7 +459,7 @@ export const getReplies: SlackEndpoints['channelsGetReplies'] = async (
 ) => {
 	const result = await makeSlackRequest<
 		SlackEndpointOutputs['channelsGetReplies']
-	>('conversations.replies', ctx.key, {
+	>('conversations.replies', await userKey(ctx), {
 		method: 'GET',
 		query: input,
 	});

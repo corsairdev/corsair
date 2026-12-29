@@ -16,7 +16,7 @@ export const list: MondayEndpoints['groupsList'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ boardId: input.board_id },
 	);
 
@@ -37,7 +37,7 @@ export const create: MondayEndpoints['groupsCreate'] = async (ctx, input) => {
 				title
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			groupName: input.group_name,
@@ -61,7 +61,7 @@ export const update: MondayEndpoints['groupsUpdate'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			groupId: input.group_id,
@@ -89,7 +89,7 @@ export const deletegroup: MondayEndpoints['groupsDelete'] = async (
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			groupId: input.group_id,

@@ -1,0 +1,210 @@
+displayName: Chatbase
+domain: chatbase.co
+category: support
+description: "Run Chatbase AI support agents: chat with them, teach them, read conversations and leads, and handle Help Desk tickets."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: "API key", required: true, placeholder: "Your API key" }
+    webhook_signature: { label: "Webhook secret", placeholder: "Secret of your Chatbase webhook", needed_for: "events" }
+  check:
+    op: agents.list
+    args: {"limit": 1}
+overviewNote: |
+  In Chatbase, open **Workspace settings > API keys**, choose **Create API Key** and copy it. The API needs a paid plan. A key can be limited to some permissions, and then the other operations are refused.
+
+  Almost every operation takes an `agentId`. `agents.list` shows yours.
+
+  `agents.chat` talks to an agent. Pass `conversationId` from the reply to go on. Each answer uses message credits, and the agent can run its actions, so it is destructive.
+
+  Texts, links and files you add teach the live agent within seconds. That is why adding one is destructive, as changes to the agent, its look, actions and procedures are. So are replies to customers, WhatsApp templates, mission events, deletes, and changes to a ticket's status or a contact's identity. Notes and other contact and ticket details are plain writes.
+
+  `conversations.list` and `conversations.get` only know conversations made through the API. Use `conversations.search` and `conversations.export` for the website, WhatsApp, Slack and the rest.
+
+  Events come from webhooks you add in Chatbase: under **Destinations** in a Collect Leads or Collect Data action, in **Settings > Webhooks** for custom forms, and in **Phone > Connections** for call summaries. Paste the Corsair webhook address there and store the webhook's secret as `webhook_signature`. With several webhooks, store all their secrets there, separated by spaces.
+
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
+
+  [API reference](https://www.chatbase.com/docs/api-reference/v2/overview)
+examples:
+  read:
+    path: conversations.search
+    title: "Find conversations about refunds"
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "query": "refund", "source": "WhatsApp,Slack", "hasVoice": false, "limit": 10}
+  write:
+    path: tickets.addNote
+    title: "Add a note to a ticket"
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "content": "Checked with the warehouse.", "authorEmail": "sam@example.com"}
+apiExamples:
+  agents.list:
+    args: {}
+  agents.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  agents.create:
+    args: {"name": "Support", "url": "https://example.com", "instructions": "Answer in a friendly tone."}
+  agents.clone:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  agents.update:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "instructions": "Answer in a friendly tone.", "temp": 0.2, "voiceSettings": null}
+  agents.updateStyles:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "styles": {"chat": {"brandColor": "#1a2b3c", "displayName": "Support", "alignChatButton": "right"}}}
+  agents.setAutoRetrain:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "enabled": true}
+  agents.remove:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  agents.getAnalytics:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  agents.chat:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "message": "Hello! How can you help me?"}
+  conversations.retry:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "messageId": "msg_abc123"}
+  conversations.submitToolResult:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "toolCallId": "call_1", "output": {"status": "shipped"}}
+  conversations.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  conversations.search:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "query": "refund", "source": "WhatsApp,Slack", "hasVoice": false, "limit": 10}
+  conversations.export:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"}
+  conversations.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"}
+  conversations.listMessages:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"}
+  conversations.listForUser:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "userId": "user_42"}
+  conversations.setStatus:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "status": "paused"}
+  conversations.setFeedback:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "messageId": "msg_abc123", "feedback": null}
+  conversations.remove:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "conversationId": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"}
+  conversations.removeForUser:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "userId": "user_42"}
+  leads.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  collectedData.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  contacts.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "per_page": 50, "page": 1}
+  contacts.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123"}
+  contacts.createMany:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "users": [{"external_id": "user_42", "name": "Jane", "email": "jane@example.com", "custom_attributes": {"plan": "pro"}}]}
+  contacts.update:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123", "data": {"name": "Jane Doe"}}
+  contacts.setIdentity:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123", "data": {"external_id": "user_42", "stripe_accounts": [{"label": "Main", "stripe_id": "cus_123"}]}}
+  contacts.remove:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "contactId": "con_123"}
+  contactAttributes.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  contactAttributes.create:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "name": "plan", "label": "Plan", "type": "text"}
+  contactAttributes.update:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "name": "plan", "archived": true}
+  sources.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "type": "text,qna", "status": "trained"}
+  sources.getSummary:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  sources.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "sourceId": "a63a69a5-e7a9-4757-b73b-2041854d435d"}
+  sources.createText:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "name": "Opening hours", "content": "We are open from 9 to 5."}
+  sources.createQuestions:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "name": "Refunds", "questions": ["Can I get a refund?"], "answer": "Yes, within 30 days."}
+  sources.createLink:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "url": "https://example.com", "linkType": "crawl", "excludePaths": ["/blog"]}
+  sources.createFile:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "name": "Employee Handbook", "file": {"url": "https://example.com/handbook.pdf"}}
+  sources.updateText:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "sourceId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "content": "We are open from 9 to 6."}
+  sources.updateQuestions:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "sourceId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "answer": "Yes, within 60 days."}
+  sources.updateLink:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "sourceId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "includeOnlyPaths": ["/docs"]}
+  sources.updateFile:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "sourceId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "name": "Employee Handbook"}
+  sources.remove:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "sourceId": "a63a69a5-e7a9-4757-b73b-2041854d435d"}
+  actions.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  actions.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "actionId": "3f1c2a9e-8b7d-4c1e-9f0a-2d6b7e8c9a10"}
+  actions.update:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "actionId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "status": "enabled", "channels": [{"channel": "slack", "enabled": true}]}
+  actions.remove:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "actionId": "3f1c2a9e-8b7d-4c1e-9f0a-2d6b7e8c9a10"}
+  procedures.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  procedures.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "procedureId": "b1d47c2e-5a3f-4e8b-9c1d-2f6a7b8c9d0e"}
+  procedures.create:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "name": "Refund a recent order", "trigger": "The customer asks for a refund", "steps": [{"kind": "instruction", "text": "Ask for the order number, then call @get_order"}, {"kind": "branch", "branches": [{"condition": "The order is older than 30 days", "steps": [{"kind": "instruction", "text": "Explain the return policy"}]}]}]}
+  procedures.update:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "procedureId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "status": "enabled"}
+  procedures.remove:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "procedureId": "b1d47c2e-5a3f-4e8b-9c1d-2f6a7b8c9d0e"}
+  tickets.list:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "status": "new,on_you", "assigneeId": "none", "includeTotal": true, "limit": 50}
+  tickets.search:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "query": "refund", "limit": 10}
+  tickets.get:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042}
+  tickets.listMessages:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "types": "reply,note,event"}
+  tickets.create:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "subject": "Refund for order 1042", "description": "My order arrived broken.", "customer": {"email": "jane@example.com", "name": "Jane"}, "priority": "high"}
+  tickets.reply:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "content": "A new one is on its way.", "authorEmail": "sam@example.com"}
+  tickets.addNote:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "content": "Checked with the warehouse.", "authorEmail": "sam@example.com"}
+  tickets.update:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "assigneeId": null, "priority": "urgent", "addTags": ["refund"]}
+  tickets.setStatus:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "statusCategory": "resolved"}
+  tickets.merge:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "ticketNumber": 1042, "targetTicketNumber": 1040}
+  helpdesk.listStatuses:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  helpdesk.listFields:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  helpdesk.listTeams:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  helpdesk.listAttendance:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "startDate": "2026-12-01", "endDate": "2026-12-07", "timezone": "America/New_York"}
+  helpdesk.listActivity:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "startDate": "2026-12-01", "endDate": "2026-12-07", "timezone": "America/New_York"}
+  whatsapp.listTemplates:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  whatsapp.sendTemplate:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "to": "14155552671", "from": "14155552672", "template": {"name": "order_update", "language": "en_US", "variables": {"header": {"1": "#1042"}, "body": {"1": "Jane", "2": "Friday"}}}}
+  missions.sendEvent:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "type": "trial_started", "subject": {"email": "jane@example.com"}, "properties": {"plan": "pro"}, "idempotency_key": "trial-42"}
+  analytics.listConversations:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listBreakdowns:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listTopics:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listActiveUsers:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listWidgets:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listCredits:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listHelpdesk:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listHelpdeskChannels:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  analytics.listHelpdeskOperators:
+    args: {"startDate": "2026-12-01", "endDate": "2026-12-07"}
+  auditLogs.list:
+    args: {"entityType": "agent", "startDate": "2026-12-01"}
+  agents.setIcon:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "file": {"url": "https://example.com/icon.png"}}
+  agents.setProfilePicture:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi", "file": {"url": "https://example.com/sam.png"}}
+  agents.removeIcon:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}
+  agents.removeProfilePicture:
+    args: {"agentId": "5QHA6VB-DIAbBhxwqxfdi"}

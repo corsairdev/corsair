@@ -1,0 +1,308 @@
+---
+title: "Mighty Networks API: Purchases"
+sidebarTitle: "Purchases"
+description: "Mighty Networks API reference for Purchases: 3 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`purchases.get`
+
+Read one purchase.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.purchases.get({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the purchase |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+| `member_id` | `number \| string \| null` | No | — |
+| `member_email` | `string \| null` | No | — |
+| `member_first_name` | `string \| null` | No | — |
+| `member_last_name` | `string \| null` | No | — |
+| `member_time_zone` | `string \| null` | No | — |
+| `member_location` | `string \| null` | No | — |
+| `member_referral_count` | `number \| string \| null` | No | — |
+| `member_avatar` | `string \| null` | No | — |
+| `member_categories` | `string \| null` | No | — |
+| `member_permalink` | `string \| null` | No | — |
+| `member_ambassador_level` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  member_type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  bio?: string | null,
+  referral_count?: number | string | null,
+  avatar?: string | null,
+  categories?: string | null,
+  permalink?: string | null,
+  ambassador_level?: string | null,
+  last_visited_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  interval?: string | null,
+  type?: string | null,
+  has_free_trial?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  id?: number | string | null,
+  tax_percent?: number | string | null,
+  payment_platform?: string | null,
+  purchased_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`purchases.list`
+
+List purchases and subscriptions, for one plan or one member if you like. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.purchases.list({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `number \| string` | No | Filter by plan ID |
+| `member_id` | `number \| string` | No | Filter by member ID (user ID) |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  member?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    email?: string | null,
+    member_type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    time_zone?: string | null,
+    location?: string | null,
+    bio?: string | null,
+    referral_count?: number | string | null,
+    avatar?: string | null,
+    categories?: string | null,
+    permalink?: string | null,
+    ambassador_level?: string | null,
+    last_visited_at?: string | null
+  } | null,
+  member_id?: number | string | null,
+  member_email?: string | null,
+  member_first_name?: string | null,
+  member_last_name?: string | null,
+  member_time_zone?: string | null,
+  member_location?: string | null,
+  member_referral_count?: number | string | null,
+  member_avatar?: string | null,
+  member_categories?: string | null,
+  member_permalink?: string | null,
+  member_ambassador_level?: string | null,
+  plan?: {
+    id?: number | string | null,
+    name?: string | null,
+    amount?: number | string | null,
+    currency?: string | null,
+    interval?: string | null,
+    type?: string | null,
+    has_free_trial?: boolean | null
+  } | null,
+  purchase?: {
+    id?: number | string | null,
+    tax_percent?: number | string | null,
+    payment_platform?: string | null,
+    purchased_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`purchases.revoke`
+
+Take away the access a purchase gave. Set immediate to skip the grace period. Apple in-app purchases cannot be revoked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.purchases.revoke({ id: 1234, immediate: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the purchase |
+| `immediate` | `boolean` | No | Cancel immediately without grace period |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member` | `object \| null` | No | — |
+| `member_id` | `number \| string \| null` | No | — |
+| `member_email` | `string \| null` | No | — |
+| `member_first_name` | `string \| null` | No | — |
+| `member_last_name` | `string \| null` | No | — |
+| `member_time_zone` | `string \| null` | No | — |
+| `member_location` | `string \| null` | No | — |
+| `member_referral_count` | `number \| string \| null` | No | — |
+| `member_avatar` | `string \| null` | No | — |
+| `member_categories` | `string \| null` | No | — |
+| `member_permalink` | `string \| null` | No | — |
+| `member_ambassador_level` | `string \| null` | No | — |
+| `plan` | `object \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="member full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  member_type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  bio?: string | null,
+  referral_count?: number | string | null,
+  avatar?: string | null,
+  categories?: string | null,
+  permalink?: string | null,
+  ambassador_level?: string | null,
+  last_visited_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  amount?: number | string | null,
+  currency?: string | null,
+  interval?: string | null,
+  type?: string | null,
+  has_free_trial?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  id?: number | string | null,
+  tax_percent?: number | string | null,
+  payment_platform?: string | null,
+  purchased_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

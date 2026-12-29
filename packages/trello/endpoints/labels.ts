@@ -14,7 +14,6 @@ export const list: TrelloEndpoints['labelsList'] = async (ctx, input) => {
 				limit: input.limit,
 			},
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.labels) {
@@ -48,7 +47,6 @@ export const create: TrelloEndpoints['labelsCreate'] = async (ctx, input) => {
 			method: 'POST',
 			body: { ...input },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.labels) {
@@ -80,7 +78,6 @@ export const update: TrelloEndpoints['labelsUpdate'] = async (ctx, input) => {
 			method: 'PUT',
 			body: { ...body },
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	if (result && ctx.db.labels) {
@@ -109,7 +106,6 @@ export const del: TrelloEndpoints['labelsDelete'] = async (ctx, input) => {
 		{
 			method: 'DELETE',
 		},
-		ctx.options.trelloApiKey,
 	);
 
 	await logEventFromContext(

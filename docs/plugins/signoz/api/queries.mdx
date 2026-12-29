@@ -1,0 +1,369 @@
+---
+title: "SigNoz API: Queries"
+sidebarTitle: "Queries"
+description: "SigNoz API reference for Queries: 4 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## preview
+
+`queries.preview`
+
+Query range preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.queries.preview({
+	body: {
+		compositeQuery: {
+			queries: [{
+				spec: {
+					filter: { expression: 'service.name = \'ai-agent\' AND trace.tool_call_count > 10' },
+					limit: 100,
+					name: 'A',
+					order: [{
+						direction: 'desc',
+						key: { fieldContext: 'span', name: 'timestamp' },
+					}],
+					signal: 'traces',
+				},
+				type: 'builder_ai_query',
+			}],
+		},
+		end: 1640998800000,
+		requestType: 'raw',
+		schemaVersion: 'v1',
+		start: 1640995200000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verbose` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  compositeQuery: {
+    queries: {
+      type: string,
+      spec: {
+        name?: string,
+        query?: string,
+        signal?: string,
+        limit?: number,
+        cursor?: string
+      }
+    }[]
+  },
+  end: number,
+  formatOptions?: {
+    fillGaps?: boolean,
+    formatTableResultForUI?: boolean
+  },
+  noCache?: boolean,
+  requestType?: scalar | time_series | raw | trace | heatmap | distribution,
+  schemaVersion?: string,
+  start: number,
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compositeQuery?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryVariableValues
+
+`queries.queryVariableValues`
+
+Query variable values.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.queries.queryVariableValues({
+	body: {
+		query: 'SELECT DISTINCT JSONExtractString(labels, \'service.name\') AS service FROM signoz_metrics.distributed_time_series_v4_1day WHERE metric_name = {{.metric_name}} AND JSONExtractString(labels, \'deployment.environment\') IN {{.environment}}',
+		variables: {
+			environment: ['production', 'staging'],
+			metric_name: 'http.server.request.duration',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query: string,
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  variableValues?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## range
+
+`queries.range`
+
+Query logs, traces or metrics in a time window using a builder query, PromQL or ClickHouse SQL.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.queries.range({
+	body: {
+		compositeQuery: {
+			queries: [{
+				spec: {
+					filter: { expression: 'service.name = \'ai-agent\' AND trace.tool_call_count > 10' },
+					limit: 100,
+					name: 'A',
+					order: [{
+						direction: 'desc',
+						key: { fieldContext: 'span', name: 'timestamp' },
+					}],
+					signal: 'traces',
+				},
+				type: 'builder_ai_query',
+			}],
+		},
+		end: 1640998800000,
+		requestType: 'raw',
+		schemaVersion: 'v1',
+		start: 1640995200000,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  compositeQuery: {
+    queries: {
+      type: string,
+      spec: {
+        name?: string,
+        query?: string,
+        signal?: string,
+        limit?: number,
+        cursor?: string
+      }
+    }[]
+  },
+  end: number,
+  formatOptions?: {
+    fillGaps?: boolean,
+    formatTableResultForUI?: boolean
+  },
+  noCache?: boolean,
+  requestType?: scalar | time_series | raw | trace | heatmap | distribution,
+  schemaVersion?: string,
+  start: number,
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    results?: {
+      queryName?: string | null,
+      nextCursor?: string | null,
+      rows?: {
+        timestamp?: string | null,
+        data?: Record<string, JsonValue> | null
+      }[] | null,
+      columns?: JsonValue[] | null,
+      data?: JsonValue[] | null,
+      aggregations?: JsonValue[] | null
+    }[] | null
+  } | null,
+  meta?: {
+    rowsScanned?: number | string | null,
+    bytesScanned?: number | string | null,
+    durationMs?: number | string | null,
+    stepIntervals?: Record<string, number | string> | null
+  } | null,
+  type?: string | null,
+  warning?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceVariables
+
+`queries.replaceVariables`
+
+Replace variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.queries.replaceVariables({
+	body: {
+		compositeQuery: {
+			queries: [{ type: 'builder_query' }],
+		},
+		end: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  compositeQuery?: {
+    queries?: Record<string, JsonValue>[] | null
+  },
+  end?: number,
+  formatOptions?: {
+    fillGaps?: boolean,
+    formatTableResultForUI?: boolean
+  },
+  noCache?: boolean,
+  requestType?: scalar | time_series | raw | raw_stream | trace | heatmap | distribution,
+  schemaVersion?: string,
+  start?: number,
+  variables?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  compositeQuery?: {
+  } | null,
+  end?: number | string | null,
+  formatOptions?: {
+  } | null,
+  noCache?: boolean | null,
+  requestType?: string | null,
+  schemaVersion?: string | null,
+  start?: number | string | null,
+  variables?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

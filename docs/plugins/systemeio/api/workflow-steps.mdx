@@ -1,0 +1,1007 @@
+---
+title: "systeme.io API: Workflow Steps"
+sidebarTitle: "Workflow Steps"
+description: "systeme.io API reference for Workflow Steps: 4 `systemeio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [systeme.io API reference](/plugins/systemeio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflowSteps.create`
+
+Add a step to a workflow. Copy the workflow ID from the editor URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.workflowSteps.create({
+	workflowId: 1,
+	body: {
+		type: 'action',
+		payload: { tagId: 1, type: 'add_tag' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    tagId: number | string,
+    type: add_tag
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    courseId: number | string,
+    courseAccessType: partial_access | partial_dripping_access,
+    courseModuleIds: JsonValue[],
+    startingLectureId?: number | string | null,
+    type: enroll_in_course
+  } | {
+    courseId: number | string,
+    courseAccessType: full_access | dripping_content,
+    courseModuleIds?: JsonValue[] | null,
+    startingLectureId?: number | string | null,
+    type: enroll_in_course
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    tagId: number | string,
+    type: remove_tag
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    courseId: number | string,
+    type: revoke_access_to_course
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    automationEmailId: number | string,
+    type: send_email
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    automationEmailToSpecificAddressId: number | string,
+    type: send_email_to_specific_address
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    smsTemplateId: number | string,
+    type: send_sms
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    webhookUrl: string,
+    type: send_webhook
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    campaignId: number | string,
+    type: subscribe_to_campaign
+  }
+} | {
+  type: action,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    campaignId: number | string,
+    type: unsubscribe_from_campaign
+  }
+} | {
+  type: condition,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    groups: (
+      {
+        operator: IN_LIST | NOT_IN_LIST,
+        value: number,
+        field: tag
+      } | {
+        operator: GREATER_THAN | LESS_THAN | EQUALS_DATE,
+        value: string,
+        field: registered_at
+      } | {
+        operator: LESS_THAN,
+        value: string,
+        field: last_activity_date
+      } | {
+        operator: EQUALS,
+        value: state_active | state_unsubscribed | state_bounced | state_made_payments | state_not_made_payments,
+        field: state
+      }
+    )[][]
+  }
+} | {
+  type: delay,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    date: string,
+    timezone: string,
+    type: date
+  }
+} | {
+  type: delay,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    duration: number,
+    unit: minute | hour | day,
+    type: fixed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    bookingEventId: number | string,
+    type: booking_created
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    campaignId: number | string,
+    type: campaign_completed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    courseId: number | string,
+    type: course_completed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    courseId: number | string,
+    type: enrolled_in_course
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    funnelStepId: number | string,
+    type: form_subscribed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    courseId: number | string,
+    moduleId?: number | string | null,
+    lectureId?: null,
+    type: lecture_completed
+  } | {
+    courseId: number | string,
+    moduleId: number | string,
+    lectureId: number | string,
+    type: lecture_completed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    courseId: number | string,
+    moduleId?: number | string | null,
+    type: module_completed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    funnelStepId: number | string,
+    type: new_sale
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    funnelStepId: number | string,
+    type: page_visited
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    funnelStepId: number | string,
+    type: sale_canceled
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    funnelStepId: number | string,
+    type: subscription_payment_failed
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    tagId: number | string,
+    type: tag_added
+  }
+} | {
+  type: trigger,
+  afterStepId?: number | string | null,
+  branch?: yes | no | null,
+  payload: {
+    tagId: number | string,
+    type: tag_removed
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    tagId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    courseAccessType?: JsonValue | null,
+    courseModuleIds?: JsonValue[] | null,
+    startingLectureId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    automationEmailId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    automationEmailToSpecificAddressId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    smsTemplateId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    webhookUrl?: string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    campaignId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    groups?: (
+      {
+        operator?: string | null,
+        value?: number | string | null,
+        field?: string | null
+      } | {
+        operator?: string | null,
+        value?: string | null,
+        field?: string | null
+      }
+    )[][] | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    date?: string | null,
+    timezone?: string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    duration?: number | string | null,
+    unit?: string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    bookingEventId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    funnelStepId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    moduleId?: number | string | null,
+    lectureId?: null | null,
+    type?: string | null
+  } | {
+    courseId?: number | string | null,
+    moduleId?: number | string | null,
+    lectureId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    moduleId?: number | string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workflowSteps.delete`
+
+[Beta] Deletes a workflow step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.workflowSteps.delete({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`workflowSteps.list`
+
+[Beta] Retrieves workflow steps. Get the workflow ID from the workflow editor.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.workflowSteps.list({ workflowId: 1, limit: 10, startingAfter: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflowId` | `number \| string` | Yes | — |
+| `limit` | `number` | No | — |
+| `startingAfter` | `number \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      tagId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      courseId?: number | string | null,
+      courseAccessType?: JsonValue | null,
+      courseModuleIds?: JsonValue[] | null,
+      startingLectureId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      courseId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      automationEmailId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      automationEmailToSpecificAddressId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      smsTemplateId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      webhookUrl?: string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      campaignId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      groups?: (
+        {
+          operator?: string | null,
+          value?: number | string | null,
+          field?: string | null
+        } | {
+          operator?: string | null,
+          value?: string | null,
+          field?: string | null
+        }
+      )[][] | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      date?: string | null,
+      timezone?: string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      duration?: number | string | null,
+      unit?: string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      bookingEventId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      funnelStepId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null,
+      lectureId?: null | null,
+      type?: string | null
+    } | {
+      courseId?: number | string | null,
+      moduleId?: number | string | null,
+      lectureId?: number | string | null,
+      type?: string | null
+    } | null
+  } | {
+    id?: number | string | null,
+    afterStepId?: number | string | null,
+    branch?: string | null,
+    type?: string | null,
+    payload?: {
+      courseId?: number | string | null,
+      moduleId?: number | string | null,
+      type?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`workflowSteps.replace`
+
+Replace the whole workflow step configuration. Omitted settings are lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.workflowSteps.replace({
+	id: '12',
+	body: { tagId: 1, type: 'add_tag' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tagId: number | string,
+  type: add_tag
+} | {
+  courseId: number | string,
+  courseAccessType: partial_access | partial_dripping_access,
+  courseModuleIds: JsonValue[],
+  startingLectureId?: number | string | null,
+  type: enroll_in_course
+} | {
+  courseId: number | string,
+  courseAccessType: full_access | dripping_content,
+  courseModuleIds?: JsonValue[] | null,
+  startingLectureId?: number | string | null,
+  type: enroll_in_course
+} | {
+  tagId: number | string,
+  type: remove_tag
+} | {
+  courseId: number | string,
+  type: revoke_access_to_course
+} | {
+  automationEmailId: number | string,
+  type: send_email
+} | {
+  automationEmailToSpecificAddressId: number | string,
+  type: send_email_to_specific_address
+} | {
+  smsTemplateId: number | string,
+  type: send_sms
+} | {
+  webhookUrl: string,
+  type: send_webhook
+} | {
+  campaignId: number | string,
+  type: subscribe_to_campaign
+} | {
+  campaignId: number | string,
+  type: unsubscribe_from_campaign
+} | {
+  groups: (
+    {
+      operator: IN_LIST | NOT_IN_LIST,
+      value: number,
+      field: tag
+    } | {
+      operator: GREATER_THAN | LESS_THAN | EQUALS_DATE,
+      value: string,
+      field: registered_at
+    } | {
+      operator: LESS_THAN,
+      value: string,
+      field: last_activity_date
+    } | {
+      operator: EQUALS,
+      value: state_active | state_unsubscribed | state_bounced | state_made_payments | state_not_made_payments,
+      field: state
+    }
+  )[][]
+} | {
+  date: string,
+  timezone: string,
+  type: date
+} | {
+  duration: number,
+  unit: minute | hour | day,
+  type: fixed
+} | {
+  bookingEventId: number | string,
+  type: booking_created
+} | {
+  campaignId: number | string,
+  type: campaign_completed
+} | {
+  courseId: number | string,
+  type: course_completed
+} | {
+  courseId: number | string,
+  type: enrolled_in_course
+} | {
+  funnelStepId: number | string,
+  type: form_subscribed
+} | {
+  courseId: number | string,
+  moduleId?: number | string | null,
+  lectureId?: null,
+  type: lecture_completed
+} | {
+  courseId: number | string,
+  moduleId: number | string,
+  lectureId: number | string,
+  type: lecture_completed
+} | {
+  courseId: number | string,
+  moduleId?: number | string | null,
+  type: module_completed
+} | {
+  funnelStepId: number | string,
+  type: new_sale
+} | {
+  funnelStepId: number | string,
+  type: page_visited
+} | {
+  funnelStepId: number | string,
+  type: sale_canceled
+} | {
+  funnelStepId: number | string,
+  type: subscription_payment_failed
+} | {
+  tagId: number | string,
+  type: tag_added
+} | {
+  tagId: number | string,
+  type: tag_removed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    tagId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    courseAccessType?: JsonValue | null,
+    courseModuleIds?: JsonValue[] | null,
+    startingLectureId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    automationEmailId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    automationEmailToSpecificAddressId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    smsTemplateId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    webhookUrl?: string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    campaignId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    groups?: (
+      {
+        operator?: string | null,
+        value?: number | string | null,
+        field?: string | null
+      } | {
+        operator?: string | null,
+        value?: string | null,
+        field?: string | null
+      }
+    )[][] | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    date?: string | null,
+    timezone?: string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    duration?: number | string | null,
+    unit?: string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    bookingEventId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    funnelStepId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    moduleId?: number | string | null,
+    lectureId?: null | null,
+    type?: string | null
+  } | {
+    courseId?: number | string | null,
+    moduleId?: number | string | null,
+    lectureId?: number | string | null,
+    type?: string | null
+  } | null
+} | {
+  id?: number | string | null,
+  afterStepId?: number | string | null,
+  branch?: string | null,
+  type?: string | null,
+  payload?: {
+    courseId?: number | string | null,
+    moduleId?: number | string | null,
+    type?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

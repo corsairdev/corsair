@@ -1,0 +1,189 @@
+displayName: Knock
+domain: knock.app
+category: chat
+description: "Trigger Knock workflows, manage users, objects, preferences and schedules, and inspect message delivery."
+recommendedAuth: api_key
+readmeAuthLine: "Copy the secret API key for the intended environment from the Knock dashboard."
+connect:
+  fields:
+    api_key: {"required": true, "label": "Secret API key from Developers, API keys for your environment"}
+    region: {"needed_for": "EU accounts", "label": "Account region (us or eu)", "example": "us"}
+  check:
+    op: users.list
+    args: {"page_size": 1}
+overviewNote: |
+  Copy the secret API key for the intended environment from the Knock dashboard. Use a development environment when testing. Connect lists users. Use page_size with after or before for cursor pagination. A workflow can send to more than one recipient. Check the workflow run before retrying. On partial batch throttling, check individual recipients before retrying. A failed batch may have delivered other messages. Use retryKey on a workflow trigger to reuse its Idempotency-Key. Bulk responses keep the running job ID even when only some records are accepted. For EU accounts set region to eu. The default is us. In Developers, Outbound webhooks, create a destination and store its secret as webhook_signature for that account. The receiver checks the raw body HMAC and rejects timestamps outside five minutes. It emits the event type and opaque message, event and workflow run IDs without message content. Message and workflow-recipient-run events include their resource IDs. Changes include the resource key, branch and commit ID when supplied. See the [API reference](https://docs.knock.app/api-reference/overview).
+examples:
+  read:
+    path: users.list
+    title: "List users."
+    args: {"page_size": 1}
+apiExamples:
+  users.list:
+    args: {"page_size": 1}
+  objects.delete:
+    args: {"collection": "sample", "id": "123456789"}
+  objects.get:
+    args: {"collection": "sample", "id": "123456789"}
+  objects.set:
+    args: {"collection": "sample", "id": "123456789", "body": {}}
+  users.markGuideInteractedBatch:
+    args: {"user_id": "123456789", "body": {"channel_id": "123456789", "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
+  users.listSubscriptions:
+    args: {"user_id": "123456789", "page_size": 1}
+  workflows.cancel:
+    args: {"key": "sample", "body": {"cancellation_key": "sample"}}
+  users.markGuideUnarchived:
+    args: {"user_id": "123456789", "body": {"guide_key": "123456789"}}
+  users.markGuideArchivedBatch:
+    args: {"user_id": "123456789", "body": {"channel_id": "123456789", "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
+  messages.list:
+    args: {"page_size": 1}
+  messages.markInteracted:
+    args: {"message_id": "123456789", "body": {}}
+  messages.listEvents:
+    args: {"message_id": "123456789", "page_size": 1}
+  users.listMessages:
+    args: {"page_size": 1, "user_id": "123456789"}
+  objects.bulkDelete:
+    args: {"collection": "sample", "body": {"object_ids": ["123456789"]}}
+  users.listGuides:
+    args: {"user_id": "123456789", "channel_id": "123456789"}
+  users.listSchedules:
+    args: {"user_id": "123456789", "page_size": 1}
+  messages.getContents:
+    args: {"message_id": "123456789"}
+  users.getInAppFeedSettings:
+    args: {"user_id": "123456789", "id": "123456789"}
+  users.resetGuideEngagement:
+    args: {"user_id": "123456789", "body": {"guide_key": "123456789"}}
+  objects.listPreferenceSets:
+    args: {"object_id": "123456789", "collection": "sample"}
+  messages.listActivities:
+    args: {"message_id": "123456789", "page_size": 1}
+  tenants.list:
+    args: {"page_size": 1}
+  objects.listMessages:
+    args: {"page_size": 1, "collection": "sample", "id": "123456789"}
+  messages.markArchivedBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  users.listInAppFeedItems:
+    args: {"user_id": "123456789", "id": "123456789", "page_size": 1}
+  messages.markUnarchivedBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  users.merge:
+    args: {"user_id": "123456789", "body": {"from_user_id": "123456789"}}
+  objects.bulkDeleteSubscriptions:
+    args: {"collection": "sample", "body": {"subscriptions": [{"id": "123456789", "recipients": [{}]}]}}
+  objects.list:
+    args: {"page_size": 1, "collection": "sample"}
+  workflowRecipientRuns.get:
+    args: {"id": "123456789"}
+  messages.markSeen:
+    args: {"message_id": "123456789"}
+  users.bulkDelete:
+    args: {"body": {"user_ids": ["123456789"]}}
+  users.bulkIdentify:
+    args: {"body": {"users": [{"id": "123456789"}]}}
+  tenants.bulkSet:
+    args: {"body": {"tenants": ["sample"]}}
+  audiences.removeMembers:
+    args: {"key": "sample", "body": {"members": [{"user": {"id": "123456789"}}]}}
+  audiences.listMembers:
+    args: {"key": "sample", "page_size": 1}
+  audiences.addMembers:
+    args: {"key": "sample", "body": {"members": [{"user": {"id": "123456789"}}]}}
+  messages.archive:
+    args: {"message_id": "123456789"}
+  workflows.trigger:
+    args: {"key": "order-confirmed", "body": {"recipients": ["customer-123"], "data": {"order": "123"}}}
+  users.markGuideArchived:
+    args: {"user_id": "123456789", "message_id": "123456789", "body": {"channel_id": "123456789", "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
+  tenants.bulkDelete:
+    args: {"tenant_ids": ["123456789"]}
+  users.delete:
+    args: {"user_id": "123456789"}
+  users.get:
+    args: {"user_id": "123456789"}
+  users.identify:
+    args: {"user_id": "123456789", "body": {}}
+  messages.markInteractedBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  tenants.delete:
+    args: {"id": "123456789"}
+  tenants.get:
+    args: {"id": "123456789"}
+  tenants.set:
+    args: {"id": "123456789", "body": {}}
+  users.markGuideSeenBatch:
+    args: {"user_id": "123456789", "body": {"channel_id": "123456789", "content": {}, "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
+  messages.markUnseen:
+    args: {"message_id": "123456789"}
+  objects.deleteSubscriptions:
+    args: {"object_id": "123456789", "collection": "sample", "body": {"recipients": ["sample"]}}
+  objects.listSubscriptions:
+    args: {"object_id": "123456789", "collection": "sample", "page_size": 1}
+  objects.addSubscriptions:
+    args: {"object_id": "123456789", "collection": "sample", "body": {"recipients": ["sample"]}}
+  messages.markUnread:
+    args: {"message_id": "123456789"}
+  messages.markRead:
+    args: {"message_id": "123456789"}
+  users.getPreferenceCenterConfig:
+    args: {"user_id": "123456789"}
+  schedules.delete:
+    args: {"body": {"schedule_ids": ["123456789"]}}
+  schedules.list:
+    args: {"workflow": "sample", "page_size": 1}
+  schedules.create:
+    args: {"body": {"recipients": ["sample"], "workflow": "sample"}}
+  schedules.update:
+    args: {"body": {"schedule_ids": ["123456789"]}}
+  objects.deletePreferenceSet:
+    args: {"object_id": "123456789", "collection": "sample", "id": "123456789"}
+  objects.getPreferenceSet:
+    args: {"object_id": "123456789", "collection": "sample", "id": "123456789"}
+  objects.updatePreferenceSet:
+    args: {"object_id": "123456789", "collection": "sample", "id": "123456789", "body": {"__persistence_strategy__": "merge", "workflows": {"order-updates": true}}}
+  users.markGuideSeen:
+    args: {"user_id": "123456789", "message_id": "123456789", "body": {"channel_id": "123456789", "content": {}, "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
+  objects.bulkSet:
+    args: {"collection": "sample", "body": {"objects": [{"id": "123456789"}]}}
+  messages.markUnseenBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  objects.listSchedules:
+    args: {"id": "123456789", "collection": "sample", "page_size": 1}
+  schedules.bulkCreate:
+    args: {"body": {"schedules": [{"workflow": "sample"}]}}
+  messages.markUnreadBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  workflowRecipientRuns.list:
+    args: {"page_size": 1}
+  messages.markSeenBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  users.bulkSetPreferences:
+    args: {"body": {"preferences": {}, "user_ids": ["123456789"]}}
+  messages.markReadBatch:
+    args: {"body": {"message_ids": ["123456789"]}}
+  messages.batchGetContents:
+    args: {"message_ids": ["123456789"]}
+  users.markGuideInteracted:
+    args: {"user_id": "123456789", "message_id": "123456789", "body": {"channel_id": "123456789", "guide_id": "123456789", "guide_key": "123456789", "guide_step_ref": "123456789"}}
+  messages.get:
+    args: {"message_id": "123456789"}
+  channels.bulkUpdateMessagesForChannel:
+    args: {"channel_id": "123456789", "action": "seen", "body": {}}
+  messages.unarchive:
+    args: {"message_id": "123456789"}
+  bulkOperations.getBulkOperation:
+    args: {"id": "123456789"}
+  users.listPreferenceSets:
+    args: {"user_id": "123456789"}
+  users.deletePreferenceSet:
+    args: {"user_id": "123456789", "id": "123456789"}
+  users.getPreferenceSet:
+    args: {"user_id": "123456789", "id": "123456789"}
+  users.updatePreferenceSet:
+    args: {"user_id": "123456789", "id": "123456789", "body": {"__persistence_strategy__": "merge", "workflows": {"order-updates": true}}}
+  objects.bulkAddSubscriptions:
+    args: {"collection": "sample", "body": {"subscriptions": [{"id": "123456789", "recipients": [{}]}]}}

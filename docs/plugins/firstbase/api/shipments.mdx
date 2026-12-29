@@ -1,0 +1,67 @@
+---
+title: "Firstbase API: Shipments"
+sidebarTitle: "Shipments"
+description: "Firstbase API reference for Shipments: 1 `firstbase.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`shipments.list`
+
+Returns shipment details for the provided tracking numbers, paginated. At least one tracking number must be supplied. Each result includes carrier, tracking status, and the order items associated with the shipment.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.shipments.list({
+	trackingNumbers: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackingNumbers` | `string[]` | Yes | One or more carrier tracking numbers to look up (required) |
+| `page` | `number` | No | Page number to return (1-based, default: 1) |
+| `size` | `number` | No | Number of results per page (default: 10) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  pageNumber?: number | null,
+  data?: {
+    id?: string | null,
+    trackingCode?: string | null,
+    carrier?: string | null,
+    status?: string | null,
+    trackingHistory?: {
+      id?: string | null,
+      status?: string | null,
+      createdAt?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    orderItemIds?: string[] | null,
+    trackingUrl?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

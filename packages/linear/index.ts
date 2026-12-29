@@ -11,11 +11,18 @@ import type {
 	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
+	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { attachManagedRefreshAuth, getManagedAccessToken } from 'corsair/hub';
 import type { LinearEndpointInputs, LinearEndpointOutputs } from './endpoints';
 import { Comments, Issues, Projects, Teams, Users } from './endpoints';
+import {
+	linearGeneratedEndpointMeta,
+	linearGeneratedEndpointSchemas,
+	linearGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
+import * as Planning from './endpoints/planning';
 import {
 	LinearEndpointInputSchemas,
 	LinearEndpointOutputSchemas,
@@ -80,6 +87,11 @@ type LinearEndpoint<K extends keyof LinearEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type LinearEndpoints = {
+	cyclesList: LinearEndpoint<'cyclesList'>;
+	workflowStatesList: LinearEndpoint<'workflowStatesList'>;
+	issueLabelsList: LinearEndpoint<'issueLabelsList'>;
+	issueRelationsList: LinearEndpoint<'issueRelationsList'>;
+	issueRelationsCreate: LinearEndpoint<'issueRelationsCreate'>;
 	issuesList: LinearEndpoint<'issuesList'>;
 	issuesGet: LinearEndpoint<'issuesGet'>;
 	issuesCreate: LinearEndpoint<'issuesCreate'>;
@@ -141,7 +153,14 @@ const linearWebhooksNested = {
 	},
 } as const;
 
-const linearEndpointsNested = {
+const linearLegacyEndpointsNested = {
+	cycles: { list: Planning.cyclesList },
+	workflowStates: { list: Planning.workflowStatesList },
+	issueLabels: { list: Planning.issueLabelsList },
+	issueRelations: {
+		list: Planning.issueRelationsList,
+		create: Planning.issueRelationsCreate,
+	},
 	issues: {
 		list: Issues.list,
 		get: Issues.get,
@@ -172,7 +191,48 @@ const linearEndpointsNested = {
 	},
 } as const;
 
-export const linearEndpointSchemas = {
+// Every other root field of Linear's GraphQL API, generated from its schema
+// (endpoints/generated). These take Linear's own arguments (`input`, `filter`,
+// `first`/`after`) and return the fields the generator selects. A field the
+// hand-written operations above call is not generated again, and where both
+// trees have a group the hand-written operations win.
+const generated = linearGeneratedEndpointsNested;
+const legacy = linearLegacyEndpointsNested;
+const linearEndpointsNested = {
+	...generated,
+	...legacy,
+	cycles: { ...generated.cycles, ...legacy.cycles },
+	workflowStates: { ...generated.workflowStates, ...legacy.workflowStates },
+	issueLabels: { ...generated.issueLabels, ...legacy.issueLabels },
+	issueRelations: { ...generated.issueRelations, ...legacy.issueRelations },
+	issues: { ...generated.issues, ...legacy.issues },
+	comments: { ...generated.comments, ...legacy.comments },
+	projects: { ...generated.projects, ...legacy.projects },
+	teams: { ...generated.teams, ...legacy.teams },
+	users: { ...generated.users, ...legacy.users },
+} as const;
+
+const linearLegacyEndpointSchemas = {
+	'cycles.list': {
+		input: LinearEndpointInputSchemas.cyclesList,
+		output: LinearEndpointOutputSchemas.cyclesList,
+	},
+	'workflowStates.list': {
+		input: LinearEndpointInputSchemas.workflowStatesList,
+		output: LinearEndpointOutputSchemas.workflowStatesList,
+	},
+	'issueLabels.list': {
+		input: LinearEndpointInputSchemas.issueLabelsList,
+		output: LinearEndpointOutputSchemas.issueLabelsList,
+	},
+	'issueRelations.list': {
+		input: LinearEndpointInputSchemas.issueRelationsList,
+		output: LinearEndpointOutputSchemas.issueRelationsList,
+	},
+	'issueRelations.create': {
+		input: LinearEndpointInputSchemas.issueRelationsCreate,
+		output: LinearEndpointOutputSchemas.issueRelationsCreate,
+	},
 	'issues.list': {
 		input: LinearEndpointInputSchemas.issuesList,
 		output: LinearEndpointOutputSchemas.issuesList,
@@ -247,6 +307,11 @@ export const linearEndpointSchemas = {
 	},
 } as const;
 
+export const linearEndpointSchemas = {
+	...linearGeneratedEndpointSchemas,
+	...linearLegacyEndpointSchemas,
+} satisfies RequiredPluginEndpointSchemas<typeof linearEndpointsNested>;
+
 const linearWebhookSchemas = {
 	'issues.create': {
 		description: 'A new issue was created',
@@ -309,9 +374,41 @@ export const linearAuthConfig = {
  * Risk-level metadata for each Linear endpoint.
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
-const linearEndpointMeta = {
-	'issues.list': { riskLevel: 'read', description: 'List issues in a team' },
-	'issues.get': { riskLevel: 'read', description: 'Get a specific issue' },
+const linearLegacyEndpointMeta = {
+	'cycles.list': {
+		riskLevel: 'read',
+		description:
+			'List cycles, optionally by team, with their dates and IDs for issue assignment.',
+	},
+	'workflowStates.list': {
+		riskLevel: 'read',
+		description:
+			'List workflow states, optionally by team, with IDs usable in issues.update.',
+	},
+	'issueLabels.list': {
+		riskLevel: 'read',
+		description: 'List issue labels across the workspace or for a single team.',
+	},
+	'issueRelations.list': {
+		riskLevel: 'read',
+		description:
+			'List outgoing or incoming relations for one issue. For blocks, the source blocks the target.',
+	},
+	'issueRelations.create': {
+		riskLevel: 'write',
+		description:
+			'Link two issues. For blocks, issueId blocks relatedIssueId. For duplicate, issueId is the duplicate.',
+	},
+	'issues.list': {
+		riskLevel: 'read',
+		description:
+			'Lists issues, newest created first, across the workspace or one team. Search with structured fields (keywords, assignee, creator, stateName, stateType, teamKey, label, priority, createdAfter, updatedAfter, ...) or a raw filter; no GraphQL needed.',
+	},
+	'issues.get': {
+		riskLevel: 'read',
+		description:
+			'Reads one issue; id is the UUID or an identifier such as "ENG-123".',
+	},
 	'issues.create': { riskLevel: 'write', description: 'Create a new issue' },
 	'issues.update': {
 		riskLevel: 'write',
@@ -324,7 +421,8 @@ const linearEndpointMeta = {
 	},
 	'comments.list': {
 		riskLevel: 'read',
-		description: 'List comments on an issue',
+		description:
+			'Comments on one issue; issueId is the UUID or an identifier such as "ENG-123".',
 	},
 	'comments.create': {
 		riskLevel: 'write',
@@ -338,7 +436,8 @@ const linearEndpointMeta = {
 	},
 	'projects.list': {
 		riskLevel: 'read',
-		description: 'List projects in a team',
+		description:
+			"Lists every project in the workspace; there is no team filter, so check each project's teams. Page with after.",
 	},
 	'projects.get': { riskLevel: 'read', description: 'Get a specific project' },
 	'projects.create': {
@@ -364,6 +463,11 @@ const linearEndpointMeta = {
 		description: 'List users in the workspace',
 	},
 	'users.get': { riskLevel: 'read', description: 'Get a specific user' },
+} satisfies RequiredPluginEndpointMeta<typeof linearLegacyEndpointsNested>;
+
+const linearEndpointMeta = {
+	...linearGeneratedEndpointMeta,
+	...linearLegacyEndpointMeta,
 } satisfies RequiredPluginEndpointMeta<typeof linearEndpointsNested>;
 
 export type BaseLinearPlugin<T extends LinearPluginOptions> = CorsairPlugin<
@@ -518,6 +622,18 @@ export type {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type {
+	LinearJsonValue,
+	LinearOperationId,
+	LinearOperationInputs,
+	LinearOperationOutputs,
+} from './endpoints/generated/operation-types';
+export {
+	createLinearOperation,
+	getLinearInputSchema,
+	getLinearOutputSchema,
+	LINEAR_OPERATION_IDS,
+} from './endpoints/generated-index';
+export type {
 	Comment,
 	CommentConnection,
 	CommentCreateResponse,
@@ -560,3 +676,5 @@ export type {
 	WorkflowStateType,
 } from './endpoints/types';
 export * from './error-handlers';
+export type { LinearGraphQLCall } from './graphql-client';
+export { LinearGraphQLError } from './graphql-client';

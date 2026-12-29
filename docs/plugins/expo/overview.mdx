@@ -1,0 +1,143 @@
+---
+title: "Expo plugin"
+sidebarTitle: "Overview"
+description: "Dispatch Expo workflows, manage simulator sessions, inspect EAS builds, send push notifications and receive signed Build and Submit events."
+---
+
+Use **Expo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an Expo access token under account settings, Access Tokens. Use a robot account with the roles needed for your projects. The project, build, workflow history, submission and channel operations use the EAS CLI GraphQL schema. Expo does not publish it as a stable API. Enable enhanced push security for each project. Send up to 100 messages for one project per request. A ticket means Expo accepted a message. Save successful ticket IDs, check receipts later and stop sending to devices reported as unregistered. The GraphQL reads use the queries in [EAS CLI](https://github.com/expo/eas-cli/tree/main/packages/eas-cli/src/graphql/queries). [Dispatch a workflow](https://docs.expo.dev/eas/workflows/rest-api/) with its file name and Git ref. [Simulator sessions](https://docs.expo.dev/eas/simulators/reference/rest-api/) consume usage until stopped. Set a duration limit and always call simulators.stop in cleanup. For simulator sessions, pass data.nextCursor as cursor on the next request. For builds, advance offset by the number returned. Open the build in the Expo dashboard for logs and artifacts. Links may grant access, so this integration omits them. Deduplicate Build and Submit events by ID and status. See the [Expo API reference](https://docs.expo.dev/push-notifications/sending-notifications/). Configure [EAS webhooks](https://docs.expo.dev/eas/webhooks/) with a unique secret per receiver. Save it as `webhook_signature` or use `webhookSecret` locally. Expo signs the raw body with HMAC-SHA1. Deduplicate by ID. Events exclude artifact links and submission details.
+
+**What you get:**
+
+- 18 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/expo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/expo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/expo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/expo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { expo } from '@corsair-dev/expo';
+
+export const corsair = createCorsair({
+	plugins: [
+		expo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Expo credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+expo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'expo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Verify the account or robot behind the token.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.expo.api.account.current({});
+```
+
+
+**`builds.cancel`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.expo.api.builds.cancel({ buildId: 'id' });
+```
+
+
+See the full list on the [API](/plugins/expo/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/expo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/expo/api">
+    Every `expo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/expo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

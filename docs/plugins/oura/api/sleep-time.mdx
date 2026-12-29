@@ -1,0 +1,110 @@
+---
+title: "Oura API: Sleep Time"
+sidebarTitle: "Sleep Time"
+description: "Oura API reference for Sleep Time: 2 `oura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Oura API reference](/plugins/oura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sleepTime.get`
+
+Get sleep time by document ID
+
+**Risk:** `read`
+
+```ts
+await corsair.oura.api.sleepTime.get({ document_id: 'example-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `day` | `string` | Yes | — |
+| `optimal_bedtime` | `object \| null` | No | — |
+| `recommendation` | `improve_efficiency \| earlier_bedtime \| later_bedtime \| earlier_wake_up_time \| later_wake_up_time \| follow_optimal_bedtime \| null` | No | — |
+| `status` | `not_enough_nights \| not_enough_recent_nights \| bad_sleep_quality \| only_recommended_found \| optimal_found \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="optimal_bedtime full type">
+
+```text
+{
+  day_tz: number,
+  end_offset: number,
+  start_offset: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sleepTime.list`
+
+List sleep time
+
+**Risk:** `read`
+
+```ts
+await corsair.oura.api.sleepTime.list({ start_date: '2026-01-01', end_date: '2026-01-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_token` | `string` | No | — |
+| `start_date` | `string \| string` | No | — |
+| `end_date` | `string \| string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  day?: string,
+  optimal_bedtime?: {
+    day_tz: number,
+    end_offset: number,
+    start_offset: number
+  } | null,
+  recommendation?: improve_efficiency | earlier_bedtime | later_bedtime | earlier_wake_up_time | later_wake_up_time | follow_optimal_bedtime | null,
+  status?: not_enough_nights | not_enough_recent_nights | bad_sleep_quality | only_recommended_found | optimal_found | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

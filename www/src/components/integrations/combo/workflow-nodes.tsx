@@ -26,7 +26,7 @@ function Handle({
 	return (
 		<span
 			aria-hidden
-			className={`${side} rounded-full border-2 border-white bg-[#4a38f5] shadow-[0_0_0_1px_#4a38f533]`}
+			className={`${side} rounded-full border-2 border-card bg-primary shadow-[0_0_0_1px_#4a38f533]`}
 		/>
 	);
 }
@@ -46,11 +46,11 @@ function FlowNode({
 	kind: 'trigger' | 'action';
 	compact: boolean;
 }) {
-	const accent = ACCENT[appId] ?? '#4a38f5';
+	const accent = ACCENT[appId] ?? 'var(--primary)';
 	return (
 		<div
 			className={cn(
-				'relative flex min-w-0 flex-1 items-stretch rounded-md border border-[#1c1c1c]/12 bg-white shadow-[0_1px_2px_rgba(28,28,28,0.04),0_8px_24px_rgba(28,28,28,0.06)]',
+				'relative flex min-w-0 flex-1 items-stretch rounded-md border border-foreground/12 bg-card shadow-[0_1px_2px_rgba(28,28,28,0.04),0_8px_24px_rgba(28,28,28,0.06)]',
 				compact ? 'w-full' : 'w-full max-w-[240px]',
 			)}
 			style={{ borderLeftColor: accent, borderLeftWidth: 3 }}
@@ -69,14 +69,14 @@ function FlowNode({
 					className="rounded-md"
 				/>
 				<span className="min-w-0 text-left">
-					<span className="block font-[family-name:var(--landing-font-mono)] text-[10px] uppercase tracking-[0.06em] text-[#1c1c1c66]">
+					<span className="block font-[family-name:var(--font-code)] text-[10px] uppercase tracking-[0.06em] text-foreground/40">
 						{role}
 					</span>
-					<span className="block truncate text-[13px] font-semibold leading-tight text-[#1c1c1c]">
+					<span className="block truncate text-[13px] font-semibold leading-tight text-foreground">
 						{label}
 					</span>
 					{compact ? null : (
-						<span className="mt-0.5 block truncate text-[11px] text-[#1c1c1c66]">
+						<span className="mt-0.5 block truncate text-[11px] text-foreground/40">
 							{displayName}
 						</span>
 					)}
@@ -127,9 +127,9 @@ export function WorkflowNodePair({
 						: 'h-6 w-px flex-col sm:mx-0.5 sm:h-auto sm:w-10 sm:flex-row md:w-12',
 				)}
 			>
-				<span className="h-full w-px bg-[#4a38f5]/40 sm:h-px sm:w-auto sm:flex-1" />
-				<span className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-[#4a38f5] sm:block" />
-				<span className="hidden h-px flex-1 bg-[#4a38f5]/40 sm:block" />
+				<span className="h-full w-px bg-primary/40 sm:h-px sm:w-auto sm:flex-1" />
+				<span className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-primary sm:block" />
+				<span className="hidden h-px flex-1 bg-primary/40 sm:block" />
 			</div>
 			<FlowNode
 				appId={action.app}

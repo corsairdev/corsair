@@ -1,0 +1,655 @@
+---
+title: "Frigade API reference"
+sidebarTitle: "API"
+description: "API reference for the Frigade plugin in Corsair: every `frigade.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Flows
+
+### delete
+
+`flows.delete`
+
+Delete a flow by numeric ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigade.api.flows.delete({ numericFlowId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numericFlowId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+### get
+
+`flows.get`
+
+Read one flow by slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigade.api.flows.get({ slug: 'flow_demo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `targetingLogic` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`flows.list`
+
+List flows with their slugs and numeric IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigade.api.flows.list({ limit: 10, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  slug: string,
+  name?: string | null,
+  status?: string | null,
+  data?: string | null,
+  type?: string | null,
+  version?: number | null,
+  targetingLogic?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`flows.update`
+
+Change flow content, targeting or availability.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigade.api.flows.update({
+	numericFlowId: 12,
+	body: { name: 'Welcome' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numericFlowId` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  data?: string,
+  description?: string,
+  targetingLogic?: string,
+  type?: ANNOUNCEMENT | BANNER | CARD | CHECKLIST | CUSTOM | FORM | SURVEY | TOUR,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `slug` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `targetingLogic` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## Flow States
+
+### get
+
+`flowStates.get`
+
+Read flow eligibility and progress for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigade.api.flowStates.get({ userId: 'user_1', groupId: 'team_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `groupId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eligibleFlows` | `object[]` | Yes | — |
+| `ineligibleFlows` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eligibleFlows full type">
+
+```text
+{
+  flowSlug: string,
+  flowName?: string | null,
+  flowType?: string | null,
+  version?: number | null,
+  $state?: {
+    completed?: boolean | null,
+    started?: boolean | null,
+    skipped?: boolean | null,
+    visible?: boolean | null,
+    lastActionAt?: string | null,
+    flowResponses?: {
+      flowSlug: string,
+      stepId?: string | null,
+      actionType: string,
+      createdAt: string
+    }[] | null,
+    currentStepId?: string | null,
+    currentStepIndex?: number | null
+  } | null,
+  data?: {
+    steps?: {
+      id: string,
+      $state?: {
+        completed?: boolean | null,
+        started?: boolean | null,
+        skipped?: boolean | null,
+        visible?: boolean | null,
+        lastActionAt?: string | null,
+        flowResponses?: {
+          flowSlug: string,
+          stepId?: string | null,
+          actionType: string,
+          createdAt: string
+        }[] | null,
+        blocked?: boolean | null
+      } | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`flowStates.update`
+
+Record a user action on a flow or step.
+
+**Risk:** `write`
+
+```ts
+await corsair.frigade.api.flowStates.update({
+	body: {
+		userId: 'user_1',
+		flowSlug: 'flow_demo',
+		actionType: 'STARTED_STEP',
+		stepId: 'intro',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId: string,
+  groupId?: string,
+  flowSlug: string,
+  stepId?: string,
+  data?: string,
+  actionType: STARTED_STEP | COMPLETED_STEP | SKIPPED_STEP | NOT_STARTED_STEP | STARTED_FLOW | COMPLETED_FLOW | SKIPPED_FLOW | NOT_STARTED_FLOW
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eligibleFlows` | `object[]` | Yes | — |
+| `ineligibleFlows` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eligibleFlows full type">
+
+```text
+{
+  flowSlug: string,
+  flowName?: string | null,
+  flowType?: string | null,
+  version?: number | null,
+  $state?: {
+    completed?: boolean | null,
+    started?: boolean | null,
+    skipped?: boolean | null,
+    visible?: boolean | null,
+    lastActionAt?: string | null,
+    flowResponses?: {
+      flowSlug: string,
+      stepId?: string | null,
+      actionType: string,
+      createdAt: string
+    }[] | null,
+    currentStepId?: string | null,
+    currentStepIndex?: number | null
+  } | null,
+  data?: {
+    steps?: {
+      id: string,
+      $state?: {
+        completed?: boolean | null,
+        started?: boolean | null,
+        skipped?: boolean | null,
+        visible?: boolean | null,
+        lastActionAt?: string | null,
+        flowResponses?: {
+          flowSlug: string,
+          stepId?: string | null,
+          actionType: string,
+          createdAt: string
+        }[] | null,
+        blocked?: boolean | null
+      } | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Groups
+
+### delete
+
+`groups.delete`
+
+Delete a group by external ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigade.api.groups.delete({ groupId: 'team_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+### get
+
+`groups.get`
+
+Read a group and its membership count.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigade.api.groups.get({ groupId: 'team_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `trackingEvents` | `object[] \| null` | No | — |
+| `groupId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `membersCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackingEvents full type">
+
+```text
+{
+  event: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`groups.upsert`
+
+Create or update a group and optionally append tracking events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigade.api.groups.upsert({
+	body: {
+		groupId: 'team_1',
+		events: [{ event: 'CompletedIntro' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  properties?: Record<string, JsonValue>,
+  events?: {
+    event: string,
+    properties?: Record<string, JsonValue>
+  }[],
+  groupId: string,
+  userId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `201` | Yes | — |
+
+
+
+---
+
+## Users
+
+### delete
+
+`users.delete`
+
+Delete a user by external ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigade.api.users.delete({ userId: 'user_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `foreignId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `200` | Yes | — |
+
+
+
+---
+
+### get
+
+`users.get`
+
+Look up a user and their flow history.
+
+**Risk:** `read`
+
+```ts
+await corsair.frigade.api.users.get({ userId: 'user_1', foreignId: 'user_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `foreignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `trackingEvents` | `object[] \| null` | No | — |
+| `userId` | `string` | Yes | — |
+| `isGuest` | `boolean \| null` | No | — |
+| `userFlowStates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackingEvents full type">
+
+```text
+{
+  event: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userFlowStates full type">
+
+```text
+{
+  flowSlug: string,
+  flowState: string,
+  flowResponses?: {
+    flowSlug: string,
+    stepId?: string | null,
+    actionType: string,
+    createdAt: string
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`users.upsert`
+
+Create or update a user and optionally append tracking events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frigade.api.users.upsert({
+	body: {
+		userId: 'user_1',
+		events: [{ event: 'CompletedIntro' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  properties?: Record<string, JsonValue>,
+  events?: {
+    event: string,
+    properties?: Record<string, JsonValue>
+  }[],
+  userId: string,
+  bootstrapFlowStates?: boolean,
+  linkGuestId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `201` | Yes | — |
+
+
+
+---

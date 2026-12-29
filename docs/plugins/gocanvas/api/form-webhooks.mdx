@@ -1,0 +1,270 @@
+---
+title: "GoCanvas API: Form Webhooks"
+sidebarTitle: "Form Webhooks"
+description: "GoCanvas API reference for Form Webhooks: 6 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formWebhooks.create`
+
+Send events of a form to an https address, with the answers people gave. GoCanvas does not sign what it sends. A form has one webhook for each event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.formWebhooks.create({
+	form_id: 346127,
+	body: { event_type: 'submission_create', format: 'json', push_url: 'https://example.org/notify' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_type: dispatch_create | submission_create | submission_edit | workflow_handoff_create | submission_custom_status_change,
+  format: json | xml,
+  push_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `push_url` | `string \| null` | No | — |
+| `push_tag` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`formWebhooks.delete`
+
+Delete a webhook of a form, so its address stops getting events. GoCanvas hides it, unless hard_delete is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.formWebhooks.delete({ form_id: 346127, webhook_id: 1, hard_delete: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `webhook_id` | `number \| string` | Yes | — |
+| `hard_delete` | `boolean` | No | Delete it permanently. Without it GoCanvas hides the record and keeps its data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`formWebhooks.get`
+
+Read one webhook of a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.formWebhooks.get({ form_id: 346127, webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `webhook_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `push_url` | `string \| null` | No | — |
+| `push_tag` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`formWebhooks.list`
+
+List the webhooks of a form. Company-wide ones are in the list too, with source company. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.formWebhooks.list({ form_id: 346127 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  event_type?: string | null,
+  format?: string | null,
+  form_id?: number | string | null,
+  push_url?: string | null,
+  push_tag?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`formWebhooks.sendTest`
+
+Send a test event to the address of a webhook, and read what it answered.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.formWebhooks.sendTest({ form_id: 346127, webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `webhook_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `response_code` | `number \| string \| null` | No | — |
+| `response_body` | `string \| null` | No | — |
+| `test_payload` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## update
+
+`formWebhooks.update`
+
+Change the event, the format or the address of a webhook of a form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.formWebhooks.update({
+	form_id: 346127,
+	webhook_id: 1,
+	body: { push_url: 'https://example.org/notify-v2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `webhook_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_type?: dispatch_create | submission_create | submission_edit | workflow_handoff_create | submission_custom_status_change,
+  format?: json | xml,
+  push_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

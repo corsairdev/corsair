@@ -1,0 +1,690 @@
+---
+title: "Firstbase API: Inventory Orders"
+sidebarTitle: "Inventory Orders"
+description: "Firstbase API reference for Inventory Orders: 5 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`inventoryOrders.cancel`
+
+Cancels an inventory order. Allowed only when the order is in SUBMITTED status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.inventoryOrders.cancel({ inventoryOrderId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryOrderId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`inventoryOrders.create`
+
+Creates an inventory order to ship equipment from a supplier or customer to a Firstbase warehouse. Specify the destination warehouse and the items (SKUs with quantities) to be stocked. The created order begins in SUBMITTED status and will be processed by the Firstbase logistics team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.inventoryOrders.create({
+	items: [{ quantity: 1, skuId: '9c3efafb-101b-4279-a080-74d9ca231598' }],
+	warehouseId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warehouseId` | `string` | Yes | Warehouse ID where the inventory will be sent |
+| `regionId` | `string` | No | Region ID. Required when the organization uses multi-entity |
+| `items` | `object[]` | Yes | Items to include in the inventory order |
+| `billingType` | `SUBSCRIPTION \| PURCHASED` | No | Billing type. Required for HAAS organizations (SUBSCRIPTION or PURCHASED). Non-HAAS organizations default to PURCHASED and cannot use SUBSCRIPTION |
+| `firstbaseSupplied` | `boolean` | No | Whether Firstbase supplies the equipment. Defaults to true |
+| `trackingNumber` | `string` | No | Tracking number for the shipment |
+| `notes` | `string` | No | Additional notes for the order |
+| `expectedShipDate` | `string` | No | Expected ship date (ISO-8601) |
+| `customerPoNumber` | `string` | No | Customer PO number |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  skuId: string,
+  quantity: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order ID |
+| `friendlyOrderId` | `string \| null \| null` | No | Human-readable friendly order ID (order number shown to customers). Null for orders created before this field was populated. |
+| `status` | `string \| null` | No | Order status |
+| `warehouse` | `object \| null` | No | Reference to warehouse |
+| `customerPoNumber` | `string \| null` | No | Customer PO number |
+| `reason` | `string \| null` | No | Order reason |
+| `billingType` | `string \| null` | No | Billing type |
+| `firstbaseManaged` | `boolean \| null` | No | Whether this order is Firstbase Managed (snapshotted at create from region FM config and firstbase supplied). When true, item and warranty pricing is omitted (vendor pricing). |
+| `submittedBy` | `object \| null` | No | Reference to person |
+| `inventoryOrderItems` | `object[] \| null` | No | Inventory order items |
+| `inventoryOrderShipments` | `object[] \| null` | No | Inventory order shipments |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the inventory order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the inventory order was last updated. |
+| `expectedShipDate` | `string \| null \| null` | No | Date by which the inventory order is expected to ship (calendar date, no time component). |
+
+<AccordionGroup>
+<Accordion title="warehouse full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inventoryOrderItems full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  sku?: {
+    id?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    categoryCode?: string | null | null,
+    productTitle?: string | null | null
+  } | null,
+  pricing?: {
+    id?: string | null,
+    price?: number | null | null,
+    unitPrice?: number | null | null
+  } | null,
+  quantity?: number | null,
+  discountedPrice?: number | null | null,
+  warranty?: {
+    id?: string | null,
+    status?: string | null,
+    sku?: {
+      id?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      categoryCode?: string | null | null,
+      productTitle?: string | null | null
+    } | null,
+    pricing?: {
+      id?: string | null,
+      price?: number | null | null,
+      unitPrice?: number | null | null
+    } | null,
+    quantity?: number | null,
+    discountedPrice?: number | null | null,
+    warranty?: (recursive) | null,
+    type?: string | null,
+    expectedShipDate?: string | null
+  } | null,
+  type?: string | null,
+  expectedShipDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventoryOrderShipments full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  shippingCarrier?: string | null,
+  trackingCode?: string | null,
+  trackingUrl?: string | null,
+  trackingStatus?: string | null,
+  trackingShipmentId?: string | null,
+  estimatedDeliveryDate?: string | null,
+  etaStart?: string | null,
+  etaEnd?: string | null,
+  inventoryOrderShipmentItems?: {
+    id?: string | null,
+    inventoryOrderItem?: {
+      id?: string | null
+    } | null,
+    quantity?: number | null,
+    status?: string | null,
+    inventories?: {
+      id?: string | null,
+      serialNumber?: string | null,
+      deployStatus?: string | null,
+      warehouse?: {
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`inventoryOrders.get`
+
+Returns a single inventory order (including items and shipments) belonging to the caller's organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.inventoryOrders.get({ id: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order ID |
+| `friendlyOrderId` | `string \| null \| null` | No | Human-readable friendly order ID (order number shown to customers). Null for orders created before this field was populated. |
+| `status` | `string \| null` | No | Order status |
+| `warehouse` | `object \| null` | No | Reference to warehouse |
+| `customerPoNumber` | `string \| null` | No | Customer PO number |
+| `reason` | `string \| null` | No | Order reason |
+| `billingType` | `string \| null` | No | Billing type |
+| `firstbaseManaged` | `boolean \| null` | No | Whether this order is Firstbase Managed (snapshotted at create from region FM config and firstbase supplied). When true, item and warranty pricing is omitted (vendor pricing). |
+| `submittedBy` | `object \| null` | No | Reference to person |
+| `inventoryOrderItems` | `object[] \| null` | No | Inventory order items |
+| `inventoryOrderShipments` | `object[] \| null` | No | Inventory order shipments |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the inventory order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the inventory order was last updated. |
+| `expectedShipDate` | `string \| null \| null` | No | Date by which the inventory order is expected to ship (calendar date, no time component). |
+
+<AccordionGroup>
+<Accordion title="warehouse full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inventoryOrderItems full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  sku?: {
+    id?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    categoryCode?: string | null | null,
+    productTitle?: string | null | null
+  } | null,
+  pricing?: {
+    id?: string | null,
+    price?: number | null | null,
+    unitPrice?: number | null | null
+  } | null,
+  quantity?: number | null,
+  discountedPrice?: number | null | null,
+  warranty?: {
+    id?: string | null,
+    status?: string | null,
+    sku?: {
+      id?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      categoryCode?: string | null | null,
+      productTitle?: string | null | null
+    } | null,
+    pricing?: {
+      id?: string | null,
+      price?: number | null | null,
+      unitPrice?: number | null | null
+    } | null,
+    quantity?: number | null,
+    discountedPrice?: number | null | null,
+    warranty?: (recursive) | null,
+    type?: string | null,
+    expectedShipDate?: string | null
+  } | null,
+  type?: string | null,
+  expectedShipDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventoryOrderShipments full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  shippingCarrier?: string | null,
+  trackingCode?: string | null,
+  trackingUrl?: string | null,
+  trackingStatus?: string | null,
+  trackingShipmentId?: string | null,
+  estimatedDeliveryDate?: string | null,
+  etaStart?: string | null,
+  etaEnd?: string | null,
+  inventoryOrderShipmentItems?: {
+    id?: string | null,
+    inventoryOrderItem?: {
+      id?: string | null
+    } | null,
+    quantity?: number | null,
+    status?: string | null,
+    inventories?: {
+      id?: string | null,
+      serialNumber?: string | null,
+      deployStatus?: string | null,
+      warehouse?: {
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inventoryOrders.list`
+
+Returns a paginated list of inventory orders (warehouse stock replenishment requests) for the caller's organization. Supports filtering by status and date range, and sorting by creation date. Each result includes the ordered items and their shipment details.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.inventoryOrders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to request (1 based) |
+| `size` | `number` | No | The number of results to return in a page |
+| `ids` | `string[]` | No | Filter by inventory order IDs |
+| `statuses` | `(CANCELLED \| COMPLETE \| ORDERED \| PARTIALLY_RECEIVED \| PROCESSING \| RECEIVED \| SHIPPED \| SUBMITTED)[]` | No | Filter by order statuses (e.g. SUBMITTED, PROCESSING) |
+| `warehouseIds` | `string[]` | No | Filter by warehouse IDs |
+| `categories` | `string[]` | No | Filter by product categories (e.g. COMPUTER) |
+| `brands` | `string[]` | No | Filter by product brands |
+| `customerPoNumbers` | `string[]` | No | Filter by customer PO numbers |
+| `friendlyOrderIds` | `string[]` | No | Filter by exact friendly order IDs (case-insensitive) |
+| `submittedBy` | `string[]` | No | Filter by person IDs who submitted the order |
+| `includeOrdersWithoutSubmitter` | `boolean` | No | When true, includes orders without a submitter (system-generated). OR'd with submittedBy if both are provided. |
+| `reasons` | `(ONE_OFF \| RESTOCK)[]` | No | Filter by order reasons (e.g. ONE_OFF, RESTOCK) |
+| `createdDateFrom` | `string` | No | Filter orders created on or after this date (ISO-8601). If provided, createdDateTo must also be provided. |
+| `createdDateTo` | `string` | No | Filter orders created on or before this date (ISO-8601). If provided, createdDateFrom must also be provided. |
+| `expectedShipDateFrom` | `string` | No | Filter orders with expected ship date on or after this date (ISO-8601). If provided, expectedShipDateTo must also be provided. |
+| `expectedShipDateTo` | `string` | No | Filter orders with expected ship date on or before this date (ISO-8601). If provided, expectedShipDateFrom must also be provided. |
+| `searchString` | `string` | No | Search string to filter orders |
+| `vendorSku` | `string[]` | No | Filter by SKU vendor SKUs (MPN). |
+| `skuId` | `string[]` | No | Filter by SKU IDs. |
+| `serialNumber` | `string[]` | No | Filter by inventory serial numbers. |
+| `sortBy` | `string` | No | Field to sort by (createdAt, updatedAt, warehouse, status, submittedBy). |
+| `sortDirection` | `string` | No | Sort direction (ASC, DESC). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  friendlyOrderId?: string | null | null,
+  status?: string | null,
+  warehouse?: {
+    id?: string | null,
+    name?: string | null | null
+  } | null,
+  customerPoNumber?: string | null,
+  reason?: string | null,
+  billingType?: string | null,
+  firstbaseManaged?: boolean | null,
+  submittedBy?: {
+    id?: string | null,
+    forename?: string | null | null,
+    surname?: string | null | null
+  } | null,
+  inventoryOrderItems?: {
+    id?: string | null,
+    status?: string | null,
+    sku?: {
+      id?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      categoryCode?: string | null | null,
+      productTitle?: string | null | null
+    } | null,
+    pricing?: {
+      id?: string | null,
+      price?: number | null | null,
+      unitPrice?: number | null | null
+    } | null,
+    quantity?: number | null,
+    discountedPrice?: number | null | null,
+    warranty?: {
+      id?: string | null,
+      status?: string | null,
+      sku?: {
+        id?: string | null,
+        vendorSku?: string | null | null,
+        vendorCode?: string | null | null,
+        categoryCode?: string | null | null,
+        productTitle?: string | null | null
+      } | null,
+      pricing?: {
+        id?: string | null,
+        price?: number | null | null,
+        unitPrice?: number | null | null
+      } | null,
+      quantity?: number | null,
+      discountedPrice?: number | null | null,
+      warranty?: (recursive) | null,
+      type?: string | null,
+      expectedShipDate?: string | null
+    } | null,
+    type?: string | null,
+    expectedShipDate?: string | null
+  }[] | null,
+  inventoryOrderShipments?: {
+    id?: string | null,
+    status?: string | null,
+    shippingCarrier?: string | null,
+    trackingCode?: string | null,
+    trackingUrl?: string | null,
+    trackingStatus?: string | null,
+    trackingShipmentId?: string | null,
+    estimatedDeliveryDate?: string | null,
+    etaStart?: string | null,
+    etaEnd?: string | null,
+    inventoryOrderShipmentItems?: {
+      id?: string | null,
+      inventoryOrderItem?: {
+        id?: string | null
+      } | null,
+      quantity?: number | null,
+      status?: string | null,
+      inventories?: {
+        id?: string | null,
+        serialNumber?: string | null,
+        deployStatus?: string | null,
+        warehouse?: {
+          name?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  expectedShipDate?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inventoryOrders.update`
+
+Partially update an inventory order. Field writability depends on order status — see request body schema.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.inventoryOrders.update({ inventoryOrderId: '9c3efafb-101b-4279-a080-74d9ca231598', customerPoNumber: 'PO-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryOrderId` | `string` | Yes | — |
+| `warehouseId` | `string` | No | New warehouse for the order. Writable only when status is SUBMITTED. |
+| `regionId` | `string` | No | New region. Writable only when status is SUBMITTED. |
+| `customerPoNumber` | `string \| null` | No | Customer PO number. Writable when status is SUBMITTED, PROCESSING, or SHIPPED. Send an explicit JSON null to clear the existing value; omit the key to leave it unchanged. |
+| `billingType` | `SUBSCRIPTION \| PURCHASED` | No | Billing type. Writable only when status is SUBMITTED. |
+| `items` | `object[]` | No | Optional list of item changes. Omit the key to leave items unchanged. Sending an empty array returns 409 (orders must keep at least one active line). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id: string,
+    delete: true,
+    skuId?: string,
+    pricingId?: string,
+    quantity?: number,
+    discountedPrice?: number | null,
+    warrantyPricingId?: string | null,
+    inventoryOrderItemType?: PHYSICAL | SERVICE | null
+  } | {
+    skuId: string,
+    pricingId: string,
+    quantity: number,
+    discountedPrice?: number | null,
+    warrantyPricingId?: string | null,
+    inventoryOrderItemType?: PHYSICAL | SERVICE | null,
+    delete?: false | null
+  } | {
+    skuId?: string,
+    pricingId?: string,
+    quantity?: number,
+    discountedPrice?: number | null,
+    warrantyPricingId?: string | null,
+    inventoryOrderItemType?: PHYSICAL | SERVICE | null,
+    id: string,
+    delete?: false | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Order ID |
+| `friendlyOrderId` | `string \| null \| null` | No | Human-readable friendly order ID (order number shown to customers). Null for orders created before this field was populated. |
+| `status` | `string \| null` | No | Order status |
+| `warehouse` | `object \| null` | No | Reference to warehouse |
+| `customerPoNumber` | `string \| null` | No | Customer PO number |
+| `reason` | `string \| null` | No | Order reason |
+| `billingType` | `string \| null` | No | Billing type |
+| `firstbaseManaged` | `boolean \| null` | No | Whether this order is Firstbase Managed (snapshotted at create from region FM config and firstbase supplied). When true, item and warranty pricing is omitted (vendor pricing). |
+| `submittedBy` | `object \| null` | No | Reference to person |
+| `inventoryOrderItems` | `object[] \| null` | No | Inventory order items |
+| `inventoryOrderShipments` | `object[] \| null` | No | Inventory order shipments |
+| `createdAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the inventory order was created. |
+| `updatedAt` | `string \| null \| null` | No | UTC ISO-8601 timestamp when the inventory order was last updated. |
+| `expectedShipDate` | `string \| null \| null` | No | Date by which the inventory order is expected to ship (calendar date, no time component). |
+
+<AccordionGroup>
+<Accordion title="warehouse full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="submittedBy full type">
+
+```text
+{
+  id?: string | null,
+  forename?: string | null | null,
+  surname?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inventoryOrderItems full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  sku?: {
+    id?: string | null,
+    vendorSku?: string | null | null,
+    vendorCode?: string | null | null,
+    categoryCode?: string | null | null,
+    productTitle?: string | null | null
+  } | null,
+  pricing?: {
+    id?: string | null,
+    price?: number | null | null,
+    unitPrice?: number | null | null
+  } | null,
+  quantity?: number | null,
+  discountedPrice?: number | null | null,
+  warranty?: {
+    id?: string | null,
+    status?: string | null,
+    sku?: {
+      id?: string | null,
+      vendorSku?: string | null | null,
+      vendorCode?: string | null | null,
+      categoryCode?: string | null | null,
+      productTitle?: string | null | null
+    } | null,
+    pricing?: {
+      id?: string | null,
+      price?: number | null | null,
+      unitPrice?: number | null | null
+    } | null,
+    quantity?: number | null,
+    discountedPrice?: number | null | null,
+    warranty?: (recursive) | null,
+    type?: string | null,
+    expectedShipDate?: string | null
+  } | null,
+  type?: string | null,
+  expectedShipDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventoryOrderShipments full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  shippingCarrier?: string | null,
+  trackingCode?: string | null,
+  trackingUrl?: string | null,
+  trackingStatus?: string | null,
+  trackingShipmentId?: string | null,
+  estimatedDeliveryDate?: string | null,
+  etaStart?: string | null,
+  etaEnd?: string | null,
+  inventoryOrderShipmentItems?: {
+    id?: string | null,
+    inventoryOrderItem?: {
+      id?: string | null
+    } | null,
+    quantity?: number | null,
+    status?: string | null,
+    inventories?: {
+      id?: string | null,
+      serialNumber?: string | null,
+      deployStatus?: string | null,
+      warehouse?: {
+        name?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

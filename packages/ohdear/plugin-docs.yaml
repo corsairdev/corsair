@@ -1,0 +1,49 @@
+displayName: Oh Dear
+description: "Manage Oh Dear monitors and review uptime and incidents."
+category: developer
+domain: ohdear.app
+recommendedAuth: api_key
+connect:
+  check:
+    op: statusPages.list
+overviewNote: |
+  Use a full-access token for the target team. The [monitor API](https://ohdear.app/docs/api/monitors) accepts a team ID when creating a monitor. Use public HTTP or HTTPS targets without embedded credentials. Changing a target can affect monitoring and alert delivery.
+  Add the Corsair HTTPS endpoint in [Oh Dear notification settings](https://ohdear.app/docs/tools-and-sdks/webhooks). Store the team's web hook signing secret using the account’s set_webhook_signature method. Preserve OhDear-Signature and the original request body. Subscribe to monitor additions and supported uptime, performance, certificate, application health, domain or AI alerts. Deduplicate by uuid. For uptime recoveries, a warning in run.result indicates partial connectivity. The receiver omits URLs, labels, request headers and check payloads.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  For read access alone, create a scoped token under API access for the monitors and status pages you need. Pagination starts at page 1. Use UTC timestamps in YYYYMMDDHHmmss format for uptime and downtime, with an end time after the start and before tomorrow. Maintenance periods use the team timezone.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: monitors.list
+    title: List visible monitors, optionally filtered by tag or comma-separated team IDs
+    args: {"page": 1, "pageSize": 20}
+  write:
+    path: monitors.create
+    args: {"url": "https://example.org/", "team_id": 12, "type": "http"}
+apiExamples:
+  monitors.create:
+    args: {"url": "https://example.org/", "team_id": 12, "type": "http"}
+  monitors.update:
+    args: {"monitorId": 1, "tags": ["test"]}
+  monitors.delete:
+    args: {"monitorId": 1}
+  monitors.list:
+    args: {"page": 1, "pageSize": 20}
+  monitors.get:
+    args: {"monitorId": 1}
+  checks.summary:
+    args: {"monitorId": 1, "checkType": "uptime"}
+  checks.runs:
+    args: {"monitorId": 1, "checkType": "uptime", "result": "failed", "startedAfter": "20260101000000", "page": 1, "pageSize": 20}
+  availability.uptime:
+    args: {"monitorId": 1, "startedAt": "20260101000000", "endedAt": "20260101235959", "split": "hour"}
+  availability.downtime:
+    args: {"monitorId": 1, "startedAt": "20260101000000", "endedAt": "20260101235959", "page": 1, "pageSize": 20}
+  maintenance.list:
+    args: {"monitorId": 1, "page": 1, "pageSize": 20}
+  statusPages.list:
+    args: {"page": 1, "pageSize": 20}
+  statusPages.get:
+    args: {"statusPageId": 2, "locale": "en"}
+  statusPages.updates:
+    args: {"statusPageId": 2, "page": 1, "pageSize": 20}

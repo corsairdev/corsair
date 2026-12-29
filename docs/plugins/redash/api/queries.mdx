@@ -1,0 +1,922 @@
+---
+title: "Redash API: Queries"
+sidebarTitle: "Queries"
+description: "Redash API reference for Queries: 14 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`queries.archive`
+
+Archives a query. Its alert is deleted, its visualizations disappear from every dashboard and its schedule ends, for good. queries.restore only brings back the query itself. Redash cannot do this while the query has two or more alerts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.queries.archive({ queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`queries.create`
+
+Saves a new query as a draft, without running it. queries.run runs it.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.queries.create({
+	name: 'Revenue by month',
+	dataSourceId: 900001,
+	query: 'select date_trunc(\'month\', placed_at) as month, sum(total) as revenue from orders group by 1 order by 1',
+	tags: ['sales'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `dataSourceId` | `number` | Yes | Id of the data source, from dataSources.list |
+| `query` | `string` | Yes | Text of the query, in the language of the data source. &#123;&#123;name&#125;&#125; stands for a parameter |
+| `description` | `string` | No | What it shows |
+| `tags` | `string[]` | No | Tags |
+| `parameters` | `object[]` | No | What people can fill in |
+| `autoLimit` | `boolean` | No | Redash adds LIMIT 1000 to a SELECT that has no limit, where the data source allows it. Left out, true |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  title?: string,
+  type: text | text-pattern | number | enum | query | date | datetime-local | datetime-with-seconds | date-range | datetime-range | datetime-range-with-seconds,
+  value?: string | number | string[] | {
+    start: string,
+    end: string
+  },
+  options?: string[],
+  queryId?: number,
+  multiple?: none | single | double,
+  regex?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## favorite
+
+`queries.favorite`
+
+Marks a query as a favorite of the user the key belongs to.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.queries.favorite({ queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## fork
+
+`queries.fork`
+
+Copies a query with its visualizations into a new draft of the user the key belongs to. Schedule and alerts are not copied.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.queries.fork({ queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`queries.get`
+
+Shows a query: text, parameters, schedule, visualizations and who made it.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.queries.get({ queryId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`queries.getResult`
+
+Gives the rows of the last saved result of a query, without running it. retrieved_at says how old they are. For a query with parameters it is the last run with their saved values, and Redash 10 keeps none of these.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.queries.getResult({ queryId: 12, limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `limit` | `number` | No | The most rows to give back. Left out, 100 |
+| `offset` | `number` | No | How many rows to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `done \| running \| failed` | Yes | — |
+| `jobId` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `ranQuery` | `string \| number \| null` | No | — |
+| `resultId` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `more` | `boolean \| number \| string \| null` | No | — |
+| `retrieved_at` | `string \| number \| null` | No | — |
+| `runtime` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queries.list`
+
+Lists or searches queries, without their text. A search looks at name, description and text.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.queries.list({ search: 'revenue', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words to look for |
+| `show` | `all \| mine \| favorites \| archived` | No | Left out, all but the archived ones |
+| `tags` | `string[]` | No | Only queries with all these tags |
+| `sort` | `name \| -name \| created_at \| -created_at \| executed_at \| -executed_at \| runtime \| -runtime \| schedule \| -schedule \| created_by \| -created_by` | No | Order, with - for the other way round. Left out, newest first, and for a search best match first |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`queries.listTags`
+
+Lists the tags of queries and how often each is used.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.queries.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  count: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`queries.restore`
+
+Takes a query out of the archive. Its alert, its schedule and its places on dashboards do not come back.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.queries.restore({ queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`queries.run`
+
+Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. This text is sent along and runs. In three cases Redash takes the saved one, and the answer says when that was changed at the same moment: for a user who may only view the data source, for a parameter of type text-pattern, and for a dropdown whose choices cannot be read. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.queries.run({ queryId: 900012, query: 'select status, count(*) as orders from orders group by status', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `query` | `string` | Yes | The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens |
+| `parameters` | `object` | No | Values of the parameters, such as &#123;"country":"India","period":&#123;"start":"2026-01-01","end":"2026-01-31"&#125;&#125;. A list goes to one that takes several. A number or date that is left out has the value saved in the query. The others go into the text as they are and can change what it does, so each of them has to be here |
+| `maxAgeSeconds` | `number` | No | Take a saved result when it is not older than this. Left out, it is run anew |
+| `waitSeconds` | `number` | No | How long to wait for the rows. Left out, 15. When it takes longer, the answer has status running and a jobId for jobs.get |
+| `limit` | `number` | No | The most rows to give back. Left out, 100 |
+| `offset` | `number` | No | How many rows to skip |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, string | number | string[] | {
+  start: string,
+  end: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `done \| running \| failed` | Yes | — |
+| `jobId` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `ranQuery` | `string \| number \| null` | No | — |
+| `resultId` | `number \| string \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `more` | `boolean \| number \| string \| null` | No | — |
+| `retrieved_at` | `string \| number \| null` | No | — |
+| `runtime` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSchedule
+
+`queries.setSchedule`
+
+Has Redash run a query again and again, from now on. Each run does what the text saved at that time says: a later queries.update, or a change by somebody in Redash, changes what runs. It puts load on the database and checks the alerts of the query. A query that never ran starts within a minute. Redash 10 never starts one without a saved result, so that is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.queries.setSchedule({
+	queryId: 900012,
+	query: 'select status, count(*) as orders from orders group by status',
+	everySeconds: 86400,
+	time: '08:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `query` | `string` | Yes | The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens |
+| `parameters` | `object` | No | The saved values each run has, as queries.get shows them: all but numbers and dates have to be here. queries.update changes them |
+| `everySeconds` | `number` | Yes | Seconds between two runs, such as 3600 for each hour, 86400 for each day or 604800 for each week |
+| `time` | `string` | No | Time of day in UTC, such as 08:00. Only for whole days |
+| `weekday` | `Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday \| Sunday` | No | Day of the week. Only for whole weeks, and with time |
+| `until` | `string` | No | First day without runs, in UTC, such as 2099-12-31. Left out, it goes on |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, string | number | string[] | {
+  start: string,
+  end: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopSchedule
+
+`queries.stopSchedule`
+
+Takes the schedule off a query, so it only runs when somebody asks. Its alerts are then only checked after such a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.queries.stopSchedule({ queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfavorite
+
+`queries.unfavorite`
+
+Takes a query off the favorites of the user the key belongs to.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.queries.unfavorite({ queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`queries.update`
+
+Changes a query. What is left out stays. A new text or data source counts at once for its schedule, its alerts and every dashboard that shows it, also public ones. Redash keeps no older text to go back to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.queries.update({ queryId: 900012, query: 'select date_trunc(\'week\', placed_at) as week, sum(total) as revenue from orders group by 1 order by 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `name` | `string` | No | Name |
+| `query` | `string` | No | Text of the query, in the language of the data source. &#123;&#123;name&#125;&#125; stands for a parameter |
+| `dataSourceId` | `number` | No | Id of another data source, from dataSources.list |
+| `description` | `string \| null` | No | What it shows. null clears it |
+| `tags` | `string[]` | No | All tags it should have. An empty list removes them |
+| `parameters` | `object[]` | No | All parameters it should have. queries.get shows the present ones in the same form |
+| `autoLimit` | `boolean` | No | Redash adds LIMIT 1000 to a SELECT that has no limit, where the data source allows it |
+| `published` | `boolean` | No | true shows it in the lists of others, false makes it a draft |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  name: string,
+  title?: string,
+  type: text | text-pattern | number | enum | query | date | datetime-local | datetime-with-seconds | date-range | datetime-range | datetime-range-with-seconds,
+  value?: string | number | string[] | {
+    start: string,
+    end: string
+  },
+  options?: string[],
+  queryId?: number,
+  multiple?: none | single | double,
+  regex?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  description?: string | number | null,
+  query?: string | number | null,
+  data_source_id?: number | string | null,
+  schedule?: JsonValue | null,
+  parameters?: {
+    name: string,
+    type?: string | number | null
+  }[] | null,
+  autoLimit?: boolean | number | string | null,
+  tags?: string[] | null,
+  is_draft?: boolean | number | string | null,
+  is_archived?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  visualizations?: {
+    id: number,
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    options?: JsonValue | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

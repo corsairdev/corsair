@@ -1,0 +1,188 @@
+---
+title: "Adobe Workfront plugin"
+sidebarTitle: "Overview"
+description: "Plan and run work in Adobe Workfront: projects, tasks, issues, assignments, comments, hours, documents, approvals, portfolios and reports."
+---
+
+Use **Adobe Workfront** through Corsair: one client, typed API calls.
+
+You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Workfront** API. Only a system admin of your Adobe organization can make one. Being a Workfront admin is not enough. Your Workfront also has to use the Adobe sign-in.
+
+- **Server-to-server**: add an OAuth Server-to-Server credential for your Workfront instance and copy its client ID and client secret. The scopes stand in the cURL command on its page, after `scope=`. Workfront adds a user for it with `techacct` in the name, as a contributor with little access. Raise its access level, and share projects with it. **This account is who "you" are then, not a person:** `myWork.list` is empty, approvals and comments carry its name, and `hours.create` asks whose time it is. For a person, find the ID with `users.list` and use it in `assignedToID` or `ownerID`.
+- **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see and do what you can, in your name.
+
+The **address** is what the browser shows when you are in Workfront, such as `acme.my.workfront.com` or `acme.my.workfront.adobe.com`. A name alone, such as `acme`, stands for `acme.my.workfront.adobe.com`.
+
+**Finding things.** Every `list` takes `filters`, such as `{"status":"CUR","name":"launch","name_Mod":"cicontains"}`. A reply has only a few fields unless you name more in `fields`, such as `plannedCompletionDate`, `owner:name` or `DE:Region` for a custom field. It returns 100 records unless `limit` says more, up to 2,000. For the next page give `first` and a `sort`.
+
+**Codes instead of words.** Statuses and priorities are codes such as `CUR` or `3`, and your admin can add more. `statuses.listProjects`, `statuses.listTasks` and `statuses.listIssues` show them.
+
+**A change can travel.** A new date on a task moves the tasks that wait for it, and Workfront emails people about new assignments. A new project starts in planning (`PLN`) and keeps quiet until its status is `CUR`.
+
+**Deleted projects, tasks, issues, documents, folders and templates** stay in the recycle bin for 30 days, where an admin can restore them. Deleting a portfolio deletes its programs too.
+
+A file goes up in two steps: `documents.uploadFile` gives a handle, and `documents.create` or `documents.addVersion` puts it on a record.
+
+People, licenses and passwords are managed in the Adobe Admin Console, not here.
+
+Scopes for an OAuth application: `openid`, `AdobeID`, `profile`, `additional_info.projectedProductContext`, `offline_access`.
+
+**What you get:**
+
+- 181 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/workfront better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/workfront better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/workfront better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/workfront better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { workfront } from '@corsair-dev/workfront';
+
+export const corsair = createCorsair({
+	plugins: [
+		workfront({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Adobe Workfront credentials for the selected tenant and account. Supply `api_key`, `domain`, `client_id`, `scopes`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+workfront({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for workfront. Until both are enabled, use your own OAuth app.
+
+```ts
+workfront({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In the Adobe Developer Console, create a project, add the Adobe Workfront API with an OAuth Web App credential and your Corsair redirect URL, and copy the client ID and client secret.
+
+```ts
+workfront()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'workfront',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find tasks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.workfront.api.tasks.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+
+**Create a task**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.workfront.api.tasks.create({
+	body: {
+		name: 'Write the brief',
+		projectID: '4c78821c0000d6fa8d5e52f07a1d54d0',
+		plannedCompletionDate: '2027-02-12',
+		taskConstraint: 'MFO',
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/workfront/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/workfront/api">
+    Every `workfront.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

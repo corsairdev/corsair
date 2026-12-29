@@ -1,0 +1,64 @@
+---
+title: "Leapsome API: Documents"
+sidebarTitle: "Documents"
+description: "Leapsome API reference for Documents: 1 `leapsome.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## upload
+
+`documents.upload`
+
+Upload a document to a user's profile in a single request. Send the file as multipart/form-data along with the target category. The backend handles storage and confirmation automatically. Maximum file size: 25 MB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapsome.api.documents.upload({
+	userId: '5e3aa7a21b70585ef48d01c1',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	category: '5e3aa7a21b70585ef48d01c7',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Leapsome user ID of the document owner |
+| `file` | `string \| object \| custom` | Yes | The document file to upload (max 25 MB) |
+| `category` | `string` | Yes | ID of the user document category (from GET /documents/categories) |
+| `description` | `string` | No | Optional human-readable description for the document |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the uploaded document |
+
+
+
+---

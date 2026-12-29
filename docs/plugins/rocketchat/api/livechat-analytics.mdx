@@ -1,0 +1,650 @@
+---
+title: "Rocket.Chat API: Livechat Analytics"
+sidebarTitle: "Livechat Analytics"
+description: "Rocket.Chat API reference for Livechat Analytics: 13 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAgentOverview
+
+`livechatAnalytics.getAgentOverview`
+
+Read one figure per agent between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.getAgentOverview({ name: 'Total_conversations', from: '2026-12-01', to: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The data that you want to get. The available options are: Total_conversations Avg_chat_duration Total_messages Avg_first_response_time Best_first_response_time Avg_response_time Avg_reaction_time |
+| `from` | `string` | Yes | The start date |
+| `to` | `string` | Yes | The end date |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `head` | `object[] \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="head full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChart
+
+`livechatAnalytics.getChart`
+
+Read one chart between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.getChart({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z', chartName: 'Total_conversations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `chartName` | `string` | Yes | The chart name for which you want to view the analytics. The options are: Total_conversations Avg_chat_duration Total_messages Avg_first_response_time Avg_reaction_time Best_first_response_time Avg_response_time |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartLabel` | `string \| null` | No | — |
+| `dataLabels` | `string[] \| null` | No | — |
+| `dataPoints` | `number[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getOverview
+
+`livechatAnalytics.getOverview`
+
+Read one overview of conversations between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.getOverview({ name: 'Conversations', from: '2026-12-01', to: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The data that you want to get. The available options are: Productivity, Conversations |
+| `from` | `string` | Yes | The start date |
+| `to` | `string` | Yes | The end date |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title?: string | null,
+  value?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAgentAvailability
+
+`livechatAnalytics.listAgentAvailability`
+
+List when agents were available.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listAgentAvailability({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `fullReport` | `boolean` | No | If set to true, it shares the service history which will contain more granular data such as the time of the day the agent was available. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  serviceHistory?: {
+    startedAt?: string | null,
+    stoppedAt?: string | null
+  }[] | null,
+  availableTimeInSeconds?: number | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgentAverageServiceTime
+
+`livechatAnalytics.listAgentAverageServiceTime`
+
+List the average service time per agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listAgentAverageServiceTime({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  averageServiceTimeInSeconds?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgentTotalServiceTime
+
+`livechatAnalytics.listAgentTotalServiceTime`
+
+List the total service time per agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listAgentTotalServiceTime({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  chats?: number | null,
+  _id?: string | null,
+  username?: string | null,
+  serviceTimeDuration?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentAbandonedChats
+
+`livechatAnalytics.listDepartmentAbandonedChats`
+
+List the abandoned conversations per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentAbandonedChats({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  abandonedRooms?: number | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentAverageDuration
+
+`livechatAnalytics.listDepartmentAverageDuration`
+
+List the average conversation length per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentAverageDuration({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  averageChatDurationTimeInSeconds?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentAverageServiceTime
+
+`livechatAnalytics.listDepartmentAverageServiceTime`
+
+List the average service time per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentAverageServiceTime({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  averageServiceTimeInSeconds?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentAverageWaitingTime
+
+`livechatAnalytics.listDepartmentAverageWaitingTime`
+
+List the average waiting time per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentAverageWaitingTime({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  averageWaitingTimeInSeconds?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentChats
+
+`livechatAnalytics.listDepartmentChats`
+
+List the number of conversations per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentChats({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `answered` | `boolean` | No | Whether the chats are answered or not. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  rooms?: JsonValue | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentTotalServiceTime
+
+`livechatAnalytics.listDepartmentTotalServiceTime`
+
+List the total service time per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentTotalServiceTime({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  chats?: number | null,
+  serviceTimeDuration?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartmentTransferredChats
+
+`livechatAnalytics.listDepartmentTransferredChats`
+
+List the transferred conversations per department.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAnalytics.listDepartmentTransferredChats({ start: '2026-12-01T00:00:00.000Z', end: '2026-12-08T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | Yes | Start, in ISO 8601 |
+| `end` | `string \| string` | Yes | End, in ISO 8601 |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  numberOfTransferredRooms?: number | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

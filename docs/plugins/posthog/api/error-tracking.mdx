@@ -1,0 +1,234 @@
+---
+title: "PostHog API: Error Tracking"
+sidebarTitle: "Error Tracking"
+description: "PostHog API reference for Error Tracking: 4 `posthog.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PostHog API reference](/plugins/posthog/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## issuesEvents
+
+`errorTracking.issuesEvents`
+
+Read an error's occurrences, each with its stack trace, page, browser and recorded session
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.errorTracking.issuesEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `filter_test_accounts` | `boolean` | No | — |
+| `search` | `string` | No | — |
+| `order_direction` | `ASC \| DESC` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `include` | `(exception \| stacktrace \| code_variables \| environment \| release \| navigation \| correlation \| diagnostics)[]` | No | — |
+| `only_app_frames` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `nextOffset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid?: string,
+  timestamp?: string | null,
+  distinct_id?: string | null,
+  properties?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuesGet
+
+`errorTracking.issuesGet`
+
+Get one error: how often it happens, to how many people, its trend, and the code it came from
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.errorTracking.issuesGet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `filter_test_accounts` | `boolean` | No | — |
+| `breakdown` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `severity` | `string \| null` | No | — |
+| `first_seen` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `top_in_app_frame` | `any` | No | — |
+| `impact` | `object \| null` | No | — |
+| `trend` | `any` | No | — |
+| `breakdown` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="impact full type">
+
+```text
+{
+  occurrences?: number | null,
+  users?: number | null,
+  sessions?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuesList
+
+`errorTracking.issuesList`
+
+List error tracking issues with occurrence, user and session counts
+
+**Risk:** `read`
+
+```ts
+await corsair.posthog.api.errorTracking.issuesList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `status` | `active \| resolved \| suppressed \| pending_release \| archived \| all` | No | — |
+| `date_from` | `string` | No | — |
+| `date_to` | `string` | No | — |
+| `search` | `string` | No | — |
+| `order_by` | `last_seen \| first_seen \| occurrences \| users \| sessions` | No | — |
+| `order_direction` | `ASC \| DESC` | No | — |
+| `filter_test_accounts` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  severity?: string | null,
+  library?: string | null,
+  first_seen?: string | null,
+  last_seen?: string | null,
+  assignee?: any,
+  aggregations?: {
+    occurrences?: number | null,
+    sessions?: number | null,
+    users?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## issuesUpdate
+
+`errorTracking.issuesUpdate`
+
+Resolve, suppress or reopen an error, or change its severity, name or description
+
+**Risk:** `write`
+
+```ts
+await corsair.posthog.api.errorTracking.issuesUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | No | — |
+| `id` | `string` | Yes | — |
+| `status` | `active \| resolved \| suppressed` | No | — |
+| `resolved_until` | `next_occurrence \| new_release` | No | — |
+| `severity` | `low \| medium \| high \| critical \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `status` | `string \| null` | No | — |
+| `severity` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+

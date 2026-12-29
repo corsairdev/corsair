@@ -1,0 +1,150 @@
+---
+title: "Fastly API: Purge"
+sidebarTitle: "Purge"
+description: "Fastly API reference for Purge: 4 `fastly.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fastly API reference](/plugins/fastly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearAll
+
+`purge.clearAll`
+
+Immediately invalidate every cached object for this service. Soft purge is unavailable for this operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.purge.clearAll({ service_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## clearTag
+
+`purge.clearTag`
+
+Invalidate cached objects associated with a surrogate key. A soft purge marks them stale and can reduce origin load.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.purge.clearTag({ service_id: 'example', surrogate_key: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `surrogate_key` | `string \| number` | Yes | — |
+| `fastly_soft_purge` | `boolean \| 1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## clearTags
+
+`purge.clearTags`
+
+Purge up to 256 surrogate keys. Use fastly_soft_purge to mark objects stale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.purge.clearTags({
+	service_id: 'example',
+	fastly_soft_purge: 1,
+	body: {
+		surrogate_keys: ['news', '/posts'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service_id` | `string \| number` | Yes | — |
+| `fastly_soft_purge` | `boolean \| 1 \| 0` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  surrogate_keys: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## clearUrl
+
+`purge.clearUrl`
+
+Invalidate one cached URL. Set fastly_soft_purge to mark the object stale and protect the origin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fastly.api.purge.clearUrl({ cached_url: 'www.example.org/path/to/object', fastly_soft_purge: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cached_url` | `string` | Yes | — |
+| `fastly_soft_purge` | `boolean \| 1 \| 0` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `id` | `string` | No | — |
+
+
+
+---
+

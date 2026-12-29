@@ -1,0 +1,300 @@
+---
+title: "Flagsmith API: Experiments"
+sidebarTitle: "Experiments"
+description: "Flagsmith API reference for Experiments: 5 `flagsmith.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Flagsmith API reference](/plugins/flagsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allResults
+
+`experiments.allResults`
+
+All results for experiments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.experiments.allResults({ environmentKey: 'weekly', feature: 'weekly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `feature` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feature` | `string \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  variant?: string | null,
+  evaluations?: number | string | null,
+  conversions?: number | string | null,
+  conversion_rate?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  p_value?: number | string | null,
+  significant?: boolean | null,
+  chance_to_win?: Record<string, number | string> | null,
+  lift?: string | null,
+  winner?: string | null | null,
+  recommendation?: string | null,
+  sample_size_warning?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exposures
+
+`experiments.exposures`
+
+Exposures for experiments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.experiments.exposures({ environmentKey: 'weekly', experiment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `experiment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `feature` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `hypothesis` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `ended_at` | `string \| null \| null` | No | — |
+| `rollout_decision` | `string \| null \| null` | No | — |
+| `rollout_variant` | `number \| string \| null \| null` | No | — |
+
+
+
+---
+
+## get
+
+`experiments.get`
+
+Retrieve one experiment.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.experiments.get({ environmentKey: 'weekly', experiment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `experiment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `feature` | `object \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `hypothesis` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+| `experiment_rollout` | `Record<string, JsonValue> \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `ended_at` | `string \| null \| null` | No | — |
+| `rollout_decision` | `string \| null \| null` | No | — |
+| `rollout_variant` | `number \| string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="feature full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  type?: string | null,
+  initial_value?: string | null | null,
+  multivariate_options?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  id?: number | string | null,
+  metric: number | string,
+  metric_name?: string | null,
+  aggregation?: string | null,
+  direction?: string | null,
+  expected_direction: string,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`experiments.list`
+
+List experiments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.experiments.list({ environmentKey: 'weekly', page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `q` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  feature?: {
+    id: number | string,
+    name?: string | null,
+    type?: string | null,
+    initial_value?: string | null | null,
+    multivariate_options?: Record<string, JsonValue>[] | null
+  } | null,
+  name: string,
+  hypothesis: string,
+  status?: string | null,
+  metrics?: {
+    id?: number | string | null,
+    metric: number | string,
+    metric_name?: string | null,
+    aggregation?: string | null,
+    direction?: string | null,
+    expected_direction: string,
+    created_at?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  started_at?: string | null | null,
+  ended_at?: string | null | null,
+  rollout_decision?: string | null | null,
+  rollout_variant?: number | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## results
+
+`experiments.results`
+
+Results for experiments.
+
+**Risk:** `read`
+
+```ts
+await corsair.flagsmith.api.experiments.results({ environmentKey: 'weekly', experiment_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `experiment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `feature` | `number \| string \| null` | No | — |
+| `name` | `string` | Yes | — |
+| `hypothesis` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `ended_at` | `string \| null \| null` | No | — |
+| `rollout_decision` | `string \| null \| null` | No | — |
+| `rollout_variant` | `number \| string \| null \| null` | No | — |
+
+
+
+---

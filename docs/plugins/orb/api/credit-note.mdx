@@ -1,0 +1,399 @@
+---
+title: "Orb API: Credit Note"
+sidebarTitle: "Credit Note"
+description: "Orb API reference for Credit Note: 3 `orb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Orb API reference](/plugins/orb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCreditNote
+
+`creditNote.createCreditNote`
+
+Create credit note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.orb.api.creditNote.createCreditNote({
+	'Idempotency-Key': 'sample',
+	body: {
+		line_items: [{ invoice_line_item_id: 'sample', amount: 'sample' }],
+		reason: 'duplicate',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Idempotency-Key` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line_items: {
+    invoice_line_item_id: string,
+    amount: string,
+    start_date?: string | null,
+    end_date?: string | null
+  }[],
+  reason: duplicate | fraudulent | order_change | product_unsatisfactory,
+  memo?: string | null,
+  start_date?: string | null,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | Yes | — |
+| `credit_note_number` | `string` | Yes | — |
+| `invoice_id` | `string` | Yes | — |
+| `billing_entity_id` | `string \| null` | Yes | — |
+| `memo` | `string \| null` | Yes | — |
+| `reason` | `Duplicate \| Fraudulent \| Order change \| Product unsatisfactory \| null` | Yes | — |
+| `type` | `refund \| adjustment` | Yes | — |
+| `subtotal` | `string` | Yes | — |
+| `total` | `string` | Yes | — |
+| `customer` | `object` | Yes | — |
+| `credit_note_pdf` | `string \| null` | Yes | — |
+| `minimum_amount_refunded` | `string \| null` | Yes | — |
+| `discounts` | `object[] \| null` | No | — |
+| `maximum_amount_adjustment` | `object \| null` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  external_customer_id: string | null
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  discount_type: percentage,
+  percentage_discount: number,
+  amount_applied: string,
+  reason?: string | null | null,
+  applies_to_prices?: {
+    id: string,
+    name: string
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="maximum_amount_adjustment full type">
+
+```text
+{
+  discount_type: percentage,
+  percentage_discount: number,
+  amount_applied: string,
+  reason?: string | null | null,
+  applies_to_prices?: {
+    id: string,
+    name: string
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  subtotal: string,
+  amount: string,
+  quantity: number | null,
+  discounts?: {
+    id: string,
+    discount_type: percentage | amount,
+    percentage_discount: number,
+    amount_discount?: string | null | null,
+    amount_applied: string,
+    reason?: string | null | null,
+    applies_to_price_ids: string[]
+  }[] | null,
+  tax_amounts: {
+    tax_rate_description: string,
+    tax_rate_percentage: string | null,
+    amount: string,
+    tax_reason?: taxed | reverse_charge | customer_exempt | product_exempt | not_registered | zero_rated | not_taxed_other | null | null
+  }[],
+  item_id: string,
+  start_time_inclusive?: string | null | null,
+  end_time_exclusive?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchCreditNote
+
+`creditNote.fetchCreditNote`
+
+Fetch credit note
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.creditNote.fetchCreditNote({ credit_note_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `voided_at` | `string \| null` | Yes | — |
+| `credit_note_number` | `string` | Yes | — |
+| `invoice_id` | `string` | Yes | — |
+| `billing_entity_id` | `string \| null` | Yes | — |
+| `memo` | `string \| null` | Yes | — |
+| `reason` | `Duplicate \| Fraudulent \| Order change \| Product unsatisfactory \| null` | Yes | — |
+| `type` | `refund \| adjustment` | Yes | — |
+| `subtotal` | `string` | Yes | — |
+| `total` | `string` | Yes | — |
+| `customer` | `object` | Yes | — |
+| `credit_note_pdf` | `string \| null` | Yes | — |
+| `minimum_amount_refunded` | `string \| null` | Yes | — |
+| `discounts` | `object[] \| null` | No | — |
+| `maximum_amount_adjustment` | `object \| null` | Yes | — |
+| `line_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id: string,
+  external_customer_id: string | null
+}
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+{
+  discount_type: percentage,
+  percentage_discount: number,
+  amount_applied: string,
+  reason?: string | null | null,
+  applies_to_prices?: {
+    id: string,
+    name: string
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="maximum_amount_adjustment full type">
+
+```text
+{
+  discount_type: percentage,
+  percentage_discount: number,
+  amount_applied: string,
+  reason?: string | null | null,
+  applies_to_prices?: {
+    id: string,
+    name: string
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id: string,
+  name: string,
+  subtotal: string,
+  amount: string,
+  quantity: number | null,
+  discounts?: {
+    id: string,
+    discount_type: percentage | amount,
+    percentage_discount: number,
+    amount_discount?: string | null | null,
+    amount_applied: string,
+    reason?: string | null | null,
+    applies_to_price_ids: string[]
+  }[] | null,
+  tax_amounts: {
+    tax_rate_description: string,
+    tax_rate_percentage: string | null,
+    amount: string,
+    tax_reason?: taxed | reverse_charge | customer_exempt | product_exempt | not_registered | zero_rated | not_taxed_other | null | null
+  }[],
+  item_id: string,
+  start_time_inclusive?: string | null | null,
+  end_time_exclusive?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreditNotes
+
+`creditNote.listCreditNotes`
+
+List credit notes
+
+**Risk:** `read`
+
+```ts
+await corsair.orb.api.creditNote.listCreditNotes({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing_entity_id` | `string \| null` | No | — |
+| `billing_entity_id[]` | `string[] \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `created_at[gte]` | `string \| null` | No | — |
+| `created_at[gt]` | `string \| null` | No | — |
+| `created_at[lt]` | `string \| null` | No | — |
+| `created_at[lte]` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination_metadata` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  created_at: string,
+  voided_at: string | null,
+  credit_note_number: string,
+  invoice_id: string,
+  billing_entity_id: string | null,
+  memo: string | null,
+  reason: Duplicate | Fraudulent | Order change | Product unsatisfactory | null,
+  type: refund | adjustment,
+  subtotal: string,
+  total: string,
+  customer: {
+    id: string,
+    external_customer_id: string | null
+  },
+  credit_note_pdf: string | null,
+  minimum_amount_refunded: string | null,
+  discounts?: {
+    discount_type: percentage,
+    percentage_discount: number,
+    amount_applied: string,
+    reason?: string | null | null,
+    applies_to_prices?: {
+      id: string,
+      name: string
+    }[] | null | null
+  }[] | null,
+  maximum_amount_adjustment: {
+    discount_type: percentage,
+    percentage_discount: number,
+    amount_applied: string,
+    reason?: string | null | null,
+    applies_to_prices?: {
+      id: string,
+      name: string
+    }[] | null | null
+  } | null,
+  line_items: {
+    id: string,
+    name: string,
+    subtotal: string,
+    amount: string,
+    quantity: number | null,
+    discounts?: {
+      id: string,
+      discount_type: percentage | amount,
+      percentage_discount: number,
+      amount_discount?: string | null | null,
+      amount_applied: string,
+      reason?: string | null | null,
+      applies_to_price_ids: string[]
+    }[] | null,
+    tax_amounts: {
+      tax_rate_description: string,
+      tax_rate_percentage: string | null,
+      amount: string,
+      tax_reason?: taxed | reverse_charge | customer_exempt | product_exempt | not_registered | zero_rated | not_taxed_other | null | null
+    }[],
+    item_id: string,
+    start_time_inclusive?: string | null | null,
+    end_time_exclusive?: string | null | null
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination_metadata full type">
+
+```text
+{
+  has_more: boolean,
+  next_cursor: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

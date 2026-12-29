@@ -1,0 +1,93 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Hevy's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Hevy
+domain: hevy.com
+category: health
+description: "Read and update your Hevy workouts, routines, exercise notes and body measurements."
+recommendedAuth: api_key
+connect:
+  check:
+    op: user.get
+overviewNote: |
+  Three ways to connect:
+
+  - **`api_key`** (the default): a personal key from the [API key page](https://developers.hevy.com/api-key), for your own account. Hevy gives keys to Hevy Pro subscribers only.
+  - **`managed`**: people sign in with their Hevy account through Corsair Hub, which holds the Hevy app and renews the tokens. They don't need Hevy Pro. It needs a Hub project with Hevy enabled.
+  - **`oauth_2`**: the same sign-in with your own [Hevy OAuth app](https://developers.hevy.com/apps). You need Hevy Pro to create one. You choose its scopes when you create it, so the sign-in link names none. Include `read-profile`, which `user.get` needs. A new app takes 10 accounts until Hevy approves it.
+
+  An access token lasts one hour. Each refresh token works once, and the SDK stores the new one.
+
+  Hevy allows 1,000 requests per 5 minutes from one IP address, across all accounts. Writes also have limits per account, such as 40 new routines per 5 minutes. A 429 names no wait time, so it is not retried. List workouts, or use `workouts.listEvents` to bring a workout history up to date.
+
+  Webhooks: `workouts.created` fires when a workout is saved.
+
+  - With `managed`, Hub checks Hevy's signature and delivers the event to the account that saved the workout. There is nothing to set up.
+  - With `oauth_2`, set the webhook URL on your Hevy app. All your users share that one URL, so leave `tenantId` out of it. The plugin checks `Hevy-Signature` with the stored client secret and finds the account by the Hevy user id stored at sign-in.
+  - With `api_key`, add a `tenantId` query parameter to the callback URL and set its Authorization header in Hevy. Save that value as `webhook_secret` on the matching connection.
+examples:
+  read:
+    path: workouts.list
+    title: List the first page of workouts
+    args: {"page": 1, "pageSize": 5}
+  write:
+    path: workouts.create
+    title: Log a private Friday workout
+    args: {"workout": {"title": "Friday Leg Day 🔥", "start_time": "2024-08-14T12:00:00Z", "end_time": "2024-08-14T12:30:00Z", "is_private": true, "exercises": [{"exercise_template_id": "D04AC939", "sets": [{"type": "normal", "weight_kg": 100, "reps": 8}]}]}}
+apiExamples:
+  bodyMeasurements.create:
+    args: {"date": "2024-08-14", "weight_kg": 80.5}
+  bodyMeasurements.get:
+    args: {"date": "2024-08-14"}
+  bodyMeasurements.list:
+    args: {}
+  bodyMeasurements.replaceImage:
+    args: {"date": "2024-08-14", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=", "filename": "progress.png", "contentType": "image/png"}}
+  bodyMeasurements.update:
+    args: {"date": "2024-08-14", "weight_kg": 80.5}
+  exerciseHistory.list:
+    args: {"exerciseTemplateId": "D04AC939"}
+  exerciseTemplates.create:
+    args: {"exercise": {"title": "Barbell Bench Press with Pause", "exercise_type": "weight_reps", "equipment_category": "barbell", "muscle_group": "chest"}}
+  exerciseTemplates.get:
+    args: {"exerciseTemplateId": "D04AC939"}
+  exerciseTemplates.list:
+    args: {}
+  pinnedNotes.create:
+    args: {"pinned_note": {"exercise_template_id": "79D0BB3A", "content": "Elbows tucked, pause on the chest."}}
+  pinnedNotes.delete:
+    args: {"noteId": "7c0e5c8e-4c2f-4a59-9b0e-0f6c2a3b4d5e"}
+  pinnedNotes.list:
+    args: {}
+  pinnedNotes.update:
+    args: {"noteId": "7c0e5c8e-4c2f-4a59-9b0e-0f6c2a3b4d5e", "pinned_note": {"content": "Elbows tucked, pause on the chest."}}
+  routineFolders.create:
+    args: {"routine_folder": {"title": "Training Block"}}
+  routineFolders.get:
+    args: {"folderId": 42}
+  routineFolders.list:
+    args: {}
+  routines.create:
+    args: {"routine": {"title": "Push Day", "exercises": [{"exercise_template_id": "D04AC939", "sets": [{"type": "normal", "weight_kg": 100, "reps": 8}]}]}}
+  routines.get:
+    args: {"routineId": "a7380ace-d8a0-4061-bbbe-d1a717ee6728"}
+  routines.list:
+    args: {}
+  routines.update:
+    args: {"routineId": "a7380ace-d8a0-4061-bbbe-d1a717ee6728", "routine": {"title": "Push Day", "exercises": [{"exercise_template_id": "D04AC939", "sets": [{"type": "normal", "weight_kg": 100, "reps": 8}]}]}}
+  user.get:
+    args: {}
+  workouts.count:
+    args: {}
+  workouts.create:
+    args: {"workout": {"title": "Friday Leg Day 🔥", "start_time": "2024-08-14T12:00:00Z", "end_time": "2024-08-14T12:30:00Z", "is_private": true, "exercises": [{"exercise_template_id": "D04AC939", "sets": [{"type": "normal", "weight_kg": 100, "reps": 8}]}]}}
+  workouts.get:
+    args: {"workoutId": "f1085cdb-32b2-4003-967d-53a3af8eaecb"}
+  workouts.list:
+    args: {"page": 1, "pageSize": 5}
+  workouts.listEvents:
+    args: {}
+  workouts.update:
+    args: {"workoutId": "f1085cdb-32b2-4003-967d-53a3af8eaecb", "workout": {"title": "Friday Leg Day 🔥", "start_time": "2024-08-14T12:00:00Z", "end_time": "2024-08-14T12:30:00Z", "is_private": true, "exercises": [{"exercise_template_id": "D04AC939", "sets": [{"type": "normal", "weight_kg": 100, "reps": 8}]}]}}
+  workouts.uploadImage:
+    args: {"workoutId": "f1085cdb-32b2-4003-967d-53a3af8eaecb", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=", "filename": "progress.png", "contentType": "image/png"}}

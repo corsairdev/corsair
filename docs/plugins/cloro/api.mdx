@@ -1,0 +1,3693 @@
+---
+title: "cloro API reference"
+sidebarTitle: "API"
+description: "API reference for the cloro plugin in Corsair: every `cloro.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Monitor
+
+### bingAiMode
+
+`monitor.bingAiMode`
+
+Ask Bing AI Mode a prompt in a given country and get the structured answer, sources, places, and ads. Often takes 10-60 seconds; tasks.create runs it in the background
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.bingAiMode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Cannot contain "site:" or "url:", which Bing reads as search operators; a space before the colon avoids it |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `state` | `string` | No | US state for state-level targeting (+2 credits); see utility.states |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  markdown?: boolean,
+  ads?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text?: string | null,
+  sources?: {
+    position?: number | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  citationPills?: {
+    position?: number | null,
+    label?: string | null,
+    url?: string | null,
+    domain?: string | null,
+    citationPillId?: number | null
+  }[] | null,
+  places?: {
+    index?: number | null,
+    title?: string | null,
+    placeId?: string | null,
+    link?: string | null,
+    phone?: string | null,
+    details?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  ads?: {
+    position?: number | null,
+    type?: string | null,
+    title?: string | null,
+    url?: string | null,
+    store?: string | null,
+    category?: string | null,
+    displayedUrl?: string | null,
+    domain?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    promoLabel?: string | null,
+    rating?: number | null,
+    reviews?: string | null,
+    extensions?: string[] | null,
+    sitelinks?: {
+      url?: string | null,
+      title?: string | null
+    }[] | null
+  }[] | null,
+  markdown?: string | null,
+  html?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### bingSearch
+
+`monitor.bingSearch`
+
+Run a Bing search (1-10 pages) and get organic results, ads, local results, and the AI Overview
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.bingSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Cannot start with the "ip:" operator |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `pages` | `number` | No | Results pages, 1-10 (+2 credits each after the first) |
+| `first` | `number` | No | The result to start at, as in Bing's own first parameter |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  aioverview?: boolean | {
+    markdown?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  organicResults?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    displayedLink?: string | null,
+    siteName?: string | null,
+    snippet?: string | null,
+    date?: string | null,
+    page?: number | null
+  }[] | null,
+  ads?: {
+    position?: number | null,
+    blockPosition?: string | null,
+    type?: string | null,
+    title?: string | null,
+    url?: string | null,
+    page?: number | null,
+    displayedUrl?: string | null,
+    domain?: string | null,
+    description?: string | null,
+    rating?: number | null,
+    reviews?: string | null,
+    sitelinks?: {
+      url?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    store?: string | null,
+    imageUrl?: string | null,
+    category?: string | null
+  }[] | null,
+  aioverview?: {
+    text?: string | null,
+    sources?: {
+      position?: number | null,
+      label?: string | null,
+      url?: string | null,
+      description?: string | null
+    }[] | null,
+    citationPills?: {
+      label?: string | null,
+      citationPillId?: number | null,
+      url?: string | null,
+      domain?: string | null,
+      position?: number | null
+    }[] | null,
+    markdown?: string | null
+  } | null,
+  relatedSearches?: {
+    query?: string | null,
+    link?: string | null
+  }[] | null,
+  videos?: {
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      platform?: string | null,
+      channel?: string | null,
+      date?: string | null,
+      duration?: string | null
+    }[] | null
+  } | null,
+  topStories?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    source?: string | null,
+    date?: string | null,
+    thumbnail?: string | null
+  }[] | null,
+  localResults?: {
+    position?: number | null,
+    title?: string | null,
+    placeId?: string | null,
+    link?: string | null,
+    rating?: number | null,
+    ratingScale?: number | null,
+    reviews?: string | null,
+    type?: string | null,
+    price?: string | null,
+    address?: string | null,
+    phone?: string | null,
+    hours?: string | null,
+    links?: {
+      website?: string | null
+    } | null
+  }[] | null,
+  searchInformation?: {
+    totalResults?: number | null,
+    showingResultsFor?: string | null
+  } | null,
+  financeQuote?: {
+    name?: string | null,
+    symbol?: string | null,
+    exchange?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    change?: string | null,
+    changePercent?: string | null,
+    timestamp?: string | null,
+    keyStats?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  currencyConverter?: {
+    from?: {
+      amount?: number | null,
+      currency?: string | null,
+      code?: string | null
+    } | null,
+    to?: {
+      amount?: number | null,
+      currency?: string | null,
+      code?: string | null
+    } | null
+  } | null,
+  peopleAlsoAsk?: {
+    question?: string | null,
+    type?: string | null,
+    link?: string | null
+  }[] | null,
+  weather?: {
+    location?: string | null,
+    unit?: string | null,
+    current?: {
+      time?: string | null,
+      condition?: string | null,
+      temperature?: number | null,
+      high?: number | null,
+      low?: number | null,
+      humidity?: string | null,
+      wind?: string | null
+    } | null,
+    daily?: {
+      time?: string | null,
+      condition?: string | null,
+      high?: number | null,
+      low?: number | null
+    }[] | null
+  } | null,
+  sportsResults?: {
+    title?: string | null,
+    subtitle?: string | null,
+    standings?: {
+      columns?: {
+        label?: string | null
+      }[] | null,
+      group?: string | null,
+      rows?: {
+        rank?: number | null,
+        name?: string | null,
+        team?: string | null,
+        values?: (string | null)[] | null,
+        form?: string[] | null
+      }[] | null
+    }[] | null,
+    games?: {
+      teams?: {
+        name?: string | null,
+        score?: string | null,
+        sets?: {
+          games?: string | null,
+          tiebreak?: string | null
+        }[] | null,
+        winner?: boolean | null
+      }[] | null,
+      status?: string | null,
+      date?: string | null,
+      round?: string | null
+    }[] | null
+  } | null,
+  entityList?: {
+    title?: string | null,
+    description?: string | null,
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      description?: string | null,
+      thumbnail?: string | null
+    }[] | null
+  } | null,
+  knowledgeGraph?: {
+    title?: string | null,
+    type?: string | null,
+    description?: string | null,
+    website?: string | null,
+    source?: {
+      name?: string | null,
+      link?: string | null
+    } | null,
+    attributes?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    webRatings?: {
+      platform?: string | null,
+      rating?: string | null,
+      link?: string | null
+    }[] | null,
+    rating?: {
+      rating?: string | null,
+      count?: string | null
+    } | null
+  } | null,
+  inlineImages?: {
+    images?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      thumbnail?: string | null,
+      expanded?: boolean | null
+    }[] | null
+  } | null,
+  recipes?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    source?: string | null,
+    rating?: number | null,
+    totalTime?: string | null,
+    thumbnail?: string | null
+  }[] | null,
+  events?: {
+    expanded?: boolean | null,
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      dateTime?: string | null,
+      venue?: string | null,
+      thumbnail?: string | null
+    }[] | null
+  } | null,
+  shortVideos?: {
+    expanded?: boolean | null,
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      platform?: string | null,
+      thumbnail?: string | null
+    }[] | null
+  } | null,
+  html?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### chatgpt
+
+`monitor.chatgpt`
+
+Ask ChatGPT a prompt as a user in a given country and get the structured answer, sources, and shopping cards. Often takes 10-60 seconds; tasks.create runs it in the background
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.chatgpt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string \| string[]` | Yes | One prompt, or up to 5 for a conversation: result is then an array with one answer per prompt (+1 credit for each after the first) |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `state` | `string` | No | US state for state-level targeting (+2 credits); see utility.states |
+| `include` | `object` | No | — |
+| `legacy` | `boolean` | No | ChatGPT's older desktop interface, which fills in model and searchQueries; best effort |
+| `disableWebSearch` | `boolean` | No | Let ChatGPT decide whether to search instead of forcing it |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  markdown?: boolean,
+  rawResponse?: boolean,
+  searchQueries?: boolean,
+  ads?: boolean,
+  shopping?: boolean,
+  productDetails?: boolean,
+  maps?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object \| object[]` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text?: string | null,
+  sources?: {
+    position?: number | null,
+    url?: string | null,
+    label?: string | null,
+    description?: string | null,
+    footnote?: boolean | null,
+    datePublished?: string | null
+  }[] | null,
+  html?: string | null,
+  markdown?: string | null,
+  rawResponse?: {
+    type?: string | null,
+    token?: string | null,
+    conversation_id?: string | null,
+    message?: {
+      id?: string | null,
+      role?: string | null,
+      model?: string | null
+    } | null,
+    delta?: {
+      content?: {
+        type?: string | null,
+        text_delta?: string | null
+      }[] | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  searchQueries?: string[] | null,
+  mapSearchQueries?: string[] | null,
+  model?: string | null,
+  shoppingCards?: {
+    tags?: string[] | null,
+    products?: {
+      title?: string | null,
+      position?: number | null,
+      url?: string | null,
+      price?: string | null,
+      featured_tag?: string | null,
+      merchant?: string | null,
+      image_urls?: string[] | null,
+      rating?: number | null,
+      num_reviews?: number | null,
+      id?: string | null,
+      offers?: {
+        merchant_name?: string | null,
+        marketplace_seller?: string | null,
+        seller_name?: string | null,
+        brand?: string | null,
+        product_name?: string | null,
+        url?: string | null,
+        price?: string | null,
+        details?: string | null,
+        available?: boolean | null,
+        checkoutable?: boolean | null,
+        price_details?: {
+          base?: string | null,
+          total?: string | null
+        } | null,
+        tag?: {
+          text?: string | null
+        } | null
+      }[] | null,
+      rating_grouped_citation?: {
+        title?: string | null,
+        url?: string | null,
+        supporting_websites?: {
+          title?: string | null,
+          url?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  }[] | null,
+  inlineProducts?: {
+    product?: {
+      title?: string | null,
+      position?: number | null,
+      url?: string | null,
+      description?: string | null,
+      subtitle?: string | null,
+      attributes?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      citationPillIds?: number[] | null,
+      kind?: string | null,
+      entityCategory?: string | null,
+      ctaLinks?: {
+        label?: string | null,
+        url?: string | null
+      }[] | null,
+      price?: string | null,
+      featured_tag?: string | null,
+      rating?: number | null,
+      num_reviews?: number | null,
+      image_urls?: string[] | null,
+      id?: string | null,
+      variants?: any | null,
+      offers?: {
+        merchant_name?: string | null,
+        merchant_subtitle?: string | null,
+        marketplace_seller?: string | null,
+        seller_name?: string | null,
+        brand?: string | null,
+        product_name?: string | null,
+        url?: string | null,
+        price?: string | null,
+        details?: string | null,
+        original_price?: string | null,
+        available?: boolean | null,
+        checkoutable?: boolean | null,
+        is_digital?: boolean | null,
+        checkout_payload?: string | null,
+        checkout_image_urls?: string[] | null,
+        shop_id?: string | null,
+        provider?: string | null,
+        price_details?: {
+          display_price?: string | null,
+          base?: string | null,
+          shipping?: string | null,
+          tax?: string | null,
+          total?: string | null
+        } | null,
+        tag?: {
+          text?: string | null,
+          tooltip?: string | null
+        } | null
+      }[] | null,
+      rating_grouped_citation?: {
+        title?: string | null,
+        url?: string | null,
+        supporting_websites?: Record<string, any>[] | null
+      } | null,
+      provider?: string | null,
+      providers?: string[] | null,
+      product_lookup_key?: {
+        data?: string | null
+      } | null,
+      product_lookup_data?: {
+        request_query?: string | null,
+        all_ids?: Record<string, string[]> | null,
+        metadata_sources?: string[] | null
+      } | null,
+      showcase_metadata?: {
+        image?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        background?: {
+          type?: string | null,
+          primary?: string | null,
+          secondary?: string | null
+        } | null,
+        slots?: Record<string, {
+          fit?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          zoom?: number | null,
+          placement?: {
+            leftPercent?: number | null,
+            topPercent?: number | null,
+            widthPercent?: number | null,
+            heightPercent?: number | null
+          } | null,
+          imageBlendMode?: string | null
+        }> | null,
+        debug?: Record<string, any> | null
+      } | null,
+      show_price_disclosure?: boolean | null,
+      analytics_meta?: {
+        product_event_uuid?: string | null
+      } | null,
+      metadata_sources?: string[] | null,
+      product_event_uuid?: string | null,
+      generatedProductQuery?: string | null,
+      productDetails?: {
+        rationale?: {
+          rationale?: string | null,
+          citations?: {
+            title?: string | null,
+            url?: string | null,
+            snippet?: string | null,
+            pubDate?: string | null
+          }[] | null
+        } | null,
+        reviews?: {
+          summary?: string | null,
+          reviews?: {
+            source?: string | null,
+            theme?: string | null,
+            summary?: string | null,
+            sentiment?: string | null,
+            citation?: {
+              title?: string | null,
+              url?: string | null,
+              snippet?: string | null,
+              pubDate?: string | null
+            } | null,
+            rating?: number | null,
+            numReviews?: number | null,
+            citeUrl?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null,
+    render_as?: string | null
+  }[] | null,
+  entities?: {
+    type?: string | null,
+    name?: string | null,
+    product?: {
+      title?: string | null,
+      position?: number | null,
+      url?: string | null,
+      description?: string | null,
+      subtitle?: string | null,
+      attributes?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      citationPillIds?: number[] | null,
+      kind?: string | null,
+      entityCategory?: string | null,
+      ctaLinks?: {
+        label?: string | null,
+        url?: string | null
+      }[] | null,
+      price?: string | null,
+      featured_tag?: string | null,
+      rating?: number | null,
+      num_reviews?: number | null,
+      image_urls?: string[] | null,
+      id?: string | null,
+      variants?: any | null,
+      offers?: {
+        merchant_name?: string | null,
+        merchant_subtitle?: string | null,
+        marketplace_seller?: string | null,
+        seller_name?: string | null,
+        brand?: string | null,
+        product_name?: string | null,
+        url?: string | null,
+        price?: string | null,
+        details?: string | null,
+        original_price?: string | null,
+        available?: boolean | null,
+        checkoutable?: boolean | null,
+        is_digital?: boolean | null,
+        checkout_payload?: string | null,
+        checkout_image_urls?: string[] | null,
+        shop_id?: string | null,
+        provider?: string | null,
+        price_details?: {
+          display_price?: string | null,
+          base?: string | null,
+          shipping?: string | null,
+          tax?: string | null,
+          total?: string | null
+        } | null,
+        tag?: {
+          text?: string | null,
+          tooltip?: string | null
+        } | null
+      }[] | null,
+      rating_grouped_citation?: {
+        title?: string | null,
+        url?: string | null,
+        supporting_websites?: Record<string, any>[] | null
+      } | null,
+      provider?: string | null,
+      providers?: string[] | null,
+      product_lookup_key?: {
+        data?: string | null
+      } | null,
+      product_lookup_data?: {
+        request_query?: string | null,
+        all_ids?: Record<string, string[]> | null,
+        metadata_sources?: string[] | null
+      } | null,
+      showcase_metadata?: {
+        image?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        background?: {
+          type?: string | null,
+          primary?: string | null,
+          secondary?: string | null
+        } | null,
+        slots?: Record<string, {
+          fit?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          zoom?: number | null,
+          placement?: {
+            leftPercent?: number | null,
+            topPercent?: number | null,
+            widthPercent?: number | null,
+            heightPercent?: number | null
+          } | null,
+          imageBlendMode?: string | null
+        }> | null,
+        debug?: Record<string, any> | null
+      } | null,
+      show_price_disclosure?: boolean | null,
+      analytics_meta?: {
+        product_event_uuid?: string | null
+      } | null,
+      metadata_sources?: string[] | null,
+      product_event_uuid?: string | null,
+      generatedProductQuery?: string | null,
+      productDetails?: {
+        rationale?: {
+          rationale?: string | null,
+          citations?: {
+            title?: string | null,
+            url?: string | null,
+            snippet?: string | null,
+            pubDate?: string | null
+          }[] | null
+        } | null,
+        reviews?: {
+          summary?: string | null,
+          reviews?: {
+            source?: string | null,
+            theme?: string | null,
+            summary?: string | null,
+            sentiment?: string | null,
+            citation?: {
+              title?: string | null,
+              url?: string | null,
+              snippet?: string | null,
+              pubDate?: string | null
+            } | null,
+            rating?: number | null,
+            numReviews?: number | null,
+            citeUrl?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  map?: {
+    id?: string | null,
+    provider?: string | null,
+    name?: string | null,
+    position?: number | null,
+    address?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    categories?: string[] | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    description?: string | null,
+    phone?: string | null,
+    websiteUrl?: string | null
+  }[] | null,
+  mapsSidebars?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    summary?: string | null,
+    sections?: {
+      title?: string | null,
+      markdown?: string | null
+    }[] | null,
+    photos?: {
+      url?: string | null,
+      sourceUrl?: string | null,
+      title?: string | null,
+      caption?: string | null
+    }[] | null,
+    directionsUrl?: string | null
+  }[] | null,
+  citationPills?: {
+    url?: string | null,
+    label?: string | null,
+    description?: string | null,
+    domain?: string | null,
+    datePublished?: string | null,
+    citationPillId?: number | null,
+    type?: string | null,
+    position?: number | null
+  }[] | null,
+  searchedPages?: {
+    position?: number | null,
+    url?: string | null,
+    label?: string | null
+  }[] | null,
+  ads?: {
+    brand?: {
+      name?: string | null,
+      url?: string | null,
+      favicon?: string | null
+    } | null,
+    cards?: {
+      title?: string | null,
+      body?: string | null,
+      url?: string | null,
+      image?: string | null
+    }[] | null,
+    visibility?: string | null,
+    adsResponseIndex?: number | null,
+    rendered?: boolean | null
+  }[] | null,
+  followUpForm?: {
+    questions?: {
+      label?: string | null,
+      type?: string | null,
+      name?: string | null,
+      placeholder?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | boolean | null,
+        selected?: boolean | null
+      }[] | null
+    }[] | null,
+    submitLabel?: string | null,
+    followUpPrompt?: string | null
+  } | null
+} | {
+  text?: string | null,
+  sources?: {
+    position?: number | null,
+    url?: string | null,
+    label?: string | null,
+    description?: string | null,
+    footnote?: boolean | null,
+    datePublished?: string | null
+  }[] | null,
+  html?: string | null,
+  markdown?: string | null,
+  rawResponse?: {
+    type?: string | null,
+    token?: string | null,
+    conversation_id?: string | null,
+    message?: {
+      id?: string | null,
+      role?: string | null,
+      model?: string | null
+    } | null,
+    delta?: {
+      content?: {
+        type?: string | null,
+        text_delta?: string | null
+      }[] | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  searchQueries?: string[] | null,
+  mapSearchQueries?: string[] | null,
+  model?: string | null,
+  shoppingCards?: {
+    tags?: string[] | null,
+    products?: {
+      title?: string | null,
+      position?: number | null,
+      url?: string | null,
+      price?: string | null,
+      featured_tag?: string | null,
+      merchant?: string | null,
+      image_urls?: string[] | null,
+      rating?: number | null,
+      num_reviews?: number | null,
+      id?: string | null,
+      offers?: {
+        merchant_name?: string | null,
+        marketplace_seller?: string | null,
+        seller_name?: string | null,
+        brand?: string | null,
+        product_name?: string | null,
+        url?: string | null,
+        price?: string | null,
+        details?: string | null,
+        available?: boolean | null,
+        checkoutable?: boolean | null,
+        price_details?: {
+          base?: string | null,
+          total?: string | null
+        } | null,
+        tag?: {
+          text?: string | null
+        } | null
+      }[] | null,
+      rating_grouped_citation?: {
+        title?: string | null,
+        url?: string | null,
+        supporting_websites?: {
+          title?: string | null,
+          url?: string | null
+        }[] | null
+      } | null
+    }[] | null
+  }[] | null,
+  inlineProducts?: {
+    product?: {
+      title?: string | null,
+      position?: number | null,
+      url?: string | null,
+      description?: string | null,
+      subtitle?: string | null,
+      attributes?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      citationPillIds?: number[] | null,
+      kind?: string | null,
+      entityCategory?: string | null,
+      ctaLinks?: {
+        label?: string | null,
+        url?: string | null
+      }[] | null,
+      price?: string | null,
+      featured_tag?: string | null,
+      rating?: number | null,
+      num_reviews?: number | null,
+      image_urls?: string[] | null,
+      id?: string | null,
+      variants?: any | null,
+      offers?: {
+        merchant_name?: string | null,
+        merchant_subtitle?: string | null,
+        marketplace_seller?: string | null,
+        seller_name?: string | null,
+        brand?: string | null,
+        product_name?: string | null,
+        url?: string | null,
+        price?: string | null,
+        details?: string | null,
+        original_price?: string | null,
+        available?: boolean | null,
+        checkoutable?: boolean | null,
+        is_digital?: boolean | null,
+        checkout_payload?: string | null,
+        checkout_image_urls?: string[] | null,
+        shop_id?: string | null,
+        provider?: string | null,
+        price_details?: {
+          display_price?: string | null,
+          base?: string | null,
+          shipping?: string | null,
+          tax?: string | null,
+          total?: string | null
+        } | null,
+        tag?: {
+          text?: string | null,
+          tooltip?: string | null
+        } | null
+      }[] | null,
+      rating_grouped_citation?: {
+        title?: string | null,
+        url?: string | null,
+        supporting_websites?: Record<string, any>[] | null
+      } | null,
+      provider?: string | null,
+      providers?: string[] | null,
+      product_lookup_key?: {
+        data?: string | null
+      } | null,
+      product_lookup_data?: {
+        request_query?: string | null,
+        all_ids?: Record<string, string[]> | null,
+        metadata_sources?: string[] | null
+      } | null,
+      showcase_metadata?: {
+        image?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        background?: {
+          type?: string | null,
+          primary?: string | null,
+          secondary?: string | null
+        } | null,
+        slots?: Record<string, {
+          fit?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          zoom?: number | null,
+          placement?: {
+            leftPercent?: number | null,
+            topPercent?: number | null,
+            widthPercent?: number | null,
+            heightPercent?: number | null
+          } | null,
+          imageBlendMode?: string | null
+        }> | null,
+        debug?: Record<string, any> | null
+      } | null,
+      show_price_disclosure?: boolean | null,
+      analytics_meta?: {
+        product_event_uuid?: string | null
+      } | null,
+      metadata_sources?: string[] | null,
+      product_event_uuid?: string | null,
+      generatedProductQuery?: string | null,
+      productDetails?: {
+        rationale?: {
+          rationale?: string | null,
+          citations?: {
+            title?: string | null,
+            url?: string | null,
+            snippet?: string | null,
+            pubDate?: string | null
+          }[] | null
+        } | null,
+        reviews?: {
+          summary?: string | null,
+          reviews?: {
+            source?: string | null,
+            theme?: string | null,
+            summary?: string | null,
+            sentiment?: string | null,
+            citation?: {
+              title?: string | null,
+              url?: string | null,
+              snippet?: string | null,
+              pubDate?: string | null
+            } | null,
+            rating?: number | null,
+            numReviews?: number | null,
+            citeUrl?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null,
+    render_as?: string | null
+  }[] | null,
+  entities?: {
+    type?: string | null,
+    name?: string | null,
+    product?: {
+      title?: string | null,
+      position?: number | null,
+      url?: string | null,
+      description?: string | null,
+      subtitle?: string | null,
+      attributes?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null,
+      citationPillIds?: number[] | null,
+      kind?: string | null,
+      entityCategory?: string | null,
+      ctaLinks?: {
+        label?: string | null,
+        url?: string | null
+      }[] | null,
+      price?: string | null,
+      featured_tag?: string | null,
+      rating?: number | null,
+      num_reviews?: number | null,
+      image_urls?: string[] | null,
+      id?: string | null,
+      variants?: any | null,
+      offers?: {
+        merchant_name?: string | null,
+        merchant_subtitle?: string | null,
+        marketplace_seller?: string | null,
+        seller_name?: string | null,
+        brand?: string | null,
+        product_name?: string | null,
+        url?: string | null,
+        price?: string | null,
+        details?: string | null,
+        original_price?: string | null,
+        available?: boolean | null,
+        checkoutable?: boolean | null,
+        is_digital?: boolean | null,
+        checkout_payload?: string | null,
+        checkout_image_urls?: string[] | null,
+        shop_id?: string | null,
+        provider?: string | null,
+        price_details?: {
+          display_price?: string | null,
+          base?: string | null,
+          shipping?: string | null,
+          tax?: string | null,
+          total?: string | null
+        } | null,
+        tag?: {
+          text?: string | null,
+          tooltip?: string | null
+        } | null
+      }[] | null,
+      rating_grouped_citation?: {
+        title?: string | null,
+        url?: string | null,
+        supporting_websites?: Record<string, any>[] | null
+      } | null,
+      provider?: string | null,
+      providers?: string[] | null,
+      product_lookup_key?: {
+        data?: string | null
+      } | null,
+      product_lookup_data?: {
+        request_query?: string | null,
+        all_ids?: Record<string, string[]> | null,
+        metadata_sources?: string[] | null
+      } | null,
+      showcase_metadata?: {
+        image?: {
+          url?: string | null,
+          width?: number | null,
+          height?: number | null
+        } | null,
+        background?: {
+          type?: string | null,
+          primary?: string | null,
+          secondary?: string | null
+        } | null,
+        slots?: Record<string, {
+          fit?: string | null,
+          position?: {
+            x?: number | null,
+            y?: number | null
+          } | null,
+          zoom?: number | null,
+          placement?: {
+            leftPercent?: number | null,
+            topPercent?: number | null,
+            widthPercent?: number | null,
+            heightPercent?: number | null
+          } | null,
+          imageBlendMode?: string | null
+        }> | null,
+        debug?: Record<string, any> | null
+      } | null,
+      show_price_disclosure?: boolean | null,
+      analytics_meta?: {
+        product_event_uuid?: string | null
+      } | null,
+      metadata_sources?: string[] | null,
+      product_event_uuid?: string | null,
+      generatedProductQuery?: string | null,
+      productDetails?: {
+        rationale?: {
+          rationale?: string | null,
+          citations?: {
+            title?: string | null,
+            url?: string | null,
+            snippet?: string | null,
+            pubDate?: string | null
+          }[] | null
+        } | null,
+        reviews?: {
+          summary?: string | null,
+          reviews?: {
+            source?: string | null,
+            theme?: string | null,
+            summary?: string | null,
+            sentiment?: string | null,
+            citation?: {
+              title?: string | null,
+              url?: string | null,
+              snippet?: string | null,
+              pubDate?: string | null
+            } | null,
+            rating?: number | null,
+            numReviews?: number | null,
+            citeUrl?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  map?: {
+    id?: string | null,
+    provider?: string | null,
+    name?: string | null,
+    position?: number | null,
+    address?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    categories?: string[] | null,
+    rating?: number | null,
+    reviewCount?: number | null,
+    description?: string | null,
+    phone?: string | null,
+    websiteUrl?: string | null
+  }[] | null,
+  mapsSidebars?: {
+    id?: string | null,
+    name?: string | null,
+    position?: number | null,
+    summary?: string | null,
+    sections?: {
+      title?: string | null,
+      markdown?: string | null
+    }[] | null,
+    photos?: {
+      url?: string | null,
+      sourceUrl?: string | null,
+      title?: string | null,
+      caption?: string | null
+    }[] | null,
+    directionsUrl?: string | null
+  }[] | null,
+  citationPills?: {
+    url?: string | null,
+    label?: string | null,
+    description?: string | null,
+    domain?: string | null,
+    datePublished?: string | null,
+    citationPillId?: number | null,
+    type?: string | null,
+    position?: number | null
+  }[] | null,
+  searchedPages?: {
+    position?: number | null,
+    url?: string | null,
+    label?: string | null
+  }[] | null,
+  ads?: {
+    brand?: {
+      name?: string | null,
+      url?: string | null,
+      favicon?: string | null
+    } | null,
+    cards?: {
+      title?: string | null,
+      body?: string | null,
+      url?: string | null,
+      image?: string | null
+    }[] | null,
+    visibility?: string | null,
+    adsResponseIndex?: number | null,
+    rendered?: boolean | null
+  }[] | null,
+  followUpForm?: {
+    questions?: {
+      label?: string | null,
+      type?: string | null,
+      name?: string | null,
+      placeholder?: string | null,
+      options?: {
+        label?: string | null,
+        value?: string | boolean | null,
+        selected?: boolean | null
+      }[] | null
+    }[] | null,
+    submitLabel?: string | null,
+    followUpPrompt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### gemini
+
+`monitor.gemini`
+
+Ask Google Gemini a prompt in a given country and get the structured answer and sources. Often takes 10-60 seconds; tasks.create runs it in the background
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.gemini({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `state` | `string` | No | US state for state-level targeting (+2 credits); see utility.states |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  markdown?: boolean,
+  rawResponse?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text?: string | null,
+  markdown?: string | null,
+  html?: string | null,
+  sources?: {
+    position?: number | null,
+    label?: string | null,
+    url?: string | null,
+    description?: string | null
+  }[] | null,
+  citationPills?: {
+    label?: string | null,
+    citationPillId?: number | null,
+    url?: string | null,
+    domain?: string | null,
+    description?: string | null,
+    position?: number | null
+  }[] | null,
+  places?: {
+    index?: number | null,
+    title?: string | null,
+    link?: string | null,
+    thumbnail?: string | null,
+    rating?: number | null,
+    reviews?: number | null,
+    type?: string | null,
+    description?: string | null,
+    price?: string | null
+  }[] | null,
+  shoppingCards?: {
+    position?: number | null,
+    title?: string | null,
+    productLink?: string | null,
+    productId?: string | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    store?: string | null,
+    storeLink?: string | null,
+    storeCount?: number | null,
+    shipping?: string | null,
+    deliveryTime?: string | null,
+    rating?: number | null,
+    reviews?: number | null,
+    brand?: string | null,
+    description?: string | null,
+    thumbnail?: string | null,
+    images?: string[] | null,
+    catalogId?: string | null,
+    gpcId?: string | null
+  }[] | null,
+  videos?: {
+    title?: string | null,
+    link?: string | null,
+    platform?: string | null,
+    channel?: string | null,
+    duration?: string | null,
+    thumbnail?: string | null
+  }[] | null,
+  images?: {
+    url?: string | null,
+    thumbnail?: string | null,
+    title?: string | null,
+    source?: string | null,
+    link?: string | null,
+    caption?: string | null
+  }[] | null,
+  searchedPages?: {
+    position?: number | null,
+    url?: string | null,
+    label?: string | null
+  }[] | null,
+  imageSearchQueries?: string[] | null,
+  rawResponse?: any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### googleAiMode
+
+`monitor.googleAiMode`
+
+Ask Google AI Mode a prompt and get the structured answer, sources, places, and products. Often takes 10-60 seconds; tasks.create runs it in the background
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.googleAiMode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `gl` | `string` | No | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `hl` | `string` | No | — |
+| `prompt` | `string` | Yes | — |
+| `location` | `string` | No | — |
+| `uule` | `string` | No | — |
+| `device` | `desktop \| mobile` | No | — |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  markdown?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null,
+  sources?: {
+    position?: number | null,
+    url?: string | null,
+    label?: string | null,
+    description?: string | null,
+    redirectLink?: string | null
+  }[] | null,
+  citationPills?: {
+    label?: string | null,
+    citationPillId?: number | null,
+    url?: string | null,
+    domain?: string | null,
+    description?: string | null,
+    position?: number | null,
+    redirectLink?: string | null
+  }[] | null,
+  markdown?: string | null,
+  places?: {
+    title?: string | null,
+    index?: number | null,
+    thumbnail?: string | null,
+    rating?: number | null,
+    reviews?: number | null,
+    type?: string | null,
+    address?: string | null,
+    status?: string | null,
+    placeId?: string | null,
+    phone?: string | null,
+    website?: string | null,
+    link?: string | null,
+    priceLevel?: string | null
+  }[] | null,
+  shoppingCards?: {
+    title?: string | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    store?: string | null,
+    rating?: number | null,
+    reviews?: string | null,
+    thumbnail?: string | null,
+    productLink?: string | null,
+    productResultToken?: string | null,
+    productDocid?: string | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    snippet?: string | null,
+    snippetLinks?: {
+      text?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    position?: number | null
+  }[] | null,
+  ads?: {
+    title?: string | null,
+    ads?: {
+      title?: string | null,
+      url?: string | null,
+      position?: number | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      store?: string | null,
+      rating?: number | null,
+      reviews?: string | null,
+      redirectLink?: string | null
+    }[] | null
+  } | null,
+  inlineProducts?: {
+    title?: string | null,
+    position?: number | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    store?: string | null,
+    rating?: number | null,
+    thumbnail?: string | null,
+    productLink?: string | null,
+    productResultToken?: string | null,
+    productDocid?: string | null
+  }[] | null,
+  videos?: {
+    title?: string | null,
+    link?: string | null,
+    platform?: string | null,
+    channel?: string | null,
+    duration?: string | null,
+    thumbnail?: string | null,
+    redirectLink?: string | null
+  }[] | null,
+  map?: {
+    title?: string | null,
+    index?: number | null,
+    thumbnail?: string | null,
+    rating?: number | null,
+    reviews?: number | null,
+    type?: string | null,
+    address?: string | null,
+    status?: string | null,
+    placeId?: string | null,
+    phone?: string | null,
+    website?: string | null,
+    link?: string | null,
+    gpsCoordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### googleNews
+
+`monitor.googleNews`
+
+Run a Google News search (1-10 pages) and get articles
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.googleNews({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `gl` | `string` | No | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `hl` | `string` | No | — |
+| `query` | `string` | Yes | — |
+| `device` | `desktop \| mobile \| ios \| android` | No | — |
+| `pages` | `number` | No | — |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  newsResults?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    snippet?: string | null,
+    source?: string | null,
+    date?: string | null,
+    page?: number | null,
+    thumbnail?: string | null,
+    redirectLink?: string | null
+  }[] | null,
+  html?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### googleProduct
+
+`monitor.googleProduct`
+
+Get the merchant offers, specifications, reviews and images of a product from a Google Search or AI Mode answer, within 5 minutes of it
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.googleProduct({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productResultToken` | `string` | Yes | productResultToken from a shopping card or inline product that monitor.googleSearch or monitor.googleAiMode returned. It expires 5 minutes after that call |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  productResults?: {
+    title?: string | null,
+    stores?: {
+      name?: string | null,
+      link?: string | null,
+      redirectLink?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      installments?: string | null,
+      description?: string | null,
+      buyingOptions?: string[] | null,
+      logo?: string | null,
+      shipping?: string | null,
+      condition?: string | null,
+      rating?: number | null,
+      reviews?: string | null
+    }[] | null,
+    aboutTheProduct?: {
+      description?: string | null,
+      features?: string[] | null
+    } | null,
+    specifications?: Record<string, Record<string, string>> | null,
+    images?: {
+      mainUrl?: string | null,
+      thumbnailUrl?: string | null,
+      title?: string | null
+    }[] | null,
+    rating?: number | null,
+    reviews?: string | null,
+    variants?: Record<string, any>[] | null,
+    userReviews?: Record<string, any>[] | null,
+    relatedProducts?: Record<string, any>[] | null,
+    productDocid?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### googleSearch
+
+`monitor.googleSearch`
+
+Run a Google search (1-10 pages) and get organic results, ads, People Also Ask, and the AI Overview
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.googleSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `gl` | `string` | No | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `hl` | `string` | No | — |
+| `query` | `string` | No | — |
+| `url` | `string` | No | A full Google web search URL to run instead of query; the URL's own num sets the depth |
+| `location` | `string` | No | — |
+| `uule` | `string` | No | — |
+| `device` | `desktop \| mobile \| ios \| android` | No | — |
+| `pages` | `number` | No | Results pages (+2 credits each after the first). Google stops at 3 unless udm is 54, 57 or 61, or infiniteScroll is on; those go to 10 |
+| `infiniteScroll` | `boolean` | No | Phones only: load the pages below page 1 and return them as one page |
+| `udm` | `14 \| 54 \| 57 \| 61` | No | Google's udm parameter: 14 is the Web tab (links only); 54, 57 and 61 allow up to 10 pages |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  aioverview?: boolean | {
+    markdown?: boolean,
+    expand?: boolean
+  },
+  paaAioverview?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  organicResults?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    displayedLink?: string | null,
+    snippet?: string | null,
+    date?: string | null,
+    extensions?: string[] | null,
+    page?: number | null,
+    sitelinks?: {
+      inline?: {
+        title?: string | null,
+        link?: string | null,
+        redirectLink?: string | null
+      }[] | null,
+      expanded?: {
+        title?: string | null,
+        link?: string | null,
+        snippet?: string | null,
+        redirectLink?: string | null
+      }[] | null
+    } | null,
+    redirectLink?: string | null,
+    readMore?: {
+      link?: string | null,
+      redirectLink?: string | null
+    } | null
+  }[] | null,
+  peopleAlsoAsk?: {
+    question?: string | null,
+    type?: string | null,
+    snippet?: string | null,
+    title?: string | null,
+    link?: string | null,
+    markdown?: string | null,
+    sources?: {
+      label?: string | null,
+      url?: string | null,
+      description?: string | null,
+      position?: number | null,
+      redirectLink?: string | null
+    }[] | null,
+    redirectLink?: string | null
+  }[] | null,
+  peopleAreSaying?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    date?: string | null,
+    redirectLink?: string | null
+  }[] | null,
+  topStories?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    source?: string | null,
+    date?: string | null,
+    thumbnail?: string | null,
+    redirectLink?: string | null
+  }[] | null,
+  recipes?: {
+    position?: number | null,
+    title?: string | null,
+    link?: string | null,
+    source?: string | null,
+    rating?: number | null,
+    reviews?: string | null,
+    totalTime?: string | null,
+    ingredients?: string[] | null,
+    thumbnail?: string | null,
+    redirectLink?: string | null
+  }[] | null,
+  localResults?: {
+    position?: number | null,
+    title?: string | null,
+    placeId?: string | null,
+    cid?: string | null,
+    link?: string | null,
+    redirectLink?: string | null,
+    rating?: number | null,
+    ratingScale?: number | null,
+    reviews?: string | null,
+    price?: string | null,
+    type?: string | null,
+    yearsInBusiness?: string | null,
+    address?: string | null,
+    phone?: string | null,
+    hours?: string | null,
+    description?: string | null,
+    links?: {
+      website?: string | null,
+      directions?: string | null,
+      redirectLink?: string | null
+    } | null,
+    supplier?: {
+      name?: string | null,
+      expanded?: boolean | null,
+      domain?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    } | null
+  }[] | null,
+  localResultsMoreLink?: string | null,
+  relatedSearches?: {
+    query?: string | null,
+    link?: string | null
+  }[] | null,
+  ads?: {
+    position?: number | null,
+    blockPosition?: string | null,
+    type?: string | null,
+    title?: string | null,
+    url?: string | null,
+    page?: number | null,
+    displayedUrl?: string | null,
+    domain?: string | null,
+    description?: string | null,
+    category?: string | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    store?: string | null,
+    rating?: number | null,
+    reviews?: string | null,
+    imageUrl?: string | null,
+    sitelinks?: {
+      url?: string | null,
+      title?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  aioverview?: {
+    sources?: {
+      position?: number | null,
+      url?: string | null,
+      label?: string | null,
+      description?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    citationPills?: {
+      label?: string | null,
+      citationPillId?: number | null,
+      url?: string | null,
+      domain?: string | null,
+      description?: string | null,
+      position?: number | null,
+      redirectLink?: string | null
+    }[] | null,
+    relatedLinks?: {
+      label?: string | null,
+      citationPillId?: number | null,
+      url?: string | null,
+      domain?: string | null,
+      description?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    text?: string | null,
+    markdown?: string | null,
+    videos?: {
+      url?: string | null,
+      title?: string | null,
+      thumbnail?: string | null,
+      source?: string | null,
+      platform?: string | null,
+      date?: string | null,
+      duration?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    places?: {
+      title?: string | null,
+      index?: number | null,
+      thumbnail?: string | null,
+      rating?: number | null,
+      reviews?: number | null,
+      type?: string | null,
+      address?: string | null,
+      status?: string | null,
+      placeId?: string | null,
+      phone?: string | null,
+      website?: string | null,
+      link?: string | null,
+      priceLevel?: string | null
+    }[] | null,
+    map?: {
+      title?: string | null,
+      index?: number | null,
+      thumbnail?: string | null,
+      rating?: number | null,
+      reviews?: number | null,
+      type?: string | null,
+      address?: string | null,
+      status?: string | null,
+      placeId?: string | null,
+      phone?: string | null,
+      website?: string | null,
+      link?: string | null,
+      gpsCoordinates?: {
+        latitude?: number | null,
+        longitude?: number | null
+      } | null
+    }[] | null,
+    inlineProducts?: {
+      title?: string | null,
+      position?: number | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      oldPrice?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      store?: string | null,
+      rating?: number | null,
+      thumbnail?: string | null,
+      productLink?: string | null,
+      productResultToken?: string | null,
+      productDocid?: string | null
+    }[] | null,
+    followUpForm?: {
+      questions?: {
+        label?: string | null,
+        type?: string | null,
+        options?: {
+          label?: string | null,
+          value?: string | null,
+          selected?: boolean | null
+        }[] | null
+      }[] | null,
+      submitLabel?: string | null
+    } | null,
+    ads?: {
+      position?: number | null,
+      title?: string | null,
+      url?: string | null,
+      type?: string | null,
+      domain?: string | null,
+      description?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      old_price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      store?: string | null,
+      image?: string | null
+    }[] | null
+  } | null,
+  shoppingCards?: {
+    title?: string | null,
+    position?: number | null,
+    productResultToken?: string | null,
+    promoLabel?: string | null,
+    category?: string | null,
+    price?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    oldPrice?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    store?: string | null,
+    rating?: number | null,
+    reviews?: string | null,
+    thumbnail?: string | null
+  }[] | null,
+  knowledgeGraph?: {
+    title?: string | null,
+    type?: string | null,
+    kgmid?: string | null,
+    description?: string | null,
+    imageUrl?: string | null,
+    website?: string | null,
+    menu?: string | null,
+    trailer?: string | null,
+    source?: {
+      name?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    } | null,
+    attributes?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    profiles?: {
+      name?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    peopleAlsoSearchFor?: {
+      name?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    thingsToKnow?: {
+      label?: string | null,
+      subtitle?: string | null
+    }[] | null,
+    ratings?: {
+      platform?: string | null,
+      rating?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    streamingOptions?: {
+      platform?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    webRatings?: {
+      platform?: string | null,
+      rating?: string | null,
+      link?: string | null,
+      votes?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    statsCard?: {
+      context?: string | null,
+      stats?: {
+        label?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    socialPosts?: {
+      platform?: string | null,
+      text?: string | null,
+      link?: string | null,
+      date?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    notableAlumni?: {
+      name?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    contact?: {
+      label?: string | null,
+      url?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    weather?: {
+      temperature?: string | null,
+      condition?: string | null
+    } | null,
+    rating?: {
+      rating?: string | null,
+      count?: string | null
+    } | null,
+    admission?: {
+      provider?: string | null,
+      price?: string | null,
+      link?: string | null,
+      badge?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    artworks?: {
+      title?: string | null,
+      link?: string | null,
+      author?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    has3dModel?: boolean | null,
+    hotelOptions?: {
+      provider?: string | null,
+      price?: string | null,
+      link?: string | null,
+      note?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    trendingProducts?: {
+      title?: string | null,
+      price?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    merchantVideos?: {
+      title?: string | null,
+      link?: string | null,
+      platform?: string | null,
+      duration?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    listenOn?: {
+      platform?: string | null,
+      link?: string | null,
+      redirectLink?: string | null
+    }[] | null,
+    redirectLink?: string | null
+  } | null,
+  productResults?: {
+    title?: string | null,
+    stores?: {
+      name?: string | null,
+      link?: string | null,
+      redirectLink?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      installments?: string | null,
+      description?: string | null,
+      buyingOptions?: string[] | null,
+      logo?: string | null,
+      shipping?: string | null,
+      condition?: string | null,
+      rating?: number | null,
+      reviews?: string | null
+    }[] | null,
+    aboutTheProduct?: {
+      description?: string | null,
+      features?: string[] | null
+    } | null,
+    specifications?: Record<string, Record<string, string>> | null,
+    images?: {
+      mainUrl?: string | null,
+      thumbnailUrl?: string | null,
+      title?: string | null
+    }[] | null,
+    rating?: number | null,
+    reviews?: string | null,
+    variants?: Record<string, any>[] | null,
+    userReviews?: Record<string, any>[] | null,
+    relatedProducts?: Record<string, any>[] | null,
+    productDocid?: string | null
+  }[] | null,
+  sportsResults?: {
+    title?: string | null,
+    subtitle?: string | null,
+    season?: string | null,
+    standings?: {
+      group?: string | null,
+      columns?: {
+        label?: string | null,
+        name?: string | null
+      }[] | null,
+      rows?: {
+        rank?: number | null,
+        name?: string | null,
+        team?: string | null,
+        number?: string | null,
+        values?: (string | null)[] | null,
+        form?: string[] | null
+      }[] | null
+    }[] | null,
+    games?: {
+      teams?: {
+        name?: string | null,
+        score?: string | null,
+        sets?: {
+          games?: string | null,
+          tiebreak?: string | null
+        }[] | null,
+        winner?: boolean | null
+      }[] | null,
+      status?: string | null,
+      date?: string | null,
+      startTime?: string | null,
+      group?: string | null,
+      round?: string | null
+    }[] | null,
+    squad?: {
+      group?: string | null,
+      columns?: {
+        label?: string | null
+      }[] | null,
+      rows?: {
+        name?: string | null,
+        number?: string | null,
+        description?: string | null,
+        values?: (string | null)[] | null
+      }[] | null
+    }[] | null,
+    leaders?: {
+      group?: string | null,
+      columns?: {
+        label?: string | null,
+        name?: string | null
+      }[] | null,
+      rows?: {
+        rank?: number | null,
+        name?: string | null,
+        team?: string | null,
+        number?: string | null,
+        values?: (string | null)[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  relatedWebsites?: {
+    heading?: string | null,
+    items?: {
+      position?: number | null,
+      source?: string | null,
+      title?: string | null,
+      link?: string | null,
+      redirectLink?: string | null,
+      hours?: string | null,
+      price?: string | null,
+      type?: string | null,
+      address?: string | null,
+      phone?: string | null
+    }[] | null
+  } | null,
+  inlineImages?: {
+    images?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      source?: string | null,
+      thumbnail?: string | null,
+      redirectLink?: string | null,
+      expanded?: boolean | null
+    }[] | null
+  } | null,
+  videos?: {
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      platform?: string | null,
+      channel?: string | null,
+      date?: string | null,
+      duration?: string | null,
+      keyMoments?: {
+        title?: string | null,
+        time?: string | null,
+        link?: string | null,
+        redirectLink?: string | null
+      }[] | null,
+      redirectLink?: string | null
+    }[] | null
+  } | null,
+  shortVideos?: {
+    title?: string | null,
+    expanded?: boolean | null,
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      platform?: string | null,
+      channel?: string | null,
+      duration?: string | null,
+      thumbnail?: string | null,
+      redirectLink?: string | null
+    }[] | null
+  } | null,
+  weather?: {
+    location?: string | null,
+    unit?: string | null,
+    current?: {
+      time?: string | null,
+      condition?: string | null,
+      temperature?: number | null,
+      feelsLike?: number | null,
+      high?: number | null,
+      low?: number | null,
+      precipitation?: string | null,
+      humidity?: string | null,
+      wind?: string | null
+    } | null,
+    hourly?: {
+      time?: string | null,
+      condition?: string | null,
+      temperature?: number | null,
+      feelsLike?: number | null,
+      high?: number | null,
+      low?: number | null,
+      precipitation?: string | null,
+      humidity?: string | null,
+      wind?: string | null
+    }[] | null,
+    daily?: {
+      time?: string | null,
+      condition?: string | null,
+      temperature?: number | null,
+      feelsLike?: number | null,
+      high?: number | null,
+      low?: number | null,
+      precipitation?: string | null,
+      humidity?: string | null,
+      wind?: string | null
+    }[] | null
+  } | null,
+  latestPosts?: {
+    title?: string | null,
+    expanded?: boolean | null,
+    posts?: {
+      position?: number | null,
+      platform?: string | null,
+      text?: string | null,
+      link?: string | null,
+      date?: string | null,
+      handle?: string | null,
+      engagement?: string | null,
+      redirectLink?: string | null
+    }[] | null
+  } | null,
+  financeQuote?: {
+    name?: string | null,
+    symbol?: string | null,
+    exchange?: string | null,
+    price?: string | null,
+    currency?: string | null,
+    change?: string | null,
+    changePercent?: string | null,
+    timestamp?: string | null,
+    keyStats?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null,
+  events?: {
+    expanded?: boolean | null,
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      kgmid?: string | null,
+      date?: string | null,
+      dateTime?: string | null,
+      venue?: string | null,
+      location?: string | null,
+      description?: string | null,
+      thumbnail?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      tickets?: {
+        source?: string | null,
+        link?: string | null,
+        redirectLink?: string | null,
+        icon?: string | null,
+        price?: {
+          value?: number | null,
+          currency?: string | null,
+          raw?: string | null
+        } | null,
+        priceWithFees?: {
+          value?: number | null,
+          currency?: string | null,
+          raw?: string | null
+        } | null,
+        officialSeller?: boolean | null
+      }[] | null
+    }[] | null
+  } | null,
+  discussionsAndForums?: {
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      source?: string | null,
+      extensions?: string[] | null,
+      expanded?: boolean | null,
+      answers?: {
+        snippet?: string | null,
+        topAnswer?: boolean | null,
+        extensions?: string[] | null
+      }[] | null,
+      redirectLink?: string | null
+    }[] | null
+  } | null,
+  thingsToKnow?: {
+    facets?: {
+      label?: string | null,
+      question?: string | null,
+      searchLink?: string | null,
+      answer?: {
+        title?: string | null,
+        link?: string | null,
+        redirectLink?: string | null,
+        displayedLink?: string | null,
+        heading?: string | null,
+        snippet?: string | null,
+        list?: string[] | null,
+        table?: string[][] | null,
+        date?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  transitResults?: {
+    title?: string | null,
+    origin?: string | null,
+    destination?: string | null,
+    date?: string | null,
+    fastest?: string | null,
+    cheapest?: {
+      value?: number | null,
+      currency?: string | null,
+      raw?: string | null
+    } | null,
+    dailyDepartures?: number | null,
+    departures?: {
+      position?: number | null,
+      departureTime?: string | null,
+      arrivalTime?: string | null,
+      arrivalDayOffset?: number | null,
+      duration?: string | null,
+      changes?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      maxPrice?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      operator?: string | null,
+      expanded?: boolean | null,
+      supplier?: {
+        name?: string | null,
+        expanded?: boolean | null,
+        domain?: string | null,
+        link?: string | null,
+        fastest?: string | null,
+        cheapest?: {
+          value?: number | null,
+          currency?: string | null,
+          raw?: string | null
+        } | null
+      } | null
+    }[] | null,
+    websites?: {
+      operator?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      duration?: string | null,
+      changes?: string | null,
+      link?: string | null
+    }[] | null
+  } | null,
+  flights?: {
+    title?: string | null,
+    expanded?: boolean | null,
+    origin?: string | null,
+    destination?: string | null,
+    dates?: string | null,
+    departureDate?: string | null,
+    returnDate?: string | null,
+    cabin?: string | null,
+    tripType?: string | null,
+    passengers?: string | null,
+    options?: {
+      position?: number | null,
+      origin?: string | null,
+      destination?: string | null,
+      airline?: string | null,
+      supplier?: {
+        name?: string | null,
+        expanded?: boolean | null,
+        domain?: string | null,
+        link?: string | null
+      } | null,
+      domain?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      priceLabel?: string | null,
+      priceNote?: string | null,
+      duration?: string | null,
+      stops?: string | null,
+      stopCount?: number | null,
+      dates?: string | null,
+      link?: string | null
+    }[] | null
+  }[] | null,
+  hotelResults?: {
+    title?: string | null,
+    hotels?: {
+      position?: number | null,
+      name?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      rating?: number | null,
+      ratingScale?: number | null,
+      reviews?: string | null,
+      starClass?: string | null,
+      deal?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      link?: string | null,
+      source?: string | null,
+      supplier?: {
+        name?: string | null,
+        expanded?: boolean | null,
+        domain?: string | null,
+        link?: string | null,
+        redirectLink?: string | null
+      } | null,
+      redirectLink?: string | null
+    }[] | null,
+    areas?: {
+      name?: string | null,
+      averagePrice?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      description?: string | null,
+      expanded?: boolean | null,
+      hotels?: {
+        position?: number | null,
+        name?: string | null,
+        price?: {
+          value?: number | null,
+          currency?: string | null,
+          raw?: string | null
+        } | null,
+        rating?: number | null,
+        ratingScale?: number | null,
+        reviews?: string | null,
+        starClass?: string | null,
+        deal?: string | null,
+        latitude?: number | null,
+        longitude?: number | null,
+        link?: string | null,
+        source?: string | null,
+        supplier?: {
+          name?: string | null,
+          expanded?: boolean | null,
+          domain?: string | null,
+          link?: string | null,
+          redirectLink?: string | null
+        } | null,
+        redirectLink?: string | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  stores?: {
+    items?: {
+      position?: number | null,
+      merchant?: string | null,
+      link?: string | null,
+      expanded?: boolean | null,
+      redirectLink?: string | null,
+      title?: string | null,
+      description?: string | null,
+      priceRange?: string | null,
+      rating?: number | null,
+      reviews?: string | null
+    }[] | null
+  } | null,
+  comparisonShoppingSites?: {
+    title?: string | null,
+    products?: {
+      position?: number | null,
+      title?: string | null,
+      link?: string | null,
+      redirectLink?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        raw?: string | null
+      } | null,
+      expanded?: boolean | null,
+      supplier?: {
+        name?: string | null,
+        expanded?: boolean | null,
+        domain?: string | null,
+        link?: string | null,
+        redirectLink?: string | null
+      } | null
+    }[] | null
+  } | null,
+  topSights?: {
+    title?: string | null,
+    items?: {
+      position?: number | null,
+      title?: string | null,
+      placeId?: string | null,
+      cid?: string | null,
+      link?: string | null,
+      rating?: number | null,
+      reviews?: string | null,
+      price?: string | null,
+      type?: string | null,
+      hours?: string | null,
+      links?: {
+        website?: string | null,
+        redirectLink?: string | null
+      } | null,
+      thumbnail?: string | null
+    }[] | null,
+    moreLink?: string | null
+  } | null,
+  html?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### metaAi
+
+`monitor.metaAi`
+
+Ask Meta AI a prompt in a given country and get the structured answer, sources, search queries, and places. Often takes 10-60 seconds; tasks.create runs it in the background
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.monitor.metaAi({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `state` | `string` | No | US state for state-level targeting (+2 credits); see utility.states |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  markdown?: boolean,
+  rawResponse?: boolean,
+  placeDetails?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text?: string | null,
+  sources?: {
+    position?: number | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  citationPills?: {
+    position?: number | null,
+    label?: string | null,
+    url?: string | null,
+    domain?: string | null,
+    citationPillId?: number | null
+  }[] | null,
+  markdown?: string | null,
+  html?: string | null,
+  searchQueries?: string[] | null,
+  mapSearchQueries?: string[] | null,
+  searchSteps?: string[] | null,
+  searchedPages?: {
+    position?: number | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  map?: {
+    position?: number | null,
+    placeId?: string | null,
+    title?: string | null,
+    itemType?: string | null,
+    description?: string | null,
+    rating?: number | null,
+    gpsCoordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null,
+    address?: {
+      streetAddress?: string | null,
+      street?: string | null,
+      locality?: string | null,
+      region?: string | null,
+      postalCode?: string | null,
+      country?: string | null
+    } | null
+  }[] | null,
+  places?: {
+    position?: number | null,
+    placeId?: string | null,
+    title?: string | null
+  }[] | null,
+  socialEntities?: {
+    position?: number | null,
+    entityType?: string | null,
+    entityId?: string | null,
+    entityName?: string | null,
+    entityFullName?: string | null,
+    entityUrl?: string | null,
+    entityPictureUrl?: string | null,
+    isVerified?: boolean | null
+  }[] | null,
+  placeDetails?: {
+    position?: number | null,
+    placeId?: string | null,
+    title?: string | null,
+    categories?: string[] | null,
+    rating?: number | null,
+    reviews?: number | null,
+    priceLevel?: string | null,
+    openingStatus?: string | null,
+    permanentlyClosed?: boolean | null,
+    temporarilyClosed?: boolean | null,
+    openingHours?: {
+      day?: string | null,
+      opens?: string | null,
+      closes?: string | null
+    }[] | null,
+    timeZone?: string | null,
+    address?: {
+      streetAddress?: string | null,
+      locality?: string | null,
+      region?: string | null,
+      postalCode?: string | null
+    } | null,
+    phone?: string | null,
+    website?: string | null,
+    links?: {
+      type?: string | null,
+      url?: string | null
+    }[] | null,
+    photos?: string[] | null,
+    summary?: string | null,
+    attributes?: string[] | null,
+    knownFor?: {
+      name?: string | null,
+      mentions?: number | null
+    }[] | null,
+    posts?: {
+      url?: string | null,
+      source?: string | null,
+      text?: string | null,
+      mediaType?: string | null,
+      mediaUrl?: string | null,
+      thumbnailUrl?: string | null,
+      author?: string | null,
+      authorPictureUrl?: string | null,
+      reactions?: number | null
+    }[] | null,
+    quotes?: {
+      url?: string | null,
+      source?: string | null,
+      text?: string | null,
+      mediaType?: string | null,
+      mediaUrl?: string | null,
+      thumbnailUrl?: string | null,
+      author?: string | null,
+      authorPictureUrl?: string | null,
+      reactions?: number | null
+    }[] | null,
+    events?: {
+      title?: string | null,
+      url?: string | null,
+      locationName?: string | null,
+      startTime?: string | null,
+      endTime?: string | null,
+      coverPhotoUrl?: string | null
+    }[] | null
+  }[] | null,
+  rawResponse?: any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### clearQueue
+
+`tasks.clearQueue`
+
+Remove every queued task of the cloro account; running and finished tasks stay
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloro.api.tasks.clearQueue({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `cleared` | `number` | Yes | — |
+
+
+
+---
+
+### create
+
+`tasks.create`
+
+Run one monitor call in the background, at the same price, for answers too slow to wait on; read it with tasks.get
+
+**Risk:** `write`
+
+```ts
+await corsair.cloro.api.tasks.create({});
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+(
+  {
+    taskType: CHATGPT,
+    payload: {
+      prompt: string | string[],
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        rawResponse?: boolean,
+        searchQueries?: boolean,
+        ads?: boolean,
+        shopping?: boolean,
+        productDetails?: boolean,
+        maps?: boolean
+      },
+      legacy?: boolean,
+      disableWebSearch?: boolean
+    }
+  } | {
+    taskType: GEMINI,
+    payload: {
+      prompt: string,
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        rawResponse?: boolean
+      }
+    }
+  } | {
+    taskType: AIMODE,
+    payload: {
+      country?: string,
+      gl?: string,
+      hl?: string,
+      prompt: string,
+      location?: string,
+      uule?: string,
+      device?: desktop | mobile,
+      include?: {
+        html?: boolean,
+        markdown?: boolean
+      }
+    }
+  } | {
+    taskType: GOOGLE,
+    payload: {
+      country?: string,
+      gl?: string,
+      hl?: string,
+      query?: string,
+      url?: string,
+      location?: string,
+      uule?: string,
+      device?: desktop | mobile | ios | android,
+      pages?: number,
+      infiniteScroll?: boolean,
+      udm?: 14 | 54 | 57 | 61,
+      include?: {
+        html?: boolean,
+        aioverview?: boolean | {
+          markdown?: boolean,
+          expand?: boolean
+        },
+        paaAioverview?: boolean
+      }
+    }
+  } | {
+    taskType: GOOGLE_NEWS,
+    payload: {
+      country?: string,
+      gl?: string,
+      hl?: string,
+      query: string,
+      device?: desktop | mobile | ios | android,
+      pages?: number,
+      include?: {
+        html?: boolean
+      }
+    }
+  } | {
+    taskType: GOOGLE_PRODUCT,
+    payload: {
+      productResultToken: string
+    }
+  } | {
+    taskType: BING,
+    payload: {
+      query: string,
+      country: string,
+      pages?: number,
+      first?: number,
+      include?: {
+        html?: boolean,
+        aioverview?: boolean | {
+          markdown?: boolean
+        }
+      }
+    }
+  } | {
+    taskType: BING_AIMODE,
+    payload: {
+      prompt: string,
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        ads?: boolean
+      }
+    }
+  } | {
+    taskType: META_AI,
+    payload: {
+      prompt: string,
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        rawResponse?: boolean,
+        placeDetails?: boolean
+      }
+    }
+  }
+)& {
+  priority?: number,
+  idempotencyKey?: string,
+  deliverWithinMinutes?: number,
+  webhook?: {
+    url: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `task` | `object` | Yes | — |
+| `credits` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id: string,
+  taskType: string,
+  status: string,
+  priority?: number | null,
+  createdAt?: string | null,
+  latencyMs?: number | null,
+  idempotencyKey?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  creditsToCharge?: number | null,
+  creditsCharged?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createBatch
+
+`tasks.createBatch`
+
+Queue up to 500 monitor calls at once; each is accepted or refused on its own
+
+**Risk:** `write`
+
+```ts
+await corsair.cloro.api.tasks.createBatch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+((
+  {
+    taskType: CHATGPT,
+    payload: {
+      prompt: string | string[],
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        rawResponse?: boolean,
+        searchQueries?: boolean,
+        ads?: boolean,
+        shopping?: boolean,
+        productDetails?: boolean,
+        maps?: boolean
+      },
+      legacy?: boolean,
+      disableWebSearch?: boolean
+    }
+  } | {
+    taskType: GEMINI,
+    payload: {
+      prompt: string,
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        rawResponse?: boolean
+      }
+    }
+  } | {
+    taskType: AIMODE,
+    payload: {
+      country?: string,
+      gl?: string,
+      hl?: string,
+      prompt: string,
+      location?: string,
+      uule?: string,
+      device?: desktop | mobile,
+      include?: {
+        html?: boolean,
+        markdown?: boolean
+      }
+    }
+  } | {
+    taskType: GOOGLE,
+    payload: {
+      country?: string,
+      gl?: string,
+      hl?: string,
+      query?: string,
+      url?: string,
+      location?: string,
+      uule?: string,
+      device?: desktop | mobile | ios | android,
+      pages?: number,
+      infiniteScroll?: boolean,
+      udm?: 14 | 54 | 57 | 61,
+      include?: {
+        html?: boolean,
+        aioverview?: boolean | {
+          markdown?: boolean,
+          expand?: boolean
+        },
+        paaAioverview?: boolean
+      }
+    }
+  } | {
+    taskType: GOOGLE_NEWS,
+    payload: {
+      country?: string,
+      gl?: string,
+      hl?: string,
+      query: string,
+      device?: desktop | mobile | ios | android,
+      pages?: number,
+      include?: {
+        html?: boolean
+      }
+    }
+  } | {
+    taskType: GOOGLE_PRODUCT,
+    payload: {
+      productResultToken: string
+    }
+  } | {
+    taskType: BING,
+    payload: {
+      query: string,
+      country: string,
+      pages?: number,
+      first?: number,
+      include?: {
+        html?: boolean,
+        aioverview?: boolean | {
+          markdown?: boolean
+        }
+      }
+    }
+  } | {
+    taskType: BING_AIMODE,
+    payload: {
+      prompt: string,
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        ads?: boolean
+      }
+    }
+  } | {
+    taskType: META_AI,
+    payload: {
+      prompt: string,
+      country: string,
+      state?: string,
+      include?: {
+        html?: boolean,
+        markdown?: boolean,
+        rawResponse?: boolean,
+        placeDetails?: boolean
+      }
+    }
+  }
+)& {
+  priority?: number,
+  idempotencyKey?: string,
+  deliverWithinMinutes?: number,
+  webhook?: {
+    url: string
+  }
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `summary` | `object` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total: number,
+  succeeded: number,
+  failed: number
+}
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+(
+  {
+    success: true,
+    index: number,
+    task: {
+      id: string,
+      taskType: string,
+      status: string,
+      priority?: number | null,
+      createdAt?: string | null,
+      latencyMs?: number | null,
+      idempotencyKey?: string | null
+    },
+    credits?: {
+      creditsToCharge?: number | null,
+      creditsCharged?: number | null
+    } | null
+  } | {
+    success: false,
+    index: number,
+    error: {
+      code: string,
+      message?: string | null,
+      details?: Record<string, any> | null,
+      timestamp?: string | null
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Get where a queued task stands and, once finished, its answer (kept about 24 hours)
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.tasks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+| `credits` | `object \| null` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `response` | `Record<string, any> \| Record<string, any>[] \| null` | No | The result of the matching monitor call once COMPLETED, or &#123; error &#125; when FAILED |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id: string,
+  taskType: string,
+  status: string,
+  priority?: number | null,
+  createdAt?: string | null,
+  latencyMs?: number | null,
+  idempotencyKey?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  creditsToCharge?: number | null,
+  creditsCharged?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null,
+  deliveredAt?: string | null,
+  delivered?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### queueStatus
+
+`tasks.queueStatus`
+
+Count queued and running tasks and the concurrency in use
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.tasks.queueStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queuedTasks` | `number` | Yes | — |
+| `processingTasks` | `number` | Yes | — |
+| `priorityBreakdown` | `object[] \| null` | No | — |
+| `concurrency` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="priorityBreakdown full type">
+
+```text
+{
+  priority: number,
+  count: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="concurrency full type">
+
+```text
+{
+  used?: number | null,
+  max?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Utility
+
+### countries
+
+`utility.countries`
+
+List the country codes a monitor engine supports
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.utility.countries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `aimode \| aioverview \| bing \| bing_aimode \| chatgpt \| gemini \| google \| meta_ai` | No | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+### credits
+
+`utility.credits`
+
+Get the remaining cloro credit balance and billing cycle
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.utility.credits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining` | `number` | Yes | — |
+| `perCycle` | `number \| null` | Yes | — |
+| `cycleResetsAt` | `string \| null` | Yes | — |
+
+
+
+---
+
+### resolveGoogleLink
+
+`utility.resolveGoogleLink`
+
+Resolve a Google redirect link (redirectLink) to the page it points to
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.utility.resolveGoogleLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | A Google redirect link (google.com/goto or /url), as returned in redirectLink |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The destination the redirect link points to |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+
+
+---
+
+### states
+
+`utility.states`
+
+List the US states supported for state-level targeting
+
+**Risk:** `read`
+
+```ts
+await corsair.cloro.api.utility.states({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

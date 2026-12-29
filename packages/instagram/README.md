@@ -40,6 +40,8 @@ pnpm add @corsair-dev/instagram
 
 Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
 
+With your own Meta app connected through Corsair Hub, Hub keeps the app secret and swaps the sign-in token for a 60-day one. The plugin uses that token until it runs out, then asks for a new sign-in. With the app id and secret in the runtime (self-hosted), the plugin exchanges the token itself.
+
 ## Webhooks
 
 Handles 3 webhook events. See the reference for payloads and `webhookHooks`.

@@ -1,0 +1,779 @@
+---
+title: "Vultr API: Users"
+sidebarTitle: "Users"
+description: "Vultr API reference for Users: 16 `vultr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vultr API reference](/plugins/vultr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addIpAllowlistEntry
+
+`users.addIpAllowlistEntry`
+
+Add an IP address or subnet to a User's whitelist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.users.addIpAllowlistEntry({
+	'user-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { subnet: 'example', subnet_size: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subnet: string,
+  subnet_size: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`users.create`
+
+Create an account user with the requested permissions. Save user.api_key immediately for a service user. It is available only at creation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.users.create({
+	body: {
+		email: 'example',
+		first_name: 'example',
+		last_name: 'example',
+		password: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  first_name: string,
+  last_name: string,
+  password: string,
+  api_enabled?: boolean,
+  acls?: string[],
+  service_user?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  api_key?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  api_enabled?: boolean | null,
+  email?: string | null,
+  acls?: string[] | null,
+  invited_by?: string | null,
+  invited_on?: string | null,
+  invite_accepted?: boolean | null,
+  service_user?: boolean | null,
+  status?: JsonValue | null,
+  last_activity?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete User.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.users.delete({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteApiKey
+
+`users.deleteApiKey`
+
+Delete an API key from the target user's API key list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.users.deleteApiKey({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef', 'apikey-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+| `apikey-id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`users.get`
+
+Get information about a User.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.get({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  api_enabled?: boolean | null,
+  email?: string | null,
+  acls?: string[] | null,
+  invited_by?: string | null,
+  invited_on?: string | null,
+  invite_accepted?: boolean | null,
+  service_user?: boolean | null,
+  status?: JsonValue | null,
+  last_activity?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApiKey
+
+`users.getApiKey`
+
+Gets information about a user's API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.getApiKey({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef', 'apikey-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+| `apikey-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="api_key full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  expire?: boolean | null,
+  date_expire?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIpAllowlistEntry
+
+`users.getIpAllowlistEntry`
+
+Get a specific IP whitelist entry for a User.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.getIpAllowlistEntry({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef', subnet: 'example', subnet_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+| `subnet` | `string` | Yes | — |
+| `subnet_size` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_whitelist_entry` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ip_whitelist_entry full type">
+
+```text
+{
+  subnet?: string | null,
+  subnet_size?: number | string | null,
+  date_added?: string | null,
+  ip_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Get a list of all Users in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.list({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApiKeys
+
+`users.listApiKeys`
+
+Gets all API keys for the target user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.listApiKeys({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_keys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="api_keys full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  expire?: boolean | null,
+  date_expire?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCurrentGroups
+
+`users.listCurrentGroups`
+
+List the Groups the current user belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.listCurrentGroups({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCurrentPolicies
+
+`users.listCurrentPolicies`
+
+List the Policies assigned to the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.listCurrentPolicies({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policies` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policies full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCurrentRoles
+
+`users.listCurrentRoles`
+
+List the Roles assigned to the current user.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.listCurrentRoles({ per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`users.listGroups`
+
+List the Groups the specified user belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.listGroups({ user_id: '01234567-89ab-4cde-8123-456789abcdef', per_page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `per_page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIpAllowlist
+
+`users.listIpAllowlist`
+
+Get the IP whitelist for a User.
+
+**Risk:** `read`
+
+```ts
+await corsair.vultr.api.users.listIpAllowlist({ 'user-id': '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip_whitelist` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ip_whitelist full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  links?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeIpAllowlistEntry
+
+`users.removeIpAllowlistEntry`
+
+Remove an IP address or subnet from a User's whitelist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.users.removeIpAllowlistEntry({
+	'user-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: { subnet: 'example', subnet_size: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subnet: string,
+  subnet_size: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`users.update`
+
+Update information for a User.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vultr.api.users.update({
+	'user-id': '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user-id` | `string \| number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  name?: string,
+  first_name?: string,
+  last_name?: string,
+  password?: string,
+  api_enabled?: boolean,
+  acls?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

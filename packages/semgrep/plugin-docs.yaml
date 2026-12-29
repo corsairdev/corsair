@@ -1,0 +1,304 @@
+displayName: Semgrep
+domain: semgrep.dev
+description: Review and triage Semgrep findings, manage projects, tags, policies and teams, and track scans and tickets.
+category: security
+readmeAuthLine: Web API token from Semgrep Settings → Tokens.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Web API token from Semgrep Settings → Tokens
+  check:
+    op: deployments.list
+    args: {}
+overviewNote: 'Create a token with Web API access in Settings → Tokens. Call deployments.list to find the numeric ID and slug.
+  Use the slug for project lookups and the ID for policy and scan history. Search requests read existing results. Use the
+  cursor from the response to request another page. Use findings.list with issue_type for Code or Supply Chain. Secret findings
+  include branch, location, ticket and review metadata. Use issues.get for the experimental Agentic Workflows issue lookup.
+  Bulk triage requires issue IDs or an explicit selection filter. Use projects.toggleManagedScan for scheduling changes. Verify
+  your filters before approving. Policy, permissions and reporting calls use the v2 beta API. Project names accept owner/repo.
+  Both policy apply operations replace the current bundle. Get or dry-run the policy first and pass its state_version as ifMatch.
+  Refetch and review after a conflict. In Semgrep Settings → Integrations, add a Webhook integration, enter your Corsair webhook
+  URL, and choose a unique signature secret of at least 15 characters. Store the same secret as webhook_signature. In the
+  notification policy, choose Add action, then Call a webhook and select that integration for findings. Unsigned notifications
+  are refused. events.received supplies an events array of finding, scan and supply chain incident IDs. Deduplicate on deliveryId,
+  a digest of the batch.
+
+
+  See the [Semgrep API reference](https://docs.semgrep.dev/api-reference/v1/).'
+examples:
+  read:
+    path: deployments.list
+    title: Request the deployments your auth can access.
+    args: {}
+apiExamples:
+  deployments.list:
+    args: {}
+  projects.get:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+  projects.list:
+    args:
+      deploymentSlug: example
+      page: 1
+      page_size: 1
+  scans.search:
+    args:
+      deploymentId: 120
+      body: {}
+  supplyChain.listDependencies:
+    args:
+      deploymentId: 120
+      body: {}
+  supplyChain.listLockfiles:
+    args:
+      deploymentId: 120
+      repositoryId: example
+      body: {}
+  supplyChain.listRepositories:
+    args:
+      deploymentId: 120
+      body: {}
+  teams.checkRbacStatus:
+    args:
+      deploymentId: 120
+  teams.get:
+    args:
+      deploymentId: 120
+      teamId: 1
+  teams.listUsers:
+    args:
+      deploymentId: 120
+      teamId: 1
+      limit: 1
+  teams.listRepos:
+    args:
+      deploymentId: 120
+      teamId: 1
+      limit: 1
+  findings.list:
+    args:
+      deploymentSlug: example
+      page: 1
+      page_size: 100.0
+  projects.addTags:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+      body:
+        tags:
+        - production
+  projects.deleteTags:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+      tags:
+      - production
+  projects.delete:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+  projects.update:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+      body:
+        tags:
+        - reviewed
+  projects.toggleManagedScan:
+    args:
+      deploymentSlug: example
+      projectName: team/repo
+      body: {}
+  secrets.list:
+    args:
+      deploymentId: 120
+      limit: 1
+  supplyChain.createSbomExport:
+    args:
+      deploymentId: 120
+      body: {}
+  supplyChain.getSbomExport:
+    args:
+      deploymentId: 120
+      taskToken: example
+  ticketing.createTicket:
+    args:
+      deploymentSlug: example
+      body:
+        issue_type: sast
+  ticketing.linkTicket:
+    args:
+      deploymentId: 120
+      body:
+        issue_ids:
+        - example
+        ticket_url: example
+  ticketing.deleteTicket:
+    args:
+      deploymentId: 120
+      externalTicketId: 1
+  ticketing.unlinkTicket:
+    args:
+      deploymentId: 120
+      body:
+        issue_ids:
+        - example
+  triage.apply:
+    args:
+      deploymentSlug: example
+      body:
+        issue_type: sast
+        new_note: Reviewed by the security team
+        issue_ids:
+        - 123
+  projects.archiveMany:
+    args:
+      deploymentId: 120
+      body: {}
+  projects.archive:
+    args:
+      deploymentId: 120
+      repoId: example
+      body: {}
+  teams.create:
+    args:
+      deploymentId: 120
+      body: {}
+  teams.list:
+    args:
+      deploymentId: 120
+      body: {}
+  teams.delete:
+    args:
+      deploymentId: 120
+      teamId: 1
+  teams.update:
+    args:
+      deploymentId: 120
+      teamId: 1
+      body: {}
+  policies.getDetectionPolicySummary:
+    args:
+      deploymentId: 120
+  policies.getDetectionPolicy:
+    args:
+      deploymentId: 120
+      product: example
+  policies.applyDetectionPolicy:
+    args:
+      deploymentId: 120
+      product: example
+      body:
+        bundle: {}
+      ifMatch: d4c3b2a1
+  policies.dryRunDetectionPolicy:
+    args:
+      deploymentId: 120
+      product: example
+      body:
+        bundle: {}
+  policies.getRemediationPolicies:
+    args:
+      deploymentId: 120
+  policies.applyRemediationPolicies:
+    args:
+      deploymentId: 120
+      body:
+        bundle: {}
+      ifMatch: d4c3b2a1
+  policies.dryRunRemediationPolicies:
+    args:
+      deploymentId: 120
+      body:
+        bundle: {}
+  policies.getVocab:
+    args:
+      deploymentId: 120
+  reports.getFindings:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getFindingsActivity:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getBacklogByProduct:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getBacklogByRule:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getBacklogBySeverity:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getFindingsByProjectAndProduct:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getFindingsByProjectAndSeverity:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getFindingsFunnel:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getGuardrailsActivity:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getGuardrailsAdoption:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMalwareFirewallBlockedMalDepsByAdvisory:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMalwareFirewallBlockedMalDepsByDepVersionAndEcosystem:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMalwareFirewallBlockedMalDepsByEcosystem:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMalwareFirewallScanActivity:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMalwareFirewallSummary:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMedianOpenAgeByProduct:
+    args:
+      deploymentId: 120
+      body: {}
+  reports.getMedianOpenAgeBySeverity:
+    args:
+      deploymentId: 120
+      body: {}
+  scans.list:
+    args:
+      deploymentId: 120
+      projectId: example
+      body: {}
+  scans.retry:
+    args:
+      deploymentId: 120
+      body: {}
+  scans.get:
+    args:
+      deploymentId: 120
+      scanId: example
+  issues.get:
+    args:
+      deploymentId: example
+      issueId: example

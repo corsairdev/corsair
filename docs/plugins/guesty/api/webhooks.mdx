@@ -1,0 +1,196 @@
+---
+title: "Guesty API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Guesty API reference for Webhooks: 5 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Subscribe a destination URL to one or more Guesty events. At least one event is required, and every event name must be one of the supported values — an unrecognized name is rejected with 400. An account may hold up to 100 webhooks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.webhooks.create({
+	body: {
+		url: 'https://example.org/hook',
+		events: ['reservation.created.v2', 'reservation.updated.v2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  events: (calendar.updated.v2 | guest.created | guest.deleted | guest.updated | listing.new | listing.removed | listing.updated | listing.calendar.updated | payments.authenticationRequired | payments.authorizationHoldFailed | payments.disputes | payments.failed | payments.method.received | payments.overcharged | payments.overcharge.expected | payments.invalidPaymentMethod | payments.overdue | payments.received | payments.refunded | payments.refund.failed | payments.authenticationFailed | payments.invalidBcomCard | payments.invalidSecondBcomCard | reservation.created.v2 | reservation.messageSent | reservation.messageReceived | reservation.new | reservation.updated | reservation_update_shortlist | reservation.updated.v2 | guest-folio.created | guest-folio.updated | reservation.payments.updated | task.created | task.deleted | task.updated)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Permanently remove a webhook subscription, stopping all further event deliveries to its destination URL. Returns 204 whether or not a matching webhook existed under your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.webhooks.delete({ id: '5fa02fa358d2db673e17bc2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Webhook ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve a single webhook subscription by its ID, including its destination URL and subscribed events. Only webhooks belonging to your account are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.webhooks.get({ id: '5fa02fa358d2db673e17bc2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Webhook unique Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Retrieve every webhook subscription registered under your account, including the destination URL and the list of events each one is subscribed to.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountId?: number | string | null,
+  _id?: number | string | null,
+  url?: string | null,
+  events?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Replace the set of events a webhook is subscribed to. The destination URL is fixed at creation — sending a different url is rejected with 400, so create a new webhook instead. At least one valid event name is required. Returns 204 with no body on success.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.webhooks.update({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {
+		events: ['reservation.created.v2'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Webhook ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url?: string,
+  events: (calendar.updated.v2 | guest.created | guest.deleted | guest.updated | listing.new | listing.removed | listing.updated | listing.calendar.updated | payments.authenticationRequired | payments.authorizationHoldFailed | payments.disputes | payments.failed | payments.method.received | payments.overcharged | payments.overcharge.expected | payments.invalidPaymentMethod | payments.overdue | payments.received | payments.refunded | payments.refund.failed | payments.authenticationFailed | payments.invalidBcomCard | payments.invalidSecondBcomCard | reservation.created.v2 | reservation.messageSent | reservation.messageReceived | reservation.new | reservation.updated | reservation_update_shortlist | reservation.updated.v2 | guest-folio.created | guest-folio.updated | reservation.payments.updated | task.created | task.deleted | task.updated)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

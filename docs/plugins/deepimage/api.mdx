@@ -1,0 +1,172 @@
+---
+title: "DeepImage API reference"
+sidebarTitle: "API"
+description: "API reference for the DeepImage plugin in Corsair: every `deepimage.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### credits
+
+`account.credits`
+
+Read the credit balance without returning billing or credential fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepimage.api.account.credits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number` | Yes | — |
+
+
+
+---
+
+## Images
+
+### process
+
+`images.process`
+
+Wait up to 25 seconds for processing. Poll with the job ID if still pending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepimage.api.images.process({
+	url: 'https://deep-image.ai/api-example.png',
+	width: 2000,
+	enhancements: ['denoise', 'deblur', 'light'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `enhancements` | `(deblur \| denoise \| light \| color \| white_balance)[]` | No | — |
+| `background` | `object` | No | — |
+| `output_format` | `jpeg \| png \| webp` | No | — |
+
+<AccordionGroup>
+<Accordion title="background full type">
+
+```text
+{
+  remove: auto | v2 | human | item | auto_v2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | — |
+| `status` | `received \| not_started \| in_progress \| complete` | No | — |
+| `result_url` | `string \| null` | No | — |
+
+
+
+---
+
+### result
+
+`images.result`
+
+Check a job and retrieve the output URL when complete.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepimage.api.images.result({ job: '44d46e9a-c3d5-11ed-af64-0242ac1f000f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | — |
+| `status` | `received \| not_started \| in_progress \| complete` | No | — |
+| `result_url` | `string \| null` | No | — |
+
+
+
+---
+
+### submit
+
+`images.submit`
+
+Queue an image enhancement or background removal and return a job ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepimage.api.images.submit({
+	url: 'https://deep-image.ai/api-example.png',
+	background: { remove: 'auto' },
+	output_format: 'png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `enhancements` | `(deblur \| denoise \| light \| color \| white_balance)[]` | No | — |
+| `background` | `object` | No | — |
+| `output_format` | `jpeg \| png \| webp` | No | — |
+
+<AccordionGroup>
+<Accordion title="background full type">
+
+```text
+{
+  remove: auto | v2 | human | item | auto_v2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `string` | Yes | — |
+
+
+
+---

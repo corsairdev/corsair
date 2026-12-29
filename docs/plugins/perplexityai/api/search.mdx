@@ -1,0 +1,177 @@
+---
+title: "Perplexity API: Search"
+sidebarTitle: "Search"
+description: "Perplexity API reference for Search: 3 `perplexityai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## images
+
+`search.images`
+
+Search for images: title, page URL, source, preview and size of each. size is how many to return. Billed as one web search, also with no hits.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.search.images({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query. It must have at least one character that is not whitespace. |
+| `size` | `number` | No | The maximum number of hits to return. The API accepts values from 1 to 100. A response has no more than 10 hits, also when `size` is more than 10. |
+| `country` | `string` | No | The country code for the search, such as `US`. The API accepts any string and does not return an error for a value that is not a country code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The number of hits in `hits`. It is not the number of matches on the web. |
+| `hits` | `object[] \| null` | No | The ranked image results. The array has no more than `size` items and no more than 10 items. It can be empty. |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+(
+  {
+    title?: string | null,
+    url?: string | null,
+    source?: string | null,
+    thumbnail_url?: string | null,
+    width?: number | null,
+    height?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## videos
+
+`search.videos`
+
+Search for videos: title, URL, source, text extract, channel and length of each. size is how many to return. Billed as one web search, also with no hits.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.search.videos({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query. It must have at least one character that is not whitespace. |
+| `size` | `number` | No | The maximum number of hits to return. The API accepts values from 1 to 100. A response has no more than 10 hits, also when `size` is more than 10. |
+| `country` | `string` | No | The country code for the search, such as `US`. The API accepts any string and does not return an error for a value that is not a country code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | The number of hits in `hits`. It is not the number of matches on the web. |
+| `hits` | `object[] \| null` | No | The ranked video results. The array has no more than `size` items and no more than 10 items. It can be empty. |
+
+<AccordionGroup>
+<Accordion title="hits full type">
+
+```text
+(
+  {
+    title?: string | null,
+    url?: string | null,
+    source?: string | null,
+    snippet?: string | null,
+    channel?: string | null,
+    duration?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## web
+
+`search.web`
+
+Search the web and get ranked results with title, URL, dates and page text (no written answer). Takes one query or up to 5. search_type fast is quicker and cheaper; people finds professionals. Filter by domain, language, country or date. $0.005 a call, $0.001 with fast.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.search.web({ query: 'latest TypeScript release', max_results: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| string[]` | Yes | One search query, or an array of 1 to 5 queries. Each query is 1 to 8192 bytes of UTF-8; the limit counts bytes, not characters. `max_results` applies to the combined results of all queries. |
+| `max_results` | `number` | No | Maximum number of results in the response, across all queries in the request. 1 to 20 for `web` and `fast`, 1 to 50 for `people`. |
+| `max_tokens_per_page` | `number` | No | Maximum tokens of page text in each result's `snippet`, 1 to 1,000,000. Lower values return shorter snippets. When omitted, a default applies. Does not change the price. |
+| `search_type` | `web \| fast \| people` | No | Search type: `web` for general web search, `fast` for lower-latency web search, or `people` for people search. `max_results` above 20 is only supported for `people`. |
+| `country` | `string` | No | ISO 3166-1 alpha-2 country code, such as `US`. Returns results more relevant to that country. |
+| `latitude` | `number` | No | Latitude of the user's location, -90 to 90, such as `37.7749`. Returns results near that point, for example for a query such as `coffee shops near me`. Send it together with `longitude`. |
+| `longitude` | `number` | No | Longitude of the user's location, -180 to 180, such as `-122.4194`. Send it together with `latitude`. |
+| `search_language_filter` | `string[]` | No | ISO 639-1 language codes, such as `en` or `fr`. Returns results in those languages. Up to 20 codes. |
+| `display_server_time` | `boolean` | No | When `true`, the response includes `server_time`. |
+| `snapshot_as_of` | `string` | No | Search the web as of this RFC 3339 time with a time zone, such as `2026-11-01T00:00:00Z`. Each result comes from the copy of the page saved at or before this time. It must not be in the future or more than 365 days ago. Cannot be combined with `search_recency_filter`, the publication date filters, the last-updated filters, or `search_type` `people`. A page that can't be shown as of this time is omitted, so the response can have fewer than `max_results` results, or none. |
+| `search_domain_filter` | `string[]` | No | Include or exclude up to 200 domains or URLs, each up to 253 characters. Prefix an entry with `-` to exclude it. |
+| `last_updated_after_filter` | `string` | No | Return results updated after this date (MM/DD/YYYY) |
+| `last_updated_before_filter` | `string` | No | Return results updated before this date (MM/DD/YYYY) |
+| `search_after_date_filter` | `string` | No | Return results published after this date (MM/DD/YYYY) |
+| `search_before_date_filter` | `string` | No | Return results published before this date (MM/DD/YYYY) |
+| `search_recency_filter` | `hour \| day \| week \| month \| year` | No | Filter by publication recency (hour/day/week/month/year) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Ranked results. With several queries, results from all queries share one list. |
+| `id` | `string \| null` | No | Request ID. |
+| `server_time` | `string \| null \| null` | No | Server processing time, such as `0.163s`. Not included in responses by default. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    title?: string | null,
+    url?: string | null,
+    snippet?: string | null,
+    date?: string | null | null,
+    last_updated?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

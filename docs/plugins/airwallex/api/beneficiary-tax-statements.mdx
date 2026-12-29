@@ -1,0 +1,221 @@
+---
+title: "Airwallex API: Beneficiary Tax Statements"
+sidebarTitle: "Beneficiary Tax Statements"
+description: "Airwallex API reference for Beneficiary Tax Statements: 3 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listBeneficiaryTaxStatements
+
+`beneficiaryTaxStatements.listBeneficiaryTaxStatements`
+
+List all Beneficiary Tax Statements
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxStatements.listBeneficiaryTaxStatements({ tax_year: 1, page: 'sample', page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | No | — |
+| `status` | `NOT_READY \| FILING_NOT_APPLICABLE \| FILING_OPTIONAL \| FILING_REQUIRED \| FILING_IN_PROGRESS \| FILED \| ACCEPTED \| REJECTED \| EXPIRED` | No | — |
+| `tax_year` | `number` | Yes | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_before` | `string \| null` | No | — |
+| `page_after` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  external_id: string,
+  tax_year: number,
+  type: 1099-NEC | 1099-K,
+  status: NOT_READY | FILING_NOT_APPLICABLE | FILING_OPTIONAL | FILING_REQUIRED | FILING_IN_PROGRESS | FILED | ACCEPTED | REJECTED | EXPIRED,
+  payer_info?: {
+    name?: string | null,
+    tax_identifier?: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    } | null
+  } | null,
+  recipient_info?: {
+    name?: string | null,
+    tax_identifier?: {
+      type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+      number: string
+    } | null,
+    beneficiary_tax_profile_id?: string | null,
+    beneficiary_tax_profile_version?: number | null
+  } | null,
+  total_taxable_amount?: string | null,
+  rejection_reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieveBeneficiaryTaxStatement
+
+`beneficiaryTaxStatements.retrieveBeneficiaryTaxStatement`
+
+Retrieve a Beneficiary Tax Statement
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxStatements.retrieveBeneficiaryTaxStatement({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `external_id` | `string` | Yes | — |
+| `tax_year` | `number` | Yes | — |
+| `type` | `1099-NEC \| 1099-K` | Yes | — |
+| `status` | `NOT_READY \| FILING_NOT_APPLICABLE \| FILING_OPTIONAL \| FILING_REQUIRED \| FILING_IN_PROGRESS \| FILED \| ACCEPTED \| REJECTED \| EXPIRED` | Yes | — |
+| `payer_info` | `object \| null` | No | — |
+| `recipient_info` | `object \| null` | No | — |
+| `total_taxable_amount` | `string \| null` | No | — |
+| `rejection_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer_info full type">
+
+```text
+{
+  name?: string | null,
+  tax_identifier?: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_info full type">
+
+```text
+{
+  name?: string | null,
+  tax_identifier?: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  } | null,
+  beneficiary_tax_profile_id?: string | null,
+  beneficiary_tax_profile_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitTaxStatement
+
+`beneficiaryTaxStatements.submitTaxStatement`
+
+Submit a Beneficiary Tax Statement
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.beneficiaryTaxStatements.submitTaxStatement({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `external_id` | `string` | Yes | — |
+| `tax_year` | `number` | Yes | — |
+| `type` | `1099-NEC \| 1099-K` | Yes | — |
+| `status` | `NOT_READY \| FILING_NOT_APPLICABLE \| FILING_OPTIONAL \| FILING_REQUIRED \| FILING_IN_PROGRESS \| FILED \| ACCEPTED \| REJECTED \| EXPIRED` | Yes | — |
+| `payer_info` | `object \| null` | No | — |
+| `recipient_info` | `object \| null` | No | — |
+| `total_taxable_amount` | `string \| null` | No | — |
+| `rejection_reason` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payer_info full type">
+
+```text
+{
+  name?: string | null,
+  tax_identifier?: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipient_info full type">
+
+```text
+{
+  name?: string | null,
+  tax_identifier?: {
+    type: SSN | EIN | ITIN | QI_EIN | WP_EIN | WT_EIN,
+    number: string
+  } | null,
+  beneficiary_tax_profile_id?: string | null,
+  beneficiary_tax_profile_version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

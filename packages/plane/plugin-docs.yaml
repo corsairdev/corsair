@@ -1,0 +1,2839 @@
+displayName: Plane
+domain: plane.so
+description: Plan projects, update work items, manage cycles and receive signed workspace events with Plane REST API v2.
+category: projects
+readmeAuthLine: Copy a personal access token from Profile Settings and paste your Plane address. Use https://app.plane.so for Cloud or a self-hosted
+  server with REST API v2. Keep the workspace slug from the URL, for example engineering in /engineering/projects/.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Personal access token
+    base_url:
+      required: true
+      label: Plane server URL
+      example: https://app.plane.so
+  check:
+    op: users.getCurrent
+overviewNote: "Copy a personal access token from Profile Settings and paste your Plane address. Use https://app.plane.so for Cloud or a self-hosted\
+  \ server with REST API v2. Keep the workspace slug from the URL, for example engineering in /engineering/projects/.\n\nVerify your connection\
+  \ with users.getCurrent. Pass slug to projects.list, then project_id to workItems.list. Use offset or cursor from the next field and keep the\
+  \ same pagination mode. Use Workspace settings \u2192 Webhooks to add a v2 webhook. Use roles.list, audiences.list, workspaceStates.list and\
+  \ workspaceWorkItemTypes.list for workspace IDs. Attachment uploads support same-site and Amazon S3 form targets. Deduplicate by event_id across\
+  \ retries. Automatic subscription requires a workspace slug as resource. For OAuth, set baseUrl to the server registered with your app. The\
+  \ read and write scopes cover reads and changes respectively. Project worklog summaries also need projects.work_items.worklogs:read.\n\n[API\
+  \ reference](https://developers.plane.so/api-reference/v2/introduction)\n\nPaste your installation URL or a Plane workspace page, with or without a trailing slash. For example, https://tracker.example.org/tools/ and https://tracker.example.org/tools/acme/browse/WEB-12/ both use https://tracker.example.org/tools as the server root."
+examples:
+  read:
+    path: users.getCurrent
+    title: Get current user
+    args: {}
+apiExamples:
+  customerProperties.create:
+    args:
+      slug: engineering
+      body:
+        display_name: example
+        property_type: TEXT
+        default_value:
+        - example
+        description: What this is for.
+        external_id: null
+  customerProperties.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  customerProperties.delete:
+    args:
+      slug: engineering
+      pk: 12
+  customerProperties.get:
+    args:
+      slug: engineering
+      pk: 12
+  customerProperties.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        default_value:
+        - example
+        description: What this is for.
+        display_name: example
+  customerPropertyValues.list:
+    args:
+      slug: engineering
+      customer_id: 12
+  customerPropertyValues.set:
+    args:
+      slug: engineering
+      customer_id: 12
+      body:
+        values: {}
+  customerRequests.create:
+    args:
+      slug: engineering
+      customer_id: 12
+      body:
+        name: Example name
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+        link: https://example.com
+        work_item_ids:
+        - 8f4c2b1e-0d3a-4f7b-9c21-6e5a8b7d4f13
+  customerRequests.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      customer_id: 12
+  customerRequests.delete:
+    args:
+      slug: engineering
+      customer_id: 12
+      pk: 12
+  customerRequests.get:
+    args:
+      slug: engineering
+      customer_id: 12
+      pk: 12
+  customerRequests.update:
+    args:
+      slug: engineering
+      customer_id: 12
+      pk: 12
+      body:
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+        link: https://example.com
+        work_item_ids:
+        - 8f4c2b1e-0d3a-4f7b-9c21-6e5a8b7d4f13
+        - 3b7d9e40-1c62-4a85-b0f3-9d5c2e6a8471
+  customers.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        contract_status: active
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+  customers.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  customers.delete:
+    args:
+      slug: engineering
+      pk: 12
+  customers.get:
+    args:
+      slug: engineering
+      pk: 12
+  customers.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        contract_status: active
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+  customers.listWorkItems:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  customers.manageWorkItems:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  customers.upsert:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        contract_status: active
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+  cycles.archive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  cycles.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - name: Sprint 14
+          start_date: '2026-02-02'
+          end_date: '2026-02-16'
+        - name: Sprint 14 2
+          start_date: '2026-02-02'
+          end_date: '2026-02-16'
+  cycles.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  cycles.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          name: Sprint 14 (extended)
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          name: Sprint 14 (extended)
+  cycles.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Sprint 24
+        description: Checkout rewrite and billing cleanup
+        start_date: '2026-01-05T00:00:00Z'
+        end_date: '2026-01-19T00:00:00Z'
+        timezone: America/New_York
+  cycles.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  cycles.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  cycles.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  cycles.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        name: Sprint 24 (extended)
+        end_date: '2026-01-26T00:00:00Z'
+  cycles.manageWorkItems:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  cycles.transferWorkItems:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        new_cycle_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  cycles.unarchive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  cycles.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Sprint 24
+        description: Checkout rewrite and billing cleanup
+        start_date: '2026-01-05T00:00:00Z'
+        end_date: '2026-01-19T00:00:00Z'
+        timezone: America/New_York
+        external_id: SPR-24
+        external_source: jira
+  estimatePoints.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      body:
+        items:
+        - value: '5'
+          key: 5
+        - value: 5 2
+          key: 5
+  estimatePoints.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  estimatePoints.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          value: '8'
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          value: '8'
+  estimatePoints.create:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      body:
+        value: example
+        description: What this is for.
+        external_id: null
+        external_source: null
+  estimatePoints.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+  estimatePoints.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      pk: 12
+  estimatePoints.get:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      pk: 12
+  estimatePoints.update:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      pk: 12
+      body:
+        description: What this is for.
+        external_id: null
+        external_source: null
+  estimatePoints.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      estimate_id: 12
+      body:
+        value: example
+        description: What this is for.
+        external_id: null
+        external_source: null
+  estimates.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - name: Fibonacci
+          type: points
+        - name: Fibonacci 2
+          type: points
+  estimates.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  estimates.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          name: Fibonacci v2
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          name: Fibonacci v2
+  estimates.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        description: What this is for.
+        external_id: null
+        external_source: null
+  estimates.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  estimates.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  estimates.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  estimates.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        description: What this is for.
+        external_id: null
+        external_source: null
+  estimates.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        description: What this is for.
+        external_id: null
+        external_source: null
+  initiativeLabels.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        color: '#3f76ff'
+        description: What this is for.
+        sort_order: 65535
+  initiativeLabels.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  initiativeLabels.delete:
+    args:
+      slug: engineering
+      pk: 12
+  initiativeLabels.get:
+    args:
+      slug: engineering
+      pk: 12
+  initiativeLabels.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        color: '#3f76ff'
+        description: What this is for.
+        name: Example name
+  initiatives.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+        end_date: '2026-01-31'
+  initiatives.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  initiatives.delete:
+    args:
+      slug: engineering
+      pk: 12
+  initiatives.get:
+    args:
+      slug: engineering
+      pk: 12
+  initiatives.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        description: What this is for.
+        description_html: <p>Details go here.</p>
+        end_date: '2026-01-31'
+  initiatives.listLabels:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  initiatives.manageLabels:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  initiatives.listProjects:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  initiatives.manageProjects:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  initiatives.listWorkItems:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  initiatives.manageWorkItems:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  intakeWorkItems.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        description_html: <p>Details go here.</p>
+        duplicate_to_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        external_id: null
+  intakeWorkItems.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  intakeWorkItems.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  intakeWorkItems.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  intakeWorkItems.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        description_html: <p>Details go here.</p>
+        duplicate_to_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        external_id: null
+  invitations.bulkInvitations:
+    args:
+      slug: engineering
+      body:
+        emails:
+        - ana@example.com
+        - ravi@example.com
+        role: member
+        message: Joining the platform team this sprint.
+  invitations.create:
+    args:
+      slug: engineering
+      body:
+        email: ana@example.com
+        message: example
+        role: example
+  invitations.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  invitations.delete:
+    args:
+      slug: engineering
+      pk: 12
+  invitations.get:
+    args:
+      slug: engineering
+      pk: 12
+  labels.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - name: regression
+          color: '#f0433d'
+        - name: regression 2
+          color: '#f0433d'
+  labels.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  labels.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          color: '#e0a800'
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          color: '#e0a800'
+  labels.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Regression
+        color: '#e5484d'
+        description: Worked before the last release
+        parent_id: 2b7d5e94-3c1a-4f60-9a8d-7e1c4b0f2d35
+  labels.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  labels.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  labels.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  labels.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        name: Regression - blocking
+        color: '#c62828'
+  labels.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        color: '#3f76ff'
+        description: What this is for.
+        external_id: null
+  members.createProject:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        member_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        role: contributor
+  members.listProject:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  members.deleteProject:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  members.getProject:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  members.updateProject:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        member_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        role: contributor
+  members.getProjectRoleDistribution:
+    args:
+      slug: engineering
+  members.listWorkspace:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  members.removeWorkspace:
+    args:
+      slug: engineering
+      body:
+        email: ana@example.com
+        remove_seat: false
+  members.updateWorkspace:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        role_id: 5a9e3c71-2b8d-4f06-9d14-8c7b2e6f3a90
+  milestones.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - target_date: '2026-03-01'
+          title: Beta cutoff
+        - target_date: '2026-03-01'
+          title: Beta cutoff 2
+  milestones.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  milestones.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          target_date: '2026-03-15'
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          target_date: '2026-03-15'
+  milestones.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        title: Example title
+        external_id: null
+        external_source: null
+        target_date: '2026-01-20'
+  milestones.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  milestones.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  milestones.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  milestones.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        external_id: null
+        external_source: null
+        target_date: '2026-01-20'
+  milestones.manageWorkItems:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  milestones.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        title: Example title
+        external_id: null
+        external_source: null
+        target_date: '2026-01-20'
+  modules.archive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  modules.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - name: Billing
+          status: in-progress
+        - name: Billing 2
+          status: in-progress
+  modules.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  modules.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          status: completed
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          status: completed
+  modules.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Billing revamp
+        description: Rework subscription billing end to end.
+        status: in-progress
+        start_date: '2026-01-05'
+        target_date: '2026-02-27'
+        lead_id: 16c61a3a-512a-48ac-b0be-b6b46fe6f430
+  modules.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  modules.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  modules.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  modules.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        status: paused
+        target_date: '2026-03-13'
+  modules.manageWorkItems:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  modules.unarchive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  modules.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Billing revamp
+        description: Rework subscription billing end to end.
+        start_date: '2026-01-05'
+        target_date: '2026-02-27'
+        lead_id: 16c61a3a-512a-48ac-b0be-b6b46fe6f430
+        external_id: EPIC-311
+        external_source: jira
+  notifications.get:
+    args:
+      slug: engineering
+      pk: 12
+  notifications.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  notifications.markAllRead:
+    args:
+      slug: engineering
+  notifications.markRead:
+    args:
+      slug: engineering
+      pk: 12
+  notifications.markUnread:
+    args:
+      slug: engineering
+      pk: 12
+  projectFeatures.get:
+    args:
+      slug: engineering
+      project_id: 12
+  projectFeatures.update:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        is_automated_cycle_enabled: false
+        is_epic_enabled: false
+        is_manually_start_end_cycles_enabled: false
+  projectLabels.create:
+    args:
+      slug: engineering
+      body:
+        name: Customer-facing
+        color: '#e5484d'
+        description: Projects that ship changes customers see
+  projectLabels.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  projectLabels.delete:
+    args:
+      slug: engineering
+      pk: 12
+  projectLabels.get:
+    args:
+      slug: engineering
+      pk: 12
+  projectLabels.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        name: Roadmap 2026
+        color: '#8e4ec6'
+  projectPages.archive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectPages.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        access: null
+        archived_at: null
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  projectPages.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  projectPages.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectPages.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectPages.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        access: null
+        archived_at: null
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  projectPages.unarchive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectReleaseComments.create:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      body:
+        comment_html: <p>QA signed off on the offline mode build.</p>
+  projectReleaseComments.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      release_id: 12
+  projectReleaseComments.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      pk: 12
+  projectReleaseComments.get:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      pk: 12
+  projectReleaseComments.update:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      pk: 12
+      body:
+        is_resolved: true
+  projectReleaseLinks.create:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      body:
+        title: GitHub release v4.2.0
+        url: https://github.com/acme/mobile/releases/tag/v4.2.0
+  projectReleaseLinks.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      release_id: 12
+  projectReleaseLinks.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      pk: 12
+  projectReleaseLinks.get:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      pk: 12
+  projectReleaseLinks.update:
+    args:
+      slug: engineering
+      project_id: 12
+      release_id: 12
+      pk: 12
+      body:
+        title: Release notes on GitHub
+  projectReleases.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Mobile 4.2.0
+        description_html: <p>Offline mode and the new onboarding flow.</p>
+        target_date: '2026-02-27'
+        lead_id: 16c61a3a-512a-48ac-b0be-b6b46fe6f430
+        tag_id: a41c9e07-2f5d-4b83-8c6e-9d1f0a3b7c52
+  projectReleases.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  projectReleases.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectReleases.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectReleases.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        status: released
+        release_date: '2026-02-26'
+        is_latest: true
+  projectReleases.getChangelog:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectReleases.updateChangelog:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        description_html: <h2>Mobile 4.2.0</h2><ul><li>Offline mode for lists and boards</li><li>New onboarding flow</li></ul>
+  projectReleases.listLabels:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectReleases.manageLabels:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - 0e6b4d83-1a7c-4f29-b8e5-3c2a9f7d1b60
+        remove:
+        - 7f3a2c19-8e4d-4b61-a5c7-2d9e0f1b8a46
+  projectReleases.listWorkItems:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectReleases.manageWorkItems:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - 8f4c2b1e-0d3a-4f7b-9c21-6e5a8b7d4f13
+        - 3b7d9e40-1c62-4a85-b0f3-9d5c2e6a8471
+        remove:
+        - a7e51d24-3b98-4c6d-9f10-7d2c8e4b5a61
+  projectStates.create:
+    args:
+      slug: engineering
+      body:
+        name: Discovery
+        color: '#3E63DD'
+        group: planning
+        description: Scoping and research before a plan is agreed
+  projectStates.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  projectStates.delete:
+    args:
+      slug: engineering
+      pk: 12
+  projectStates.get:
+    args:
+      slug: engineering
+      pk: 12
+  projectStates.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        name: Scoping
+        sequence: 20000
+  projectStates.markDefault:
+    args:
+      slug: engineering
+      pk: 12
+  projectViews.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        access: null
+        description: What this is for.
+        display_filters: null
+  projectViews.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  projectViews.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectViews.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  projectViews.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        access: null
+        description: What this is for.
+        display_filters: null
+  projects.archive:
+    args:
+      slug: engineering
+      pk: 12
+  projects.bulkCreate:
+    args:
+      slug: engineering
+      body:
+        items:
+        - name: Payments
+          identifier: PAY
+        - name: Payments 2
+          identifier: PAY
+  projects.bulkUpdate:
+    args:
+      slug: engineering
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          name: Payments Platform
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          name: Payments Platform
+  projects.create:
+    args:
+      slug: engineering
+      body:
+        identifier: PROJ
+        name: Example name
+        archive_in: 1
+        close_in: 1
+        cover_image: https://example.com/cover.png
+  projects.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  projects.delete:
+    args:
+      slug: engineering
+      pk: 12
+  projects.get:
+    args:
+      slug: engineering
+      pk: 12
+  projects.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        archive_in: 1
+        close_in: 1
+        cover_image: https://example.com/cover.png
+  projects.getSummary:
+    args:
+      slug: engineering
+      pk: 12
+  projects.unarchive:
+    args:
+      slug: engineering
+      pk: 12
+  projects.upsert:
+    args:
+      slug: engineering
+      body:
+        identifier: PROJ
+        name: Example name
+        archive_in: 1
+        close_in: 1
+        cover_image: https://example.com/cover.png
+  publishedPages.get:
+    args:
+      slug: engineering
+      anchor: 12
+  recurringWorkItems.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Weekly status report
+        description_html: <p>Summarize progress, risks, and next steps.</p>
+        priority: medium
+        state_id: 2c4d16f8-9b3e-4a52-8d71-1f0e6c9a5b48
+        assignee_ids:
+        - 16c61a3a-512a-48ac-b0be-b6b46fe6f430
+        label_ids:
+        - c1b8f3d6-9a44-4e12-8f7a-2b6d5c9e1a03
+        start_at: '2026-08-03'
+        end_at: '2026-12-31'
+        interval_type: weekly
+        interval_count: 1
+  recurringWorkItems.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  recurringWorkItems.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  recurringWorkItems.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  recurringWorkItems.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        name: Fortnightly status report
+        interval_count: 2
+  releaseComments.create:
+    args:
+      slug: engineering
+      release_id: 12
+      body:
+        comment_html: example
+        is_resolved: false
+        parent_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  releaseComments.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      release_id: 12
+  releaseComments.delete:
+    args:
+      slug: engineering
+      release_id: 12
+      pk: 12
+  releaseComments.get:
+    args:
+      slug: engineering
+      release_id: 12
+      pk: 12
+  releaseComments.update:
+    args:
+      slug: engineering
+      release_id: 12
+      pk: 12
+      body:
+        comment_html: example
+        is_resolved: false
+        parent_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  releaseLabels.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        color: '#3f76ff'
+        sort_order: 65535
+  releaseLabels.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  releaseLabels.delete:
+    args:
+      slug: engineering
+      pk: 12
+  releaseLabels.get:
+    args:
+      slug: engineering
+      pk: 12
+  releaseLabels.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        color: '#3f76ff'
+        name: Example name
+        sort_order: 65535
+  releaseLinks.create:
+    args:
+      slug: engineering
+      release_id: 12
+      body:
+        title: Example title
+        url: https://example.com/spec
+        metadata: null
+  releaseLinks.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      release_id: 12
+  releaseLinks.delete:
+    args:
+      slug: engineering
+      release_id: 12
+      pk: 12
+  releaseLinks.get:
+    args:
+      slug: engineering
+      release_id: 12
+      pk: 12
+  releaseLinks.update:
+    args:
+      slug: engineering
+      release_id: 12
+      pk: 12
+      body:
+        metadata: null
+        title: Example title
+        url: https://example.com/spec
+  releaseTags.create:
+    args:
+      slug: engineering
+      body:
+        version: 1.4.0
+        commit_hash: example
+        description: What this is for.
+        git_tag: example
+  releaseTags.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  releaseTags.delete:
+    args:
+      slug: engineering
+      pk: 12
+  releaseTags.get:
+    args:
+      slug: engineering
+      pk: 12
+  releaseTags.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        commit_hash: example
+        description: What this is for.
+        git_tag: example
+  releases.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        description_html: <p>Details go here.</p>
+        external_id: null
+  releases.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  releases.delete:
+    args:
+      slug: engineering
+      pk: 12
+  releases.get:
+    args:
+      slug: engineering
+      pk: 12
+  releases.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        description_html: <p>Details go here.</p>
+        external_id: null
+  releases.getChangelog:
+    args:
+      slug: engineering
+      pk: 12
+  releases.updateChangelog:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        description_html: <p>Details go here.</p>
+  releases.listLabels:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  releases.manageLabels:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  releases.listWorkItems:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  releases.manageWorkItems:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        add:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        remove:
+        - f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  states.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - name: In Review
+          color: '#3f76ff'
+          group: started
+        - name: In Review 2
+          color: '#3f76ff'
+          group: started
+  states.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  states.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          name: Code Review
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          name: Code Review
+  states.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: In Review
+        color: '#3f76ff'
+        group: started
+        description: Awaiting code review
+  states.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  states.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  states.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  states.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        name: Building
+        color: '#f5a623'
+  states.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        color: '#3f76ff'
+        name: Example name
+        description: What this is for.
+        external_id: null
+        external_source: null
+  users.getCurrent:
+    args: {}
+  webhooks.create:
+    args:
+      slug: engineering
+      body:
+        name: Urgent work items to on-call
+        url: https://hooks.example.com/plane/urgent
+        scopes:
+        - workitem.created
+        - workitem.updated
+        pql_filters:
+          stripped: priority = "urgent"
+  webhooks.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  webhooks.delete:
+    args:
+      slug: engineering
+      pk: 12
+  webhooks.get:
+    args:
+      slug: engineering
+      pk: 12
+  webhooks.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        rich_filters:
+          priority__in:
+          - urgent
+          - high
+  webhooks.regenerateSecret:
+    args:
+      slug: engineering
+      pk: 12
+  workItemActivities.getActivity:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemActivities.listActivities:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemComments.bulkCreateComments:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        items:
+        - comment_html: <p>Reproduced on staging.</p>
+        - comment_html: <p>Reproduced on staging.</p> 2
+  workItemComments.bulkDeleteComments:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  workItemComments.bulkUpdateComments:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          comment_html: <p>Reproduced on staging and prod.</p>
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          comment_html: <p>Reproduced on staging and prod.</p>
+  workItemComments.createComment:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        comment_html: <p>Deployed the fix to staging. Please re-test.</p>
+        access: INTERNAL
+  workItemComments.listComments:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemComments.deleteComment:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemComments.getComment:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemComments.updateComment:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+      body:
+        comment_html: <p>Deployed the fix to staging and production.</p>
+  workItemComments.upsertComment:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        comment_html: <p>Customer confirmed the fix on their account.</p>
+        parent_id: e5b2c8a1-7d34-4f9e-a0c6-2b8d1f5e3a97
+        external_source: zendesk
+        external_id: ZD-88431
+  workItemDependencies.create:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        relation_type: blocking
+        work_item_ids:
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  workItemDependencies.list:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemDependencies.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      related_work_item_id: 12
+  workItemLinks.createLink:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        url: https://example.com/spec
+        metadata: null
+        title: Example title
+  workItemLinks.listLinks:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemLinks.deleteLink:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemLinks.getLink:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemLinks.updateLink:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+      body:
+        metadata: null
+        title: Example title
+        url: https://example.com/spec
+  workItemPages.create:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        page_id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  workItemPages.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemPages.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemPages.get:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemProperties.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        display_name: Severity
+        description: How badly this affects customers
+        property_type: OPTION
+        is_multi: false
+        is_required: true
+        is_active: true
+        options:
+        - name: Critical
+          description: Production is down
+        - name: Major
+          description: A core workflow is broken
+          is_default: true
+        - name: Minor
+          description: Cosmetic or low impact
+  workItemProperties.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  workItemProperties.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemProperties.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemProperties.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        display_name: Story points
+        is_required: true
+        default_value:
+        - '3'
+  workItemPropertyContexts.createPropertyContext:
+    args:
+      slug: engineering
+      property_id: 12
+      body:
+        name: Bug severity
+        applies_to_all_projects: false
+        project_ids:
+        - 4af68566-94a4-4eb3-94aa-50dc9427067b
+        - 9c3d7e21-6b45-4a80-8f19-2e0c7b5d3a64
+        applies_to_all_work_item_types: false
+        issue_type_ids:
+        - b7e04a95-2f18-4c63-9d57-8a12e6b0f439
+        is_required: true
+        is_multi: false
+        options:
+        - name: "S1 \u2014 Critical"
+        - name: "S2 \u2014 Major"
+          is_default: true
+        - name: "S3 \u2014 Minor"
+  workItemPropertyContexts.listPropertyContexts:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      property_id: 12
+  workItemPropertyContexts.deletePropertyContext:
+    args:
+      slug: engineering
+      property_id: 12
+      pk: 12
+  workItemPropertyContexts.getPropertyContext:
+    args:
+      slug: engineering
+      property_id: 12
+      pk: 12
+  workItemPropertyContexts.updatePropertyContext:
+    args:
+      slug: engineering
+      property_id: 12
+      pk: 12
+      body:
+        name: Bug and incident severity
+        issue_type_ids:
+        - b7e04a95-2f18-4c63-9d57-8a12e6b0f439
+        - 3a5c81d7-9e26-4b04-a17f-5c8d2e930b61
+  workItemPropertyOptions.createPropertyOption:
+    args:
+      slug: engineering
+      project_id: 12
+      property_id: 12
+      body:
+        name: Blocker
+        description: Stops all downstream work
+        is_default: false
+  workItemPropertyOptions.listPropertyOptions:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      property_id: 12
+  workItemPropertyOptions.deletePropertyOption:
+    args:
+      slug: engineering
+      project_id: 12
+      property_id: 12
+      pk: 12
+  workItemPropertyOptions.getPropertyOption:
+    args:
+      slug: engineering
+      project_id: 12
+      property_id: 12
+      pk: 12
+  workItemPropertyOptions.updatePropertyOption:
+    args:
+      slug: engineering
+      project_id: 12
+      property_id: 12
+      pk: 12
+      body:
+        name: Sev 1
+        is_default: true
+  workItemRelationDefinitions.create:
+    args:
+      slug: engineering
+      body:
+        name: Tests
+        outward: tests
+        inward: tested by
+        description: A QA work item that verifies a feature
+        color: '#16a34a'
+  workItemRelationDefinitions.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  workItemRelationDefinitions.delete:
+    args:
+      slug: engineering
+      pk: 12
+  workItemRelationDefinitions.get:
+    args:
+      slug: engineering
+      pk: 12
+  workItemRelationDefinitions.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        outward: verifies
+        inward: verified by
+  workItemRelations.create:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        relation_definition_id: 7a4c9e12-5f3b-4d68-8e01-2b6d9f4a3c85
+        direction: tests
+        work_item_ids:
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+        - 3d8f5a62-7b1e-4c94-a0d3-9e6c2f8b1a57
+  workItemRelations.list:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemRelations.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      related_work_item_id: 12
+  workItemSubscribers.getSubscribersByIdentifier:
+    args:
+      slug: engineering
+      identifier: 12
+  workItemSubscribers.updateSubscribersByIdentifier:
+    args:
+      slug: engineering
+      identifier: 12
+      body:
+        add:
+        - a3d9e0c4-7b21-4f58-9e6d-2c84b1f07a95
+  workItemSubscribers.getSubscribers:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemSubscribers.updateSubscribers:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - a3d9e0c4-7b21-4f58-9e6d-2c84b1f07a95
+        remove:
+        - 7f2b9e04-6c1d-4a58-9e3b-0d4c8a2f6b71
+  workItemTypeProperties.attachTypeProperty:
+    args:
+      slug: engineering
+      project_id: 12
+      type_id: 12
+      body:
+        properties:
+        - c1f0a2d4-73b9-4e6c-8a15-9d0e4b3f7c28
+        - 5e8b3417-2a6d-4c91-b0f7-8d2e14a6c395
+  workItemTypeProperties.listTypeProperties:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      type_id: 12
+  workItemTypeProperties.detachTypeProperty:
+    args:
+      slug: engineering
+      project_id: 12
+      type_id: 12
+      pk: 12
+  workItemTypeProperties.getTypeProperty:
+    args:
+      slug: engineering
+      project_id: 12
+      type_id: 12
+      pk: 12
+  workItemTypes.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Bug
+        description: Something is broken and needs a fix
+        is_active: true
+  workItemTypes.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+  workItemTypes.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemTypes.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemTypes.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        name: Defect
+        description: A verified regression in shipped behavior
+  workItemTypes.enable:
+    args:
+      slug: engineering
+      project_id: 12
+  workItemTypes.getAudiences:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemTypes.updateAudiences:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - 8bcf2c8f-7bd0-4d0c-bdc6-82df9fa1f312
+  workItemTypes.getSchema:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemTypes.import:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        work_item_types:
+        - 9c2f8e51-4a63-47d8-b1e0-5f7a2c40d693
+        - d1e7a4c9-2b58-4f36-9a0e-7c3b5d81f240
+  workItemTypes.removeImported:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        work_item_types:
+        - d1e7a4c9-2b58-4f36-9a0e-7c3b5d81f240
+  workItemTypes.markDefault:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemVotes.cast:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        vote: 1
+  workItemVotes.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemVotes.retract:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItemWorklogs.createWorklog:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        duration: 90
+        description: What this is for.
+        logged_at: '2026-01-14'
+  workItemWorklogs.listWorklogs:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemWorklogs.deleteWorklog:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemWorklogs.getWorklog:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemWorklogs.updateWorklog:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+      body:
+        description: What this is for.
+        duration: 90
+  workItemWorklogs.getProjectWorklogSummary:
+    args:
+      slug: engineering
+      project_id: 12
+  workItemWorklogs.listProjectWorklogs:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  workItemWorklogs.listWorkspaceWorklogs:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  workItems.archive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItems.bulkCreate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - name: Fix login redirect loop
+          priority: high
+        - name: Fix login redirect loop 2
+          priority: high
+  workItems.bulkDelete:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        ids:
+        - b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+        - 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+  workItems.bulkUpdate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        items:
+        - id: b7e42a19-3c5d-4f80-9a26-8d1c0f4e7b53
+          priority: urgent
+        - id: 9c1f0b3d-6d2e-4c9a-8b41-2f7e5a0d6c88
+          priority: urgent
+  workItems.create:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Fix login redirect loop
+        priority: high
+        state_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+        assignee_ids:
+        - 16c61a3a-512a-48ac-b0be-b6b46fe6f430
+        target_date: '2026-01-20'
+  workItems.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      priority__in:
+      - urgent
+      - high
+  workItems.delete:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItems.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItems.update:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        priority: urgent
+        state: In Review
+        assignees:
+        - ana@example.com
+        - rk@example.com
+        target_date: null
+  workItems.getAudiences:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItems.updateAudiences:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        add:
+        - 8bcf2c8f-7bd0-4d0c-bdc6-82df9fa1f312
+  workItems.getByIdentifier:
+    args:
+      slug: engineering
+      identifier: 12
+  workItems.listWorkspace:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      priority__in:
+      - urgent
+      - high
+  workItems.reorder:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        prev_id: PROJ-118
+        next_id: PROJ-121
+  workItems.unarchive:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workItems.upsert:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        external_source: jira
+        external_id: PAY-2041
+        name: Checkout fails for saved cards
+        description_html: <p>Imported from Jira. Payment step returns a 500 for cards saved before the migration.</p>
+        priority: urgent
+        state: In Progress
+  workspaceFeatures.get:
+    args:
+      slug: engineering
+  workspaceFeatures.update:
+    args:
+      slug: engineering
+      body:
+        is_work_item_types_enabled: true
+        is_state_duration_enabled: true
+  workspacePages.archive:
+    args:
+      slug: engineering
+      pk: 12
+  workspacePages.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        access: null
+        archived_at: null
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  workspacePages.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  workspacePages.delete:
+    args:
+      slug: engineering
+      pk: 12
+  workspacePages.get:
+    args:
+      slug: engineering
+      pk: 12
+  workspacePages.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        access: null
+        archived_at: null
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  workspacePages.unarchive:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceViews.create:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        access: null
+        description: What this is for.
+        display_filters: null
+  workspaceViews.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  workspaceViews.delete:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceViews.get:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceViews.update:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        access: null
+        description: What this is for.
+        display_filters: null
+  workspaces.get:
+    args:
+      slug: engineering
+  audiences.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  audiences.get:
+    args:
+      slug: engineering
+      pk: 12
+  audiences.listAudienceEffectiveUsers:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  audiences.listAudienceWorkItemTypes:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  audiences.listAudienceWorkItems:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  auditLogs.get:
+    args:
+      slug: engineering
+      pk: 12
+  auditLogs.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  collections.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  collections.get:
+    args:
+      slug: engineering
+      pk: 12
+  collections.listCollectionMembers:
+    args:
+      slug: engineering
+      pk: 12
+  collections.listCollectionPages:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  collections.search:
+    args:
+      slug: engineering
+      pk: 12
+  dashboards.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  dashboards.get:
+    args:
+      slug: engineering
+      pk: 12
+  dashboards.listWidgetTypes:
+    args:
+      slug: engineering
+  permissionGrants.list:
+    args:
+      resource_type: support
+      resource_id: '12'
+      per_page: 12
+      offset: 12
+      slug: engineering
+  permissionGrants.get:
+    args:
+      slug: engineering
+      pk: 12
+  permissionSchemes.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  permissionSchemes.get:
+    args:
+      slug: engineering
+      pk: 12
+  permissions.check:
+    args:
+      action: support
+      resource_type: support
+      resource_id: '12'
+      slug: engineering
+  permissions.getProjectPermissions:
+    args:
+      slug: engineering
+      project_id: 12
+  permissions.getResourceRelation:
+    args:
+      resource_type: support
+      resource_id: '12'
+      slug: engineering
+  permissions.getWorkspacePermissions:
+    args:
+      slug: engineering
+  permissions.listAccessibleResources:
+    args:
+      resource_type: support
+      slug: engineering
+  permissions.listResourcePermissions:
+    args:
+      resource_type: support
+      resource_id: '12'
+      slug: engineering
+  projectPageAttachments.upload:
+    args:
+      slug: engineering
+      project_id: 12
+      page_id: 12
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  projectPageAttachments.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      project_id: 12
+      page_id: 12
+  projectPageAttachments.remove:
+    args:
+      slug: engineering
+      project_id: 12
+      page_id: 12
+      pk: 12
+  projectPageAttachments.get:
+    args:
+      slug: engineering
+      project_id: 12
+      page_id: 12
+      pk: 12
+  projectPageAttachments.confirm:
+    args:
+      slug: engineering
+      project_id: 12
+      page_id: 12
+      pk: 12
+      body:
+        is_uploaded: true
+  roles.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  roles.get:
+    args:
+      slug: engineering
+      pk: 12
+  stickies.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  stickies.get:
+    args:
+      slug: engineering
+      pk: 12
+  teamspaces.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+  teamspaces.get:
+    args:
+      slug: engineering
+      pk: 12
+  teamspaces.listTeamspaceMembers:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  teamspaces.listTeamspaceProjects:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      pk: 12
+  workItemAttachments.confirm:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+      body:
+        is_uploaded: true
+  workItemAttachments.remove:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemAttachments.get:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+  workItemAttachments.upload:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  workItemAttachments.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+  workItemTypeGovernance.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      type_id: 12
+  workItemTypeGovernance.get:
+    args:
+      slug: engineering
+      type_id: 12
+      pk: 12
+  workItemTypeGovernance.getWorkItemTypeGovernance:
+    args:
+      slug: engineering
+      type_id: 12
+  workflowStates.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      workflow_id: 12
+  workflowStates.get:
+    args:
+      slug: engineering
+      project_id: 12
+      workflow_id: 12
+      pk: 12
+  workflowTransitions.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+      workflow_id: 12
+  workflowTransitions.get:
+    args:
+      slug: engineering
+      project_id: 12
+      workflow_id: 12
+      pk: 12
+  workflows.list:
+    args:
+      offset: 12
+      per_page: 12
+      slug: engineering
+      project_id: 12
+  workflows.get:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+  workspacePageAttachments.upload:
+    args:
+      slug: engineering
+      page_id: 12
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  workspacePageAttachments.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      page_id: 12
+  workspacePageAttachments.remove:
+    args:
+      slug: engineering
+      page_id: 12
+      pk: 12
+  workspacePageAttachments.get:
+    args:
+      slug: engineering
+      page_id: 12
+      pk: 12
+  workspacePageAttachments.confirm:
+    args:
+      slug: engineering
+      page_id: 12
+      pk: 12
+      body:
+        is_uploaded: true
+  workspaceStates.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  workspaceStates.get:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceWorkItemProperties.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  workspaceWorkItemProperties.get:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceWorkItemPropertyOptions.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      property_id: 12
+  workspaceWorkItemPropertyOptions.get:
+    args:
+      slug: engineering
+      property_id: 12
+      pk: 12
+  workspaceWorkItemTypeProperties.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      type_id: 12
+  workspaceWorkItemTypeProperties.get:
+    args:
+      slug: engineering
+      type_id: 12
+      pk: 12
+  workspaceWorkItemTypes.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  workspaceWorkItemTypes.get:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceWorkItemTypes.getWorkspaceWorkItemTypeAudiences:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceWorkflowStates.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      workflow_id: 12
+  workspaceWorkflowStates.get:
+    args:
+      slug: engineering
+      workflow_id: 12
+      state_id: 12
+  workspaceWorkflowTransitions.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+      workflow_id: 12
+  workspaceWorkflowTransitions.get:
+    args:
+      slug: engineering
+      workflow_id: 12
+      pk: 12
+  workspaceWorkflows.list:
+    args:
+      per_page: 12
+      offset: 12
+      slug: engineering
+  workspaceWorkflows.get:
+    args:
+      slug: engineering
+      pk: 12
+  workspaceWorkflows.getWorkspaceWorkflowUsage:
+    args:
+      slug: engineering
+      pk: 12
+  projectViews.createPrivate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        description: What this is for.
+        display_filters: null
+  projectViews.updatePrivate:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        description: What this is for.
+        display_filters: null
+  workspaceViews.createPrivate:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        description: What this is for.
+        display_filters: null
+  workspaceViews.updatePrivate:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        description: What this is for.
+        display_filters: null
+  projectPages.createPrivate:
+    args:
+      slug: engineering
+      project_id: 12
+      body:
+        name: Example name
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  projectPages.updatePrivate:
+    args:
+      slug: engineering
+      project_id: 12
+      pk: 12
+      body:
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  workspacePages.createPrivate:
+    args:
+      slug: engineering
+      body:
+        name: Example name
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  workspacePages.updatePrivate:
+    args:
+      slug: engineering
+      pk: 12
+      body:
+        collection_id: f960d3c2-8524-4a41-b8eb-055ce4be2a7f
+  workItemComments.createCommentInternal:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      body:
+        comment_html: <p>Deployed the fix to staging. Please re-test.</p>
+  workItemComments.updateCommentInternal:
+    args:
+      slug: engineering
+      project_id: 12
+      work_item_id: 12
+      pk: 12
+      body:
+        comment_html: <p>Deployed the fix to staging and production.</p>

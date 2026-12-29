@@ -1,0 +1,129 @@
+---
+title: "Rapid7 plugin"
+sidebarTitle: "Overview"
+description: "Review InsightIDR investigations and alerts, update case triage, and read InsightVM assets, vulnerabilities, sites, scans and engine status."
+---
+
+Use **Rapid7** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Set api_key to a Rapid7 platform API key and region to us, us2, us3, eu, ca, au or ap. InsightIDR investigation read access is needed for the smoke test. InsightVM endpoints require separate product access. Updating an investigation changes the shared case. Stored values take precedence. Only the implicit default account can use options for missing fields.
+
+Save the InsightIDR Universal Webhook exporter secret as webhook_signature. Forward the unchanged request body with X-Rapid7-Event and X-Rapid7-Signature. The verifier expects a Base64 HMAC-SHA256 of the raw body. Rapid7 documents HMAC and shows a 32-byte digest without naming the hash. Confirm the exporter test before relying on notifications.
+
+**What you get:**
+
+- 15 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/rapid7 better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/rapid7 better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/rapid7 better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/rapid7 better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { rapid7 } from '@corsair-dev/rapid7';
+
+export const corsair = createCorsair({
+	plugins: [
+		rapid7(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `rapid7({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'rapid7',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List investigations by status, priority or date**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rapid7.api.investigations.list({ index: 0, size: 5 });
+```
+
+
+**`investigations.setDisposition`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rapid7.api.investigations.setDisposition({ id: 'case-1', disposition: 'MALICIOUS' });
+```
+
+
+See the full list on the [API](/plugins/rapid7/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/rapid7/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/rapid7/api">
+    Every `rapid7.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/rapid7/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

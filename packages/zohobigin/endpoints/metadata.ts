@@ -8,7 +8,7 @@ export const getModuleMetadata: ZohoBiginEndpoints['getModuleMetadata'] =
 		const { module } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['getModuleMetadata']
-		>(`settings/modules/${module}`, ctx.key, { method: 'GET' });
+		>(`settings/modules/${module}`, ctx, { method: 'GET' });
 
 		await logEventFromContext(
 			ctx,
@@ -26,7 +26,7 @@ export const getFields: ZohoBiginEndpoints['getFields'] = async (
 	const { module } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getFields']
-	>('settings/fields', ctx.key, {
+	>('settings/fields', ctx, {
 		method: 'GET',
 		query: { module },
 	});
@@ -47,7 +47,7 @@ export const getLayouts: ZohoBiginEndpoints['getLayouts'] = async (
 	const { module } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getLayouts']
-	>('settings/layouts', ctx.key, {
+	>('settings/layouts', ctx, {
 		method: 'GET',
 		query: { module },
 	});
@@ -68,7 +68,7 @@ export const getLayout: ZohoBiginEndpoints['getLayout'] = async (
 	const { module, layoutId } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getLayout']
-	>(`settings/layouts/${layoutId}`, ctx.key, {
+	>(`settings/layouts/${layoutId}`, ctx, {
 		method: 'GET',
 		query: { module },
 	});
@@ -89,7 +89,7 @@ export const getCustomViews: ZohoBiginEndpoints['getCustomViews'] = async (
 	const { module } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getCustomViews']
-	>('settings/custom_views', ctx.key, {
+	>('settings/custom_views', ctx, {
 		method: 'GET',
 		query: { module },
 	});
@@ -110,7 +110,7 @@ export const getCustomView: ZohoBiginEndpoints['getCustomView'] = async (
 	const { module, viewId } = input;
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getCustomView']
-	>(`settings/custom_views/${viewId}`, ctx.key, {
+	>(`settings/custom_views/${viewId}`, ctx, {
 		method: 'GET',
 		query: { module },
 	});
@@ -127,7 +127,7 @@ export const getCustomView: ZohoBiginEndpoints['getCustomView'] = async (
 export const getModules: ZohoBiginEndpoints['getModules'] = async (ctx) => {
 	const response = await makeZohoBiginRequest<
 		ZohoBiginEndpointOutputs['getModules']
-	>('settings/modules', ctx.key, { method: 'GET' });
+	>('settings/modules', ctx, { method: 'GET' });
 
 	await logEventFromContext(
 		ctx,
@@ -143,7 +143,7 @@ export const getRelatedListsMetadata: ZohoBiginEndpoints['getRelatedListsMetadat
 		const { module } = input;
 		const response = await makeZohoBiginRequest<
 			ZohoBiginEndpointOutputs['getRelatedListsMetadata']
-		>('settings/related_lists', ctx.key, {
+		>('settings/related_lists', ctx, {
 			method: 'GET',
 			query: { module },
 		});

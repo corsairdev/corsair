@@ -1,0 +1,844 @@
+{
+  "id": "terraform",
+  "displayName": "HCP Terraform",
+  "description": "Manage HCP Terraform projects and workspaces and inspect runs.",
+  "npmPackageName": "@corsair-dev/terraform",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 5,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "organizations.list"
+    }
+  },
+  "api": [
+    {
+      "path": "terraform.api.applies.get",
+      "shortPath": "applies.get",
+      "description": "Inspect the apply status and resource counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applyId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: applies, id: string, attributes: { status: string, resource-additions?: number | null, resource-changes?: number | null, resource-destructions?: number | null, resource-imports?: number | null, action-invocations?: number | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Read an organization by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: organizations, id: string, attributes: { name: string, external-id?: string | null, created-at?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "List organizations visible to the token. Supply a page number to request pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: organizations, id: string, attributes: { name: string, external-id?: string | null, created-at?: string | null } }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { current-page: number, next-page: number | null, prev-page?: number | null, total-pages?: number | null, total-count?: number | null, page-size?: number | null } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.plans.get",
+      "shortPath": "plans.get",
+      "description": "Inspect planned resource counts without downloading the plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: plans, id: string, attributes: { status: string, resource-additions?: number | null, resource-changes?: number | null, resource-destructions?: number | null, resource-imports?: number | null, action-invocations?: number | null, has-changes?: boolean | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a project in an organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: projects, id: string, attributes: { name: string, workspace-count?: number | null, team-count?: number | null, default-execution-mode?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete a project containing no workspaces or stacks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read project counts and default execution mode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: projects, id: string, attributes: { name: string, workspace-count?: number | null, team-count?: number | null, default-execution-mode?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Search projects by name in an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: projects, id: string, attributes: { name: string, workspace-count?: number | null, team-count?: number | null, default-execution-mode?: string | null } }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { current-page: number, next-page: number | null, prev-page?: number | null, total-pages?: number | null, total-count?: number | null, page-size?: number | null } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Change a project name or description by ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: projects, id: string, attributes: { name: string, workspace-count?: number | null, team-count?: number | null, default-execution-mode?: string | null } }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.runs.byOrganization",
+      "shortPath": "runs.byOrganization",
+      "description": "List organization runs by comma-separated statuses or operations. Pagination omits totals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "operations",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: runs, attributes: { status: string, created-at?: string | null, has-changes?: boolean | null, is-destroy?: boolean | null, plan-only?: boolean | null, auto-apply?: boolean | null, source?: string | null }, relationships?: { plan?: { data?: { id: string, type: string } | null } | null, apply?: { data?: { id: string, type: string } | null } | null, workspace?: { data?: { id: string, type: string } | null } | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { current-page: number, next-page: number | null, prev-page?: number | null, total-pages?: number | null, total-count?: number | null, page-size?: number | null } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.runs.get",
+      "shortPath": "runs.get",
+      "description": "Inspect a run and its plan and apply references.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "runId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: runs, attributes: { status: string, created-at?: string | null, has-changes?: boolean | null, is-destroy?: boolean | null, plan-only?: boolean | null, auto-apply?: boolean | null, source?: string | null }, relationships?: { plan?: { data?: { id: string, type: string } | null } | null, apply?: { data?: { id: string, type: string } | null } | null, workspace?: { data?: { id: string, type: string } | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.runs.list",
+      "shortPath": "runs.list",
+      "description": "List workspace runs. Pass comma-separated statuses or operations. The default excludes plan_only runs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "operations",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, type: runs, attributes: { status: string, created-at?: string | null, has-changes?: boolean | null, is-destroy?: boolean | null, plan-only?: boolean | null, auto-apply?: boolean | null, source?: string | null }, relationships?: { plan?: { data?: { id: string, type: string } | null } | null, apply?: { data?: { id: string, type: string } | null } | null, workspace?: { data?: { id: string, type: string } | null } | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { current-page: number, next-page: number | null, prev-page?: number | null, total-pages?: number | null, total-count?: number | null, page-size?: number | null } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.workspaces.byName",
+      "shortPath": "workspaces.byName",
+      "description": "Look up a workspace by organization and workspace names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: workspaces, id: string, attributes: { name: string, terraform-version?: string | null, execution-mode?: string | null, locked?: boolean | null, auto-apply?: boolean | null, resource-count?: number | null, updated-at?: string | null }, relationships?: { current-run?: { data?: { id: string, type: string } | null } | null, project?: { data?: { id: string, type: string } | null } | null, organization?: { data?: { id: string, type: string } | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create a workspace in an organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: workspaces, id: string, attributes: { name: string, terraform-version?: string | null, execution-mode?: string | null, locked?: boolean | null, auto-apply?: boolean | null, resource-count?: number | null, updated-at?: string | null }, relationships?: { current-run?: { data?: { id: string, type: string } | null } | null, project?: { data?: { id: string, type: string } | null } | null, organization?: { data?: { id: string, type: string } | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Read workspace settings and the current run reference.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: workspaces, id: string, attributes: { name: string, terraform-version?: string | null, execution-mode?: string | null, locked?: boolean | null, auto-apply?: boolean | null, resource-count?: number | null, updated-at?: string | null }, relationships?: { current-run?: { data?: { id: string, type: string } | null } | null, project?: { data?: { id: string, type: string } | null } | null, organization?: { data?: { id: string, type: string } | null } | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "Find workspaces by name, project ID or current run status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "nameSearch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "runStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "projectIdFilter",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: workspaces, id: string, attributes: { name: string, terraform-version?: string | null, execution-mode?: string | null, locked?: boolean | null, auto-apply?: boolean | null, resource-count?: number | null, updated-at?: string | null }, relationships?: { current-run?: { data?: { id: string, type: string } | null } | null, project?: { data?: { id: string, type: string } | null } | null, organization?: { data?: { id: string, type: string } | null } | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { current-page: number, next-page: number | null, prev-page?: number | null, total-pages?: number | null, total-count?: number | null, page-size?: number | null } } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.workspaces.safeDelete",
+      "shortPath": "workspaces.safeDelete",
+      "description": "Delete an empty workspace. HCP Terraform refuses this action when the workspace still manages resources.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "terraform.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Change a workspace name or description by ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: workspaces, id: string, attributes: { name: string, terraform-version?: string | null, execution-mode?: string | null, locked?: boolean | null, auto-apply?: boolean | null, resource-count?: number | null, updated-at?: string | null }, relationships?: { current-run?: { data?: { id: string, type: string } | null } | null, project?: { data?: { id: string, type: string } | null } | null, organization?: { data?: { id: string, type: string } | null } | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "terraform.webhooks.notification.verification",
+      "shortPath": "notification.verification",
+      "description": "HCP Terraform verified the generic notification URL.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payload_version",
+            "optional": false,
+            "type": "1 | 1"
+          },
+          {
+            "key": "notification_configuration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "run_id",
+            "optional": true,
+            "type": "null"
+          },
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ trigger: verification }[]"
+          }
+        ]
+      },
+      "responseType": "{ payload_version: 1 | 1, notification_configuration_id: string, run_id?: null, notifications: { trigger: verification }[] }",
+      "usageExample": "terraform({\n    webhookHooks: {\n        notification: {\n            verification: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "terraform.webhooks.run.changed",
+      "shortPath": "run.changed",
+      "description": "A workspace or project delivered one or more run transitions.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payload_version",
+            "optional": false,
+            "type": "1 | 1"
+          },
+          {
+            "key": "notification_configuration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "run_created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ trigger: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed, trigger_type?: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed | null, run_status: string, run_updated_at?: string | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ payload_version: 1 | 1, notification_configuration_id: string, run_id: string, workspace_id: string, run_created_at?: string, notifications: { trigger: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed, trigger_type?: run:created | run:planning | run:needs_attention | run:pending_apply_approval | run:cost_estimated | run:policy_override_required | run:policies_checked | run:applying | run:completed | run:errored | run:run_errored | run:run_canceled | run:policy_soft_failed | null, run_status: string, run_updated_at?: string | null }[] }",
+      "usageExample": "terraform({\n    webhookHooks: {\n        run: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "terraform.webhooks.workspace.assessment",
+      "shortPath": "workspace.assessment",
+      "description": "A health assessment detected drift, failed checks or failed to run.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payload_version",
+            "optional": false,
+            "type": "2 | 2"
+          },
+          {
+            "key": "notification_configuration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trigger_scope",
+            "optional": false,
+            "type": "assessment"
+          },
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "assessment:drifted | assessment:check_failure | assessment:failed"
+          },
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ workspace_id: string, new_assessment_result?: { id: string, succeeded?: boolean, drifted?: boolean, checks_failed?: number, resources_drifted?: number, created_at?: string } | null }"
+          }
+        ]
+      },
+      "responseType": "{ payload_version: 2 | 2, notification_configuration_id: string, trigger_scope: assessment, trigger: assessment:drifted | assessment:check_failure | assessment:failed, details: { workspace_id: string, new_assessment_result?: { id: string, succeeded?: boolean, drifted?: boolean, checks_failed?: number, resources_drifted?: number, created_at?: string } | null } }",
+      "usageExample": "terraform({\n    webhookHooks: {\n        workspace: {\n            assessment: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "terraform.webhooks.workspace.destroyReminder",
+      "shortPath": "workspace.destroyReminder",
+      "description": "HCP Terraform scheduled a workspace destroy run.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payload_version",
+            "optional": false,
+            "type": "2 | 2"
+          },
+          {
+            "key": "notification_configuration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trigger_scope",
+            "optional": false,
+            "type": "workspace"
+          },
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "workspace:auto_destroy_reminder"
+          },
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ trigger_type: reminder, auto_destroy_at: string }"
+          }
+        ]
+      },
+      "responseType": "{ payload_version: 2 | 2, notification_configuration_id: string, trigger_scope: workspace, trigger: workspace:auto_destroy_reminder, details: { trigger_type: reminder, auto_destroy_at: string } }",
+      "usageExample": "terraform({\n    webhookHooks: {\n        workspace: {\n            destroyReminder: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "terraform.webhooks.workspace.destroyResults",
+      "shortPath": "workspace.destroyResults",
+      "description": "An automatic destroy run was created or failed to start.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payload_version",
+            "optional": false,
+            "type": "2 | 2"
+          },
+          {
+            "key": "notification_configuration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "trigger_scope",
+            "optional": false,
+            "type": "workspace"
+          },
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "workspace:auto_destroy_results"
+          },
+          {
+            "key": "details",
+            "optional": false,
+            "type": "{ trigger_type: results, run_created_at: string | null, run_status: string | null, run_external_id: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ payload_version: 2 | 2, notification_configuration_id: string, trigger_scope: workspace, trigger: workspace:auto_destroy_results, details: { trigger_type: results, run_created_at: string | null, run_status: string | null, run_external_id: string | null } }",
+      "usageExample": "terraform({\n    webhookHooks: {\n        workspace: {\n            destroyResults: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

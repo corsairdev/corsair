@@ -1,0 +1,174 @@
+---
+title: "Prefect API: Saved Searches"
+sidebarTitle: "Saved Searches"
+description: "Prefect API reference for Saved Searches: 3 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`savedSearches.list`
+
+List saved searches. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.savedSearches.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  name?: string | null,
+  filters?: {
+    object?: string | null,
+    property?: string | null,
+    type?: string | null,
+    operation?: string | null,
+    value?: JsonValue | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`savedSearches.remove`
+
+Delete a saved search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.savedSearches.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The saved search id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## save
+
+`savedSearches.save`
+
+Save a search by name. One that exists with the name is replaced.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.savedSearches.save({
+	body: {
+		name: 'Failed today',
+		filters: [{
+			object: 'flow_run',
+			property: 'state',
+			type: 'state',
+			operation: 'any_',
+			value: ['FAILED'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  filters?: {
+    object: string,
+    property: string,
+    type: string,
+    operation: string,
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `filters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  object?: string | null,
+  property?: string | null,
+  type?: string | null,
+  operation?: string | null,
+  value?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

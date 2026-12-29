@@ -13,10 +13,17 @@ export class GoogleSheetsAPIError extends Error {
 
 const GOOGLE_SHEETS_API_BASE = 'https://sheets.googleapis.com/v4';
 
+// A1 notation can hold a tab name with #, ? or /, so the range is encoded as
+// one path segment. Left as is, # cuts the name short and Google answers for
+// another tab.
+export const valuesPath = (spreadsheetId: string, range: string, action = '') =>
+	`/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}${action}`;
+
 type SheetsRequestOptions = {
 	method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 	body?: Record<string, unknown>;
-	query?: Record<string, string | number | boolean | undefined>;
+	/** A list repeats its key, as values:batchGet takes `ranges`. */
+	query?: Record<string, string | number | boolean | string[] | undefined>;
 };
 
 export async function makeSheetsRequest<T>(

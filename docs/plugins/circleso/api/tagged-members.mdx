@@ -1,0 +1,192 @@
+---
+title: "Circle API: Tagged Members"
+sidebarTitle: "Tagged Members"
+description: "Circle API reference for Tagged Members: 4 `circleso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taggedMembers.create`
+
+Applies a member tag to the community member with the given email. If the member already has the tag, the existing assignment is kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.taggedMembers.create({ member_tag_id: 1, user_email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_tag_id` | `number` | Yes | ID of the member tag to apply |
+| `user_email` | `string` | Yes | Email of the community member to tag |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`taggedMembers.delete`
+
+Removes a member tag from the community member with the given email. Only the tag assignment is deleted; the member tag itself is kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.taggedMembers.delete({ user_email: 'ada@example.com', member_tag_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_email` | `string` | Yes | User Email |
+| `member_tag_id` | `number` | Yes | Member Tag ID |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`taggedMembers.get`
+
+Gets a single tagged member record, the assignment of a member tag to a community member, by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.taggedMembers.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Tagged Member ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `member_tag_id` | `number \| null` | No | — |
+| `member_tag_name` | `string \| null` | No | — |
+| `member_tag_emoji` | `string \| null \| null` | No | — |
+| `user_id` | `number \| null \| null` | No | Null when the tag is on a lead rather than a member. |
+| `user_email` | `string \| null \| null` | No | Null when the tag is on a lead rather than a member. |
+| `lead_id` | `number \| null \| null` | No | — |
+| `lead_email` | `string \| null \| null` | No | — |
+| `community_member_id` | `number \| null \| null` | No | Null when the tag is on a lead rather than a member. |
+| `contact_id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`taggedMembers.list`
+
+Lists member tag assignments in the community, newest first, as a paginated list. Each record links a member tag to a community member. Can be filtered by member tag IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.taggedMembers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `member_tag_ids` | `number[]` | No | Filter by Member Tag IDs (OR logic, comma-separated) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  member_tag_id?: number | null,
+  member_tag_name?: string | null,
+  member_tag_emoji?: string | null | null,
+  user_id?: number | null | null,
+  user_email?: string | null | null,
+  lead_id?: number | null | null,
+  lead_email?: string | null | null,
+  community_member_id?: number | null | null,
+  contact_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

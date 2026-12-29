@@ -1,0 +1,96 @@
+{
+  "id": "audd",
+  "displayName": "AudD",
+  "description": "Identify music in short recordings and check monitored streams with AudD.",
+  "npmPackageName": "@corsair-dev/audd",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "streams.list"
+    }
+  },
+  "api": [
+    {
+      "path": "audd.api.music.recognize",
+      "shortPath": "music.recognize",
+      "description": "Identify a short recording by URL and optionally look up streaming service metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "market",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "return",
+            "optional": true,
+            "type": "apple_music | spotify | apple_music,spotify | spotify,apple_music"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ artist: string, title: string, album: string | null, release_date: string | null, label: string | null, timecode: string, song_link: string, apple_music?: { artistName?: string | null, url?: string | null, name?: string | null, isrc?: string | null, albumName?: string | null, durationInMillis?: number | null } | null, spotify?: { id?: string | null, name?: string | null, uri?: string | null, external_urls?: { spotify?: string | null } | null, external_ids?: { isrc?: string | null } | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "audd.api.streams.list",
+      "shortPath": "streams.list",
+      "description": "List monitored station identifiers and whether each stream is running.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "{ radio_id: number, stream_running: boolean }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

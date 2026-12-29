@@ -1,0 +1,401 @@
+---
+title: "Heymarket API: Lists"
+sidebarTitle: "Lists"
+description: "Heymarket API reference for Lists: 6 `heymarket.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heymarket API reference](/plugins/heymarket/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`lists.count`
+
+Count the lists that `POST /v2/lists/paginate` would return for the same request body. Replaces the deprecated `POST /v1/lists/count`.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.lists.count({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  ascending?: boolean,
+  assigned?: number,
+  date?: string,
+  filter?: string,
+  filters?: Record<string, JsonValue>,
+  id?: number,
+  limit?: number,
+  order?: string,
+  page?: number,
+  parent_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a new list in your team. Supports both legacy phone-based lists and omnichannel contact-based lists.
+
+**Risk:** `write`
+
+```ts
+await corsair.heymarket.api.lists.create({
+	body: { title: 'Office hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts?: number[],
+  phones?: string[],
+  emails?: string[],
+  title: string,
+  local_id?: string,
+  kind?: static
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  rev?: number | null,
+  uuid?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list by its ID, or with `contact_ids` remove only those contacts from it. Removing contacts from a dynamic list is refused with 409 `dynamic_list_read_only`; deleting a dynamic list works.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.lists.delete({
+	id: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`lists.list`
+
+Paginate the lists in your team. Replaces the deprecated `POST /v1/lists`: same request body, same response shape.
+Sending an empty JSON body returns the 30 most recently updated live lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.lists.list({
+	body: { limit: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  archived?: boolean,
+  ascending?: boolean,
+  assigned?: number,
+  date?: string,
+  filter?: string,
+  filters?: Record<string, JsonValue>,
+  id?: number,
+  limit?: number,
+  order?: string,
+  page?: number,
+  parent_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  archived?: boolean | null,
+  created?: string | null,
+  created_via?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  kind?: string | null,
+  local_id?: string | null,
+  name?: string | null,
+  op?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  targets?: {
+  } | null,
+  team_id?: number | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`lists.search`
+
+Search the lists in your team by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.heymarket.api.lists.search({
+	body: { q: 'VIP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  q: string,
+  user_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  q?: string | null,
+  user_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  archived?: boolean | null,
+  created?: string | null,
+  created_via?: string | null,
+  creator_id?: number | null,
+  id?: number | null,
+  kind?: string | null,
+  local_id?: string | null,
+  name?: string | null,
+  op?: string | null,
+  rev?: number | null,
+  shared?: boolean | null,
+  targets?: {
+  } | null,
+  team_id?: number | null,
+  updated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Update a contact list. Setting contacts, phones, or emails replaces that recipient set. Use the add and remove fields for incremental changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heymarket.api.lists.update({
+	id: 1,
+	body: { title: 'Office hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts?: number[],
+  phones?: string[],
+  emails?: string[],
+  title?: string,
+  add_contacts?: number[],
+  remove_contacts?: number[],
+  add_phones?: string[],
+  remove_phones?: string[],
+  add_emails?: string[],
+  remove_emails?: string[],
+  kind?: static | dynamic
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  rev?: number | null,
+  uuid?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

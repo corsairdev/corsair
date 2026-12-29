@@ -1,0 +1,89 @@
+---
+title: "Matrix API: Sync"
+sidebarTitle: "Sync"
+description: "Matrix API reference for Sync: 1 `matrix.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sync.get`
+
+Get everything new since your last sync: messages, invitations, read receipts and room changes. With since, the server drops the encryption messages waiting for this session, so don't use the token of a session that an app still uses.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.sync.get({ filter: '{"room":{"timeline":{"limit":10}}}', timeout: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | ID from filters.create, or a filter as JSON text, such as &#123;"room":&#123;"timeline":&#123;"limit":10&#125;&#125;&#125; |
+| `since` | `string` | No | next_batch from your last sync. Without it everything comes back, which is large. |
+| `full_state` | `boolean` | No | Return all room settings, not only the changed ones |
+| `timeout` | `number` | No | How long to wait for something new, in milliseconds |
+| `use_state_after` | `boolean` | No | Give the room settings as they are after the last message, in state_after |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_batch` | `string` | Yes | — |
+| `rooms` | `object \| null` | No | — |
+| `presence` | `object \| null` | No | — |
+| `account_data` | `object \| null` | No | — |
+| `to_device` | `Record<string, JsonValue> \| null` | No | — |
+| `device_lists` | `Record<string, JsonValue> \| null` | No | — |
+| `device_one_time_keys_count` | `Record<string, number \| null> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  join?: Record<string, JsonValue> | null,
+  invite?: Record<string, JsonValue> | null,
+  knock?: Record<string, JsonValue> | null,
+  leave?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="presence full type">
+
+```text
+{
+  events?: {
+    content?: Record<string, JsonValue> | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_data full type">
+
+```text
+{
+  events?: {
+    content?: Record<string, JsonValue> | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

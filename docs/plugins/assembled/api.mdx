@@ -1,0 +1,929 @@
+---
+title: "Assembled API reference"
+sidebarTitle: "API"
+description: "API reference for the Assembled plugin in Corsair: every `assembled.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activities
+
+### create
+
+`activities.create`
+
+Schedule an activity in Unix seconds. Set allow_conflicts to true to preserve overlapping activities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.assembled.api.activities.create({
+	agent_id: '1b9b4dc5-0686-401c-943c-b222d6d83433',
+	type_id: 'd96bf99f-9293-42d8-be9d-76d572333101',
+	allow_conflicts: true,
+	start_time: 1782212400,
+	end_time: 1782214200,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | Yes | — |
+| `end_time` | `number` | Yes | — |
+| `schedule_id` | `string` | No | — |
+| `agent_id` | `string` | Yes | — |
+| `type_id` | `string` | Yes | — |
+| `allow_conflicts` | `boolean` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `id_with_timestamps` | `string \| null` | No | — |
+| `agent_id` | `string` | Yes | — |
+| `type_id` | `string` | Yes | — |
+| `start_time` | `number` | Yes | — |
+| `end_time` | `number` | Yes | — |
+| `created_at` | `number \| null` | No | — |
+| `updated_at` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`activities.delete`
+
+Delete all or parts of schedule activities in a time window for the specified agents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.assembled.api.activities.delete({
+	agent_ids: ['1b9b4dc5-0686-401c-943c-b222d6d83433'],
+	start_time: 1782212400,
+	end_time: 1782214200,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | Yes | — |
+| `end_time` | `number` | Yes | — |
+| `schedule_id` | `string` | No | — |
+| `agent_ids` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+Record<string, {
+  id: string,
+  id_with_timestamps?: string | null,
+  agent_id: string,
+  type_id: string,
+  start_time: number,
+  end_time: number,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`activities.list`
+
+Read effective schedule activities in a window of up to 62 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.activities.list({ start_time: 1710000000, end_time: 1710086400, team: '005e7108-c85c-41d1-a945-4a8dc58c4399' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number` | Yes | — |
+| `end_time` | `number` | Yes | — |
+| `schedule_id` | `string` | No | — |
+| `team` | `string` | No | — |
+| `channel` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activities` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+Record<string, {
+  id: string,
+  id_with_timestamps?: string | null,
+  agent_id: string,
+  type_id: string,
+  start_time: number,
+  end_time: number,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### types
+
+`activities.types`
+
+List activity types and their productive time flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.activities.types({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_types` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="activity_types full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  short_name?: string | null,
+  value?: string | null,
+  channels?: string[] | null,
+  productive?: boolean | null,
+  timeoff?: boolean | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### create
+
+`people.create`
+
+Create a person with a role and staffing settings without sending an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.assembled.api.people.create({
+	first_name: 'Taylor',
+	last_name: 'Example',
+	email: 'person@example.test',
+	timezone: 'America/New_York',
+	role: 'd96bf99f-9293-42d8-be9d-76d572333101',
+	staffable: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `role` | `string` | Yes | — |
+| `staffable` | `boolean` | Yes | — |
+| `imported_id` | `string` | No | — |
+| `channels` | `(phone \| email \| chat \| sms \| social)[]` | No | — |
+| `site` | `string` | No | — |
+| `teams` | `string[]` | No | — |
+| `queues` | `string[]` | No | — |
+| `skills` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `agent_id` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `agent_role` | `string \| null` | No | — |
+| `site` | `string \| null` | No | — |
+| `teams` | `string[] \| null` | No | — |
+| `queues` | `string[] \| null` | No | — |
+| `skills` | `string[] \| null` | No | — |
+| `channels` | `string[] \| null` | No | — |
+| `staffable` | `boolean \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `start_date` | `number \| null` | No | — |
+| `end_date` | `number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`people.delete`
+
+Soft-delete a person without requesting a hard deletion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.assembled.api.people.delete({ id: 'd15f6430-f372-48be-91d7-3bf3ff3b422a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`people.get`
+
+Read an individual’s staffing status and group memberships.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.people.get({ id: '8ce1939e-cc6c-48e8-b0ef-a2326b562082' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `agent_id` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `agent_role` | `string \| null` | No | — |
+| `site` | `string \| null` | No | — |
+| `teams` | `string[] \| null` | No | — |
+| `queues` | `string[] \| null` | No | — |
+| `skills` | `string[] \| null` | No | — |
+| `channels` | `string[] \| null` | No | — |
+| `staffable` | `boolean \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `start_date` | `number \| null` | No | — |
+| `end_date` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`people.list`
+
+Find people by team, skill, site, role or queue.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.people.list({ team: '005e7108-c85c-41d1-a945-4a8dc58c4399', limit: 20, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `string` | No | — |
+| `site` | `string` | No | — |
+| `queue` | `string` | No | — |
+| `skill` | `string` | No | — |
+| `role` | `string` | No | — |
+| `include_deleted` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object` | Yes | — |
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+Record<string, {
+  id: string,
+  agent_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  roles?: string[] | null,
+  agent_role?: string | null,
+  site?: string | null,
+  teams?: string[] | null,
+  queues?: string[] | null,
+  skills?: string[] | null,
+  channels?: string[] | null,
+  staffable?: boolean | null,
+  deleted?: boolean | null,
+  start_date?: number | null,
+  end_date?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`people.update`
+
+Update a person by ID. A supplied role changes permissions and supplied membership arrays replace their previous values.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.assembled.api.people.update({
+	id: 'd15f6430-f372-48be-91d7-3bf3ff3b422a',
+	staffable: false,
+	teams: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `timezone` | `string` | No | — |
+| `role` | `string` | No | — |
+| `staffable` | `boolean` | No | — |
+| `imported_id` | `string` | No | — |
+| `channels` | `(phone \| email \| chat \| sms \| social)[]` | No | — |
+| `site` | `string \| null` | No | — |
+| `teams` | `string[]` | No | — |
+| `queues` | `string[]` | No | — |
+| `skills` | `string[]` | No | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `people` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  id: string,
+  agent_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  roles?: string[] | null,
+  agent_role?: string | null,
+  site?: string | null,
+  teams?: string[] | null,
+  queues?: string[] | null,
+  skills?: string[] | null,
+  channels?: string[] | null,
+  staffable?: boolean | null,
+  deleted?: boolean | null,
+  start_date?: number | null,
+  end_date?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Queues
+
+### create
+
+`queues.create`
+
+Create one or more queues with optional parent IDs. New queues are associated with all enabled channels.
+
+**Risk:** `write`
+
+```ts
+await corsair.assembled.api.queues.create({
+	queues: [{ name: 'Support', parent_id: 'd96bf99f-9293-42d8-be9d-76d572333101' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="queues full type">
+
+```text
+{
+  name: string,
+  parent_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queues` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="queues full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`queues.list`
+
+List the queues used to route support work.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.queues.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queues` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="queues full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Roles
+
+### list
+
+`roles.list`
+
+List workforce roles and descriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.roles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  description?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sites
+
+### create
+
+`sites.create`
+
+Create one or more sites with optional parent IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.assembled.api.sites.create({
+	sites: [{ name: 'Support', parent_id: 'd96bf99f-9293-42d8-be9d-76d572333101' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sites` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+{
+  name: string,
+  parent_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sites` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sites.list`
+
+List the sites used to group staff.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.sites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sites` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Skills
+
+### create
+
+`skills.create`
+
+Create one or more skills with optional parent IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.assembled.api.skills.create({
+	skills: [{ name: 'Support', parent_id: 'd96bf99f-9293-42d8-be9d-76d572333101' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  name: string,
+  parent_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`skills.list`
+
+Look up the names and IDs of staffing skills.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.skills.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skills` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### create
+
+`teams.create`
+
+Create one or more teams with optional parent IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.assembled.api.teams.create({
+	teams: [{ name: 'Support', parent_id: 'd96bf99f-9293-42d8-be9d-76d572333101' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  name: string,
+  parent_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`teams.list`
+
+Look up team names and parent teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.assembled.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+Record<string, {
+  id: string,
+  name: string,
+  parent_id?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

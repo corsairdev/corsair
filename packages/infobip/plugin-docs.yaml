@@ -1,0 +1,833 @@
+displayName: Infobip
+domain: infobip.com
+category: chat
+description: "Send SMS, MMS, email, WhatsApp, Viber and RCS messages, place voice calls, manage forms, people, templates and numbers, and review delivery."
+recommendedAuth: api_key
+readmeAuthLine: "In the Infobip portal, create an API key with SMS log access for the connection check."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API key from Developer tools, API keys"}
+    base_url: {"required": true, "label": "API base URL from the Infobip home page", "example": "https://demo.api.infobip.com/"}
+  check:
+    op: sms.listLogs
+    args: {"limit": 1}
+overviewNote: |
+  In the Infobip portal, create an API key with SMS log access for the connection check. Grant send access only if needed. Paste your API base URL as baseUrl. For logs set useCursor to true, then pass the returned cursor.nextCursor string as cursor on the next request. Fetching reports can consume them. Check the returned status of every recipient before resending. The same API key can grant access to other channels. Enable only the services you need. WhatsApp, Viber, MMS, RCS and email use their own sender setup. Preview text and confirm delivery costs before sending. Use page or cursor parameters on list operations. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Pass a public file URL or an object with base64, filename and contentType for an upload. Paste the complete regional URL, for example https://demo.api-us.infobip.com/sms/3/messages. Only its HTTPS origin is used. This client does not cover Conversations, Number Lookup, Blocklist or every Voice and Numbers operation. Subscription operations configure external receivers. This plugin cannot verify incoming webhooks until the HMAC wire encoding is confirmed. No callbacks are registered. Infobip documents X-Hub-Signature and a choice of HMAC algorithms but does not specify the wire encoding of the digest in its public webhooks guide. Use the authenticated reporting operations instead. See the [API reference](https://www.infobip.com/docs/api/sms-api).
+examples:
+  read:
+    path: sms.listLogs
+    title: "Get outbound SMS message logs."
+    args: {"limit": 1}
+apiExamples:
+  sms.listLogs:
+    args: {"limit": 1}
+  sms.send:
+    args: {"body": {"messages": [{"sender": "InfoSMS", "destinations": [{"to": "41793026727"}], "content": {"text": "This is a sample message"}}]}}
+  sms.listInbound:
+    args: {"limit": 1}
+  sms.listDeliveryReports:
+    args: {"limit": 1}
+  sms.listLegacyReports:
+    args: {"limit": 1}
+  sms.previewMessage:
+    args: {"body": {"text": "Let's see how many characters remain unused in this message."}}
+  sms.sendText:
+    args: {"body": {"messages": [{"destinations": [{"to": "41793026727"}], "from": "InfoSMS", "text": "This is a sample message"}]}}
+  sms.sendBinary:
+    args: {"body": {"bulkId": "BULK-ID-123-xyz", "messages": [{"binary": {"dataCoding": 0, "esmClass": 0, "hex": "48656C6C6F"}, "from": "InfoSMS", "destinations": [{"to": "12025550101"}]}]}}
+  sms.getScheduledMessages:
+    args: {"bulkId": "123456789"}
+  sms.rescheduleMessages:
+    args: {"body": {"sendAt": "2021-08-25T16:00:00.000+0000"}, "bulkId": "batch-1"}
+  sms.getScheduledMessagesStatus:
+    args: {"bulkId": "123456789"}
+  sms.updateScheduledMessagesStatus:
+    args: {"body": {"status": "PAUSED"}, "bulkId": "batch-1"}
+  sms.logEndTag:
+    args: {"messageId": "123456789"}
+  mms.sendMessages:
+    args: {"body": {"messages": [{"destinations": [{}], "content": {"messageSegments": [{}]}}]}}
+  mms.getInboundMessages:
+    args: {"limit": 1}
+  mms.getOutboundMessageDeliveryReports:
+    args: {"limit": 1}
+  mms.getOutboundMessageLogs:
+    args: {"limit": 1}
+  whatsapp.markMessageAsRead:
+    args: {"sender": "sample", "messageId": "123456789"}
+  whatsapp.getUpiPayuPaymentStatus:
+    args: {"sender": "sample", "paymentId": "123456789"}
+  whatsapp.getBrazilPaymentStatus:
+    args: {"sender": "sample", "paymentId": "123456789"}
+  whatsapp.getUpiPaymentStatus:
+    args: {"sender": "sample", "paymentId": "123456789"}
+  whatsapp.getTemplates:
+    args: {"sender": "sample"}
+  whatsapp.createTemplate:
+    args: {"sender": "sample", "body": {"name": "sample", "language": "af", "category": "MARKETING", "structure": {}}}
+  whatsapp.deleteTemplate:
+    args: {"sender": "sample", "templateName": "sample"}
+  whatsapp.getTemplate:
+    args: {"sender": "sample", "id": "123456789"}
+  whatsapp.editTemplate:
+    args: {"sender": "sample", "id": "123456789", "body": {}}
+  whatsapp.getAccountTemplates:
+    args: {"page": 1, "size": 1}
+  whatsapp.getFlows:
+    args: {"sender": "sample"}
+  whatsapp.createFlow:
+    args: {"sender": "sample", "body": {"name": "sample", "categories": ["SIGN_UP"]}}
+  whatsapp.deleteFlow:
+    args: {"sender": "sample", "flowId": "123456789"}
+  whatsapp.updateFlow:
+    args: {"sender": "sample", "flowId": "123456789", "body": {}}
+  whatsapp.publishFlow:
+    args: {"sender": "sample", "flowId": "123456789"}
+  whatsapp.getFlowJson:
+    args: {"sender": "sample", "flowId": "123456789"}
+  whatsapp.addFlowJson:
+    args: {"sender": "sample", "flowId": "123456789", "body": {}}
+  whatsapp.deprecateFlow:
+    args: {"sender": "sample", "flowId": "123456789"}
+  whatsapp.getFlowPreview:
+    args: {"sender": "sample", "flowId": "123456789"}
+  whatsapp.generateFlow:
+    args: {"sender": "sample", "body": {"prompt": "sample"}}
+  whatsapp.deleteMedia:
+    args: {"sender": "sample", "body": {"url": "https://example.org/events"}}
+  whatsapp.getSendersQuality:
+    args: {"senders": ["sample"]}
+  whatsapp.getSenderBusinessInfo:
+    args: {"sender": "sample"}
+  whatsapp.updateSenderBusinessInfo:
+    args: {"sender": "sample", "body": {}}
+  whatsapp.getCallingPermission:
+    args: {"sender": "sample", "identifier": "123456789"}
+  whatsapp.enableVoice:
+    args: {"sender": "sample", "body": {}}
+  whatsapp.disableVoice:
+    args: {"sender": "sample"}
+  whatsapp.getCallingStatus:
+    args: {"sender": "sample"}
+  whatsapp.getSenderPublicKey:
+    args: {"sender": "sample"}
+  whatsapp.addSender:
+    args: {"businessAccountId": 1, "body": {"countryCode": "sample", "phoneNumber": "sample", "displayName": "sample", "type": "EXTERNAL_SMS", "locale": "sample"}}
+  whatsapp.retrySenderVerification:
+    args: {"sender": "sample", "body": {"type": "EXTERNAL_SMS", "locale": "sample"}}
+  whatsapp.verifySender:
+    args: {"sender": "sample", "body": {"code": "sample"}}
+  whatsapp.sendTemplateMessage:
+    args: {"body": {"messages": [{"from": "sample", "to": "sample", "content": {"templateName": "sample", "templateData": {"body": {}}, "language": "sample"}}]}}
+  whatsapp.sendTextMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"text": "Your order is ready."}}}
+  whatsapp.sendDocumentMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"mediaUrl": "https://example.org/events"}}}
+  whatsapp.sendImageMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"mediaUrl": "https://example.org/events"}}}
+  whatsapp.sendAudioMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"mediaUrl": "https://example.org/events"}}}
+  whatsapp.sendVideoMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"mediaUrl": "https://example.org/events"}}}
+  whatsapp.sendStickerMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"mediaUrl": "https://example.org/events"}}}
+  whatsapp.sendLocationMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"latitude": 1, "longitude": 1}}}
+  whatsapp.sendContactMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"contacts": [{"name": {"firstName": {}, "formattedName": {}}}]}}}
+  whatsapp.sendInteractiveButtonsMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}, "action": {"buttons": [{"type": {}}]}}}}
+  whatsapp.sendInteractiveListMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}, "action": {"title": "sample", "sections": [{"rows": {}}]}}}}
+  whatsapp.sendInteractiveMediaCarouselMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}, "action": {"type": "QUICK_REPLY"}}}}
+  whatsapp.sendInteractiveLocationRequestMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}}}}
+  whatsapp.sendInteractiveProductMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"action": {"catalogId": "123456789", "productRetailerId": "123456789"}}}}
+  whatsapp.sendInteractiveMultiProductMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"header": {"type": "sample"}, "body": {"text": "Your order is ready."}, "action": {"catalogId": "123456789", "sections": [{"productRetailerIds": {}}]}}}}
+  whatsapp.sendInteractiveOrderDetailsMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}, "action": {"payment": {"type": "sample"}, "orderCurrency": "INR", "orderType": "PHYSICAL_GOODS", "totalAmount": {"value": 1}, "order": {"items": [{}], "subtotal": {"value": {}}, "tax": {"value": {}}}}}}}
+  whatsapp.sendInteractiveOrderStatusMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"action": {"payment": {"type": "sample"}, "status": "PENDING"}}}}
+  whatsapp.sendInteractiveFlowMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}, "action": {"flowToken": "sample", "flowId": "123456789", "callToActionButton": "sample"}}}}
+  whatsapp.sendInteractiveUrlButtonMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}, "action": {"displayText": "sample", "url": "https://example.org/events"}}}}
+  whatsapp.sendInteractiveCallPermissionRequestMessage:
+    args: {"body": {"from": "sample", "to": "sample"}}
+  whatsapp.sendInteractiveVoiceButtonMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}}}}
+  whatsapp.sendInteractiveInThreadAuthenticationRequestMessage:
+    args: {"body": {"from": "sample", "to": "sample"}}
+  whatsapp.sendInteractiveRequestContactInfoMessage:
+    args: {"body": {"from": "sample", "to": "sample", "content": {"body": {"text": "Your order is ready."}}}}
+  whatsapp.sendEvents:
+    args: {"body": {"events": [{"sender": "sample", "destinations": [{"to": {}}], "content": {}}]}}
+  whatsapp.getIdentity:
+    args: {"sender": "sample", "userIdentifier": "123456789"}
+  whatsapp.confirmIdentity:
+    args: {"sender": "sample", "userIdentifier": "123456789", "body": {"hash": "sample"}}
+  whatsapp.deleteIdentity:
+    args: {"sender": "sample", "userIdentifier": "123456789"}
+  whatsapp.submitConversions:
+    args: {"body": {"conversions": [{"ctwaClickId": "123456789", "type": "PURCHASE"}]}}
+  whatsapp.submitWabaConversions:
+    args: {"body": {"sourceId": "123456789", "conversions": [{"ctwaClickId": "123456789", "type": "PURCHASE"}]}}
+  viber.sendMessages:
+    args: {"body": {"messages": [{"sender": "sample", "destinations": [{"to": {}}], "content": {"type": "TEXT"}}]}}
+  viber.getOutboundMessageDeliveryReports:
+    args: {"limit": 1}
+  viber.getOutboundMessageLogs:
+    args: {"limit": 1}
+  viber.getTemplates:
+    args: {"sender": "sample", "page": 1, "size": 1}
+  viber.createTemplate:
+    args: {"sender": "sample", "body": {"category": "OTP", "body": [{"language": "sample", "template": "sample"}]}}
+  viber.getTemplate:
+    args: {"sender": "sample", "templateId": "123456789"}
+  viber.deleteTemplate:
+    args: {"sender": "sample", "templateId": "123456789"}
+  viber.updateTemplateName:
+    args: {"sender": "sample", "templateId": "123456789", "body": {"name": "sample"}}
+  viber.sendBotMessage:
+    args: {"body": {"messages": [{"sender": "sample", "destinations": [{"to": {}}], "content": {}}]}}
+  viber.getOutboundBotMessageLogs:
+    args: {"limit": 1}
+  viber.getOutboundBotMessageDeliveryReports:
+    args: {"limit": 1}
+  rcs.sendMessages:
+    args: {"body": {"messages": [{"destinations": [{"to": {}}], "content": {"type": "TEXT"}}]}}
+  rcs.getOutboundMessageDeliveryReports:
+    args: {"limit": 1}
+  rcs.getOutboundMessageLogs:
+    args: {"limit": 1}
+  rcs.getSenders:
+    args: {"page": 1, "size": 1}
+  rcs.createSender:
+    args: {"body": {"senderName": "sample", "billingCategory": "CONVERSATIONAL", "useCase": "OTP", "hostingRegion": "NORTH_AMERICA", "brand": {"brandName": "sample"}, "displayName": "sample", "description": "sample", "color": "sample", "bannerUrl": "https://example.org/events", "logoUrl": "https://example.org/events", "privacy": {"url": "https://example.org/events"}, "termsOfService": {"url": "https://example.org/events"}}}
+  rcs.getSender:
+    args: {"senderName": "sample"}
+  rcs.updateSender:
+    args: {"senderName": "sample", "body": {"billingCategory": "CONVERSATIONAL", "useCase": "OTP", "displayName": "sample", "description": "sample", "color": "sample", "bannerUrl": "https://example.org/events", "logoUrl": "https://example.org/events", "privacy": {"url": "https://example.org/events"}, "termsOfService": {"url": "https://example.org/events"}}}
+  rcs.updateSenderPlatformParameters:
+    args: {"senderName": "sample", "body": {"platform": {}}}
+  rcs.getSenderLaunchStatus:
+    args: {"senderName": "sample"}
+  rcs.getAvailableProviders:
+    args: {"page": 1, "pageSize": 1}
+  rcs.getTestNumbers:
+    args: {"senderName": "sample", "page": 1, "size": 1}
+  rcs.addTestNumber:
+    args: {"senderName": "sample", "body": {"testNumber": "sample"}}
+  rcs.getTestNumber:
+    args: {"senderName": "sample", "testNumber": "sample"}
+  rcs.updateTestNumberPrimary:
+    args: {"senderName": "sample", "testNumber": "sample", "body": {"primary": true}}
+  rcs.refreshTestNumber:
+    args: {"senderName": "sample", "testNumber": "sample"}
+  rcs.listTemplates:
+    args: {"sender": "sample"}
+  rcs.createTemplate:
+    args: {"sender": "sample", "body": {"templateName": "sample", "providers": ["123456789"], "content": {"type": "TEXT"}}}
+  rcs.getTemplate:
+    args: {"sender": "sample", "templateName": "sample"}
+  rcs.updateTemplate:
+    args: {"sender": "sample", "templateName": "sample", "body": {"type": "TEXT"}}
+  rcs.deleteTemplate:
+    args: {"sender": "sample", "templateName": "sample"}
+  rcs.getTemplateStatus:
+    args: {"sender": "sample", "templateName": "sample"}
+  rcs.registerTemplate:
+    args: {"sender": "sample", "templateName": "sample", "body": {"providers": ["123456789"]}}
+  rcs.listTemplateProviders:
+    args: {}
+  rcs.sendEvents:
+    args: {"body": {"events": [{"sender": "sample", "destinations": [{"to": {}}], "content": {"type": "SEEN"}}]}}
+  rcs.checkDestinations:
+    args: {"body": {"sender": "sample", "phoneNumbers": ["sample"]}}
+  rcs.notifyCapabilities:
+    args: {"body": {"sender": "sample", "phoneNumbers": ["sample"]}}
+  email.sendEmail:
+    args: {"body": {"messages": [{"sender": "sender@example.org", "destinations": [{"to": [{"destination": "customer@example.org"}]}], "content": {"subject": "Receipt", "text": "Your order is ready."}}]}}
+  email.getEmailMessageLogs:
+    args: {"limit": 1}
+  email.getOutboundEmailMessageDeliveryReports:
+    args: {"limit": 1}
+  email.getEmailLogs:
+    args: {"limit": 1}
+  email.getEmailDeliveryReports:
+    args: {"limit": 1}
+  email.getEmailTemplates:
+    args: {"page": 1, "size": 1}
+  email.getEmailTemplate:
+    args: {"templateId": 1}
+  email.deleteEmailTemplate:
+    args: {"templateId": 1}
+  email.getEmailTemplateAttachments:
+    args: {"templateId": 1}
+  email.deleteEmailTemplateAttachment:
+    args: {"attachmentId": "123456789", "templateId": 1}
+  email.sendMimeEmail:
+    args: {"body": {"mimeMessage": "sample"}}
+  email.getScheduledEmails:
+    args: {"bulkId": "123456789"}
+  email.rescheduleEmails:
+    args: {"bulkId": "123456789", "body": {"sendAt": "sample"}}
+  email.getScheduledEmailStatuses:
+    args: {"bulkId": "123456789"}
+  email.updateScheduledEmailStatuses:
+    args: {"bulkId": "123456789", "body": {"status": "PENDING"}}
+  email.validateEmailAddresses:
+    args: {"body": {"to": "sample"}}
+  email.getValidations:
+    args: {"size": 1}
+  email.requestValidations:
+    args: {"body": {"destinations": [{"destination": "sample"}]}}
+  email.getAllDomains:
+    args: {"size": 1, "page": 1}
+  email.addDomain:
+    args: {"body": {"domainName": "sample", "targetedDailyTraffic": 1}}
+  email.getDomainDetails:
+    args: {"domainName": "sample"}
+  email.deleteDomain:
+    args: {"domainName": "sample"}
+  email.updateTrackingEvents:
+    args: {"domainName": "sample", "body": {}}
+  email.verifyDomain:
+    args: {"domainName": "sample"}
+  email.getSuppressions:
+    args: {"domainName": "sample", "type": "BOUNCE", "page": 1, "size": 1}
+  email.addSuppressions:
+    args: {"body": {"suppressions": [{"domainName": "sample", "emailAddress": ["sample"], "type": "BOUNCE"}]}}
+  email.deleteSuppressions:
+    args: {"body": {"suppressions": [{"domainName": "sample", "emailAddress": ["sample"], "type": "BOUNCE"}]}}
+  email.getDomains:
+    args: {"page": 1, "size": 1}
+  email.getAllIps:
+    args: {}
+  email.commissionIp:
+    args: {}
+  email.getIpDetails:
+    args: {"ipId": "123456789"}
+  email.decommissionIp:
+    args: {"ipId": "123456789"}
+  email.getIpPools:
+    args: {}
+  email.createIpPool:
+    args: {"body": {"name": "sample"}}
+  email.getIpPool:
+    args: {"poolId": "123456789"}
+  email.updateIpPool:
+    args: {"poolId": "123456789", "body": {"name": "sample"}}
+  email.deleteIpPool:
+    args: {"poolId": "123456789"}
+  email.assignIpToPool:
+    args: {"poolId": "123456789", "body": {"ipId": "123456789"}}
+  email.removeIpFromPool:
+    args: {"poolId": "123456789", "ipId": "123456789"}
+  email.getAllIpsPaginated:
+    args: {"page": 1, "size": 20}
+  email.getAllIpPoolsPaginated:
+    args: {"page": 1, "size": 20}
+  email.getIpDomain:
+    args: {"domainId": 1}
+  email.assignPoolToDomain:
+    args: {"domainId": 1, "body": {"poolId": "123456789", "priority": 1}}
+  email.updateDomainPoolPriority:
+    args: {"domainId": 1, "poolId": "123456789", "body": {"priority": 1}}
+  email.removeIpPoolFromDomain:
+    args: {"domainId": 1, "poolId": "123456789"}
+  twoFactor.getMessageTemplates:
+    args: {"appId": "123456789"}
+  twoFactor.createMessageTemplate:
+    args: {"appId": "123456789", "body": {"messageText": "sample", "pinType": "NUMERIC"}}
+  twoFactor.getMessageTemplate:
+    args: {"appId": "123456789", "msgId": "123456789"}
+  twoFactor.updateMessageTemplate:
+    args: {"appId": "123456789", "msgId": "123456789", "body": {}}
+  twoFactor.createEmailMessageTemplate:
+    args: {"appId": "123456789", "body": {"emailTemplateId": 1}}
+  twoFactor.updateEmailMessageTemplate:
+    args: {"appId": "123456789", "msgId": "123456789", "body": {}}
+  twoFactor.getApplications:
+    args: {}
+  twoFactor.createApplication:
+    args: {"body": {"name": "2fa application name", "enabled": true, "configuration": {"pinAttempts": 5, "allowMultiplePinVerifications": true, "pinTimeToLive": "10m", "verifyPinLimit": "2/4s", "sendPinPerApplicationLimit": "5000/12h", "sendPinPerPhoneNumberLimit": "2/1d"}}}
+  twoFactor.getApplication:
+    args: {"appId": "123456789"}
+  twoFactor.updateApplication:
+    args: {"appId": "123456789", "body": {"name": "2fa application name", "enabled": true, "configuration": {"pinAttempts": 5, "allowMultiplePinVerifications": true, "pinTimeToLive": "10m", "verifyPinLimit": "2/4s", "sendPinPerApplicationLimit": "5000/12h", "sendPinPerPhoneNumberLimit": "2/1d"}}}
+  twoFactor.sendPinCodeOver:
+    args: {"body": {"applicationId": "123456789", "messageId": "123456789", "to": "sample"}}
+  twoFactor.resendPinCodeOver:
+    args: {"pinId": "123456789", "body": {}}
+  twoFactor.sendPinCodeOverVoice:
+    args: {"body": {"applicationId": "123456789", "messageId": "123456789", "to": "sample"}}
+  twoFactor.resendPinCodeOverVoice:
+    args: {"pinId": "123456789", "body": {}}
+  twoFactor.sendPinCodeOverEmail:
+    args: {"body": {"applicationId": "123456789", "messageId": "123456789", "to": "sample"}}
+  twoFactor.resendPinCodeOverEmail:
+    args: {"pinId": "123456789", "body": {}}
+  twoFactor.getVerificationStatus:
+    args: {"msisdn": "sample", "appId": "123456789"}
+  people.list:
+    args: {"limit": 1, "page": 1}
+  people.updatePersonRecord:
+    args: {"body": {}}
+  people.create:
+    args: {"body": {}}
+  people.deletePerson:
+    args: {}
+  people.updatePerson:
+    args: {"body": {}}
+  people.setPersonContactInformation:
+    args: {"body": {"contactInformation": {}}}
+  people.deletePersonContactInformation:
+    args: {"body": {"contactInformation": {}}}
+  people.addPersonContactInformation:
+    args: {"body": {"contactInformation": {}}}
+  people.createPeople:
+    args: {"body": {}}
+  people.deletePeople:
+    args: {"body": {}}
+  people.updatePeople:
+    args: {"body": {}}
+  people.matchPeopleIds:
+    args: {"body": {"identities": [{"type": "ID", "identifier": "123456789"}]}}
+  people.mergePersons:
+    args: {"body": {"persons": [{}]}}
+  people.upsertPersonsFull:
+    args: {"body": {"persons": [{}]}}
+  people.upsertPersonsPartial:
+    args: {"body": {"persons": [{}]}}
+  people.batchRemovePersonsFromCompany:
+    args: {"body": {}}
+  people.batchAddPersonsToCompany:
+    args: {"body": {}}
+  people.removeTagFromPeopleBatch:
+    args: {"name": "sample", "body": {}}
+  people.addTagToPeopleBatch:
+    args: {"name": "sample", "body": {}}
+  people.sendCustomEvent:
+    args: {"definitionId": "123456789", "personId": "123456789", "identifierType": "ID", "body": {}}
+  people.getSegmentPersons:
+    args: {"segmentId": 1, "page": 1, "size": 1}
+  people.listCompanies:
+    args: {"limit": 1, "page": 1}
+  people.createCompany:
+    args: {"body": {"name": "sample"}}
+  people.deleteCompany:
+    args: {}
+  people.updateCompany:
+    args: {"body": {"name": "sample"}}
+  people.createCompanies:
+    args: {"body": {}}
+  people.deleteCompanies:
+    args: {"body": {}}
+  people.updateCompanies:
+    args: {"body": {}}
+  people.getListOfTags:
+    args: {"limit": 1, "page": 1}
+  people.createTag:
+    args: {"body": {}}
+  people.getTag:
+    args: {"name": "sample"}
+  people.deleteTag:
+    args: {"name": "sample"}
+  people.listCustomAttributes:
+    args: {"limit": 1, "page": 1}
+  people.createCustomAttribute:
+    args: {"body": {}}
+  people.getCustomAttribute:
+    args: {"name": "sample"}
+  people.deleteCustomAttribute:
+    args: {"name": "sample"}
+  people.appendItemToCustomAttribute:
+    args: {"name": "sample", "body": {}}
+  people.getListItems:
+    args: {"listName": "sample", "type": "ID", "identifier": "123456789", "itemIds": ["123456789"]}
+  people.appendListItems:
+    args: {"listName": "sample", "type": "ID", "identifier": "123456789", "body": [{}]}
+  people.deleteListItems:
+    args: {"listName": "sample", "type": "ID", "identifier": "123456789", "itemIds": ["123456789"]}
+  people.replaceListItem:
+    args: {"listName": "sample", "itemId": "123456789", "type": "ID", "identifier": "123456789", "body": {}}
+  people.updateListItem:
+    args: {"listName": "sample", "itemId": "123456789", "type": "ID", "identifier": "123456789", "body": {}}
+  people.getLists:
+    args: {"listNames": ["sample"], "type": "ID", "identifier": "123456789"}
+  people.deleteLists:
+    args: {"listNames": ["sample"], "type": "ID", "identifier": "123456789"}
+  people.replaceList:
+    args: {"listName": "sample", "type": "ID", "identifier": "123456789", "body": [{}]}
+  people.updateList:
+    args: {"listName": "sample", "type": "ID", "identifier": "123456789", "body": [{}]}
+  people.sendCustomEvents:
+    args: {"body": [{"definitionId": "123456789", "occurredTime": "sample", "identifier": {"id": "123456789", "type": "ID"}}]}
+  people.listEventDefinitions:
+    args: {"offset": 1, "limit": 1}
+  people.createEventDefinition:
+    args: {"body": {}}
+  people.getEventDefinition:
+    args: {"definitionId": "123456789"}
+  people.updateEventDefinition:
+    args: {"definitionId": "123456789", "body": {"title": "sample"}}
+  people.createEventsExportRequest:
+    args: {"body": {"roleArn": "sample", "bucket": "sample", "region": "sample", "startTime": "sample", "endTime": "sample"}}
+  people.getEventsExportRequestStatus:
+    args: {"requestId": "123456789"}
+  people.getEventsDefinitionsForExport:
+    args: {}
+  people.getSegments:
+    args: {"page": 1, "size": 1}
+  people.createSegment:
+    args: {"body": {"name": "sample"}}
+  people.getSegment:
+    args: {"segmentId": 1}
+  people.updateSegment:
+    args: {"segmentId": 1, "body": {"name": "sample"}}
+  people.deleteSegment:
+    args: {"segmentId": 1}
+  forms.addFlowParticipants:
+    args: {"campaignId": 1, "body": {"participants": [{"identifyBy": {"identifier": "123456789", "type": "EMAIL"}}]}}
+  forms.getParticipantReport:
+    args: {"campaignId": 1, "operationId": "123456789"}
+  forms.removePeopleFromFlow:
+    args: {"campaignId": 1}
+  forms.getForms:
+    args: {"offset": 1, "limit": 1}
+  forms.getForm:
+    args: {"id": "123456789"}
+  forms.incrementViewCount:
+    args: {"id": "123456789"}
+  forms.submitFormData:
+    args: {"id": "123456789", "body": {}}
+  messages.sendMessage:
+    args: {"body": {"messages": [{}]}}
+  messages.validateMessage:
+    args: {"body": {"messages": [{}]}}
+  messages.sendEvents:
+    args: {"body": {"events": [{"event": "TYPING_STARTED"}]}}
+  messages.getDeliveryReports:
+    args: {"limit": 1}
+  messages.getInboundMessages:
+    args: {"channel": "APPLE_MB", "limit": 1}
+  voice.getCalls:
+    args: {"page": 1, "size": 1}
+  voice.createCall:
+    args: {"body": {"endpoint": {}, "callsConfigurationId": "123456789"}}
+  voice.getCall:
+    args: {"callId": "123456789"}
+  voice.getCallsHistory:
+    args: {"page": 1, "size": 1}
+  voice.getCallHistory:
+    args: {"callId": "123456789"}
+  voice.connectWithNewCall:
+    args: {"callId": "123456789", "body": {"callRequest": {"endpoint": {}}}}
+  voice.sendRinging:
+    args: {"callId": "123456789"}
+  voice.preAnswerCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.answerCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.hangupCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.playFileOnCall:
+    args: {"callId": "123456789", "body": {"content": {}}}
+  voice.stopPlayingFileOnCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.sayTextOnCall:
+    args: {"callId": "123456789", "body": {"text": "Your order is ready.", "language": "af-za"}}
+  voice.sendDtmfOnCall:
+    args: {"callId": "123456789", "body": {"dtmf": "sample"}}
+  voice.captureDtmfOnCall:
+    args: {"callId": "123456789", "body": {"maxLength": 1, "timeout": 1}}
+  voice.captureSpeechOnCall:
+    args: {"callId": "123456789", "body": {"language": "af-ZA", "timeout": 1}}
+  voice.startTranscriptionOnCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.stopTranscriptionOnCall:
+    args: {"callId": "123456789"}
+  voice.startRecordingOnCall:
+    args: {"callId": "123456789", "body": {}}
+  voice.stopRecordingOnCall:
+    args: {"callId": "123456789"}
+  voice.startMediaStream:
+    args: {"callId": "123456789", "body": {"mediaStream": {}}}
+  voice.stopMediaStream:
+    args: {"callId": "123456789"}
+  voice.sendMessageOnCall:
+    args: {"callId": "123456789", "body": {"message": "sample"}}
+  voice.startTtsSession:
+    args: {"callId": "123456789", "body": {"language": "af-za"}}
+  voice.speakTtsSession:
+    args: {"callId": "123456789", "body": {}}
+  voice.cancelTtsSession:
+    args: {"callId": "123456789"}
+  voice.closeTtsSession:
+    args: {"callId": "123456789"}
+  voice.applicationTransfer:
+    args: {"callId": "123456789", "body": {"destinationCallsConfigurationId": "123456789"}}
+  voice.applicationTransferAccept:
+    args: {"callId": "123456789", "transferId": "123456789"}
+  voice.applicationTransferReject:
+    args: {"callId": "123456789", "transferId": "123456789"}
+  voice.getConferences:
+    args: {"page": 1, "size": 1}
+  voice.createConference:
+    args: {"body": {"callsConfigurationId": "123456789"}}
+  voice.getConference:
+    args: {"conferenceId": "123456789"}
+  voice.updateConference:
+    args: {"conferenceId": "123456789", "body": {}}
+  voice.getConferencesHistory:
+    args: {"page": 1, "size": 1}
+  voice.getConferenceHistory:
+    args: {"conferenceId": "123456789"}
+  voice.addNewConferenceCall:
+    args: {"conferenceId": "123456789", "body": {"callRequest": {"endpoint": {}}}}
+  voice.addExistingConferenceCall:
+    args: {"conferenceId": "123456789", "callId": "123456789", "body": {}}
+  voice.removeConferenceCall:
+    args: {"conferenceId": "123456789", "callId": "123456789"}
+  voice.updateConferenceCall:
+    args: {"conferenceId": "123456789", "callId": "123456789", "body": {}}
+  voice.hangupConference:
+    args: {"conferenceId": "123456789"}
+  voice.playFileOnConference:
+    args: {"conferenceId": "123456789", "body": {"content": {}}}
+  voice.stopPlayingFileOnConference:
+    args: {"conferenceId": "123456789"}
+  voice.sayTextOnConference:
+    args: {"conferenceId": "123456789", "body": {"text": "Your order is ready.", "language": "af-za"}}
+  voice.startRecordingOnConference:
+    args: {"conferenceId": "123456789", "body": {"recordingType": "AUDIO"}}
+  voice.stopRecordingOnConference:
+    args: {"conferenceId": "123456789"}
+  voice.sendMessageOnConference:
+    args: {"conferenceId": "123456789", "body": {"message": "sample"}}
+  voice.sendMessageOnDialog:
+    args: {"dialogId": "123456789", "body": {"message": "sample"}}
+  voice.getConferencesRecordings:
+    args: {"page": 1, "size": 1}
+  voice.getConferenceRecordings:
+    args: {"conferenceId": "123456789"}
+  voice.deleteConferenceRecordings:
+    args: {"conferenceId": "123456789"}
+  voice.composeConferenceRecording:
+    args: {"conferenceId": "123456789", "body": {}}
+  voice.sendVoiceMessagesWithAnIvrScenario:
+    args: {"body": {"messages": [{"scenarioId": "123456789", "destinations": [{"to": {}}]}]}}
+  voice.sendClickToCallMessage:
+    args: {"body": {"messages": [{"from": "sample", "destinationA": "sample", "destinationB": "sample"}]}}
+  voice.getVoiceDeliveryReports:
+    args: {"limit": 1}
+  voice.getSentVoiceLogs:
+    args: {"limit": 1}
+  voice.getBusinessPhoneNumbers:
+    args: {"businessId": "123456789", "page": 1, "size": 1}
+  voice.registerPhoneNumbers:
+    args: {"businessId": "123456789", "body": {"jobName": "sample", "phoneNumbers": ["sample"]}}
+  voice.deletePhoneNumbers:
+    args: {"businessId": "123456789"}
+  voice.getPhoneNumbers:
+    args: {"page": 1, "size": 1}
+  voice.sendRinglessVoicemail:
+    args: {"body": {"message": {"sender": "sample", "destinations": [{"to": "sample"}], "content": {"type": "TEXT"}}}}
+  voice.getRinglessVoicemailReports:
+    args: {"limit": 1}
+  voice.getCallsConfigurations:
+    args: {"page": 1, "size": 1}
+  voice.createCallsConfiguration:
+    args: {"body": {}}
+  voice.getCallsConfiguration:
+    args: {"callsConfigurationId": "123456789"}
+  voice.updateCallsConfiguration:
+    args: {"callsConfigurationId": "123456789", "body": {}}
+  voice.deleteCallsConfiguration:
+    args: {"callsConfigurationId": "123456789"}
+  voice.connectCalls:
+    args: {"body": {"callIds": ["123456789"]}}
+  voice.getDialogs:
+    args: {"page": 1, "size": 1}
+  voice.createDialog:
+    args: {"body": {"parentCallId": "123456789"}}
+  voice.createDialogWithExistingCalls:
+    args: {"parentCallId": "123456789", "childCallId": "123456789", "body": {}}
+  voice.getDialog:
+    args: {"dialogId": "123456789"}
+  voice.getDialogsHistory:
+    args: {"page": 1, "size": 1}
+  voice.getDialogHistory:
+    args: {"dialogId": "123456789"}
+  voice.hangupDialog:
+    args: {"dialogId": "123456789"}
+  voice.playFileOnDialog:
+    args: {"dialogId": "123456789", "body": {"content": {}}}
+  voice.sayTextOnDialog:
+    args: {"dialogId": "123456789", "body": {"text": "Your order is ready.", "language": "af-za"}}
+  voice.stopPlayingFileOnDialog:
+    args: {"dialogId": "123456789"}
+  voice.startRecordingOnDialog:
+    args: {"dialogId": "123456789", "body": {"recordingType": "AUDIO"}}
+  voice.stopRecordingOnDialog:
+    args: {"dialogId": "123456789"}
+  voice.transferAcceptOnDialog:
+    args: {"dialogId": "123456789", "body": {"targetCallRequest": {}}}
+  voice.transferRejectOnDialog:
+    args: {"dialogId": "123456789"}
+  numbers.listOwnedNumbers:
+    args: {"limit": 1, "page": 1}
+  numbers.purchaseNumber:
+    args: {"body": {}}
+  numbers.getCampaignNumbers:
+    args: {"campaignId": "123456789"}
+  numbers.getAvailableNumbers:
+    args: {"limit": 1}
+  numbers.getSingleOwnedNumber:
+    args: {"numberKey": "sample"}
+  numbers.updateOwnedNumber:
+    args: {"numberKey": "sample", "body": {"applicationId": "123456789"}}
+  numbers.cancelNumber:
+    args: {"numberKey": "sample"}
+  numbers.getVoiceSetupOnNumber:
+    args: {"numberKey": "sample"}
+  numbers.updateVoiceSetupOnNumber:
+    args: {"numberKey": "sample", "body": {}}
+  numbers.createVoiceSetupOnNumber:
+    args: {"numberKey": "sample", "body": {}}
+  numbers.deleteVoiceSetupOnNumber:
+    args: {"numberKey": "sample"}
+  numbers.getCnam:
+    args: {"numberKey": "sample"}
+  numbers.updateCnam:
+    args: {"numberKey": "sample", "body": {}}
+  numbers.createCnam:
+    args: {"numberKey": "sample", "body": {}}
+  numbers.deleteCnam:
+    args: {"numberKey": "sample"}
+  numbers.getCnamStatus:
+    args: {"numberKey": "sample"}
+  numbers.validateEmergencyService:
+    args: {"numberKey": "sample", "body": {"name": "sample", "streetName": "sample", "streetNumber": "sample", "city": "sample", "countryCode": "sample", "stateCode": "sample", "zipCode": "sample"}}
+  numbers.getEmergencyService:
+    args: {"numberKey": "sample"}
+  numbers.updateEmergencyService:
+    args: {"numberKey": "sample", "body": {"enabled": true, "address": {"name": "sample", "streetName": "sample", "streetNumber": "sample", "city": "sample", "countryCode": "sample", "stateCode": "sample", "zipCode": "sample"}}}
+  numbers.createEmergencyService:
+    args: {"numberKey": "sample", "body": {"enabled": true, "address": {"name": "sample", "streetName": "sample", "streetNumber": "sample", "city": "sample", "countryCode": "sample", "stateCode": "sample", "zipCode": "sample"}}}
+  numbers.deleteEmergencyService:
+    args: {"numberKey": "sample"}
+  numbers.getEmergencyServiceStatus:
+    args: {"numberKey": "sample"}
+  numbers.getBrands:
+    args: {"page": 1, "size": 1}
+  numbers.createBrand:
+    args: {"body": {"name": "sample", "website": "sample", "type": "TENDLC_NON_PROFIT"}}
+  numbers.getBrand:
+    args: {"brandId": "123456789"}
+  numbers.updateBrand:
+    args: {"brandId": "123456789", "body": {"name": "sample", "website": "sample", "type": "TENDLC_NON_PROFIT"}}
+  numbers.deleteBrand:
+    args: {"brandId": "123456789"}
+  numbers.registerBrand:
+    args: {"brandId": "123456789"}
+  numbers.getBrandRegistrarStatuses:
+    args: {"brandId": "123456789"}
+  numbers.brandAuthVerification:
+    args: {"brandId": "123456789"}
+  numbers.resendMailBrandAuth:
+    args: {"brandId": "123456789"}
+  numbers.submitBrandAppeal:
+    args: {"brandId": "123456789", "body": {"documents": [{"documentId": "123456789"}]}}
+  numbers.getBrandAppeals:
+    args: {"brandId": "123456789"}
+  numbers.getBrandVets:
+    args: {"brandId": "123456789", "page": 1, "size": 1}
+  numbers.vetBrand:
+    args: {"brandId": "123456789", "body": {"type": "STANDARD"}}
+  numbers.getBrandVet:
+    args: {"brandId": "123456789", "vetId": "123456789"}
+  numbers.updateBrandVet:
+    args: {"brandId": "123456789", "vetId": "123456789", "body": {"type": "STANDARD"}}
+  numbers.importExistingBrandVet:
+    args: {"brandId": "123456789", "body": {"type": "AEGIS_MOBILE"}}
+  numbers.getCampaigns:
+    args: {"page": 1, "size": 1}
+  numbers.createCampaign:
+    args: {"body": {"name": "sample"}}
+  numbers.createTollFreeCampaign:
+    args: {"body": {"name": "sample", "messageVolume": "TEN", "useCase": "TWO_FA", "programSummary": "sample", "exampleMessage": "sample", "optIns": {}, "optInImageURLs": ["https://example.org/events"], "supportPhone": "sample", "supportEmail": "sample", "businessContactFirstName": "sample", "businessContactLastName": "sample", "legalName": "sample", "businessWebsite": "sample", "legalEntityType": "PRIVATE_COMPANY"}}
+  numbers.getCampaign:
+    args: {"campaignId": "123456789"}
+  numbers.updateCampaign:
+    args: {"campaignId": "123456789", "body": {"name": "sample"}}
+  numbers.deleteCampaign:
+    args: {"campaignId": "123456789"}
+  numbers.registerCampaign:
+    args: {"campaignId": "123456789", "body": {}}
+  numbers.getCampaignNetworkStatuses:
+    args: {"campaignId": "123456789"}
+  subscriptions.getSubscriptions:
+    args: {"channel": "AGENT_OS", "page": "sample", "size": "sample"}
+  subscriptions.createSubscription:
+    args: {"channel": "AGENT_OS", "body": {"subscriptionId": "123456789", "events": ["CONTEXT_MEMORY_FACTS_UPDATED"], "profile": {"profileId": "123456789"}}}
+  subscriptions.getSubscription:
+    args: {"subscriptionId": "123456789", "channel": "AGENT_OS"}
+  subscriptions.updateSubscription:
+    args: {"subscriptionId": "123456789", "channel": "AGENT_OS", "body": {"profile": {"profileId": "123456789"}, "events": ["CONTEXT_MEMORY_FACTS_UPDATED"]}}
+  subscriptions.deleteSubscription:
+    args: {"subscriptionId": "123456789", "channel": "AGENT_OS"}
+  subscriptions.getProfiles:
+    args: {"page": "sample", "size": "sample"}
+  subscriptions.createProfile:
+    args: {"body": {"profileId": "123456789"}}
+  subscriptions.getProfile:
+    args: {"profileId": "123456789"}
+  subscriptions.updateProfile:
+    args: {"profileId": "123456789", "body": {}}
+  subscriptions.deleteProfile:
+    args: {"profileId": "123456789"}
+  subscriptions.getSecuritySettings:
+    args: {"page": "sample", "size": "sample"}
+  subscriptions.createSecuritySettings:
+    args: {"body": {"authId": "123456789"}}
+  subscriptions.getSecuritySetting:
+    args: {"authId": "123456789"}
+  subscriptions.updateSecuritySettings:
+    args: {"authId": "123456789", "body": {}}
+  subscriptions.deleteSecuritySettings:
+    args: {"authId": "123456789"}
+  subscriptions.getCertificatesDetailsPage:
+    args: {"page": "sample", "size": "sample"}
+  subscriptions.uploadCertificate:
+    args: {"body": {"certificateId": "123456789", "certificateContent": "sample"}}
+  subscriptions.getCertificateDetails:
+    args: {"certificateId": "123456789"}
+  people.updateCompanyWithSettings:
+    args: {"body": {"name": "sample"}}
+  twoFactor.createApplicationWithSettings:
+    args: {"body": {"name": "sample"}}
+  twoFactor.updateApplicationWithSettings:
+    args: {"appId": "123456789", "body": {"name": "sample"}}
+  whatsapp.downloadMedia:
+    args: {"sender": "12025550101", "mediaId": "media-1"}
+  email.uploadContent:
+    args: {"contentId": "inline_1", "body": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "contentType": "image/png", "filename": "photo.png"}}
+  numbers.addCampaignNumbers:
+    args: {"campaignId": "123456789", "body": {"numberKeys": ["number-1"]}}
+  numbers.removeCampaignNumbers:
+    args: {"campaignId": "123456789", "body": {"numberKeys": ["number-1"]}}
+  twoFactor.verifyPin:
+    args: {"pinId": "123456789", "body": {"pin": "123456"}}
+  email.sendMultipart:
+    args: {"body": {"from": "orders@example.org", "to": ["customer@example.org"], "subject": "Receipt", "text": "Your order is ready."}}
+  email.createTemplate:
+    args: {"body": {"name": "Receipt", "subject": "Your order", "html": "<p>Your order is ready</p>"}}
+  email.updateTemplate:
+    args: {"templateId": 1, "body": {"name": "Receipt", "subject": "Your order", "html": "<p>Your order is ready</p>"}}
+  email.replaceTemplate:
+    args: {"templateId": 1, "body": {"name": "Receipt", "subject": "Your order", "html": "<p>Your order is ready</p>"}}

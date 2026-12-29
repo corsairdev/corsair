@@ -1,0 +1,1230 @@
+{
+  "source": "https://api.twitterdata.io/openapi.json",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "account.getCredits",
+      "method": "GET",
+      "path": "/v1/me/credits",
+      "tag": "Account",
+      "summary": "Get remaining credit balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CreditBalanceEnvelope"
+      }
+    },
+    {
+      "id": "analytics.getMindshare",
+      "method": "GET",
+      "path": "/v1/analytics/users/mindshare",
+      "tag": "Analytics",
+      "summary": "Get mindshare time series for an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @. Provide exactly one user selector.",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "type": "string",
+            "description": "X user ID. Provide exactly one user selector.",
+            "x-corsair-in": "query"
+          },
+          "interval": {
+            "enum": ["5m", "1h", "1d", "7d"],
+            "type": "string",
+            "description": "Time-series interval.",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "oneOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              }
+            ],
+            "description": "Inclusive start time as Unix seconds or YYYY-MM-DD.",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "oneOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              }
+            ],
+            "description": "Exclusive end time as Unix seconds or YYYY-MM-DD.",
+            "x-corsair-in": "query"
+          },
+          "include_category_breakdown": {
+            "default": false,
+            "type": "boolean",
+            "description": "Include per-category mindshare series.",
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["username"]
+          },
+          {
+            "required": ["user_id"]
+          }
+        ],
+        "additionalProperties": false,
+        "required": ["interval"]
+      },
+      "output": {
+        "$ref": "MindshareEnvelope"
+      }
+    },
+    {
+      "id": "analytics.getOverview",
+      "method": "GET",
+      "path": "/v1/analytics/users/overview",
+      "tag": "Analytics",
+      "summary": "Get analytics overview for an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @. Provide exactly one user selector.",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "type": "string",
+            "description": "X user ID. Provide exactly one user selector.",
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "items": {
+              "enum": ["sentiment", "follower_geo", "smart_followers"],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array",
+            "description": "Detail sections to include. Defaults to all sections.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "time_range": {
+            "default": "7d",
+            "enum": ["24h", "48h", "7d", "30d", "3m", "6m", "1y"],
+            "type": "string",
+            "description": "Analytics time range.",
+            "x-corsair-in": "query"
+          },
+          "geo_limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum follower geography rows.",
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["username"]
+          },
+          {
+            "required": ["user_id"]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "UserOverviewEnvelope"
+      }
+    },
+    {
+      "id": "analytics.getSentiment",
+      "method": "GET",
+      "path": "/v1/analytics/users/sentiment",
+      "tag": "Analytics",
+      "summary": "Get aggregate sentiment for an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @. Provide exactly one user selector.",
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "type": "string",
+            "description": "X user ID. Provide exactly one user selector.",
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["username"]
+          },
+          {
+            "required": ["user_id"]
+          }
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "UserSentimentEnvelope"
+      }
+    },
+    {
+      "id": "analytics.listRankings",
+      "method": "GET",
+      "path": "/v1/analytics/users/rankings",
+      "tag": "Analytics",
+      "summary": "Rank X users by analytics signals",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "l1",
+              "l2",
+              "dex",
+              "derivatives",
+              "cex",
+              "gamefi",
+              "nft",
+              "oracle",
+              "prediction",
+              "rwa",
+              "yield",
+              "data",
+              "devtool",
+              "compliance",
+              "meme"
+            ],
+            "type": "string",
+            "description": "Optional account category.",
+            "x-corsair-in": "query"
+          },
+          "time_range": {
+            "default": "7d",
+            "enum": ["24h", "48h", "7d", "30d"],
+            "type": "string",
+            "description": "Ranking time range.",
+            "x-corsair-in": "query"
+          },
+          "sentiment": {
+            "enum": ["positive", "negative"],
+            "type": "string",
+            "description": "Optional sentiment filter.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "default": 0,
+            "maximum": 9999,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Zero-based result offset. Offset plus limit cannot exceed 10000.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "RankingEnvelope"
+      }
+    },
+    {
+      "id": "posts.getMany",
+      "method": "GET",
+      "path": "/v1/tweets",
+      "tag": "Tweets",
+      "summary": "Get tweets by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tweet_ids": {
+            "items": {
+              "pattern": "^[1-9][0-9]{0,18}$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "description": "Comma-separated tweet IDs.",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tweet_ids"]
+      },
+      "output": {
+        "$ref": "TweetListEnvelope"
+      }
+    },
+    {
+      "id": "posts.listReplies",
+      "method": "GET",
+      "path": "/v1/tweets/replies",
+      "tag": "Tweets",
+      "summary": "Get replies to a tweet",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tweet_id": {
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "type": "string",
+            "description": "Tweet ID.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["tweet_id"]
+      },
+      "output": {
+        "$ref": "TweetCursorEnvelope"
+      }
+    },
+    {
+      "id": "posts.search",
+      "method": "GET",
+      "path": "/v1/tweets/search",
+      "tag": "Tweets",
+      "summary": "Search tweets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Tweet search query.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "TweetCursorEnvelope"
+      }
+    },
+    {
+      "id": "users.get",
+      "method": "GET",
+      "path": "/v1/users",
+      "tag": "Users",
+      "summary": "Get an X user profile",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "UserEnvelope"
+      }
+    },
+    {
+      "id": "users.listFollowers",
+      "method": "GET",
+      "path": "/v1/users/followers",
+      "tag": "Users",
+      "summary": "Get followers of an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "UserCursorEnvelope"
+      }
+    },
+    {
+      "id": "users.listFollowing",
+      "method": "GET",
+      "path": "/v1/users/following",
+      "tag": "Users",
+      "summary": "Get users followed by an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "UserCursorEnvelope"
+      }
+    },
+    {
+      "id": "users.listPosts",
+      "method": "GET",
+      "path": "/v1/users/tweets",
+      "tag": "Users",
+      "summary": "Get tweets published by an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "default": "all",
+            "enum": ["all", "original"],
+            "type": "string",
+            "description": "Select all tweets or original tweets only.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "TweetCursorEnvelope"
+      }
+    },
+    {
+      "id": "users.listReplies",
+      "method": "GET",
+      "path": "/v1/users/replies",
+      "tag": "Users",
+      "summary": "Get replies published by an X user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "pattern": "^@?[A-Za-z0-9_]{1,15}$",
+            "type": "string",
+            "description": "X username, with or without @.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["username"]
+      },
+      "output": {
+        "$ref": "TweetCursorEnvelope"
+      }
+    },
+    {
+      "id": "users.search",
+      "method": "GET",
+      "path": "/v1/users/search",
+      "tag": "Users",
+      "summary": "Search X users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "minLength": 1,
+            "type": "string",
+            "description": "User name or username query.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Maximum number of records to return.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Opaque value from meta.next_cursor. Valid for 15 minutes.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["query"]
+      },
+      "output": {
+        "$ref": "UserCursorEnvelope"
+      }
+    }
+  ],
+  "definitions": {
+    "Account": {
+      "additionalProperties": false,
+      "properties": {
+        "avatar": {
+          "format": "uri",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "user_id": {
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": ["user_id", "username", "name"],
+      "type": "object"
+    },
+    "Author": {
+      "additionalProperties": false,
+      "properties": {
+        "avatar": {
+          "format": "uri",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "user_id": {
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": ["user_id", "username", "name"],
+      "type": "object"
+    },
+    "CategoryMindsharePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "percent": {
+          "type": "number"
+        },
+        "timestamp": {
+          "type": "integer"
+        }
+      },
+      "required": ["timestamp", "percent"],
+      "type": "object"
+    },
+    "CategoryMindshareSeries": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "$ref": "CategoryMindsharePoint"
+          },
+          "type": "array"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "share_ratio": {
+          "type": "number"
+        }
+      },
+      "required": ["category", "points"],
+      "type": "object"
+    },
+    "CreditBalance": {
+      "additionalProperties": false,
+      "properties": {
+        "credit_balance": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["credit_balance"],
+      "type": "object"
+    },
+    "CreditBalanceEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "CreditBalance"
+        },
+        "meta": {
+          "$ref": "CreditsMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "CreditsMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "credits_used": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["credits_used"],
+      "type": "object"
+    },
+    "CursorMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "credits_used": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "next_cursor": {
+          "type": "string"
+        }
+      },
+      "required": ["has_more", "limit", "credits_used"],
+      "type": "object"
+    },
+    "FollowerGeo": {
+      "additionalProperties": false,
+      "properties": {
+        "locations": {
+          "items": {
+            "$ref": "FollowerGeoItem"
+          },
+          "type": "array"
+        },
+        "total_follower_count": {
+          "type": "integer"
+        }
+      },
+      "required": ["total_follower_count", "locations"],
+      "type": "object"
+    },
+    "FollowerGeoItem": {
+      "additionalProperties": false,
+      "properties": {
+        "follower_count": {
+          "type": "integer"
+        },
+        "location": {
+          "type": "string"
+        },
+        "percentage": {
+          "type": "number"
+        }
+      },
+      "required": ["location", "follower_count", "percentage"],
+      "type": "object"
+    },
+    "Media": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": ["type", "url"],
+      "type": "object"
+    },
+    "MindshareEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "category_breakdown": {
+          "items": {
+            "$ref": "CategoryMindshareSeries"
+          },
+          "type": "array"
+        },
+        "data": {
+          "items": {
+            "$ref": "MindsharePoint"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "OffsetMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "MindsharePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "timestamp": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "integer"
+        }
+      },
+      "required": ["timestamp", "value"],
+      "type": "object"
+    },
+    "OffsetMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "credits_used": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": ["total", "limit", "offset", "credits_used"],
+      "type": "object"
+    },
+    "RankingEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "RankingItem"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "RankingMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "RankingItem": {
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "sentiment": {
+          "enum": ["positive", "negative"],
+          "type": "string"
+        },
+        "sentiment_score": {
+          "type": "number"
+        },
+        "token": {
+          "$ref": "RankingToken"
+        },
+        "user": {
+          "$ref": "Account"
+        }
+      },
+      "required": ["rank", "user"],
+      "type": "object"
+    },
+    "RankingMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "credits_used": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        }
+      },
+      "required": ["limit", "offset", "has_more", "credits_used"],
+      "type": "object"
+    },
+    "RankingToken": {
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "format": "uri",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        }
+      },
+      "required": ["name"],
+      "type": "object"
+    },
+    "SentimentDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "insufficient_social_data": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": ["number", "null"]
+        },
+        "time_range": {
+          "type": "string"
+        }
+      },
+      "required": ["score", "time_range", "insufficient_social_data"],
+      "type": "object"
+    },
+    "SmartFollower": {
+      "additionalProperties": false,
+      "properties": {
+        "avatar": {
+          "format": "uri",
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "followers_count": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rank": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "number"
+        },
+        "user_id": {
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "user_id",
+        "category",
+        "name",
+        "username",
+        "avatar",
+        "followers_count",
+        "rank",
+        "score"
+      ],
+      "type": "object"
+    },
+    "SmartFollowerGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "followers": {
+          "items": {
+            "$ref": "SmartFollower"
+          },
+          "type": "array"
+        }
+      },
+      "required": ["count", "followers"],
+      "type": "object"
+    },
+    "Tweet": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "$ref": "Author"
+        },
+        "cover_image_url": {
+          "format": "uri",
+          "type": "string"
+        },
+        "created_at": {
+          "type": "integer"
+        },
+        "lang": {
+          "type": "string"
+        },
+        "media": {
+          "items": {
+            "$ref": "Media"
+          },
+          "type": "array"
+        },
+        "stats": {
+          "$ref": "TweetStats"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "tweet_id": {
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": ["tweet_id", "text", "url", "created_at", "author", "stats"],
+      "type": "object"
+    },
+    "TweetCursorEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "Tweet"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "CursorMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "TweetListEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "Tweet"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "OffsetMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "TweetStats": {
+      "additionalProperties": false,
+      "properties": {
+        "likes": {
+          "type": "integer"
+        },
+        "replies": {
+          "type": "integer"
+        },
+        "reposts": {
+          "type": "integer"
+        },
+        "views": {
+          "type": "integer"
+        }
+      },
+      "required": ["views", "likes", "reposts", "replies"],
+      "type": "object"
+    },
+    "User": {
+      "additionalProperties": false,
+      "properties": {
+        "avatar": {
+          "format": "uri",
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "followers_count": {
+          "type": "integer"
+        },
+        "following_count": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "user_id": {
+          "pattern": "^[1-9][0-9]{0,18}$",
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "user_id",
+        "username",
+        "name",
+        "followers_count",
+        "following_count"
+      ],
+      "type": "object"
+    },
+    "UserCursorEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "items": {
+            "$ref": "User"
+          },
+          "type": "array"
+        },
+        "meta": {
+          "$ref": "CursorMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "UserEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "User"
+        },
+        "meta": {
+          "$ref": "CreditsMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "UserOverview": {
+      "additionalProperties": false,
+      "properties": {
+        "follower_geo": {
+          "$ref": "FollowerGeo"
+        },
+        "sentiment": {
+          "$ref": "SentimentDetail"
+        },
+        "smart_followers": {
+          "$ref": "SmartFollowerGroup"
+        },
+        "user": {
+          "$ref": "Account"
+        }
+      },
+      "required": ["user"],
+      "type": "object"
+    },
+    "UserOverviewEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "UserOverview"
+        },
+        "meta": {
+          "$ref": "CreditsMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    },
+    "UserSentiment": {
+      "additionalProperties": false,
+      "properties": {
+        "insufficient_social_data": {
+          "type": "boolean"
+        },
+        "sentiment_score": {
+          "type": "number"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "user": {
+          "$ref": "Account"
+        }
+      },
+      "required": ["user", "sentiment_score", "insufficient_social_data"],
+      "type": "object"
+    },
+    "UserSentimentEnvelope": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "UserSentiment"
+        },
+        "meta": {
+          "$ref": "CreditsMeta"
+        }
+      },
+      "required": ["data", "meta"],
+      "type": "object"
+    }
+  }
+}

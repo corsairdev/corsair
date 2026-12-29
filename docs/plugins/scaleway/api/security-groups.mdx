@@ -1,0 +1,943 @@
+---
+title: "Scaleway API: Security Groups"
+sidebarTitle: "Security Groups"
+description: "Scaleway API reference for Security Groups: 14 `scaleway.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Scaleway API reference](/plugins/scaleway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`securityGroups.create`
+
+Create a security group with a specified name and description.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.create({
+	zone: 'fr-par-1',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[],
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  stateful?: boolean,
+  inbound_default_policy?: unknown_policy | accept | drop,
+  outbound_default_policy?: unknown_policy | accept | drop,
+  enable_default_security?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `security_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="security_group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  enable_default_security?: boolean | null,
+  inbound_default_policy?: string | null,
+  outbound_default_policy?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  servers?: JsonValue[] | null,
+  stateful?: boolean | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRule
+
+`securityGroups.createRule`
+
+Create a rule in the specified security group ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.createRule({
+	zone: 'fr-par-1',
+	security_group_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		protocol: 'unknown_protocol',
+		direction: 'unknown_direction',
+		action: 'unknown_action',
+		ip_range: 'example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protocol: unknown_protocol | TCP | UDP | ICMP | ANY,
+  direction: unknown_direction | inbound | outbound,
+  action: unknown_action | accept | drop,
+  ip_range: string,
+  dest_port_from?: number | null,
+  dest_port_to?: number | null,
+  position?: number,
+  editable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`securityGroups.delete`
+
+Delete a security group with the specified ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.delete({ zone: 'fr-par-1', security_group_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRule
+
+`securityGroups.deleteRule`
+
+Delete a security group rule with the specified ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.deleteRule({ zone: 'fr-par-1', security_group_id: '01234567-89ab-4cde-8123-456789abcdef', security_group_rule_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `security_group_rule_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`securityGroups.get`
+
+Get the details of a security group with the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.securityGroups.get({ zone: 'fr-par-1', security_group_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `security_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="security_group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  enable_default_security?: boolean | null,
+  inbound_default_policy?: string | null,
+  outbound_default_policy?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  servers?: JsonValue[] | null,
+  stateful?: boolean | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRule
+
+`securityGroups.getRule`
+
+Get details of a security group rule with the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.securityGroups.getRule({ zone: 'fr-par-1', security_group_id: '01234567-89ab-4cde-8123-456789abcdef', security_group_rule_id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `security_group_rule_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`securityGroups.list`
+
+List all existing security groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.securityGroups.list({ zone: 'fr-par-1', per_page: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `name` | `string` | No | — |
+| `organization` | `string` | No | — |
+| `project` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `project_default` | `boolean` | No | — |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
+| `security_groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="security_groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  enable_default_security?: boolean | null,
+  inbound_default_policy?: string | null,
+  outbound_default_policy?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  servers?: JsonValue[] | null,
+  stateful?: boolean | null,
+  state?: string | null,
+  zone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefaultRules
+
+`securityGroups.listDefaultRules`
+
+Lists the default rules applied to all the security groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.securityGroups.listDefaultRules({ zone: 'fr-par-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`securityGroups.listRules`
+
+List the rules of the a specified security group ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.scaleway.api.securityGroups.listRules({
+	zone: 'fr-par-1',
+	security_group_id: '01234567-89ab-4cde-8123-456789abcdef',
+	per_page: 1,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `per_page` | `number \| string` | No | — |
+| `page` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number` | No | — |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`securityGroups.set`
+
+Replace the full security group settings. Omitted settings may reset. Use securityGroups.update for partial edits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.set({
+	zone: 'fr-par-1',
+	id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		name: 'web',
+		stateful: true,
+		inbound_default_policy: 'drop',
+		outbound_default_policy: 'accept',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  tags?: JsonValue[] | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  description?: string,
+  enable_default_security?: boolean,
+  inbound_default_policy?: unknown_policy | accept | drop,
+  outbound_default_policy?: unknown_policy | accept | drop,
+  organization?: string,
+  project?: string,
+  organization_default?: boolean,
+  project_default?: boolean,
+  servers?: {
+    id?: string | number,
+    name?: string
+  }[],
+  stateful?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `security_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="security_group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  enable_default_security?: boolean | null,
+  inbound_default_policy?: string | null,
+  outbound_default_policy?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  servers?: JsonValue[] | null,
+  stateful?: boolean | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRule
+
+`securityGroups.setRule`
+
+Replace the specified firewall rule. Use securityGroups.updateRule for partial edits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.setRule({
+	zone: 'fr-par-1',
+	security_group_id: '01234567-89ab-4cde-8123-456789abcdef',
+	security_group_rule_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		action: 'accept',
+		protocol: 'TCP',
+		direction: 'inbound',
+		ip_range: '192.0.2.0/24',
+		dest_port_from: 443,
+		dest_port_to: 443,
+		position: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `security_group_rule_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  protocol?: unknown_protocol | TCP | UDP | ICMP | ANY,
+  direction?: unknown_direction | inbound | outbound,
+  action?: unknown_action | accept | drop,
+  ip_range?: string,
+  dest_port_from?: number | null,
+  dest_port_to?: number | null,
+  position?: number,
+  editable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setRules
+
+`securityGroups.setRules`
+
+Replace all firewall rules. Read securityGroups.listRules first and include all rules to retain. An explicit empty array removes every rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.setRules({
+	zone: 'fr-par-1',
+	security_group_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {
+		rules: [{
+			action: 'accept',
+			protocol: 'TCP',
+			direction: 'inbound',
+			ip_range: '192.0.2.0/24',
+			dest_port_from: 443,
+			dest_port_to: 443,
+			position: 1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  rules: {
+    id?: string | number | null,
+    action?: unknown_action | accept | drop | null,
+    protocol?: unknown_protocol | TCP | UDP | ICMP | ANY | null,
+    direction?: unknown_direction | inbound | outbound | null,
+    ip_range?: string | null,
+    dest_ip_range?: string | null,
+    dest_port_from?: number | null,
+    dest_port_to?: number | null,
+    position?: number | null,
+    editable?: boolean | null,
+    zone?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`securityGroups.update`
+
+Update the properties of security group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.update({
+	zone: 'fr-par-1',
+	security_group_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  enable_default_security?: boolean | null,
+  inbound_default_policy?: unknown_policy | accept | drop,
+  tags?: JsonValue[] | null,
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  outbound_default_policy?: unknown_policy | accept | drop,
+  stateful?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `security_group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="security_group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  enable_default_security?: boolean | null,
+  inbound_default_policy?: string | null,
+  outbound_default_policy?: string | null,
+  organization?: string | null,
+  project?: string | null,
+  tags?: string[] | null,
+  organization_default?: boolean | null,
+  project_default?: boolean | null,
+  creation_date?: string | null,
+  modification_date?: string | null,
+  servers?: JsonValue[] | null,
+  stateful?: boolean | null,
+  state?: string | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRule
+
+`securityGroups.updateRule`
+
+Update the properties of a rule from a specified security group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scaleway.api.securityGroups.updateRule({
+	zone: 'fr-par-1',
+	security_group_id: '01234567-89ab-4cde-8123-456789abcdef',
+	security_group_rule_id: '01234567-89ab-4cde-8123-456789abcdef',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zone` | `string` | Yes | Use a full availability zone such as fr-par-1, fr-par-2, fr-par-3, nl-ams-1, nl-ams-2, nl-ams-3, pl-waw-1, pl-waw-2, pl-waw-3 or it-mil-1. |
+| `security_group_id` | `string \| number` | Yes | — |
+| `security_group_rule_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protocol?: unknown_protocol | TCP | UDP | ICMP | ANY,
+  direction?: unknown_direction | inbound | outbound,
+  action?: unknown_action | accept | drop,
+  ip_range?: string | null,
+  dest_port_from?: number | null,
+  dest_port_to?: number | null,
+  position?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | number | null,
+  protocol?: string | null,
+  direction?: string | null,
+  action?: string | null,
+  ip_range?: string | null,
+  dest_ip_range?: string | null,
+  dest_port_from?: number | string | null,
+  dest_port_to?: number | string | null,
+  position?: number | string | null,
+  editable?: boolean | null,
+  zone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

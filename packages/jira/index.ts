@@ -13,7 +13,14 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
+import {
+	JiraAPIError,
+	normalizeJiraSiteUrl,
+	packJiraOAuthKey,
+	resolveJiraCloudResource,
+} from './client';
 import {
 	Comments,
 	Groups,
@@ -50,7 +57,7 @@ import {
 } from './webhooks/types';
 
 export type JiraPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	/**
@@ -77,6 +84,13 @@ export type JiraPluginOptions = {
 export const jiraAuthConfig = {
 	api_key: {
 		account: ['cloud_url'] as const,
+	},
+	// OAuth calls are addressed by the site's cloud id; cloud_url names the site.
+	oauth_2: {
+		account: ['cloud_id', 'cloud_url'] as const,
+	},
+	managed: {
+		account: ['cloud_id', 'cloud_url'] as const,
 	},
 } as const satisfies PluginAuthConfig;
 
@@ -346,7 +360,8 @@ const jiraEndpointMeta = {
 	},
 	'issues.get': {
 		riskLevel: 'read',
-		description: 'Get a Jira issue by ID or key',
+		description:
+			'Get one issue with all fields unless fields limits them. description is ADF JSON, not plain text',
 	},
 	'issues.edit': {
 		riskLevel: 'write',
@@ -358,7 +373,8 @@ const jiraEndpointMeta = {
 	},
 	'issues.search': {
 		riskLevel: 'read',
-		description: 'Search issues using JQL',
+		description:
+			'JQL search. Returns only the issue id unless fields is set. No total: page with next_page_token until isLast is true. JQL must be bounded, e.g. project = ABC AND ...',
 	},
 	'issues.assign': {
 		riskLevel: 'write',
@@ -378,7 +394,8 @@ const jiraEndpointMeta = {
 	},
 	'issues.bulkFetch': {
 		riskLevel: 'read',
-		description: 'Bulk fetch multiple Jira issues by ID or key',
+		description:
+			'Fetch up to 100 issues by id or key per call. fields is an array here, a comma-separated string in issues.search',
 	},
 	'issues.addAttachment': {
 		riskLevel: 'write',
@@ -406,7 +423,8 @@ const jiraEndpointMeta = {
 	},
 	'comments.list': {
 		riskLevel: 'read',
-		description: 'List all comments on a Jira issue',
+		description:
+			'Comments on one issue, 100 per page by default; page with start_at until startAt plus the count reaches total. Bodies are ADF JSON',
 	},
 	'comments.update': {
 		riskLevel: 'write',
@@ -424,7 +442,11 @@ const jiraEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Get a Jira project by ID or key',
 	},
-	'projects.list': { riskLevel: 'read', description: 'List Jira projects' },
+	'projects.list': {
+		riskLevel: 'read',
+		description:
+			'Projects the user can browse, 50 per page (max 100). query matches key or name',
+	},
 	'projects.getRoles': {
 		riskLevel: 'read',
 		description: 'Get project roles for a Jira project',
@@ -435,7 +457,8 @@ const jiraEndpointMeta = {
 	},
 	'sprints.list': {
 		riskLevel: 'read',
-		description: 'List sprints for a Jira board',
+		description:
+			'Sprints of one board; get board_id from sprints.listBoards. state is comma-separated future, active, closed: set active for the current sprint',
 	},
 	'sprints.moveIssues': {
 		riskLevel: 'write',
@@ -447,7 +470,11 @@ const jiraEndpointMeta = {
 		description: 'Get the currently authenticated Jira user',
 	},
 	'users.find': { riskLevel: 'read', description: 'Search for Jira users' },
-	'users.getAll': { riskLevel: 'read', description: 'Get all Jira users' },
+	'users.getAll': {
+		riskLevel: 'read',
+		description:
+			'Jira accounts 50 per page, inactive and deleted users included; page with start_at',
+	},
 	'groups.getAll': { riskLevel: 'read', description: 'Get all Jira groups' },
 	'groups.create': {
 		riskLevel: 'write',
@@ -500,10 +527,17 @@ export function jira<const T extends JiraPluginOptions>(
 			providerName: 'Jira',
 			authUrl: 'https://auth.atlassian.com/authorize',
 			tokenUrl: 'https://auth.atlassian.com/oauth/token',
+			// Classic scopes cover the platform API (/rest/api/3). The agile API
+			// (/rest/agile/1.0, behind sprints.*) refuses them with 401 "scope does
+			// not match" and takes only these granular scopes.
 			scopes: [
 				'read:jira-work',
 				'write:jira-work',
 				'read:jira-user',
+				'read:board-scope:jira-software',
+				'read:project:jira',
+				'read:sprint:jira-software',
+				'write:sprint:jira-software',
 				'offline_access',
 			],
 			authParams: { audience: 'api.atlassian.com', prompt: 'consent' },
@@ -556,7 +590,107 @@ export function jira<const T extends JiraPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('jira', 'api_key');
+			if (
+				source === 'endpoint' &&
+				(ctx.authType === 'oauth_2' || ctx.authType === 'managed')
+			) {
+				const accessToken =
+					ctx.authType === 'managed'
+						? await resolveManagedAccessToken(ctx, 'jira')
+						: await getOAuthAccessToken(ctx, {
+								plugin: 'jira',
+								tokenUrl: 'https://auth.atlassian.com/oauth/token',
+								bodyFormat: 'json',
+							});
+
+				// Find the site once and keep it with the account; look again when
+				// the configured site differs from the stored one.
+				const [storedCloudId, storedCloudUrl] = await Promise.all([
+					ctx.keys.get_cloud_id(),
+					ctx.keys.get_cloud_url(),
+				]);
+				const configuredCloudUrl = options.cloudUrl ?? storedCloudUrl;
+				// The refresh getOAuthAccessToken or resolveManagedAccessToken left
+				// on ctx, before it is wrapped below.
+				const refresh = (ctx as { _refreshAuth?: () => Promise<string> })
+					._refreshAuth;
+				let token = accessToken;
+				let cloudId = storedCloudId;
+				if (
+					!cloudId ||
+					!storedCloudUrl ||
+					(options.cloudUrl &&
+						normalizeJiraSiteUrl(options.cloudUrl) !==
+							normalizeJiraSiteUrl(storedCloudUrl))
+				) {
+					const isRefused = (error: unknown) =>
+						error instanceof JiraAPIError && error.code === '401';
+					const lookUpSite = async () => {
+						let siteToken = token;
+						let resource: Awaited<ReturnType<typeof resolveJiraCloudResource>>;
+						try {
+							resource = await resolveJiraCloudResource(
+								siteToken,
+								configuredCloudUrl,
+							);
+						} catch (error) {
+							// Core's 401 retry only wraps the endpoint call, so a refused
+							// token here would be reused until it expires. Refresh once and
+							// look again; a second refusal means the sign-in is gone.
+							if (!isRefused(error) || typeof refresh !== 'function')
+								throw error;
+							siteToken = await refresh();
+							try {
+								resource = await resolveJiraCloudResource(
+									siteToken,
+									configuredCloudUrl,
+								);
+							} catch (retryError) {
+								if (isRefused(retryError)) {
+									throw new AuthMissingError('jira', ctx.authType);
+								}
+								throw retryError;
+							}
+						}
+						// The id and URL are two writes. Clear the id first: if a later
+						// write fails, the missing id makes the next call look again, and
+						// the URL still there keeps the site that was chosen. A stored
+						// pair is never half old and half new.
+						await ctx.keys.set_cloud_id('');
+						await ctx.keys.set_cloud_url(resource.url);
+						await ctx.keys.set_cloud_id(resource.id);
+						return { id: resource.id, token: siteToken };
+					};
+					// One lookup per account at a time, so concurrent calls can't
+					// interleave the writes. Core's key manager provides single_flight
+					// per account; keys built by hand run the lookup directly.
+					const flight = (
+						ctx.keys as {
+							single_flight?: <R>(
+								name: string,
+								run: () => Promise<R>,
+							) => Promise<R>;
+						}
+					).single_flight;
+					const site =
+						typeof flight === 'function'
+							? await flight('jira-site', lookUpSite)
+							: await lookUpSite();
+					cloudId = site.id;
+					token = site.token;
+				}
+
+				// Core's 401 retry calls _refreshAuth and sends what it returns as
+				// the key, so it has to come back packed like the first one.
+				if (typeof refresh === 'function') {
+					const siteId = cloudId;
+					(ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth =
+						async () => packJiraOAuthKey(siteId, await refresh());
+				}
+				return packJiraOAuthKey(cloudId, token);
+			}
+
+			throw new AuthMissingError('jira', ctx.authType);
 		},
 	} satisfies InternalJiraPlugin;
 }

@@ -3,7 +3,9 @@ import type { WakaTimeKeyBuilderContext, WakaTimePluginOptions } from './index';
 import { wakatime } from './index';
 
 /** Stub account key manager backed by a single in-memory api key. */
-function stubKeys(apiKey: string | null): WakaTimeKeyBuilderContext['keys'] {
+function stubKeys(
+	apiKey: string | null,
+): Extract<WakaTimeKeyBuilderContext, { authType: 'api_key' }>['keys'] {
 	return {
 		get_dek: async () => 'test-dek',
 		issue_new_dek: async () => 'test-dek',

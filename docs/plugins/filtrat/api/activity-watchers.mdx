@@ -1,0 +1,321 @@
+---
+title: "Filtrat API: Activity Watchers"
+sidebarTitle: "Activity Watchers"
+description: "Filtrat API reference for Activity Watchers: 8 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`activityWatchers.cancel`
+
+Stop an activity watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.activityWatchers.cancel({ watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Activity watcher ID, from `GET /monitors/activity-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## create
+
+`activityWatchers.create`
+
+Follows what a person comments on and reacts to; optionally adds the authors of those posts to a lead list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.activityWatchers.create({ profile_url: 'https://www.linkedin.com/in/jane-doe/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `profile_url` | `string` | Yes | LinkedIn profile URL of the person to follow. Sales Navigator lead URLs work too. |
+| `list_id` | `string \| null` | No | Lead list to add post authors to. Required when `capture_leads` is on. |
+| `label` | `string` | No | A name for the watcher. |
+| `capture_leads` | `boolean` | No | Add the authors of the posts the person engages with to `list_id`. Off only records the posts. |
+| `track_comments` | `boolean` | No | Follow posts the person comments on. |
+| `track_reactions` | `boolean` | No | Follow posts the person reacts to. At least one of `track_comments` and `track_reactions` must be on. |
+| `include_existing` | `boolean` | No | Run the first check right away when the watcher is created. |
+| `find_emails` | `boolean` | No | Find work emails for the authors added (20 credits per email found). |
+| `interval_hours` | `number \| null` | No | Hours between automatic checks, 0.5 to 100. Null uses the default schedule: frequent checks in the first days, then daily. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Activity watcher ID. |
+| `list_id` | `string \| null \| null` | No | Lead list post authors are added to. Null when `capture_leads` is off. |
+| `list_name` | `string \| null` | No | Name of the lead list. Empty when there is none. |
+| `profile_url` | `string \| null` | No | The LinkedIn profile being watched. |
+| `profile_name` | `string \| null` | No | The person's name. |
+| `capture_leads` | `boolean \| null` | No | Whether the authors of posts the person engages with are added to `list_id`. |
+| `track_comments` | `boolean \| null` | No | Whether posts the person comments on are followed. |
+| `track_reactions` | `boolean \| null` | No | Whether posts the person reacts to are followed. |
+| `label` | `string \| null` | No | Your name for this watcher. Empty when you didn't set one. |
+| `status` | `string \| null` | No | `active`, `paused`, `cancelled` or `expired`. |
+| `total_appended` | `number \| null` | No | Authors this watcher has added to the list. |
+| `comments_found` | `number \| null` | No | Running count of authors found through the person's comments, summed over checks. |
+| `reactions_found` | `number \| null` | No | Running count of authors found through the person's reactions, summed over checks. |
+| `find_emails` | `boolean \| null` | No | Whether work emails are found for the authors added. |
+| `interval_hours` | `number \| null \| null` | No | Hours between automatic checks. Null means the default schedule (frequent at first, then daily). |
+| `last_polled_at` | `string \| null \| null` | No | When the watcher last checked, ISO 8601 UTC. Null until the first check. |
+| `expires_at` | `string \| null` | No | When the watcher stops, 90 days after it was created, ISO 8601 UTC. Its status then becomes `expired`. |
+| `created_at` | `string \| null` | No | When the watcher was created, ISO 8601 UTC. |
+| `workspace_id` | `string \| null \| null` | No | Workspace (client) it belongs to; null: the account's default workspace. Shown in the All clients view (`workspace=all`). |
+
+
+
+---
+
+## delete
+
+`activityWatchers.delete`
+
+Delete an activity watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.activityWatchers.delete({ watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Activity watcher ID, from `GET /monitors/activity-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`activityWatchers.list`
+
+List activity watchers in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.activityWatchers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| null` | No | Only watchers that add to this lead list. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watchers` | `object[] \| null` | No | Your activity watchers, newest first. |
+| `total` | `number \| null` | No | Number of watchers returned. |
+
+<AccordionGroup>
+<Accordion title="watchers full type">
+
+```text
+{
+  id?: string | null,
+  list_id?: string | null | null,
+  list_name?: string | null,
+  profile_url?: string | null,
+  profile_name?: string | null,
+  capture_leads?: boolean | null,
+  track_comments?: boolean | null,
+  track_reactions?: boolean | null,
+  label?: string | null,
+  status?: string | null,
+  total_appended?: number | null,
+  comments_found?: number | null,
+  reactions_found?: number | null,
+  find_emails?: boolean | null,
+  interval_hours?: number | null | null,
+  last_polled_at?: string | null | null,
+  expires_at?: string | null,
+  created_at?: string | null,
+  workspace_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`activityWatchers.listPosts`
+
+Get an activity watcher's posts in the selected Filtrat workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.activityWatchers.listPosts({ watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Activity watcher ID, from `GET /monitors/activity-watchers`. |
+| `offset` | `number` | No | How many posts to skip. |
+| `limit` | `number` | No | How many posts to return, 1 to 100. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | Posts the person engaged with, newest first. |
+| `total` | `number \| null` | No | Items this watcher has found, across all pages. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  watcher_id?: string | null,
+  activity_urn?: string | null,
+  engagement_type?: string | null,
+  comment_text?: string | null,
+  header_text?: string | null,
+  post_text?: string | null,
+  post_url?: string | null,
+  author_name?: string | null,
+  author_headline?: string | null,
+  author_url?: string | null,
+  reaction_count?: number | null,
+  comment_count?: number | null,
+  detected_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`activityWatchers.pause`
+
+Pause an activity watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.activityWatchers.pause({ watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Activity watcher ID, from `GET /monitors/activity-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## refresh
+
+`activityWatchers.refresh`
+
+Check an activity watcher now in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.activityWatchers.refresh({ watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Activity watcher ID, from `GET /monitors/activity-watchers`. Must be `active`; checks are at least 10 minutes apart. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## resume
+
+`activityWatchers.resume`
+
+Resume an activity watcher in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.activityWatchers.resume({ watcher_id: '670b75da-e0df-5207-83d1-ea84f00c462e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `watcher_id` | `string` | Yes | Activity watcher ID, from `GET /monitors/activity-watchers`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** `any`
+
+
+---

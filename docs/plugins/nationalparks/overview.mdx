@@ -1,0 +1,120 @@
+---
+title: "National Park Service plugin"
+sidebarTitle: "Overview"
+description: "Find U.S. National Park Service sites, read alerts and plan visits with fees, hours, campgrounds and tours."
+---
+
+Use **National Park Service** through Corsair: one client, typed API calls.
+
+Register for an [NPS API key](https://www.nps.gov/subjects/developer/get-started.htm). Find a park with parks.list and pass its parkCode to the other operations. Use comma-separated codes for multiple parks or states. Start at zero and advance start by limit. Check conditions and closures directly with the park before travel. Review the [NPS disclaimer](https://www.nps.gov/aboutus/disclaimer.htm) before reusing material.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 10 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/nationalparks better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/nationalparks better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/nationalparks better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/nationalparks better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { nationalparks } from '@corsair-dev/nationalparks';
+
+export const corsair = createCorsair({
+	plugins: [
+		nationalparks(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `nationalparks({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'nationalparks',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find parks by name, state or park code and read their operating hours**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nationalparks.api.parks.list({
+	stateCode: 'ME',
+	q: 'Acadia',
+	start: 0,
+	limit: 5,
+});
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/nationalparks/api) reference._
+
+
+See the full list on the [API](/plugins/nationalparks/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/nationalparks/api">
+    Every `nationalparks.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

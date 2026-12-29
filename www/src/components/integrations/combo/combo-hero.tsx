@@ -9,23 +9,23 @@ export function ComboHero({ combo }: { combo: ComboData }) {
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<nav
 					aria-label="Breadcrumb"
-					className="mb-8 flex flex-wrap items-center gap-1.5 font-[family-name:var(--landing-font-mono)] text-[11px] text-[#1c1c1c66]"
+					className="mb-8 flex flex-wrap items-center gap-1.5 font-[family-name:var(--font-code)] text-[11px] text-foreground/40"
 				>
 					<Link
 						href="/integrations"
-						className="no-underline transition-colors hover:text-[#1c1c1c]"
+						className="no-underline transition-colors hover:text-foreground"
 					>
 						Integrations
 					</Link>
 					<span aria-hidden>/</span>
 					<Link
 						href={`/integrations/${combo.slugA}`}
-						className="no-underline transition-colors hover:text-[#1c1c1c]"
+						className="no-underline transition-colors hover:text-foreground"
 					>
 						{combo.displayA}
 					</Link>
 					<span aria-hidden>/</span>
-					<span aria-current="page" className="text-[#1c1c1c]">
+					<span aria-current="page" className="text-foreground">
 						{combo.displayB}
 					</span>
 				</nav>
@@ -46,7 +46,7 @@ export function ComboHero({ combo }: { combo: ComboData }) {
 						/>
 					</div>
 					<div className="min-w-0 flex-1">
-						<h1 className="font-[family-name:var(--landing-font-serif)] text-[clamp(2rem,4vw,2.75rem)] font-light leading-[1.08] tracking-[-0.03em] text-[#1c1c1c]">
+						<h1 className="font-[family-name:var(--font-sign)] text-[clamp(2rem,4vw,2.75rem)] leading-[1.08] tracking-[0.02em] text-foreground">
 							Create your own {combo.displayA} and {combo.displayB} integration
 						</h1>
 					</div>

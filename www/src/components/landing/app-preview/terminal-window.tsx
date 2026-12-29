@@ -243,7 +243,7 @@ function ToolStatusIcon({
 }) {
 	if (status === 'running') {
 		return (
-			<span className="size-3 animate-spin rounded-full border-2 border-[#1c1c1c1a] border-t-[#4a38f5]" />
+			<span className="size-3 animate-spin rounded-full border-2 border-border border-t-primary" />
 		);
 	}
 	if (status === 'done') {
@@ -275,7 +275,7 @@ function ToolCallRow({
 	if (tool.kind === 'integration') {
 		return (
 			<div
-				className="flex items-center gap-2 rounded-lg border border-[#1c1c1c12] bg-[#fafafa] px-2 py-1.5 transition-[opacity,transform] duration-200 ease-out"
+				className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-2 py-1.5 transition-[opacity,transform] duration-200 ease-out"
 				style={{
 					opacity: status === 'pending' ? 0 : 1,
 					transform: status === 'pending' ? 'translateY(6px)' : 'translateY(0)',
@@ -288,12 +288,12 @@ function ToolCallRow({
 				/>
 				<div className="min-w-0 flex-1">
 					<p className="truncate text-[11px] font-medium">
-						<span className="text-[#1c1c1c]">{linked.label}</span>
+						<span className="text-foreground">{linked.label}</span>
 						{tool.permissionAuthorized ? (
 							<span className="text-[#1a7f4b]"> — Permission Authorized</span>
 						) : null}
 					</p>
-					<p className="truncate text-[10px] leading-tight text-[#1c1c1c80]">
+					<p className="truncate text-[10px] leading-tight text-muted-foreground">
 						{tool.description}
 					</p>
 				</div>
@@ -315,7 +315,7 @@ function ToolCallRow({
 
 	return (
 		<div
-			className="flex items-center gap-2 rounded-lg border border-[#1c1c1c12] bg-[#fafafa] px-2 py-1.5 transition-[opacity,transform] duration-200 ease-out"
+			className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-2 py-1.5 transition-[opacity,transform] duration-200 ease-out"
 			style={{
 				opacity: status === 'pending' ? 0 : 1,
 				transform: status === 'pending' ? 'translateY(6px)' : 'translateY(0)',
@@ -330,10 +330,10 @@ function ToolCallRow({
 				/>
 			</span>
 			<div className="min-w-0 flex-1">
-				<p className="truncate text-[11px] font-medium text-[#1c1c1c]">
+				<p className="truncate text-[11px] font-medium text-foreground">
 					{title}
 				</p>
-				<p className="truncate text-[10px] leading-tight text-[#1c1c1c80]">
+				<p className="truncate text-[10px] leading-tight text-muted-foreground">
 					{subtitle}
 				</p>
 			</div>
@@ -350,13 +350,13 @@ function ToolCallRow({
 function TypingIndicator() {
 	return (
 		<div className="flex items-start gap-1.5">
-			<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[#0d0f1a] text-[9px] font-bold text-white">
+			<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[var(--board)] text-[9px] font-bold text-[var(--flap-ink)]">
 				AI
 			</span>
-			<div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-[#1c1c1c0d] px-3 py-2.5">
-				<span className="size-1.5 animate-bounce rounded-full bg-[#1c1c1c66] [animation-delay:0ms]" />
-				<span className="size-1.5 animate-bounce rounded-full bg-[#1c1c1c66] [animation-delay:150ms]" />
-				<span className="size-1.5 animate-bounce rounded-full bg-[#1c1c1c66] [animation-delay:300ms]" />
+			<div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-foreground/5 px-3 py-2.5">
+				<span className="size-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:0ms]" />
+				<span className="size-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:150ms]" />
+				<span className="size-1.5 animate-bounce rounded-full bg-foreground/40 [animation-delay:300ms]" />
 			</div>
 		</div>
 	);
@@ -403,7 +403,7 @@ function ChatMessages({
 		>
 			{sentMessage ? (
 				<div className="flex items-end justify-end gap-1.5">
-					<div className="max-w-[92%] rounded-2xl rounded-br-md bg-[#4a38f5] px-2.5 py-2 text-[12px] leading-snug text-white">
+					<div className="max-w-[92%] rounded-2xl rounded-br-md bg-primary px-2.5 py-2 text-[12px] leading-snug text-primary-foreground">
 						{sentMessage}
 					</div>
 					<PersonAvatar person={CHAT_PERSON} size={20} />
@@ -414,13 +414,13 @@ function ChatMessages({
 
 			{showAssistant ? (
 				<div className="flex items-start gap-1.5">
-					<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[#0d0f1a] text-[9px] font-bold text-white">
+					<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[var(--board)] text-[9px] font-bold text-[var(--flap-ink)]">
 						AI
 					</span>
-					<div className="max-w-[92%] rounded-2xl rounded-bl-md bg-[#1c1c1c0d] px-2.5 py-2 text-[12px] leading-snug text-[#1c1c1c]">
+					<div className="max-w-[92%] rounded-2xl rounded-bl-md bg-foreground/5 px-2.5 py-2 text-[12px] leading-snug text-foreground">
 						{assistantText}
 						{!assistantComplete ? (
-							<span className="ml-0.5 inline-block h-3 w-0.5 animate-pulse bg-[#1c1c1c66] align-middle" />
+							<span className="ml-0.5 inline-block h-3 w-0.5 animate-pulse bg-foreground/40 align-middle" />
 						) : null}
 					</div>
 				</div>
@@ -440,7 +440,7 @@ function ChatMessages({
 
 			{showDone ? (
 				<div className="flex items-start gap-1.5">
-					<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[#0d0f1a] text-[9px] font-bold text-white">
+					<span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-[var(--board)] text-[9px] font-bold text-[var(--flap-ink)]">
 						AI
 					</span>
 					<div className="max-w-[92%] rounded-2xl rounded-bl-md border border-[#1a7f4b33] bg-[#e8f5ee] px-2.5 py-2 text-[12px] leading-snug text-[#145c36]">
@@ -725,7 +725,7 @@ export function TerminalWindow() {
 		<div
 			ref={shellRef}
 			onPointerDown={activate}
-			className={`absolute left-0 top-0 flex flex-col overflow-hidden rounded-[20px] border border-[#1c1c1c1a] bg-white transition-[box-shadow,opacity] duration-200 will-change-[transform,width,height] ${
+			className={`absolute left-0 top-0 flex flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-[box-shadow,opacity] duration-200 will-change-[transform,width,height] ${
 				previewLayout.isMobile ? 'max-md:rounded-2xl' : 'touch-none'
 			}`}
 			style={{
@@ -743,7 +743,7 @@ export function TerminalWindow() {
 			}}
 		>
 			<div
-				className="grid h-12 w-full shrink-0 select-none grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-[#1c1c1c1a] px-3 touch-none"
+				className="grid h-12 w-full shrink-0 select-none grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-border px-3 touch-none"
 				style={{
 					cursor: previewLayout.isMobile
 						? 'default'
@@ -756,7 +756,7 @@ export function TerminalWindow() {
 				<TrafficLights />
 				<div className="flex min-w-0 items-center justify-center gap-1.5">
 					<PersonAvatar person={CHAT_PERSON} size={18} />
-					<span className="truncate text-[13px] font-semibold text-[#1c1c1c]">
+					<span className="truncate text-[13px] font-semibold text-foreground">
 						{CHAT_PERSON.name}
 					</span>
 				</div>
@@ -783,42 +783,42 @@ export function TerminalWindow() {
 				<div className="mt-auto shrink-0">
 					<div className="mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-0.5">
 						<span className="size-1.5 shrink-0 rounded-full bg-[#1a7f4b]" />
-						<span className="text-[10px] font-medium text-[#1c1c1c80]">
+						<span className="text-[10px] font-medium text-muted-foreground">
 							Corsair connected
 						</span>
-						<span className="hidden text-[10px] text-[#1c1c1c4d] sm:inline">
+						<span className="hidden text-[10px] text-foreground/30 sm:inline">
 							·
 						</span>
-						<span className="text-[10px] leading-snug text-[#1c1c1c66] sm:truncate">
+						<span className="text-[10px] leading-snug text-foreground/40 sm:truncate">
 							Granola, HubSpot, Notion, GCal, Gmail, Slack
 						</span>
 					</div>
 					<div
 						className={`flex min-h-[88px] flex-col justify-between rounded-2xl border p-2.5 transition-colors ${
 							showInput
-								? 'border-[#4a38f533] bg-white'
-								: 'border-[#1c1c1c1a] bg-[#fafafa]'
+								? 'border-primary/20 bg-card'
+								: 'border-border bg-muted/50'
 						}`}
 					>
 						{showInput ? (
-							<p className="text-[12px] leading-snug text-[#1c1c1c]">
+							<p className="text-[12px] leading-snug text-foreground">
 								{USER_PROMPT}
 							</p>
 						) : (
-							<span className="text-[12px] text-[#1c1c1c4d]">
+							<span className="text-[12px] text-foreground/30">
 								Ask your agent anything…
 							</span>
 						)}
 						<div className="flex items-center justify-between">
-							<span className="text-[#1c1c1c40]">📎</span>
+							<span className="text-foreground/25">📎</span>
 							<div className="flex items-center gap-1">
-								<span className="rounded-md border border-[#1c1c1c1a] bg-white px-2 py-0.5 text-[10px] text-[#1c1c1c99]">
+								<span className="rounded-md border border-border bg-card px-2 py-0.5 text-[10px] text-muted-foreground">
 									Claude Sonnet
 								</span>
 								<span className="relative flex size-6 items-center justify-center">
 									{showInput ? (
 										<span
-											className="landing-send-cta-ring pointer-events-none absolute inset-0 rounded-full bg-[#4a38f5]"
+											className="landing-send-cta-ring pointer-events-none absolute inset-0 rounded-full bg-primary"
 											aria-hidden
 										/>
 									) : null}
@@ -826,7 +826,7 @@ export function TerminalWindow() {
 										type="button"
 										onClick={handleSend}
 										disabled={!showInput}
-										className={`relative z-10 flex size-6 items-center justify-center rounded-full bg-[#4a38f5] text-white transition-[opacity,transform,box-shadow] hover:brightness-110 disabled:cursor-default disabled:opacity-40 ${
+										className={`relative z-10 flex size-6 items-center justify-center rounded-full bg-primary text-white transition-[opacity,transform,box-shadow] hover:brightness-110 disabled:cursor-default disabled:opacity-40 ${
 											showInput ? 'landing-send-cta-pulse cursor-pointer' : ''
 										}`}
 										aria-label="Send message"

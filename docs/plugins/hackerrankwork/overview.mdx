@@ -1,0 +1,143 @@
+---
+title: "HackerRank Work plugin"
+sidebarTitle: "Overview"
+description: "Manage HackerRank Work users, teams, assessments, candidates, interviews and questions."
+---
+
+Use **HackerRank Work** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Generate a personal API token from an enterprise HackerRank Work account and set key for the default tenant, or store api_key on a connection. The token uses that user’s access. The API returns HTTP 429 above its rate limit of 10 requests per second.
+
+Responses omit credentials, invitation links, signed downloads and audit before/after values. Use the assessment and interview IDs returned by the list operations.
+
+For self-hosted assessment results, set test_result_url to your receiving URL with the query parameters hackerrankwork=assessment and tenantId set to the connection tenant (default for the default tenant). Forward the request headers, body and query to processWebhook. Set webhook_authentication.type to bearer_token with a dedicated token, then store that token as webhook_signature on the same tenant, or set webhookSecret for the default tenant.
+
+**What you get:**
+
+- 61 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hackerrankwork better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hackerrankwork better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hackerrankwork better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hackerrankwork better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hackerrankwork } from '@corsair-dev/hackerrankwork';
+
+export const corsair = createCorsair({
+	plugins: [
+		hackerrankwork(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the HackerRank Work API key before the first call: `pnpm corsair setup --plugin=hackerrankwork --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+hackerrankwork()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hackerrankwork',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List HackerRank users**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackerrankwork.api.users.list({ limit: 20, offset: 0 });
+```
+
+
+**Create a team**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hackerrankwork.api.teams.create({ name: 'Platform Hiring' });
+```
+
+
+See the full list on the [API](/plugins/hackerrankwork/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hackerrankwork/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hackerrankwork/api">
+    Every `hackerrankwork.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hackerrankwork/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,631 @@
+{
+  "id": "sproutsocial",
+  "displayName": "Sprout Social",
+  "description": "Query Sprout Social analytics, messages, listening topics and cases, upload media and schedule posts.",
+  "npmPackageName": "@corsair-dev/sproutsocial",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 20,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "customer_id",
+        "client_id"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "customer_id"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "needed_for": "signing in as an app (the key is then its client secret)"
+      },
+      "customer_id": {
+        "needed_for": "everything but listing your customers"
+      }
+    },
+    "check": {
+      "op": "metadata.customers"
+    }
+  },
+  "api": [
+    {
+      "path": "sproutsocial.api.analytics.posts",
+      "shortPath": "analytics.posts",
+      "description": "Query analytics posts",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: string[], metrics?: string[], fields?: string[], dimensions?: string[], sort?: string[], timezone?: string, page?: number, page_cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metrics?: Record<string, JsonValue>, dimensions?: Record<string, JsonValue>, guid?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.analytics.profiles",
+      "shortPath": "analytics.profiles",
+      "description": "Query analytics profiles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: string[], metrics?: string[], fields?: string[], dimensions?: string[], sort?: string[], timezone?: string, page?: number, page_cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metrics?: Record<string, JsonValue>, dimensions?: Record<string, JsonValue>, guid?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.cases.filter",
+      "shortPath": "cases.filter",
+      "description": "Query cases filter",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: string[], metrics?: string[], fields?: string[], dimensions?: string[], sort?: string[], timezone?: string, page?: number, page_cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metrics?: Record<string, JsonValue>, dimensions?: Record<string, JsonValue>, guid?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.listening.messages",
+      "shortPath": "listening.messages",
+      "description": "Query listening messages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topicId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: string[], metrics?: string[], fields: string[], dimensions?: string[], sort?: string[], timezone?: string, page?: number, page_cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metrics?: Record<string, JsonValue>, dimensions?: Record<string, JsonValue>, guid?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.listening.metrics",
+      "shortPath": "listening.metrics",
+      "description": "Query listening metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topicId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: string[], metrics?: string[], fields?: string[], dimensions?: string[], sort?: string[], timezone?: string, page?: number, page_cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metrics?: Record<string, JsonValue>, dimensions?: Record<string, JsonValue>, guid?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.media.start",
+      "shortPath": "media.start",
+      "description": "Start a multipart submission",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ media_url: string } | { media: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ submission_id: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.media.status",
+      "shortPath": "media.status",
+      "description": "Check media processing",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "({ media_id: string, expiration_time: string } | { submission_id: string, wait_until: string })[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload media",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ media_url: string } | { media: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ media_id: string, expiration_time: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.media.uploadPart",
+      "shortPath": "media.uploadPart",
+      "description": "Append a media part",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "submissionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "partNumber",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ media: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.messages.search",
+      "shortPath": "messages.search",
+      "description": "Query messages search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ filters: string[], metrics?: string[], fields?: string[], dimensions?: string[], sort?: string[], timezone?: string, page?: number, page_cursor?: string, limit?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ metrics?: Record<string, JsonValue>, dimensions?: Record<string, JsonValue>, guid?: string }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.customers",
+      "shortPath": "metadata.customers",
+      "description": "List customers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customer_id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.groups",
+      "shortPath": "metadata.groups",
+      "description": "List groups",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ group_id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.profiles",
+      "shortPath": "metadata.profiles",
+      "description": "List profiles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customer_profile_id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.queues",
+      "shortPath": "metadata.queues",
+      "description": "List queues",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.tags",
+      "shortPath": "metadata.tags",
+      "description": "List tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ tag_id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.teams",
+      "shortPath": "metadata.teams",
+      "description": "List teams",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.topics",
+      "shortPath": "metadata.topics",
+      "description": "List topics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null }[] | { data: { id: number | string, name?: string | null }[], paging?: { current_page?: number, next_cursor?: string } | null }"
+      }
+    },
+    {
+      "path": "sproutsocial.api.metadata.users",
+      "shortPath": "metadata.users",
+      "description": "List users",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, name?: string | null }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.publishing.create",
+      "shortPath": "publishing.create",
+      "description": "Create a draft or schedule a post",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ group_id: number, customer_profile_ids: number[], is_draft: boolean, text?: string, delivery?: { type: string, scheduled_times?: string[] }, media?: { media_id: string, media_type: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customer_profile_id: number | string, internal: { publishing: { publishing_post_id: number | string, deliveries?: JsonValue[] } } }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sproutsocial.api.publishing.get",
+      "shortPath": "publishing.get",
+      "description": "Read a publishing post",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ customer_profile_id: number | string, internal: { publishing: { publishing_post_id: number | string, deliveries?: JsonValue[] } } }[]"
+          },
+          {
+            "key": "paging",
+            "optional": true,
+            "type": "{ current_page?: number, next_cursor?: string } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

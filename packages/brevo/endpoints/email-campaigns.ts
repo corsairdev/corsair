@@ -1,7 +1,29 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeBrevoRequest } from '../client';
 import type { BrevoEndpoints } from '../index';
+import type { CampaignRecipientsInput } from './types';
 import { BrevoEndpointInputSchemas, BrevoEndpointOutputSchemas } from './types';
+
+/**
+ * Brevo returns `recipients.lists` but takes `recipients.listIds`. The older
+ * input names are still accepted here and sent under the names Brevo reads.
+ */
+function withRecipients<T extends { recipients?: CampaignRecipientsInput }>(
+	campaign: T,
+) {
+	if (!campaign.recipients) return campaign;
+	const { lists, exclusionLists, ...recipients } = campaign.recipients;
+	return {
+		...campaign,
+		recipients: {
+			...recipients,
+			...(lists && !recipients.listIds ? { listIds: lists } : {}),
+			...(exclusionLists && !recipients.exclusionListIds
+				? { exclusionListIds: exclusionLists }
+				: {}),
+		},
+	};
+}
 
 export const list: BrevoEndpoints['emailCampaignsList'] = async (
 	ctx,
@@ -10,7 +32,9 @@ export const list: BrevoEndpoints['emailCampaignsList'] = async (
 	const parsed = BrevoEndpointInputSchemas.emailCampaignsList.parse(input);
 	const query: Record<string, string | number | undefined> = {};
 	if (parsed?.type) query.type = parsed.type;
-	if (parsed?.status) query.status = parsed.status;
+	if (parsed?.status) {
+		query.status = parsed.status === 'in_process' ? 'inProcess' : parsed.status;
+	}
 	if (parsed?.limit !== undefined) query.limit = parsed.limit;
 	if (parsed?.offset !== undefined) query.offset = parsed.offset;
 	if (parsed?.sort) query.sort = parsed.sort;
@@ -27,9 +51,9 @@ export const list: BrevoEndpoints['emailCampaignsList'] = async (
 				await ctx.db.campaigns.upsertByEntityId(String(campaign.id), {
 					id: campaign.id,
 					name: campaign.name,
-					subject: campaign.subject,
-					type: campaign.type,
-					status: campaign.status,
+					subject: campaign.subject ?? undefined,
+					type: campaign.type ?? undefined,
+					status: campaign.status ?? undefined,
 					scheduledAt: campaign.scheduledAt,
 					createdAt: campaign.createdAt,
 					modifiedAt: campaign.modifiedAt,
@@ -66,9 +90,9 @@ export const get: BrevoEndpoints['emailCampaignsGet'] = async (ctx, input) => {
 			await ctx.db.campaigns.upsertByEntityId(String(response.id), {
 				id: response.id,
 				name: response.name,
-				subject: response.subject,
-				type: response.type,
-				status: response.status,
+				subject: response.subject ?? undefined,
+				type: response.type ?? undefined,
+				status: response.status ?? undefined,
 				scheduledAt: response.scheduledAt,
 				createdAt: response.createdAt,
 				modifiedAt: response.modifiedAt,
@@ -95,7 +119,7 @@ export const create: BrevoEndpoints['emailCampaignsCreate'] = async (
 	const parsed = BrevoEndpointInputSchemas.emailCampaignsCreate.parse(input);
 	const raw = await makeBrevoRequest<unknown>('emailCampaigns', ctx.key, {
 		method: 'POST',
-		body: parsed,
+		body: withRecipients(parsed),
 	});
 	const response = BrevoEndpointOutputSchemas.emailCampaignsCreate.parse(raw);
 
@@ -130,7 +154,7 @@ export const update: BrevoEndpoints['emailCampaignsUpdate'] = async (
 	const { campaignId, ...body } = parsed;
 	await makeBrevoRequest<unknown>(`emailCampaigns/${campaignId}`, ctx.key, {
 		method: 'PUT',
-		body,
+		body: withRecipients(body),
 	});
 
 	const refreshed = BrevoEndpointOutputSchemas.emailCampaignsGet.parse(
@@ -144,9 +168,9 @@ export const update: BrevoEndpoints['emailCampaignsUpdate'] = async (
 			await ctx.db.campaigns.upsertByEntityId(String(refreshed.id), {
 				id: refreshed.id,
 				name: refreshed.name,
-				subject: refreshed.subject,
-				type: refreshed.type,
-				status: refreshed.status,
+				subject: refreshed.subject ?? undefined,
+				type: refreshed.type ?? undefined,
+				status: refreshed.status ?? undefined,
 				scheduledAt: refreshed.scheduledAt,
 				createdAt: refreshed.createdAt,
 				modifiedAt: refreshed.modifiedAt,

@@ -1,0 +1,120 @@
+---
+title: "AudD API reference"
+sidebarTitle: "API"
+description: "API reference for the AudD plugin in Corsair: every `audd.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Music
+
+### recognize
+
+`music.recognize`
+
+Identify a short recording by URL and optionally look up streaming service metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.audd.api.music.recognize({ url: 'https://audd.tech/example.mp3', market: 'us', return: 'apple_music,spotify' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `market` | `string` | No | — |
+| `return` | `apple_music \| spotify \| apple_music,spotify \| spotify,apple_music` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `result` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  artist: string,
+  title: string,
+  album: string | null,
+  release_date: string | null,
+  label: string | null,
+  timecode: string,
+  song_link: string,
+  apple_music?: {
+    artistName?: string | null,
+    url?: string | null,
+    name?: string | null,
+    isrc?: string | null,
+    albumName?: string | null,
+    durationInMillis?: number | null
+  } | null,
+  spotify?: {
+    id?: string | null,
+    name?: string | null,
+    uri?: string | null,
+    external_urls?: {
+      spotify?: string | null
+    } | null,
+    external_ids?: {
+      isrc?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Streams
+
+### list
+
+`streams.list`
+
+List monitored station identifiers and whether each stream is running.
+
+**Risk:** `read`
+
+```ts
+await corsair.audd.api.streams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `result` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  radio_id: number,
+  stream_running: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

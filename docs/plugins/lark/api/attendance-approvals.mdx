@@ -1,0 +1,342 @@
+---
+title: "Lark API: Attendance Approvals"
+sidebarTitle: "Attendance Approvals"
+description: "Lark API reference for Attendance Approvals: 3 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attendanceApprovals.create`
+
+Add Approved Data in Lark Attendance. Needs an app (tenant) token: the `api_key` sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.attendanceApprovals.create({
+	employee_type: 'employee_id',
+	user_approval: {
+		user_id: 'abd754f7',
+		date: '20210104',
+		outs: [{
+			uniq_id: '9496E43696967658A512969523E89870',
+			unit: 1,
+			interval: 28800,
+			start_time: '2021-01-04 09:00:00',
+			end_time: '2021-01-04 19:00:00',
+			i18n_names: { ch: 'Chinese description', en: 'english description', ja: 'Japanese description' },
+			default_locale: 'ch',
+			reason: 'Offsite errands',
+		}],
+		leaves: [{
+			uniq_id: '6852582717813440527',
+			unit: 1,
+			interval: 28800,
+			start_time: '2021-01-04 09:00:00',
+			end_time: '2021-01-04 19:00:00',
+			i18n_names: { ch: 'Chinese description', en: 'english description', ja: 'Japanese description' },
+			default_locale: 'ch',
+			reason: 'Personal reasons',
+		}],
+		overtime_works: [{
+			duration: 1.5,
+			unit: 1,
+			category: 2,
+			type: 1,
+			start_time: '2021-01-09 09:00:00',
+			end_time: '2021-01-10 13:00:00',
+		}],
+		trips: [{
+			start_time: '2021-01-04 09:00:00',
+			end_time: '2021-01-04 19:00:00',
+			reason: 'Training',
+			approve_pass_time: '2021-01-04 12:00:00',
+			approve_apply_time: '2021-01-04 11:00:00',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | The type of the user_id in the request body, required field, values: [employee_id (the employee's employee ID), employee_no (the employee's employee number)]. Example value: "employee_id" |
+| `user_approval` | `object` | Yes | Approval information |
+
+<AccordionGroup>
+<Accordion title="user_approval full type">
+
+```text
+{
+  user_id: string,
+  date: string,
+  outs?: {
+    uniq_id: string,
+    unit: number,
+    interval: number,
+    start_time: string,
+    end_time: string,
+    i18n_names: {
+      ch: string,
+      en: string,
+      ja: string
+    },
+    default_locale: string,
+    reason: string
+  }[],
+  leaves?: {
+    uniq_id: string,
+    unit: number,
+    interval: number,
+    start_time: string,
+    end_time: string,
+    i18n_names: {
+      ch: string,
+      en: string,
+      ja: string
+    },
+    default_locale: string,
+    reason: string
+  }[],
+  overtime_works?: {
+    duration: number,
+    unit: number,
+    category: number,
+    type: number,
+    start_time: string,
+    end_time: string
+  }[],
+  trips?: {
+    start_time: string,
+    end_time: string,
+    reason: string,
+    approve_pass_time: string,
+    approve_apply_time: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_approvals` | `object[] \| null` | No | Approval result list |
+
+<AccordionGroup>
+<Accordion title="user_approvals full type">
+
+```text
+{
+  user_id?: string | null,
+  date?: string | null,
+  outs?: {
+    approval_id?: string | null,
+    uniq_id?: string | null,
+    unit?: number | null,
+    interval?: number | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    i18n_names?: {
+      ch?: string | null,
+      en?: string | null,
+      ja?: string | null
+    } | null,
+    default_locale?: string | null,
+    reason?: string | null,
+    approve_pass_time?: string | null,
+    approve_apply_time?: string | null
+  }[] | null,
+  leaves?: {
+    approval_id?: string | null,
+    uniq_id?: string | null,
+    unit?: number | null,
+    interval?: number | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    i18n_names?: {
+      ch?: string | null,
+      en?: string | null,
+      ja?: string | null
+    } | null,
+    default_locale?: string | null,
+    reason?: string | null,
+    approve_pass_time?: string | null,
+    approve_apply_time?: string | null
+  }[] | null,
+  overtime_works?: {
+    approval_id?: string | null,
+    duration?: number | null,
+    unit?: number | null,
+    category?: number | null,
+    type?: number | null,
+    start_time?: string | null,
+    end_time?: string | null
+  }[] | null,
+  trips?: {
+    approval_id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    reason?: string | null,
+    approve_pass_time?: string | null,
+    approve_apply_time?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`attendanceApprovals.list`
+
+Get User Attendance Data. Needs an app (tenant) token: the `api_key` sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.attendanceApprovals.list({
+	employee_type: 'employee_id',
+	user_ids: ['abd754f7'],
+	check_date_from: 20210103,
+	check_date_to: 20210104,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_type` | `string` | Yes | The type of the user_ids in the request body, required field, values: [employee_id (the employee's employee ID), employee_no (the employee's employee number)]. Example value: "employee_id" |
+| `user_ids` | `string[]` | Yes | employee_no or employee_id list |
+| `check_date_from` | `number` | Yes | Start day of check |
+| `check_date_to` | `number` | Yes | End day of check, which should be no more than 30 days later than the check_date_from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_approvals` | `object[] \| null` | No | Approval result list |
+
+<AccordionGroup>
+<Accordion title="user_approvals full type">
+
+```text
+{
+  user_id?: string | null,
+  date?: string | null,
+  outs?: {
+    uniq_id?: string | null,
+    unit?: number | null,
+    interval?: number | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    i18n_names?: {
+      ch?: string | null,
+      en?: string | null,
+      ja?: string | null
+    } | null,
+    default_locale?: string | null,
+    reason?: string | null,
+    approve_pass_time?: string | null,
+    approve_apply_time?: string | null
+  }[] | null,
+  leaves?: {
+    uniq_id?: string | null,
+    unit?: number | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    i18n_names?: {
+      ch?: string | null,
+      en?: string | null,
+      ja?: string | null
+    } | null,
+    default_locale?: string | null,
+    reason?: string | null,
+    approve_pass_time?: string | null,
+    approve_apply_time?: string | null
+  }[] | null,
+  overtime_works?: {
+    duration?: number | null,
+    unit?: number | null,
+    category?: number | null,
+    type?: number | null,
+    start_time?: string | null,
+    end_time?: string | null
+  }[] | null,
+  trips?: {
+    start_time?: string | null,
+    end_time?: string | null,
+    reason?: string | null,
+    approve_pass_time?: string | null,
+    approve_apply_time?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## process
+
+`attendanceApprovals.process`
+
+Notify Approval Status Update. It approves or rejects the person's attendance request, and they are notified. Needs an app (tenant) token: the `api_key` sign-in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.attendanceApprovals.process({ approval_id: '6737202939523236113', approval_type: 'remedy', status: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | Yes | Approval instance ID |
+| `approval_type` | `string` | Yes | Approval type, leave: leave, out: offsite, overtime: overtime, trip: business trip, remedy: correction |
+| `status` | `number` | Yes | Approval status, 1: rejected, 2: approved, 4: revoked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="approval_info full type">
+
+```text
+{
+  approval_id?: string | null,
+  approval_type?: string | null,
+  status?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

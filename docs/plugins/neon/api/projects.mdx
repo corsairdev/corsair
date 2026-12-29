@@ -1,0 +1,1890 @@
+---
+title: "Neon API: Projects"
+sidebarTitle: "Projects"
+description: "Neon API reference for Projects: 24 `neon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptProjectTransferRequest
+
+`projects.acceptProjectTransferRequest`
+
+Accept a project transfer request. Accepts a transfer request for the specified project, transferring it to the specified organization or user. If org_id is not passed, the project will be transferred to the current user or organization account.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.acceptProjectTransferRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `request_id` | `string` | Yes | The Neon project transfer request ID |
+| `org_id` | `string` | No | The Neon organization ID to transfer the project to. If not provided, the project will be transferred to the current user or organization account. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## addProjectJWKS
+
+`projects.addProjectJWKS`
+
+Add JWKS URL. Adds a JWKS URL to the specified project for verifying JWTs used as the authentication mechanism. The URL must be a valid HTTPS URL that returns a JSON Web Key Set. The `provider_name` field allows you to specify which authentication provider you're using (e.g., Clerk, Auth0, AWS Cognito). The `branch_id` scopes the JWKS URL to specific branches; if not specified, it applies to all branches. The `role_names` scopes the URL to specific roles; if not specified, default roles are used (`authenticator`, `authenticated`, `anonymous`). The `jwt_audience` specifies which `aud` values are accepted in JWTs.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.addProjectJWKS({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `jwks_url` | `string` | Yes | URL of the provider's JWKS endpoint used to verify JWTs. |
+| `provider_name` | `string` | Yes | The name of the authentication provider (e.g., Clerk, Stytch, Auth0) |
+| `branch_id` | `string` | No | The Neon branch ID. Returned as `id` from `GET /projects/{project_id}/branches`. |
+| `jwt_audience` | `string` | No | Expected `aud` claim in incoming JWTs. When set, tokens with a different audience are rejected; tokens with no audience are still accepted. Omit to skip audience validation. |
+| `skip_role_creation` | `boolean` | No | Deprecated. Only used with Neon RLS. If true, role creation is skipped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jwks` | `object \| null` | No | JWKS configuration associated with the project. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jwks full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  jwks_url?: string | null,
+  provider_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  jwt_audience?: string | null,
+  role_names?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countProjects
+
+`projects.countProjects`
+
+Retrieve projects count. Retrieves the number of active projects you can access in the specified organization, without paging through the list of projects. Projects that are being created or deleted are not counted. If using a personal API key, include the `org_id` parameter to specify which organization to work with. If using an org API key, `org_id` is automatically inferred from the key.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.countProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | No | Count projects in the organization with this `org_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total number of projects matching the query criteria. |
+
+
+
+---
+
+## createProject
+
+`projects.createProject`
+
+Create project. Creates a Neon project within an organization. If using a personal API key, include the `org_id` parameter to specify which organization to create the project in. If using an org API key, `org_id` is automatically inferred from the key. Plan limits define how many projects you can create. For more information, see [Manage projects](https://neon.com/docs/manage/projects/). You can specify a region and Postgres version in the request body. Neon supports Postgres 14 through 18, with 19 rolling out to enabled regions. For supported regions and `region_id` values, see [Regions](https://neon.com/docs/introduction/regions/).
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.createProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object` | Yes | Configuration for the new project, including name, region, and Postgres compute and storage settings. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  settings?: {
+    postgres_telemetry_enabled?: boolean,
+    quota?: {
+      active_time_seconds?: number,
+      compute_time_seconds?: number,
+      written_data_bytes?: number,
+      data_transfer_bytes?: number,
+      logical_size_bytes?: number
+    },
+    allowed_ips?: {
+      ips?: string[],
+      protected_branches_only?: boolean
+    },
+    enable_logical_replication?: boolean,
+    maintenance_window?: {
+      weekdays: number[],
+      start_time: string,
+      end_time: string
+    },
+    block_public_connections?: boolean,
+    block_vpc_connections?: boolean,
+    audit_log_level?: base | extended | full,
+    hipaa?: boolean,
+    preload_libraries?: {
+      use_defaults?: boolean,
+      enabled_libraries?: string[]
+    }
+  },
+  name?: string,
+  realtime?: {
+    allowed_origins?: string[]
+  },
+  branch?: {
+    name?: string,
+    role_name?: string,
+    database_name?: string,
+    annotations?: {
+    }
+  },
+  autoscaling_limit_min_cu?: number,
+  autoscaling_limit_max_cu?: number,
+  provisioner?: string,
+  region_id?: string,
+  default_endpoint_settings?: {
+    pg_settings?: {
+    },
+    autoscaling_limit_min_cu?: number,
+    autoscaling_limit_max_cu?: number,
+    suspend_timeout_seconds?: number
+  },
+  pg_version?: number,
+  store_passwords?: boolean,
+  history_retention_seconds?: number,
+  org_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | Full details of the project, including configuration, consumption metrics, and ownership. |
+| `connection_uris` | `object[] \| null` | No | Connection URIs for the project. Each entry contains credentials and should be treated as sensitive. |
+| `roles` | `object[] \| null` | No | Roles belonging to the branch. Each role includes fields such as `branch_id`, `name`, `protected`, `created_at`, and `updated_at`. |
+| `databases` | `object[] \| null` | No | Databases on the branch. Each includes `id`, `name`, `owner_name`, and `created_at`. |
+| `operations` | `object[] \| null` | No | — |
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `endpoints` | `object[] \| null` | No | Compute endpoints in the project. Each includes `id`, `branch_id`, `host`, and `type`. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  data_transfer_bytes?: number | null,
+  written_data_bytes?: number | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  id?: string | null,
+  platform_id?: string | null,
+  region_id?: string | null,
+  name?: string | null,
+  provisioner?: string | null,
+  default_endpoint_settings?: {
+    pg_settings?: {
+    } | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    suspend_timeout_seconds?: number | null
+  } | null,
+  settings?: {
+    postgres_telemetry_enabled?: boolean | null,
+    quota?: {
+      active_time_seconds?: number | null,
+      compute_time_seconds?: number | null,
+      written_data_bytes?: number | null,
+      data_transfer_bytes?: number | null,
+      logical_size_bytes?: number | null
+    } | null,
+    allowed_ips?: {
+      ips?: (string | null)[] | null,
+      protected_branches_only?: boolean | null
+    } | null,
+    enable_logical_replication?: boolean | null,
+    maintenance_window?: {
+      weekdays?: (number | null)[] | null,
+      start_time?: string | null,
+      end_time?: string | null
+    } | null,
+    block_public_connections?: boolean | null,
+    block_vpc_connections?: boolean | null,
+    audit_log_level?: base | extended | full | string | null,
+    hipaa?: boolean | null,
+    preload_libraries?: {
+      use_defaults?: boolean | null,
+      enabled_libraries?: (string | null)[] | null
+    } | null
+  } | null,
+  pg_version?: number | null,
+  proxy_host?: string | null,
+  branch_logical_size_limit?: number | null,
+  branch_logical_size_limit_bytes?: number | null,
+  store_passwords?: boolean | null,
+  maintenance_starts_at?: string | null,
+  creation_source?: string | null,
+  history_retention_seconds?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  consumption_period_start?: string | null,
+  consumption_period_end?: string | null,
+  owner_id?: string | null,
+  owner?: {
+    email?: string | null,
+    name?: string | null,
+    branches_limit?: number | null,
+    subscription_type?: UNKNOWN | direct_sales | direct_sales_v3 | aws_marketplace | free_v2 | free_v3 | build | launch | launch_v3 | scale | scale_v3 | business | vercel_pg_legacy | string | null
+  } | null,
+  compute_last_active_at?: string | null,
+  org_id?: string | null,
+  maintenance_scheduled_for?: string | null,
+  hipaa_enabled_at?: string | null,
+  effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connection_uris full type">
+
+```text
+(
+  {
+    connection_uri?: string | null,
+    connection_parameters?: {
+      database?: string | null,
+      password?: string | null,
+      role?: string | null,
+      host?: string | null,
+      pooler_host?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    branch_id?: string | null,
+    name?: string | null,
+    password?: string | null,
+    protected?: boolean | null,
+    authentication_method?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```text
+(
+  {
+    id?: number | null,
+    branch_id?: string | null,
+    name?: string | null,
+    owner_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: {
+      } | null,
+      preload_libraries?: {
+        use_defaults?: boolean | null,
+        enabled_libraries?: (string | null)[] | null
+      } | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProjectTransferRequest
+
+`projects.createProjectTransferRequest`
+
+Create a project transfer request. Creates a transfer request for the specified project. The request expires after a set period. To accept the request, the recipient calls `PUT /projects/{project_id}/transfer_requests/{request_id}` or uses the Neon Console claim link. The optional `ru` parameter redirects the recipient after acceptance.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.createProjectTransferRequest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `ttl_seconds` | `number` | No | Number of seconds the transfer request stays valid before it expires. Defaults to 86400 (24 hours). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the transfer request |
+| `project_id` | `string \| null` | No | The ID of the project that is being transferred |
+| `created_at` | `string \| null` | No | The timestamp when the transfer request was created |
+| `expires_at` | `string \| null` | No | The timestamp when the transfer request will expire |
+
+
+
+---
+
+## deleteProject
+
+`projects.deleteProject`
+
+Delete project. Deletes the specified project and all its endpoints, branches, databases, and users. Deleted projects can be recovered within 7 days using `POST /projects/{project_id}/recover`. To list recoverable projects, use `GET /projects?recoverable=true`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neon.api.projects.deleteProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | Full details of the project, including configuration, consumption metrics, and ownership. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  data_transfer_bytes?: number | null,
+  written_data_bytes?: number | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  id?: string | null,
+  platform_id?: string | null,
+  region_id?: string | null,
+  name?: string | null,
+  provisioner?: string | null,
+  default_endpoint_settings?: {
+    pg_settings?: any | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    suspend_timeout_seconds?: number | null
+  } | null,
+  settings?: {
+    postgres_telemetry_enabled?: boolean | null,
+    quota?: any | null,
+    allowed_ips?: any | null,
+    enable_logical_replication?: boolean | null,
+    maintenance_window?: any | null,
+    block_public_connections?: boolean | null,
+    block_vpc_connections?: boolean | null,
+    audit_log_level?: base | extended | full | string | null,
+    hipaa?: boolean | null,
+    preload_libraries?: any | null
+  } | null,
+  pg_version?: number | null,
+  proxy_host?: string | null,
+  branch_logical_size_limit?: number | null,
+  branch_logical_size_limit_bytes?: number | null,
+  store_passwords?: boolean | null,
+  maintenance_starts_at?: string | null,
+  creation_source?: string | null,
+  history_retention_seconds?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  consumption_period_start?: string | null,
+  consumption_period_end?: string | null,
+  owner_id?: string | null,
+  owner?: {
+    email?: string | null,
+    name?: string | null,
+    branches_limit?: number | null,
+    subscription_type?: UNKNOWN | direct_sales | direct_sales_v3 | aws_marketplace | free_v2 | free_v3 | build | launch | launch_v3 | scale | scale_v3 | business | vercel_pg_legacy | string | null
+  } | null,
+  compute_last_active_at?: string | null,
+  org_id?: string | null,
+  maintenance_scheduled_for?: string | null,
+  hipaa_enabled_at?: string | null,
+  effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectJWKS
+
+`projects.deleteProjectJWKS`
+
+Delete JWKS URL. Removes the specified JWKS URL from the project. JWTs signed by keys from the removed URL can no longer authenticate to the project's endpoints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.projects.deleteProjectJWKS({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `jwks_id` | `string` | Yes | The JWKS ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The JWKS configuration's ID. |
+| `project_id` | `string \| null` | No | The Neon project ID. Returned as `id` from `GET /projects`. |
+| `branch_id` | `string \| null` | No | The Neon branch ID. Returned as `id` from `GET /projects/{project_id}/branches`. |
+| `jwks_url` | `string \| null` | No | URL of the provider's JWKS endpoint used to verify JWTs. |
+| `provider_name` | `string \| null` | No | The name of the authentication provider (e.g., Clerk, Stytch, Auth0) |
+| `created_at` | `string \| null` | No | The date and time when the JWKS was created |
+| `updated_at` | `string \| null` | No | The date and time when the JWKS was last modified |
+| `jwt_audience` | `string \| null` | No | Expected JWT `aud` claim value configured for this JWKS. |
+| `role_names` | `(string \| null)[] \| null` | No | Database role names that are permitted to authenticate using this JWKS configuration. |
+
+
+
+---
+
+## getAvailablePreloadLibraries
+
+`projects.getAvailablePreloadLibraries`
+
+List available shared preload libraries. Returns the shared preload libraries available for the specified project's Postgres version. Shared preload libraries are Postgres extensions that require the `shared_preload_libraries` setting and a compute restart to activate. Use this list to determine which libraries can be enabled in the project's `settings.preload_libraries` configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.getAvailablePreloadLibraries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `libraries` | `object[] \| null` | No | Preload libraries available for the project's Postgres version. Each entry includes `library_name`, `description`, `is_default`, `is_experimental`, and `version`. |
+
+<AccordionGroup>
+<Accordion title="libraries full type">
+
+```text
+(
+  {
+    library_name?: string | null,
+    description?: string | null,
+    is_default?: boolean | null,
+    is_experimental?: boolean | null,
+    version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionURI
+
+`projects.getConnectionURI`
+
+Retrieve connection URI. Retrieves a connection URI for the specified database. The URI uses the standard PostgreSQL connection string format. Set `pooled=true` to include the `-pooler` suffix for a connection pooler URI.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.getConnectionURI({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | No | The branch ID. Defaults to your project's default `branch_id` if not specified. |
+| `endpoint_id` | `string` | No | The endpoint ID. Defaults to the read-write `endpoint_id` associated with the `branch_id` if not specified. |
+| `database_name` | `string` | Yes | The database name |
+| `role_name` | `string` | Yes | The role name |
+| `pooled` | `boolean` | No | Adds the `-pooler` option to the connection URI when set to `true`, creating a pooled connection URI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | The connection URI. |
+
+
+
+---
+
+## getProject
+
+`projects.getProject`
+
+Retrieve project details. Retrieves information about the specified project. Returned details include the project settings, compute configuration, history retention, owner information, and current usage metrics. The usage metrics are not intended for billing or metering. For billing, use `/consumption_history/v2/projects`.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.getProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | Full details of the project, including configuration, consumption metrics, and ownership. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  data_transfer_bytes?: number | null,
+  written_data_bytes?: number | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  id?: string | null,
+  platform_id?: string | null,
+  region_id?: string | null,
+  name?: string | null,
+  provisioner?: string | null,
+  default_endpoint_settings?: {
+    pg_settings?: any | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    suspend_timeout_seconds?: number | null
+  } | null,
+  settings?: {
+    postgres_telemetry_enabled?: boolean | null,
+    quota?: any | null,
+    allowed_ips?: any | null,
+    enable_logical_replication?: boolean | null,
+    maintenance_window?: any | null,
+    block_public_connections?: boolean | null,
+    block_vpc_connections?: boolean | null,
+    audit_log_level?: base | extended | full | string | null,
+    hipaa?: boolean | null,
+    preload_libraries?: any | null
+  } | null,
+  pg_version?: number | null,
+  proxy_host?: string | null,
+  branch_logical_size_limit?: number | null,
+  branch_logical_size_limit_bytes?: number | null,
+  store_passwords?: boolean | null,
+  maintenance_starts_at?: string | null,
+  creation_source?: string | null,
+  history_retention_seconds?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  consumption_period_start?: string | null,
+  consumption_period_end?: string | null,
+  owner_id?: string | null,
+  owner?: {
+    email?: string | null,
+    name?: string | null,
+    branches_limit?: number | null,
+    subscription_type?: UNKNOWN | direct_sales | direct_sales_v3 | aws_marketplace | free_v2 | free_v3 | build | launch | launch_v3 | scale | scale_v3 | business | vercel_pg_legacy | string | null
+  } | null,
+  compute_last_active_at?: string | null,
+  org_id?: string | null,
+  maintenance_scheduled_for?: string | null,
+  hipaa_enabled_at?: string | null,
+  effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectAdvisorSecurityIssues
+
+`projects.getProjectAdvisorSecurityIssues`
+
+Get advisor issues. Analyzes the database for security and performance issues. Returns a list of issues categorized by severity (ERROR, WARN, INFO). Requires read access to the project and Data API enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.getProjectAdvisorSecurityIssues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Neon project ID |
+| `branch_id` | `string` | No | Branch ID to analyze. If not specified, the project's default branch is used. |
+| `database_name` | `string` | No | Database name to analyze. Required if branch has multiple databases. |
+| `category` | `SECURITY \| PERFORMANCE` | No | Filter issues by category |
+| `min_severity` | `INFO \| WARN \| ERROR` | No | Minimum severity level to include. For example, WARN returns WARN and ERROR issues, excluding INFO. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+(
+  {
+    name?: string | null,
+    title?: string | null,
+    level?: string | null,
+    facing?: EXTERNAL | INTERNAL | string | null,
+    categories?: (SECURITY | PERFORMANCE | string | null)[] | null,
+    description?: string | null,
+    detail?: string | null,
+    remediation?: string | null,
+    metadata?: {
+    } | null,
+    cache_key?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectJWKS
+
+`projects.getProjectJWKS`
+
+List JWKS URLs. Returns the JWKS URLs available for verifying JWTs used as the authentication mechanism for the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.getProjectJWKS({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jwks` | `object[] \| null` | No | JWKS configurations associated with the project. |
+
+<AccordionGroup>
+<Accordion title="jwks full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    jwks_url?: string | null,
+    provider_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    jwt_audience?: string | null,
+    role_names?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjectOperation
+
+`projects.getProjectOperation`
+
+Retrieve operation details. Retrieves details for the specified operation. An operation is an action performed on a Neon project resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.getProjectOperation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `operation_id` | `string` | Yes | The operation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `object \| null` | No | An asynchronous action Neon performs on your resources (for example, starting a compute or creating a branch). Fields such as `action`, `status`, and `total_duration_ms` describe the operation and its progress. |
+
+<AccordionGroup>
+<Accordion title="operation full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  branch_id?: string | null,
+  endpoint_id?: string | null,
+  action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+  status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+  error?: string | null,
+  failures_count?: number | null,
+  retry_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  total_duration_ms?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grantPermissionToProject
+
+`projects.grantPermissionToProject`
+
+Grant project access. Grants project access to the account associated with the specified email address.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.grantPermissionToProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `email` | `string` | Yes | Email address of the user to grant project access to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The project permission's ID. |
+| `granted_to_email` | `string \| null` | No | Email address of the user who has been granted access to the project. |
+| `granted_at` | `string \| null` | No | Timestamp when the permission was granted. |
+| `revoked_at` | `string \| null` | No | Timestamp when the permission was revoked. Null if the permission is still active. |
+
+
+
+---
+
+## listProjectMembers
+
+`projects.listProjectMembers`
+
+List org members and their project roles. Lists organization members and their per-project roles for an org-owned project. Returns 404 when the project is not org-owned, per-project role management is disabled, or the caller has no access. Callers with VIEWER or EDITOR see members with effective project access. Callers with ADMIN also see unassigned org members.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.listProjectMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `cursor` | `string` | No | A cursor to use in pagination. A cursor defines your place in the data list. Include `response.pagination.next` in subsequent API calls to fetch next page of the list. |
+| `limit` | `number` | No | The maximum number of members to return in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_members` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | To paginate the response, issue an initial request with `limit` value. Then, add the value returned in the response `.pagination.next` attribute into the request under the `cursor` query parameter to the subsequent request to retrieve next page in pagination. The contents on cursor `next` are opaque, clients are not expected to make any assumptions on the format of the data inside the cursor. |
+
+<AccordionGroup>
+<Accordion title="project_members full type">
+
+```text
+(
+  {
+    member_id?: string | null,
+    user_id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    org_role?: admin | member | editor | viewer | collaborator | string | null,
+    project_role?: viewer | editor | admin | string | null,
+    org_default_project_permission?: VIEWER | EDITOR | ADMIN | string | null,
+    explicit_project_permission?: VIEWER | EDITOR | ADMIN | string | null,
+    effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null,
+    grant_source?: explicit | org_role_default | org_admin_override | unassigned | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  sort_by?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectOperations
+
+`projects.listProjectOperations`
+
+List operations. Retrieves a list of operations for the specified Neon project. The number of operations returned can be large. To paginate the response, issue an initial request with a `limit` value. Then, add the `cursor` value that was returned in the response to the next request. Operations older than 6 months may be deleted from our systems. If you need more history than that, you should store your own history.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.listProjectOperations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Specify the cursor value from the previous response to get the next batch of operations |
+| `limit` | `number` | No | Specify a value from 1 to 1000 to limit number of operations in the response |
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Cursor-based pagination. The `cursor` value reflects the endpoint's sort field (for example, an ID or timestamp), so pass it back unchanged. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectPermissions
+
+`projects.listProjectPermissions`
+
+List project access. Retrieves details about users who have access to the project, including the permission `id`, the granted-to email address, and the date project access was granted.
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.listProjectPermissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_permissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project_permissions full type">
+
+```text
+(
+  {
+    id?: string | null,
+    granted_to_email?: string | null,
+    granted_at?: string | null,
+    revoked_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjects
+
+`projects.listProjects`
+
+List projects. Retrieves a list of projects for the specified organization. If using a personal API key, include the `org_id` parameter to specify which organization to work with. If using an org API key, `org_id` is automatically inferred from the key. For more information, see [Manage organizations using the Neon API](https://neon.com/docs/manage/orgs-api) and [Manage projects](https://neon.com/docs/manage/projects/).
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.listProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Specify the cursor value from the previous response to retrieve the next batch of projects. |
+| `limit` | `number` | No | Specify a value from 1 to 400 to limit number of projects in the response. |
+| `search` | `string` | No | Search by project `name` or `id`. You can specify partial `name` or `id` values to filter results. |
+| `org_id` | `string` | No | Search for projects by `org_id`. |
+| `timeout` | `number` | No | Specify an explicit timeout in milliseconds to limit response delay. After timing out, the incomplete list of project data fetched so far will be returned. Projects still being fetched when the timeout occurred are listed in the "unavailable" attribute of the response. If not specified, an implicit implementation defined timeout is chosen with the same behaviour as above |
+| `recoverable` | `boolean` | No | Show only deleted projects within the recovery window. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | List of projects accessible to the caller. Projects that exist but could not be retrieved are identified in `unavailable_project_ids`. |
+| `unavailable_project_ids` | `(string \| null)[] \| null` | No | A list of project IDs indicating which projects are known to exist, but whose details could not be fetched within the requested (or implicit) time limit |
+| `pagination` | `object \| null` | No | Cursor-based pagination. The `cursor` value reflects the endpoint's sort field (for example, an ID or timestamp), so pass it back unchanged. |
+| `applications` | `object \| null` | No | Map of project IDs to their installed applications. Each key is a project ID; each value is an array of application types (for example, `vercel`, `github`). |
+| `integrations` | `object \| null` | No | Map of project IDs to their associated integration details. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+(
+  {
+    id?: string | null,
+    platform_id?: string | null,
+    region_id?: string | null,
+    name?: string | null,
+    provisioner?: string | null,
+    default_endpoint_settings?: {
+      pg_settings?: {
+      } | null,
+      autoscaling_limit_min_cu?: number | null,
+      autoscaling_limit_max_cu?: number | null,
+      suspend_timeout_seconds?: number | null
+    } | null,
+    settings?: {
+      postgres_telemetry_enabled?: boolean | null,
+      quota?: {
+        active_time_seconds?: number | null,
+        compute_time_seconds?: number | null,
+        written_data_bytes?: number | null,
+        data_transfer_bytes?: number | null,
+        logical_size_bytes?: number | null
+      } | null,
+      allowed_ips?: {
+        ips?: (string | null)[] | null,
+        protected_branches_only?: boolean | null
+      } | null,
+      enable_logical_replication?: boolean | null,
+      maintenance_window?: {
+        weekdays?: (number | null)[] | null,
+        start_time?: string | null,
+        end_time?: string | null
+      } | null,
+      block_public_connections?: boolean | null,
+      block_vpc_connections?: boolean | null,
+      audit_log_level?: base | extended | full | string | null,
+      hipaa?: boolean | null,
+      preload_libraries?: {
+        use_defaults?: boolean | null,
+        enabled_libraries?: (string | null)[] | null
+      } | null
+    } | null,
+    pg_version?: number | null,
+    proxy_host?: string | null,
+    branch_logical_size_limit?: number | null,
+    branch_logical_size_limit_bytes?: number | null,
+    store_passwords?: boolean | null,
+    active_time?: number | null,
+    maintenance_starts_at?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    owner_id?: string | null,
+    compute_last_active_at?: string | null,
+    org_id?: string | null,
+    org_name?: string | null,
+    history_retention_seconds?: number | null,
+    hipaa_enabled_at?: string | null,
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="integrations full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSharedProjects
+
+`projects.listSharedProjects`
+
+List shared projects. Retrieves a list of projects shared with your Neon account. For more information, see [Manage projects](https://neon.com/docs/manage/projects/).
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.projects.listSharedProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Specify the cursor value from the previous response to get the next batch of projects. |
+| `limit` | `number` | No | Specify a value from 1 to 400 to limit number of projects in the response. |
+| `search` | `string` | No | Search query by name or id. |
+| `timeout` | `number` | No | Specify an explicit timeout in milliseconds to limit response delay. After timing out, the incomplete list of project data fetched so far will be returned. Projects still being fetched when the timeout occurred are listed in the "unavailable" attribute of the response. If not specified, an implicit implementation defined timeout is chosen with the same behaviour as above |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | List of projects accessible to the caller. Projects that exist but could not be retrieved are identified in `unavailable_project_ids`. |
+| `unavailable_project_ids` | `(string \| null)[] \| null` | No | A list of project IDs indicating which projects are known to exist, but whose details could not be fetched within the requested (or implicit) time limit |
+| `pagination` | `object \| null` | No | Cursor-based pagination. The `cursor` value reflects the endpoint's sort field (for example, an ID or timestamp), so pass it back unchanged. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+(
+  {
+    id?: string | null,
+    platform_id?: string | null,
+    region_id?: string | null,
+    name?: string | null,
+    provisioner?: string | null,
+    default_endpoint_settings?: {
+      pg_settings?: {
+      } | null,
+      autoscaling_limit_min_cu?: number | null,
+      autoscaling_limit_max_cu?: number | null,
+      suspend_timeout_seconds?: number | null
+    } | null,
+    settings?: {
+      postgres_telemetry_enabled?: boolean | null,
+      quota?: {
+        active_time_seconds?: number | null,
+        compute_time_seconds?: number | null,
+        written_data_bytes?: number | null,
+        data_transfer_bytes?: number | null,
+        logical_size_bytes?: number | null
+      } | null,
+      allowed_ips?: {
+        ips?: (string | null)[] | null,
+        protected_branches_only?: boolean | null
+      } | null,
+      enable_logical_replication?: boolean | null,
+      maintenance_window?: {
+        weekdays?: (number | null)[] | null,
+        start_time?: string | null,
+        end_time?: string | null
+      } | null,
+      block_public_connections?: boolean | null,
+      block_vpc_connections?: boolean | null,
+      audit_log_level?: base | extended | full | string | null,
+      hipaa?: boolean | null,
+      preload_libraries?: {
+        use_defaults?: boolean | null,
+        enabled_libraries?: (string | null)[] | null
+      } | null
+    } | null,
+    pg_version?: number | null,
+    proxy_host?: string | null,
+    branch_logical_size_limit?: number | null,
+    branch_logical_size_limit_bytes?: number | null,
+    store_passwords?: boolean | null,
+    active_time?: number | null,
+    maintenance_starts_at?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    owner_id?: string | null,
+    compute_last_active_at?: string | null,
+    org_id?: string | null,
+    org_name?: string | null,
+    history_retention_seconds?: number | null,
+    hipaa_enabled_at?: string | null,
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recoverProject
+
+`projects.recoverProject`
+
+Recover a deleted project. Recovers a deleted project within the 7-day deletion recovery period. Restores branches, endpoints, settings, and connection strings. Some integrations require manual reconfiguration after recovery. To list recoverable projects, use `GET /projects?recoverable=true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.recoverProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | Full details of the project, including configuration, consumption metrics, and ownership. |
+| `branches` | `object[] \| null` | No | Branches in the project. Each includes `id`, `name`, `current_state`, and `created_at`. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  data_transfer_bytes?: number | null,
+  written_data_bytes?: number | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  id?: string | null,
+  platform_id?: string | null,
+  region_id?: string | null,
+  name?: string | null,
+  provisioner?: string | null,
+  default_endpoint_settings?: {
+    pg_settings?: any | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    suspend_timeout_seconds?: number | null
+  } | null,
+  settings?: {
+    postgres_telemetry_enabled?: boolean | null,
+    quota?: any | null,
+    allowed_ips?: any | null,
+    enable_logical_replication?: boolean | null,
+    maintenance_window?: any | null,
+    block_public_connections?: boolean | null,
+    block_vpc_connections?: boolean | null,
+    audit_log_level?: base | extended | full | string | null,
+    hipaa?: boolean | null,
+    preload_libraries?: any | null
+  } | null,
+  pg_version?: number | null,
+  proxy_host?: string | null,
+  branch_logical_size_limit?: number | null,
+  branch_logical_size_limit_bytes?: number | null,
+  store_passwords?: boolean | null,
+  maintenance_starts_at?: string | null,
+  creation_source?: string | null,
+  history_retention_seconds?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  consumption_period_start?: string | null,
+  consumption_period_end?: string | null,
+  owner_id?: string | null,
+  owner?: {
+    email?: string | null,
+    name?: string | null,
+    branches_limit?: number | null,
+    subscription_type?: UNKNOWN | direct_sales | direct_sales_v3 | aws_marketplace | free_v2 | free_v3 | build | launch | launch_v3 | scale | scale_v3 | business | vercel_pg_legacy | string | null
+  } | null,
+  compute_last_active_at?: string | null,
+  org_id?: string | null,
+  maintenance_scheduled_for?: string | null,
+  hipaa_enabled_at?: string | null,
+  effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branches full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    parent_id?: string | null,
+    parent_lsn?: string | null,
+    parent_timestamp?: string | null,
+    name?: string | null,
+    current_state?: string | null,
+    pending_state?: string | null,
+    state_changed_at?: string | null,
+    logical_size?: number | null,
+    creation_source?: string | null,
+    default?: boolean | null,
+    protected?: boolean | null,
+    compute_time_seconds?: number | null,
+    active_time_seconds?: number | null,
+    written_data_bytes?: number | null,
+    data_transfer_bytes?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ttl_interval_seconds?: number | null,
+    expires_at?: string | null,
+    last_reset_at?: string | null,
+    created_by?: {
+      name?: string | null,
+      image?: string | null
+    } | null,
+    init_source?: string | null,
+    restore_status?: string | null,
+    restored_from?: string | null,
+    restored_as?: string | null,
+    restricted_actions?: (
+      {
+        name?: string | null,
+        reason?: string | null
+      } | null
+    )[] | null,
+    recovery?: {
+      deleted_at?: string | null,
+      recoverable_until?: string | null,
+      deletion_method?: user | ttl | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeProjectMemberRole
+
+`projects.removeProjectMemberRole`
+
+Remove an org member's role on a project. Idempotently removes the explicit project grant. The member's organization-role default project permission still applies. Self-DELETE requires `confirm_self_lockout=true` when effective manage access would be lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.projects.removeProjectMemberRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `confirm_self_lockout` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `member_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | Email address of the user who has been granted access to the project. |
+| `name` | `string \| null` | No | The user's display name. |
+| `org_role` | `admin \| member \| editor \| viewer \| collaborator \| string \| null` | No | Organization-level role used by project member role management. |
+| `project_role` | `viewer \| editor \| admin \| string \| null` | No | The resulting effective project role after applying org-admin default access, explicit grants, and creator fallback. Null only when the member has no remaining effective project access. |
+| `org_default_project_permission` | `VIEWER \| EDITOR \| ADMIN \| string \| null` | No | The caller's effective permission for a project when per-project permissions are enabled. `VIEWER` grants read access, `EDITOR` adds update access, and `ADMIN` grants full management. Omitted for personal projects, flag-off organizations, and non-user subjects. |
+| `explicit_project_permission` | `VIEWER \| EDITOR \| ADMIN \| string \| null` | No | The caller's effective permission for a project when per-project permissions are enabled. `VIEWER` grants read access, `EDITOR` adds update access, and `ADMIN` grants full management. Omitted for personal projects, flag-off organizations, and non-user subjects. |
+| `effective_project_permission` | `VIEWER \| EDITOR \| ADMIN \| string \| null` | No | The caller's effective permission for a project when per-project permissions are enabled. `VIEWER` grants read access, `EDITOR` adds update access, and `ADMIN` grants full management. Omitted for personal projects, flag-off organizations, and non-user subjects. |
+| `credential_rotation_recommended` | `boolean \| null` | No | Hint that database credentials may need rotation after the role change. |
+| `org_api_key_rotation_recommended` | `boolean \| null` | No | Hint that project-scoped org API keys created by the target user may need rotation. |
+
+
+
+---
+
+## revokePermissionFromProject
+
+`projects.revokePermissionFromProject`
+
+Revoke project access. Revokes project access from the user associated with the specified permission `id`. You can retrieve a user's permission `id` by listing project access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.neon.api.projects.revokePermissionFromProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `permission_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The project permission's ID. |
+| `granted_to_email` | `string \| null` | No | Email address of the user who has been granted access to the project. |
+| `granted_at` | `string \| null` | No | Timestamp when the permission was granted. |
+| `revoked_at` | `string \| null` | No | Timestamp when the permission was revoked. Null if the permission is still active. |
+
+
+
+---
+
+## setProjectMemberRole
+
+`projects.setProjectMemberRole`
+
+Set an org member's role on a project. Idempotently sets or updates the explicit project grant of the specified org member. Self-demotion requires `confirm_self_demotion=true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.setProjectMemberRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `member_id` | `string` | Yes | — |
+| `confirm_self_demotion` | `boolean` | No | — |
+| `role` | `viewer \| editor \| admin` | Yes | Per-project role. `viewer` maps to `VIEWER`, `editor` maps to `EDITOR`, and `admin` maps to `ADMIN`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | — |
+| `member_id` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | Email address of the user who has been granted access to the project. |
+| `name` | `string \| null` | No | The user's display name. |
+| `org_role` | `admin \| member \| editor \| viewer \| collaborator \| string \| null` | No | Organization-level role used by project member role management. |
+| `project_role` | `viewer \| editor \| admin \| string \| null` | No | The resulting effective project role after applying org-admin default access, explicit grants, and creator fallback. Null only when the member has no remaining effective project access. |
+| `org_default_project_permission` | `VIEWER \| EDITOR \| ADMIN \| string \| null` | No | The caller's effective permission for a project when per-project permissions are enabled. `VIEWER` grants read access, `EDITOR` adds update access, and `ADMIN` grants full management. Omitted for personal projects, flag-off organizations, and non-user subjects. |
+| `explicit_project_permission` | `VIEWER \| EDITOR \| ADMIN \| string \| null` | No | The caller's effective permission for a project when per-project permissions are enabled. `VIEWER` grants read access, `EDITOR` adds update access, and `ADMIN` grants full management. Omitted for personal projects, flag-off organizations, and non-user subjects. |
+| `effective_project_permission` | `VIEWER \| EDITOR \| ADMIN \| string \| null` | No | The caller's effective permission for a project when per-project permissions are enabled. `VIEWER` grants read access, `EDITOR` adds update access, and `ADMIN` grants full management. Omitted for personal projects, flag-off organizations, and non-user subjects. |
+| `credential_rotation_recommended` | `boolean \| null` | No | Hint that database credentials may need rotation after the role change. |
+| `org_api_key_rotation_recommended` | `boolean \| null` | No | Hint that project-scoped org API keys created by the target user may need rotation. |
+
+
+
+---
+
+## updateProject
+
+`projects.updateProject`
+
+Update project. Updates the specified project. Configurable properties include the project name, default compute settings, history retention period, and IP allowlist.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.projects.updateProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  settings?: {
+    postgres_telemetry_enabled?: boolean,
+    quota?: {
+      active_time_seconds?: number,
+      compute_time_seconds?: number,
+      written_data_bytes?: number,
+      data_transfer_bytes?: number,
+      logical_size_bytes?: number
+    },
+    allowed_ips?: {
+      ips?: string[],
+      protected_branches_only?: boolean
+    },
+    enable_logical_replication?: boolean,
+    maintenance_window?: {
+      weekdays: number[],
+      start_time: string,
+      end_time: string
+    },
+    block_public_connections?: boolean,
+    block_vpc_connections?: boolean,
+    audit_log_level?: base | extended | full,
+    hipaa?: boolean,
+    preload_libraries?: {
+      use_defaults?: boolean,
+      enabled_libraries?: string[]
+    }
+  },
+  name?: string,
+  default_endpoint_settings?: {
+    pg_settings?: {
+    },
+    autoscaling_limit_min_cu?: number,
+    autoscaling_limit_max_cu?: number,
+    suspend_timeout_seconds?: number
+  },
+  history_retention_seconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | Full details of the project, including configuration, consumption metrics, and ownership. |
+| `operations` | `object[] \| null` | No | — |
+| `failed_restart_endpoint_ids` | `(string \| null)[] \| null` | No | IDs of compute endpoints whose restarts could not be scheduled. |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  data_transfer_bytes?: number | null,
+  written_data_bytes?: number | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  id?: string | null,
+  platform_id?: string | null,
+  region_id?: string | null,
+  name?: string | null,
+  provisioner?: string | null,
+  default_endpoint_settings?: {
+    pg_settings?: {
+    } | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    suspend_timeout_seconds?: number | null
+  } | null,
+  settings?: {
+    postgres_telemetry_enabled?: boolean | null,
+    quota?: {
+      active_time_seconds?: number | null,
+      compute_time_seconds?: number | null,
+      written_data_bytes?: number | null,
+      data_transfer_bytes?: number | null,
+      logical_size_bytes?: number | null
+    } | null,
+    allowed_ips?: {
+      ips?: (string | null)[] | null,
+      protected_branches_only?: boolean | null
+    } | null,
+    enable_logical_replication?: boolean | null,
+    maintenance_window?: {
+      weekdays?: (number | null)[] | null,
+      start_time?: string | null,
+      end_time?: string | null
+    } | null,
+    block_public_connections?: boolean | null,
+    block_vpc_connections?: boolean | null,
+    audit_log_level?: base | extended | full | string | null,
+    hipaa?: boolean | null,
+    preload_libraries?: {
+      use_defaults?: boolean | null,
+      enabled_libraries?: (string | null)[] | null
+    } | null
+  } | null,
+  pg_version?: number | null,
+  proxy_host?: string | null,
+  branch_logical_size_limit?: number | null,
+  branch_logical_size_limit_bytes?: number | null,
+  store_passwords?: boolean | null,
+  maintenance_starts_at?: string | null,
+  creation_source?: string | null,
+  history_retention_seconds?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  consumption_period_start?: string | null,
+  consumption_period_end?: string | null,
+  owner_id?: string | null,
+  owner?: {
+    email?: string | null,
+    name?: string | null,
+    branches_limit?: number | null,
+    subscription_type?: UNKNOWN | direct_sales | direct_sales_v3 | aws_marketplace | free_v2 | free_v3 | build | launch | launch_v3 | scale | scale_v3 | business | vercel_pg_legacy | string | null
+  } | null,
+  compute_last_active_at?: string | null,
+  org_id?: string | null,
+  maintenance_scheduled_for?: string | null,
+  hipaa_enabled_at?: string | null,
+  effective_project_permission?: VIEWER | EDITOR | ADMIN | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

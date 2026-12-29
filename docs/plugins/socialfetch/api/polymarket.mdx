@@ -1,0 +1,3967 @@
+---
+title: "Social Fetch API: Polymarket"
+sidebarTitle: "Polymarket"
+description: "Social Fetch API reference for Polymarket: 42 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBooks
+
+`polymarket.getBooks`
+
+Get the order books of up to 150 Polymarket outcome tokens in one request. Cost: 1 credit per token id; up to 150 token ids per request; max 150 credits; a token id that isn't found is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getBooks({
+	tokenIds: ['54533043819946592547517511176940999955633860128497669742211153063842200957669'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenIds` | `(string \| number)[] \| string` | Yes | Outcome token ids, 1–150. Repeat the parameter or separate ids with commas. Token ids are the `tokenId` of a market outcome. |
+| `depth` | `number` | No | Price levels returned per side, 1–200. Default: 20. Levels run from the best price outward. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    tokenId?: string | null,
+    lookupStatus?: string | null,
+    book?: {
+      conditionId?: string | null,
+      timestamp?: string | null,
+      hash?: string | null,
+      bids?: {
+        price?: number | null,
+        shares?: number | null
+      }[] | null,
+      asks?: {
+        price?: number | null,
+        shares?: number | null
+      }[] | null,
+      bidLevels?: number | null,
+      askLevels?: number | null,
+      lastTradePrice?: number | null,
+      tickSize?: number | null,
+      minOrderSize?: number | null,
+      negRisk?: boolean | null
+    } | null
+  }[] | null,
+  summary?: {
+    requested?: number | null,
+    found?: number | null,
+    notFound?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvent
+
+`polymarket.getEvent`
+
+Get a Polymarket event and its markets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getEvent({ eventIdOrSlug: 'democratic-presidential-nominee-2028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventIdOrSlug` | `string` | Yes | Event id (digits) or slug, as in polymarket.com/event/&#123;slug&#125;. |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+| `include` | `(insights \| annotations)[] \| string` | No | Extras to add, comma separated: `insights` (the written market context) and `annotations` (dated explanations of price moves). Each is one extra lookup and can be absent, in which case it is null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  event?: {
+    id?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    archived?: boolean | null,
+    featured?: boolean | null,
+    image?: string | null,
+    icon?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    closedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    openInterest?: number | string | any | null | null,
+    commentCount?: number | null,
+    competitive?: number | null,
+    negRisk?: boolean | null,
+    isUserCreated?: boolean | null,
+    resolutionSource?: string | null,
+    metadata?: {
+      priceToBeat?: number | null,
+      finalPrice?: number | null,
+      gameId?: string | null,
+      league?: string | null,
+      leagueTier?: string | null,
+      tournament?: string | null,
+      originalStart?: string | null
+    } | null,
+    marketCount?: number | null,
+    tags?: {
+      id?: string | null,
+      label?: string | null,
+      slug?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    series?: {
+      id?: string | null,
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    sports?: {
+      gameId?: number | null,
+      league?: string | null,
+      leagueName?: string | null,
+      score?: string | null,
+      period?: string | null,
+      elapsed?: string | null,
+      live?: boolean | null,
+      ended?: boolean | null,
+      startTime?: string | null,
+      week?: number | null,
+      teams?: {
+        id?: number | null,
+        name?: string | null,
+        abbreviation?: string | null,
+        record?: string | null,
+        logo?: string | null,
+        ordering?: string | null
+      }[] | null
+    } | null,
+    markets?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      description?: string | null,
+      conditionId?: string | null,
+      eventId?: string | null,
+      eventSlug?: string | null,
+      status?: string | null,
+      archived?: boolean | null,
+      groupTitle?: string | null,
+      image?: string | null,
+      icon?: string | null,
+      outcomes?: {
+        name?: string | null,
+        tokenId?: string | null,
+        price?: number | null
+      }[] | null,
+      winningOutcome?: string | null,
+      lastTradePrice?: number | null,
+      bestBid?: number | null,
+      bestAsk?: number | null,
+      spread?: number | null,
+      priceChange?: {
+        hour?: number | null,
+        day?: number | null,
+        week?: number | null,
+        month?: number | null,
+        year?: number | null
+      } | null,
+      volume?: {
+        total?: number | string | any | null | null,
+        day?: number | string | any | null | null,
+        week?: number | string | any | null | null,
+        month?: number | string | any | null | null,
+        year?: number | string | any | null | null
+      } | null,
+      liquidity?: number | string | any | null | null,
+      startsAt?: string | null,
+      endsAt?: string | null,
+      closedAt?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      resolution?: {
+        source?: string | null,
+        umaStatus?: string | null,
+        resolvedBy?: string | null
+      } | null,
+      negRisk?: boolean | null,
+      negRiskMarketId?: string | null,
+      minOrderSize?: number | null,
+      tickSize?: number | null,
+      fees?: {
+        enabled?: boolean | null,
+        type?: string | null,
+        makerBaseFee?: number | null,
+        takerBaseFee?: number | null,
+        makerRebatesFeeShareBps?: number | null,
+        schedule?: {
+          rate?: number | null,
+          exponent?: number | null,
+          takerOnly?: boolean | null,
+          rebateRate?: number | null
+        } | null
+      } | null,
+      cryptoMarketConfig?: {
+        id?: string | null,
+        asset?: string | null,
+        duration?: string | null,
+        twapEnabled?: boolean | null,
+        twapLookbackSeconds?: number | null
+      } | null,
+      acceptingOrders?: boolean | null,
+      isUserCreated?: boolean | null,
+      sportsMarketType?: string | null,
+      line?: number | null,
+      gameStartTime?: string | null,
+      rewards?: {
+        dailyRate?: number | null,
+        minSize?: number | null,
+        maxSpread?: number | null
+      } | null
+    }[] | null
+  } | null,
+  insights?: {
+    text?: string | null,
+    updatedAt?: string | null
+  } | null,
+  annotations?: {
+    at?: string | null,
+    title?: string | null,
+    summary?: string | null,
+    outcome?: string | null,
+    priceBefore?: number | null,
+    priceAfter?: number | null,
+    priceChange?: number | null,
+    sources?: {
+      name?: string | null,
+      url?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEventInsights
+
+`polymarket.getEventInsights`
+
+Get the written market context shown on a Polymarket event page. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getEventInsights({ eventIdOrSlug: 'democratic-presidential-nominee-2028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventIdOrSlug` | `string` | Yes | Event id (digits) or slug, as in polymarket.com/event/&#123;slug&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  eventId?: string | null,
+  insights?: {
+    text?: string | null,
+    updatedAt?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarket
+
+`polymarket.getMarket`
+
+Get a Polymarket market's prices, volume, rules and resolution state. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getMarket({ marketIdSlugOrConditionId: '0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `marketIdSlugOrConditionId` | `string \| number` | Yes | Market id (digits), slug, or condition id (0x and 64 hex digits). |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  market?: {
+    id?: string | null,
+    slug?: string | null,
+    question?: string | null,
+    description?: string | null,
+    conditionId?: string | null,
+    eventId?: string | null,
+    eventSlug?: string | null,
+    status?: string | null,
+    archived?: boolean | null,
+    groupTitle?: string | null,
+    image?: string | null,
+    icon?: string | null,
+    outcomes?: {
+      name?: string | null,
+      tokenId?: string | null,
+      price?: number | null
+    }[] | null,
+    winningOutcome?: string | null,
+    lastTradePrice?: number | null,
+    bestBid?: number | null,
+    bestAsk?: number | null,
+    spread?: number | null,
+    priceChange?: {
+      hour?: number | null,
+      day?: number | null,
+      week?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    closedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    resolution?: {
+      source?: string | null,
+      umaStatus?: string | null,
+      resolvedBy?: string | null
+    } | null,
+    negRisk?: boolean | null,
+    negRiskMarketId?: string | null,
+    minOrderSize?: number | null,
+    tickSize?: number | null,
+    fees?: {
+      enabled?: boolean | null,
+      type?: string | null,
+      makerBaseFee?: number | null,
+      takerBaseFee?: number | null,
+      makerRebatesFeeShareBps?: number | null,
+      schedule?: {
+        rate?: number | null,
+        exponent?: number | null,
+        takerOnly?: boolean | null,
+        rebateRate?: number | null
+      } | null
+    } | null,
+    cryptoMarketConfig?: {
+      id?: string | null,
+      asset?: string | null,
+      duration?: string | null,
+      twapEnabled?: boolean | null,
+      twapLookbackSeconds?: number | null
+    } | null,
+    acceptingOrders?: boolean | null,
+    isUserCreated?: boolean | null,
+    sportsMarketType?: string | null,
+    line?: number | null,
+    gameStartTime?: string | null,
+    rewards?: {
+      dailyRate?: number | null,
+      minSize?: number | null,
+      maxSpread?: number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarketResolution
+
+`polymarket.getMarketResolution`
+
+Get how a Polymarket market resolved or is resolving, with the oracle's record. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getMarketResolution({ conditionId: '0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionId` | `string \| number` | Yes | Condition id of the market: 0x followed by 64 hex digits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  conditionId?: string | null,
+  resolution?: {
+    status?: string | null,
+    wasDisputed?: boolean | null,
+    extendedReview?: boolean | null,
+    proposedPrice?: string | null,
+    reproposedPrice?: string | null,
+    settledPrice?: string | null,
+    updatedAt?: string | null,
+    questionId?: string | null
+  } | null,
+  status?: string | null,
+  closedAt?: string | null,
+  winningOutcome?: string | null,
+  outcomes?: {
+    name?: string | null,
+    tokenId?: string | null,
+    price?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarketsBatch
+
+`polymarket.getMarketsBatch`
+
+Get up to 100 Polymarket markets by condition id or token id. Cost: 1 credit per market id; up to 100 market ids per request; max 100 credits; a market id that isn't found is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getMarketsBatch({
+	conditionIds: ['0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionIds` | `(string \| number)[] \| string` | No | Condition ids to look up. Repeat the parameter or separate ids with commas. |
+| `tokenIds` | `(string \| number)[] \| string` | No | Outcome token ids to look up. Repeat the parameter or separate ids with commas. |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    idType?: string | null,
+    id?: string | null,
+    lookupStatus?: string | null,
+    market?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      description?: string | null,
+      conditionId?: string | null,
+      eventId?: string | null,
+      eventSlug?: string | null,
+      status?: string | null,
+      archived?: boolean | null,
+      groupTitle?: string | null,
+      image?: string | null,
+      icon?: string | null,
+      outcomes?: {
+        name?: string | null,
+        tokenId?: string | null,
+        price?: number | null
+      }[] | null,
+      winningOutcome?: string | null,
+      lastTradePrice?: number | null,
+      bestBid?: number | null,
+      bestAsk?: number | null,
+      spread?: number | null,
+      priceChange?: {
+        hour?: number | null,
+        day?: number | null,
+        week?: number | null,
+        month?: number | null,
+        year?: number | null
+      } | null,
+      volume?: {
+        total?: number | string | any | null | null,
+        day?: number | string | any | null | null,
+        week?: number | string | any | null | null,
+        month?: number | string | any | null | null,
+        year?: number | string | any | null | null
+      } | null,
+      liquidity?: number | string | any | null | null,
+      startsAt?: string | null,
+      endsAt?: string | null,
+      closedAt?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      resolution?: {
+        source?: string | null,
+        umaStatus?: string | null,
+        resolvedBy?: string | null
+      } | null,
+      negRisk?: boolean | null,
+      negRiskMarketId?: string | null,
+      minOrderSize?: number | null,
+      tickSize?: number | null,
+      fees?: {
+        enabled?: boolean | null,
+        type?: string | null,
+        makerBaseFee?: number | null,
+        takerBaseFee?: number | null,
+        makerRebatesFeeShareBps?: number | null,
+        schedule?: {
+          rate?: number | null,
+          exponent?: number | null,
+          takerOnly?: boolean | null,
+          rebateRate?: number | null
+        } | null
+      } | null,
+      cryptoMarketConfig?: {
+        id?: string | null,
+        asset?: string | null,
+        duration?: string | null,
+        twapEnabled?: boolean | null,
+        twapLookbackSeconds?: number | null
+      } | null,
+      acceptingOrders?: boolean | null,
+      isUserCreated?: boolean | null,
+      sportsMarketType?: string | null,
+      line?: number | null,
+      gameStartTime?: string | null,
+      rewards?: {
+        dailyRate?: number | null,
+        minSize?: number | null,
+        maxSpread?: number | null
+      } | null
+    } | null
+  }[] | null,
+  summary?: {
+    requested?: number | null,
+    found?: number | null,
+    notFound?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMarketStats
+
+`polymarket.getMarketStats`
+
+Get a Polymarket market's open interest and taker volume. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getMarketStats({ conditionId: '0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionId` | `string \| number` | Yes | Condition id of the market: 0x followed by 64 hex digits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  conditionId?: string | null,
+  openInterest?: number | string | any | null | null,
+  takerVolume?: number | string | any | null | null,
+  eventId?: string | null,
+  eventTakerVolume?: number | string | any | null | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerpsBook
+
+`polymarket.getPerpsBook`
+
+Get the Polymarket perps order book for one instrument. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getPerpsBook({ instrumentId: '1', depth: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrumentId` | `string \| number` | Yes | Perps instrument id from the instruments list. |
+| `depth` | `10 \| 100 \| 500 \| 1000` | No | Price levels per side: 10, 100, 500 or 1000. Default: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  instrumentId?: string | null,
+  bids?: {
+    price?: number | null,
+    quantity?: number | null
+  }[] | null,
+  asks?: {
+    price?: number | null,
+    quantity?: number | null
+  }[] | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrices
+
+`polymarket.getPrices`
+
+Get Polymarket prices for up to 150 outcome tokens in one request. Cost: 1 credit per token id; up to 150 token ids per request; max 150 credits; a token id that isn't found is still charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getPrices({
+	tokenIds: ['54533043819946592547517511176940999955633860128497669742211153063842200957669'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenIds` | `(string \| number)[] \| string` | Yes | Outcome token ids, 1–150. Repeat the parameter or separate ids with commas. Token ids are the `tokenId` of a market outcome. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    tokenId?: string | null,
+    lookupStatus?: string | null,
+    price?: {
+      bestBid?: number | null,
+      bestAsk?: number | null,
+      midpoint?: number | null,
+      spread?: number | null,
+      lastTradePrice?: number | null,
+      lastTradeSide?: string | null
+    } | null
+  }[] | null,
+  summary?: {
+    requested?: number | null,
+    found?: number | null,
+    notFound?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSeries
+
+`polymarket.getSeries`
+
+Get one Polymarket series and, on request, its recent events. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getSeries({ idOrSlug: 'nfl', includeEvents: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrSlug` | `string` | Yes | Series id (digits) or slug. |
+| `includeEvents` | `boolean` | No | Add the series' most recent events with their markets' headline numbers (one more lookup). Default: false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  series?: {
+    id?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    seriesType?: string | null,
+    recurrence?: string | null,
+    description?: string | null,
+    image?: string | null,
+    icon?: string | null,
+    status?: string | null,
+    active?: boolean | null,
+    closed?: boolean | null,
+    archived?: boolean | null,
+    featured?: boolean | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    commentCount?: number | null,
+    startDate?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  events?: {
+    id?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    archived?: boolean | null,
+    featured?: boolean | null,
+    image?: string | null,
+    icon?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    closedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    openInterest?: number | string | any | null | null,
+    commentCount?: number | null,
+    competitive?: number | null,
+    negRisk?: boolean | null,
+    isUserCreated?: boolean | null,
+    resolutionSource?: string | null,
+    metadata?: {
+      priceToBeat?: number | null,
+      finalPrice?: number | null,
+      gameId?: string | null,
+      league?: string | null,
+      leagueTier?: string | null,
+      tournament?: string | null,
+      originalStart?: string | null
+    } | null,
+    marketCount?: number | null,
+    tags?: {
+      id?: string | null,
+      label?: string | null,
+      slug?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    series?: {
+      id?: string | null,
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    sports?: {
+      gameId?: number | null,
+      league?: string | null,
+      leagueName?: string | null,
+      score?: string | null,
+      period?: string | null,
+      elapsed?: string | null,
+      live?: boolean | null,
+      ended?: boolean | null,
+      startTime?: string | null,
+      week?: number | null,
+      teams?: {
+        id?: number | null,
+        name?: string | null,
+        abbreviation?: string | null,
+        record?: string | null,
+        logo?: string | null,
+        ordering?: string | null
+      }[] | null
+    } | null,
+    markets?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      conditionId?: string | null,
+      status?: string | null,
+      groupTitle?: string | null,
+      outcomes?: {
+        name?: string | null,
+        tokenId?: string | null,
+        price?: number | null
+      }[] | null,
+      lastTradePrice?: number | null,
+      bestBid?: number | null,
+      bestAsk?: number | null,
+      volume?: number | string | any | null | null,
+      liquidity?: number | string | any | null | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTag
+
+`polymarket.getTag`
+
+Get one Polymarket topic tag, with the tags most related to it. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getTag({ idOrSlug: 'sports', include: 'related' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrSlug` | `string` | Yes | Tag id (digits) or slug, for example `politics`. |
+| `include` | `related` | No | `related` adds the tags most often used together with this one (one more lookup). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tag?: {
+    id?: string | null,
+    label?: string | null,
+    slug?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null,
+  related?: {
+    id?: string | null,
+    label?: string | null,
+    slug?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    activeEvents?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`polymarket.getUser`
+
+Get a Polymarket user's public profile and headline statistics by wallet or username. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getUser({ walletOrUsername: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `walletOrUsername` | `string` | Yes | Wallet address (0x and 40 hex digits) or username. A username costs one more lookup to find the wallet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  user?: {
+    wallet?: string | null,
+    name?: string | null,
+    pseudonym?: string | null,
+    bio?: string | null,
+    image?: string | null,
+    createdAt?: string | null,
+    verified?: boolean | null,
+    usernamePublic?: boolean | null,
+    takerTier?: string | null,
+    xUsername?: string | null
+  } | null,
+  stats?: {
+    trades?: number | null,
+    biggestWin?: number | string | any | null | null,
+    profileViews?: number | null,
+    joinedAt?: string | null,
+    volume?: number | string | any | null | null,
+    realizedPnl?: number | string | any | null | null,
+    portfolioValue?: number | string | any | null | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUserStats
+
+`polymarket.getUserStats`
+
+Get a Polymarket wallet's profit and loss, volume and biggest win. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getUserStats({ wallet: '0x56687bf447db6ffa42ffe2204a05edaa20f55839' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet` | `string` | Yes | Wallet address: 0x followed by 40 hex digits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wallet?: string | null,
+  stats?: {
+    trades?: number | null,
+    biggestWin?: number | string | any | null | null,
+    profileViews?: number | null,
+    joinedAt?: string | null,
+    volume?: number | string | any | null | null,
+    realizedPnl?: number | string | any | null | null,
+    portfolioValue?: number | string | any | null | null
+  } | null,
+  pnl?: {
+    asOf?: string | null,
+    sourceBlock?: number | null,
+    realizedMarket?: number | string | any | null | null,
+    realizedLp?: number | string | any | null | null,
+    realizedCombo?: number | string | any | null | null,
+    realized?: number | string | any | null | null,
+    unrealized?: number | string | any | null | null,
+    positionPnl?: number | string | any | null | null,
+    tradePnl?: number | string | any | null | null,
+    rewards?: number | string | any | null | null,
+    makerRebate?: number | string | any | null | null,
+    takerRebate?: number | string | any | null | null,
+    yieldIncome?: number | string | any | null | null,
+    referralIncome?: number | string | any | null | null,
+    sponsoredIncome?: number | string | any | null | null,
+    walletIncome?: number | string | any | null | null,
+    feesRefunded?: number | string | any | null | null,
+    fees?: number | string | any | null | null,
+    feesPaid?: number | string | any | null | null,
+    deposits?: number | string | any | null | null,
+    withdrawals?: number | string | any | null | null,
+    cashflowNet?: number | string | any | null | null,
+    settled?: number | string | any | null | null,
+    economic?: number | string | any | null | null,
+    volume?: number | string | any | null | null,
+    volumeUsdc?: number | string | any | null | null,
+    trades?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsEvent
+
+`polymarket.getUsEvent`
+
+Get one event on the Polymarket US exchange with its markets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getUsEvent({ idOrSlug: '81089' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrSlug` | `string` | Yes | US exchange event id (digits) or slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  event?: {
+    id?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    description?: string | null,
+    category?: string | null,
+    status?: string | null,
+    active?: boolean | null,
+    closed?: boolean | null,
+    archived?: boolean | null,
+    live?: boolean | null,
+    period?: string | null,
+    image?: string | null,
+    seriesSlug?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    updatedAt?: string | null,
+    tags?: {
+      id?: string | null,
+      label?: string | null,
+      slug?: string | null
+    }[] | null,
+    marketCount?: number | null,
+    markets?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      title?: string | null,
+      description?: string | null,
+      category?: string | null,
+      marketType?: string | null,
+      status?: string | null,
+      state?: string | null,
+      active?: boolean | null,
+      closed?: boolean | null,
+      image?: string | null,
+      startsAt?: string | null,
+      endsAt?: string | null,
+      gameStartsAt?: string | null,
+      tickSize?: number | null,
+      outcomes?: {
+        name?: string | null,
+        price?: number | null,
+        long?: boolean | null,
+        team?: string | null
+      }[] | null,
+      bestBid?: number | null,
+      bestAsk?: number | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsMarket
+
+`polymarket.getUsMarket`
+
+Get one market on the Polymarket US exchange, with its order book on request. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.getUsMarket({
+	idOrSlug: '425746',
+	include: ['book'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idOrSlug` | `string` | Yes | US exchange market id (digits) or slug. |
+| `include` | `book[] \| string` | No | `book` adds the order book (one more lookup). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  market?: {
+    id?: string | null,
+    slug?: string | null,
+    question?: string | null,
+    title?: string | null,
+    description?: string | null,
+    category?: string | null,
+    marketType?: string | null,
+    status?: string | null,
+    state?: string | null,
+    active?: boolean | null,
+    closed?: boolean | null,
+    image?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    gameStartsAt?: string | null,
+    tickSize?: number | null,
+    outcomes?: {
+      name?: string | null,
+      price?: number | null,
+      long?: boolean | null,
+      team?: string | null
+    }[] | null,
+    bestBid?: number | null,
+    bestAsk?: number | null
+  } | null,
+  book?: {
+    bids?: {
+      price?: number | null,
+      shares?: number | null
+    }[] | null,
+    asks?: {
+      price?: number | null,
+      shares?: number | null
+    }[] | null,
+    lastTradePrice?: number | null,
+    openInterest?: number | string | any | null | null,
+    volumeShares?: number | string | any | null | null,
+    volume?: number | string | any | null | null,
+    highPrice?: number | null,
+    lowPrice?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBiggestWins
+
+`polymarket.listBiggestWins`
+
+List the largest winning positions on Polymarket by window and category. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listBiggestWins({ window: 'month', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `day \| week \| month \| all` | No | Time window. Default: `all`. |
+| `category` | `string` | No | Only this category, for example `sports`, `crypto` or `politics`. An unknown category returns an empty list. |
+| `limit` | `number` | No | Items per page, 1–500. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wins?: {
+    rank?: number | null,
+    kind?: string | null,
+    wallet?: string | null,
+    name?: string | null,
+    image?: string | null,
+    pnl?: number | string | any | null | null,
+    initialValue?: number | string | any | null | null,
+    finalValue?: number | string | any | null | null,
+    resolvedAt?: string | null,
+    conditionId?: string | null,
+    positionId?: string | null,
+    eventId?: string | null,
+    eventSlug?: string | null,
+    eventTitle?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventAnnotations
+
+`polymarket.listEventAnnotations`
+
+List the dated explanations of a Polymarket event's price moves. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listEventAnnotations({ eventIdOrSlug: 'democratic-presidential-nominee-2028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventIdOrSlug` | `string` | Yes | Event id (digits) or slug, as in polymarket.com/event/&#123;slug&#125;. |
+| `outcome` | `string` | No | Only annotations about this outcome, matched on its name without regard to case. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  eventId?: string | null,
+  slug?: string | null,
+  annotations?: {
+    at?: string | null,
+    title?: string | null,
+    summary?: string | null,
+    outcome?: string | null,
+    priceBefore?: number | null,
+    priceAfter?: number | null,
+    priceChange?: number | null,
+    sources?: {
+      name?: string | null,
+      url?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventComments
+
+`polymarket.listEventComments`
+
+List the comments and replies on a Polymarket event, newest or oldest first, with no depth limit. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listEventComments({ eventId: '30829', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Event id (digits). Slugs are not accepted here. |
+| `sort` | `newest \| oldest` | No | Order of top-level comments by time. Default: `newest`. Polymarket can sort by likes only on a route that stops after 250 rows, so it is not offered here. |
+| `holdersOnly` | `boolean` | No | `true` keeps comments by people who hold a position. |
+| `limit` | `number` | No | Top-level comments per page, 1–100. Default: 40. Replies come with their parent and do not count towards the limit. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+| `labels` | `boolean` | No | Free AI labels on each row of the list, on by default. Each row gets `labels`: `question`, `complaint`, `purchaseIntent` and `sponsored` (true or false) and `sentiment` (`positive`, `neutral` or `negative`). Labels are model estimates and are never charged. Labels already made come back at once; the answer waits up to 0.7 seconds for new ones, and a row not labelled by then has `labels: null` and is labelled for your next call. Pass `true` to wait up to 2.5 seconds, or `false` to leave them out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  eventId?: string | null,
+  comments?: {
+    id?: string | null,
+    body?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    parentCommentId?: string | null,
+    author?: {
+      wallet?: string | null,
+      name?: string | null,
+      usernamePublic?: boolean | null,
+      pseudonym?: string | null,
+      bio?: string | null,
+      image?: string | null
+    } | null,
+    reactionCount?: number | null,
+    reportCount?: number | null,
+    media?: {
+      url?: string | null,
+      type?: string | null
+    }[] | null,
+    labels?: {
+      question?: boolean | null,
+      complaint?: boolean | null,
+      purchaseIntent?: boolean | null,
+      sponsored?: boolean | null,
+      sentiment?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`polymarket.listEvents`
+
+List Polymarket events by volume, date, tag or title, with each event's markets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listEvents({ status: 'open', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| closed \| all` | No | Which items to list: `open` (default), `closed` (ended or resolved) or `all`. `open` is Polymarket's own flag and can outlast the end date. |
+| `tag` | `string` | No | Only events with this tag: a tag id or slug. |
+| `query` | `string` | No | Words to find in event titles. Titles are English, so search in English. |
+| `sort` | `volume \| volume24h \| liquidity \| startDate \| endDate \| createdAt \| closedTime` | No | Sort field. Default: `volume`. |
+| `ascending` | `boolean` | No | Sort from smallest to largest. Default: false (largest first). |
+| `featured` | `boolean` | No | Only events Polymarket features (true) or only those it does not (false). |
+| `seriesId` | `string \| number` | No | Only events in this series. |
+| `minVolume` | `number` | No | Only events with at least this much volume (US dollars). |
+| `maxVolume` | `number` | No | Only events with at most this much volume (US dollars). |
+| `minLiquidity` | `number` | No | Only events with at least this much liquidity. |
+| `startDateFrom` | `string` | No | Only events starting on or after this date. |
+| `startDateTo` | `string` | No | Only events starting on or before this date. |
+| `endDateFrom` | `string` | No | Only events ending on or after this date. |
+| `endDateTo` | `string` | No | Only events ending on or before this date. |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+| `limit` | `number` | No | Events per page, 1–25. Default: 20. Each event carries all of its markets and the busiest hold hundreds, so a page stays small. Use `cursor` for the next page. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  events?: {
+    id?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    archived?: boolean | null,
+    featured?: boolean | null,
+    image?: string | null,
+    icon?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    closedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    openInterest?: number | string | any | null | null,
+    commentCount?: number | null,
+    competitive?: number | null,
+    negRisk?: boolean | null,
+    isUserCreated?: boolean | null,
+    resolutionSource?: string | null,
+    metadata?: {
+      priceToBeat?: number | null,
+      finalPrice?: number | null,
+      gameId?: string | null,
+      league?: string | null,
+      leagueTier?: string | null,
+      tournament?: string | null,
+      originalStart?: string | null
+    } | null,
+    marketCount?: number | null,
+    tags?: {
+      id?: string | null,
+      label?: string | null,
+      slug?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    series?: {
+      id?: string | null,
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    sports?: {
+      gameId?: number | null,
+      league?: string | null,
+      leagueName?: string | null,
+      score?: string | null,
+      period?: string | null,
+      elapsed?: string | null,
+      live?: boolean | null,
+      ended?: boolean | null,
+      startTime?: string | null,
+      week?: number | null,
+      teams?: {
+        id?: number | null,
+        name?: string | null,
+        abbreviation?: string | null,
+        record?: string | null,
+        logo?: string | null,
+        ordering?: string | null
+      }[] | null
+    } | null,
+    markets?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      conditionId?: string | null,
+      status?: string | null,
+      groupTitle?: string | null,
+      outcomes?: {
+        name?: string | null,
+        tokenId?: string | null,
+        price?: number | null
+      }[] | null,
+      lastTradePrice?: number | null,
+      bestBid?: number | null,
+      bestAsk?: number | null,
+      volume?: number | string | any | null | null,
+      liquidity?: number | string | any | null | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeaderboard
+
+`polymarket.listLeaderboard`
+
+List Polymarket's leaderboard by profit or volume, by window and category. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listLeaderboard({ window: 'week', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `day \| week \| month \| all` | No | Time window. Default: `all`. |
+| `category` | `string` | No | Only this category, for example `sports`, `crypto` or `politics`. An unknown category returns an empty list. |
+| `sortBy` | `pnl \| volume` | No | Rank by profit (`pnl`, default) or traded volume (`volume`). |
+| `wallet` | `string` | No | Return this wallet's rank instead of the board: one row with `rankPnl` and `rankVolume`. A wallet that is not on the board for this window and category returns an empty list. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  entries?: {
+    rank?: number | null,
+    rankPnl?: number | null,
+    rankVolume?: number | null,
+    wallet?: string | null,
+    name?: string | null,
+    image?: string | null,
+    xUsername?: string | null,
+    verified?: boolean | null,
+    pnl?: number | string | any | null | null,
+    volume?: number | string | any | null | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarketHolders
+
+`polymarket.listMarketHolders`
+
+List the largest holders of each outcome of a Polymarket market. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listMarketHolders({ conditionId: '0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75', includePnl: true, limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionId` | `string \| number` | Yes | Condition id of the market: 0x followed by 64 hex digits. |
+| `includePnl` | `boolean` | No | Add each holder's entry price, cost, current value and profit. Default: false. |
+| `minBalance` | `number` | No | Only holders with at least this many shares. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 20. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  conditionId?: string | null,
+  outcomes?: {
+    tokenId?: string | null,
+    outcomeIndex?: number | null,
+    holders?: {
+      trader?: {
+        wallet?: string | null,
+        name?: string | null,
+        usernamePublic?: boolean | null,
+        pseudonym?: string | null,
+        bio?: string | null,
+        image?: string | null
+      } | null,
+      verified?: boolean | null,
+      shares?: number | string | any | null | null,
+      averagePrice?: number | null,
+      entryCost?: number | string | any | null | null,
+      currentValue?: number | string | any | null | null,
+      realizedPnl?: number | string | any | null | null,
+      unrealizedPnl?: number | string | any | null | null,
+      totalPnl?: number | string | any | null | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarkets
+
+`polymarket.listMarkets`
+
+List Polymarket markets by volume, liquidity, tag or ids, with prices and rules. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listMarkets({ status: 'open', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| closed` | No | Which markets to list: `open` (default) or `closed`. When you filter by `conditionIds` or `tokenIds` and omit this, open and closed markets are both searched. |
+| `tagId` | `string \| number` | No | Only markets with this tag id. Find ids with the tags list. |
+| `sort` | `volume \| volume24h \| liquidity \| startDate \| endDate \| createdAt \| closedTime` | No | Sort field. Default: `volume`. |
+| `ascending` | `boolean` | No | Sort from smallest to largest. Default: false (largest first). |
+| `minVolume` | `number` | No | Only markets with at least this much volume (US dollars). |
+| `maxVolume` | `number` | No | Only markets with at most this much volume (US dollars). |
+| `minLiquidity` | `number` | No | Only markets with at least this much liquidity. |
+| `maxLiquidity` | `number` | No | Only markets with at most this much liquidity. |
+| `conditionIds` | `(string \| number)[] \| string` | No | Only these markets, by condition id, up to 50. Repeat the parameter or separate ids with commas. For more ids use the batch endpoint. |
+| `tokenIds` | `(string \| number)[] \| string` | No | Only the markets these outcome tokens belong to, up to 30. Repeat the parameter or separate ids with commas. For more ids use the batch endpoint. |
+| `sportsMarketType` | `string` | No | Only sports markets of this kind, such as `moneyline`. |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+| `limit` | `number` | No | Items per page, 1–100. Default: 50. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  markets?: {
+    id?: string | null,
+    slug?: string | null,
+    question?: string | null,
+    description?: string | null,
+    conditionId?: string | null,
+    eventId?: string | null,
+    eventSlug?: string | null,
+    status?: string | null,
+    archived?: boolean | null,
+    groupTitle?: string | null,
+    image?: string | null,
+    icon?: string | null,
+    outcomes?: {
+      name?: string | null,
+      tokenId?: string | null,
+      price?: number | null
+    }[] | null,
+    winningOutcome?: string | null,
+    lastTradePrice?: number | null,
+    bestBid?: number | null,
+    bestAsk?: number | null,
+    spread?: number | null,
+    priceChange?: {
+      hour?: number | null,
+      day?: number | null,
+      week?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    closedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    resolution?: {
+      source?: string | null,
+      umaStatus?: string | null,
+      resolvedBy?: string | null
+    } | null,
+    negRisk?: boolean | null,
+    negRiskMarketId?: string | null,
+    minOrderSize?: number | null,
+    tickSize?: number | null,
+    fees?: {
+      enabled?: boolean | null,
+      type?: string | null,
+      makerBaseFee?: number | null,
+      takerBaseFee?: number | null,
+      makerRebatesFeeShareBps?: number | null,
+      schedule?: {
+        rate?: number | null,
+        exponent?: number | null,
+        takerOnly?: boolean | null,
+        rebateRate?: number | null
+      } | null
+    } | null,
+    cryptoMarketConfig?: {
+      id?: string | null,
+      asset?: string | null,
+      duration?: string | null,
+      twapEnabled?: boolean | null,
+      twapLookbackSeconds?: number | null
+    } | null,
+    acceptingOrders?: boolean | null,
+    isUserCreated?: boolean | null,
+    sportsMarketType?: string | null,
+    line?: number | null,
+    gameStartTime?: string | null,
+    rewards?: {
+      dailyRate?: number | null,
+      minSize?: number | null,
+      maxSpread?: number | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarketTrades
+
+`polymarket.listMarketTrades`
+
+List the public trade tape of one Polymarket market, newest first. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listMarketTrades({ conditionId: '0x0f49db97f71c68b1e42a6d16e3de93d85dbf7d4148e3f018eb79e88554be9f75', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditionId` | `string \| number` | Yes | Condition id of the market: 0x followed by 64 hex digits. |
+| `side` | `BUY \| SELL` | No | Only trades on this side. |
+| `minSize` | `number` | No | Only trades of at least this many US dollars. |
+| `from` | `number` | No | Only trades at or after this time, unix seconds. |
+| `to` | `number` | No | Only trades at or before this time, unix seconds. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  trades?: {
+    transactionHash?: string | null,
+    at?: string | null,
+    side?: string | null,
+    price?: number | null,
+    shares?: number | string | any | null | null,
+    outcome?: string | null,
+    outcomeIndex?: number | null,
+    tokenId?: string | null,
+    conditionId?: string | null,
+    market?: {
+      title?: string | null,
+      slug?: string | null,
+      eventSlug?: string | null,
+      icon?: string | null
+    } | null,
+    trader?: {
+      wallet?: string | null,
+      name?: string | null,
+      usernamePublic?: boolean | null,
+      pseudonym?: string | null,
+      bio?: string | null,
+      image?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMovers
+
+`polymarket.listMovers`
+
+List the Polymarket markets whose price moved most, with short price histories. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listMovers({ category: 'politics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `politics \| sports \| crypto \| finance \| tech \| culture \| world` | No | Only markets in this category: `politics`, `sports`, `crypto`, `finance`, `tech`, `culture` or `world`. Any other value is rejected. Default: all. |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  movers?: {
+    marketId?: string | null,
+    slug?: string | null,
+    question?: string | null,
+    image?: string | null,
+    eventSlug?: string | null,
+    currentPrice?: number | null,
+    dayChange?: number | null,
+    changePercent?: number | null,
+    outcomePrices?: number[] | null,
+    tokenIds?: string[] | null,
+    closed?: boolean | null,
+    history?: {
+      at?: string | null,
+      price?: number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPerpsInstruments
+
+`polymarket.listPerpsInstruments`
+
+List Polymarket's perpetual futures instruments with leverage limits. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listPerpsInstruments({ category: 'index' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `index \| commodity \| crypto \| equity \| pre_ipo` | No | Only instruments of this kind. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  instruments?: {
+    id?: number | null,
+    symbol?: string | null,
+    displaySymbol?: string | null,
+    category?: string | null,
+    baseAsset?: string | null,
+    quoteAsset?: string | null,
+    fundingInterval?: string | null,
+    maxLeverage?: number | null,
+    minNotional?: number | string | any | null | null,
+    closeOnly?: boolean | null,
+    isolatedOnly?: boolean | null,
+    priceDecimals?: number | null,
+    quantityDecimals?: number | null,
+    riskTiers?: {
+      fromNotional?: number | string | any | null | null,
+      maxLeverage?: number | null
+    }[] | null,
+    logoLight?: string | null,
+    logoDark?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPerpsKlines
+
+`polymarket.listPerpsKlines`
+
+List Polymarket perps candles for one instrument. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listPerpsKlines({ instrumentId: '1', interval: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrumentId` | `string \| number` | Yes | Perps instrument id from the instruments list. |
+| `interval` | `1m \| 5m \| 15m \| 30m \| 1h \| 4h \| 6h \| 12h \| 1d \| 1w` | No | Candle length. Default: `1h`. |
+| `from` | `number` | No | Start of the range, unix seconds. Default: 48 hours before `to`. |
+| `to` | `number` | No | End of the range, unix seconds. Default: now. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  instrumentId?: string | null,
+  interval?: string | null,
+  candles?: {
+    at?: string | null,
+    open?: number | null,
+    high?: number | null,
+    low?: number | null,
+    close?: number | null,
+    volume?: number | string | any | null | null,
+    trades?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPerpsLeaderboard
+
+`polymarket.listPerpsLeaderboard`
+
+List the Polymarket perps leaderboard by profit. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listPerpsLeaderboard({ window: 'week', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `day \| week \| month \| all` | No | Time window. Default: `all`. |
+| `limit` | `number` | No | Items per page, 1–100. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  window?: string | null,
+  totalAccounts?: number | null,
+  entries?: {
+    rank?: number | null,
+    account?: string | null,
+    pnl?: number | string | any | null | null,
+    notional?: number | string | any | null | null,
+    accountValue?: number | string | any | null | null,
+    roi?: number | null,
+    instrumentsTraded?: number | null,
+    topInstrumentIds?: number[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPerpsTickers
+
+`polymarket.listPerpsTickers`
+
+List Polymarket perps prices, open interest and funding. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listPerpsTickers({ instrumentId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrumentId` | `string \| number` | No | Only this instrument. Default: all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tickers?: {
+    instrumentId?: number | null,
+    symbol?: string | null,
+    indexPrice?: number | null,
+    markPrice?: number | null,
+    lastPrice?: number | null,
+    midPrice?: number | null,
+    openInterest?: number | string | any | null | null,
+    longAccounts?: number | null,
+    shortAccounts?: number | null,
+    fundingRate?: number | null,
+    nextFundingAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPerpsTrades
+
+`polymarket.listPerpsTrades`
+
+List recent Polymarket perps trades. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listPerpsTrades({ instrumentId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrumentId` | `string \| number` | Yes | Perps instrument id from the instruments list. |
+| `from` | `number` | No | Start of the range, unix seconds. Default: 24 hours before `to`. |
+| `to` | `number` | No | End of the range, unix seconds. Default: now. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  instrumentId?: string | null,
+  trades?: {
+    id?: string | null,
+    at?: string | null,
+    side?: string | null,
+    price?: number | null,
+    quantity?: number | string | any | null | null,
+    settlement?: boolean | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPriceHistory
+
+`polymarket.listPriceHistory`
+
+List the price history of a Polymarket outcome token. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listPriceHistory({ tokenId: '54533043819946592547517511176940999955633860128497669742211153063842200957669', interval: '1w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenId` | `string \| number` | Yes | Outcome token id: a market outcome's `tokenId`. |
+| `interval` | `1h \| 6h \| 1d \| 1w \| 1m \| max \| all` | No | How far back to go: `1h`, `6h`, `1d`, `1w`, `1m` (one month), `max` or `all`. Default: `1w`. Ignored when `from` is given. |
+| `from` | `number` | No | Start of the range, unix seconds. |
+| `to` | `number` | No | End of the range, unix seconds. Default: now. |
+| `bucketSeconds` | `number` | No | Seconds per point, 60–86400. Default: chosen from the range. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 500. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tokenId?: string | null,
+  points?: {
+    at?: string | null,
+    price?: number | null,
+    bucketSeconds?: number | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeries
+
+`polymarket.listSeries`
+
+List Polymarket event series such as league seasons and recurring markets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listSeries({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurrence` | `daily \| weekly \| monthly \| annual \| hourly \| quarterly` | No | Only series that add an event on this schedule. |
+| `closed` | `boolean` | No | Only series that have ended (true) or are still running (false). |
+| `limit` | `number` | No | Items per page, 1–50. Default: 50. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  series?: {
+    id?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    seriesType?: string | null,
+    recurrence?: string | null,
+    description?: string | null,
+    image?: string | null,
+    icon?: string | null,
+    status?: string | null,
+    active?: boolean | null,
+    closed?: boolean | null,
+    archived?: boolean | null,
+    featured?: boolean | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    commentCount?: number | null,
+    startDate?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSports
+
+`polymarket.listSports`
+
+List the sports and leagues Polymarket lists markets for. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listSports({ sport: 'nfl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sport` | `string` | No | Only this league, by code such as `nfl` or `epl`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  sports?: {
+    id?: number | null,
+    code?: string | null,
+    name?: string | null,
+    image?: string | null,
+    resolutionSource?: string | null,
+    tagIds?: string[] | null,
+    primaryTagId?: string | null,
+    seriesId?: string | null,
+    createdAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`polymarket.listTags`
+
+List Polymarket's topic tags. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listTags({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1–100. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tags?: {
+    id?: string | null,
+    label?: string | null,
+    slug?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeams
+
+`polymarket.listTeams`
+
+List the sports teams and fighters Polymarket has markets for. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listTeams({ league: 'nfl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `league` | `string` | No | Only teams in this league, by code such as `nfl`. |
+| `name` | `string` | No | Only teams with this name. |
+| `limit` | `number` | No | Items per page, 1–100. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  teams?: {
+    id?: number | null,
+    name?: string | null,
+    league?: string | null,
+    abbreviation?: string | null,
+    alias?: string | null,
+    record?: string | null,
+    logo?: string | null,
+    color?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrades
+
+`polymarket.listTrades`
+
+List Polymarket trades across all markets or one wallet. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listTrades({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet` | `string` | No | Only this wallet's trades. Without it the list is the live tape across all markets. |
+| `eventId` | `string \| number` | No | Only trades in this event. |
+| `side` | `BUY \| SELL` | No | Only trades on this side. |
+| `minSize` | `number` | No | Only trades of at least this many US dollars. |
+| `from` | `number` | No | Only trades at or after this time, unix seconds. |
+| `to` | `number` | No | Only trades at or before this time, unix seconds. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  trades?: {
+    transactionHash?: string | null,
+    at?: string | null,
+    side?: string | null,
+    price?: number | null,
+    shares?: number | string | any | null | null,
+    outcome?: string | null,
+    outcomeIndex?: number | null,
+    tokenId?: string | null,
+    conditionId?: string | null,
+    market?: {
+      title?: string | null,
+      slug?: string | null,
+      eventSlug?: string | null,
+      icon?: string | null
+    } | null,
+    trader?: {
+      wallet?: string | null,
+      name?: string | null,
+      usernamePublic?: boolean | null,
+      pseudonym?: string | null,
+      bio?: string | null,
+      image?: string | null
+    } | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserActivity
+
+`polymarket.listUserActivity`
+
+List a Polymarket wallet's trades, splits, merges and redemptions. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listUserActivity({ wallet: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', type: 'TRADE', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet` | `string` | Yes | Wallet address: 0x followed by 40 hex digits. |
+| `type` | `TRADE \| SPLIT \| MERGE \| REDEEM \| REWARD \| CONVERSION \| YIELD \| MAKER_REBATE` | No | Only this kind of activity. |
+| `conditionId` | `string \| number` | No | Only activity in this market. |
+| `from` | `number` | No | Only activity at or after this time, unix seconds. |
+| `to` | `number` | No | Only activity at or before this time, unix seconds. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 100. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wallet?: string | null,
+  activity?: {
+    type?: string | null,
+    at?: string | null,
+    side?: string | null,
+    price?: number | null,
+    shares?: number | string | any | null | null,
+    usdcSize?: number | string | any | null | null,
+    outcome?: string | null,
+    outcomeIndex?: number | null,
+    tokenId?: string | null,
+    conditionId?: string | null,
+    market?: {
+      title?: string | null,
+      slug?: string | null,
+      eventSlug?: string | null,
+      icon?: string | null
+    } | null,
+    transactionHash?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPnl
+
+`polymarket.listUserPnl`
+
+List a Polymarket wallet's profit and loss over time. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listUserPnl({ wallet: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', interval: '1m', fidelity: '1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet` | `string` | Yes | Wallet address: 0x followed by 40 hex digits. |
+| `interval` | `6h \| 12h \| 1d \| 1w \| 1m \| all \| max` | No | How far back to go. Default: `1m`. |
+| `fidelity` | `1h \| 3h \| 12h \| 18h \| 1d` | No | Spacing of the points. Default: `1d`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wallet?: string | null,
+  interval?: string | null,
+  fidelity?: string | null,
+  points?: {
+    asOf?: string | null,
+    sourceBlock?: number | null,
+    realizedMarket?: number | string | any | null | null,
+    realizedLp?: number | string | any | null | null,
+    realizedCombo?: number | string | any | null | null,
+    realized?: number | string | any | null | null,
+    unrealized?: number | string | any | null | null,
+    positionPnl?: number | string | any | null | null,
+    tradePnl?: number | string | any | null | null,
+    rewards?: number | string | any | null | null,
+    makerRebate?: number | string | any | null | null,
+    takerRebate?: number | string | any | null | null,
+    yieldIncome?: number | string | any | null | null,
+    referralIncome?: number | string | any | null | null,
+    sponsoredIncome?: number | string | any | null | null,
+    walletIncome?: number | string | any | null | null,
+    feesRefunded?: number | string | any | null | null,
+    fees?: number | string | any | null | null,
+    feesPaid?: number | string | any | null | null,
+    deposits?: number | string | any | null | null,
+    withdrawals?: number | string | any | null | null,
+    cashflowNet?: number | string | any | null | null,
+    settled?: number | string | any | null | null,
+    economic?: number | string | any | null | null,
+    volume?: number | string | any | null | null,
+    volumeUsdc?: number | string | any | null | null,
+    trades?: number | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPositions
+
+`polymarket.listUserPositions`
+
+List a wallet's open, closed and redeemable Polymarket positions with profit. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listUserPositions({ wallet: '0x56687bf447db6ffa42ffe2204a05edaa20f55839', status: 'open', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet` | `string` | Yes | Wallet address: 0x followed by 40 hex digits. |
+| `status` | `open \| closed \| redeemable \| mergeable` | No | Which positions to list. Default: `open`. |
+| `sort` | `currentValue \| totalPnl \| realizedPnl \| unrealizedPnl \| tokens \| price` | No | Sort field, largest first. Default: `currentValue`. |
+| `eventId` | `string \| number` | No | Only positions in this event. |
+| `limit` | `number` | No | Items per page, 1–1000. Default: 50. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  wallet?: string | null,
+  positions?: {
+    tokenId?: string | null,
+    conditionId?: string | null,
+    market?: {
+      title?: string | null,
+      slug?: string | null,
+      eventSlug?: string | null,
+      icon?: string | null,
+      eventId?: string | null,
+      endDate?: string | null
+    } | null,
+    outcome?: string | null,
+    outcomeIndex?: number | null,
+    oppositeOutcome?: string | null,
+    oppositeTokenId?: string | null,
+    status?: string | null,
+    shares?: number | string | any | null | null,
+    totalShares?: number | string | any | null | null,
+    averagePrice?: number | null,
+    entryCost?: number | string | any | null | null,
+    entryFees?: number | string | any | null | null,
+    totalCost?: number | string | any | null | null,
+    currentPrice?: number | null,
+    currentValue?: number | string | any | null | null,
+    realizedPnl?: number | string | any | null | null,
+    unrealizedPnl?: number | string | any | null | null,
+    totalPnl?: number | string | any | null | null,
+    percentPnl?: number | null,
+    percentRealizedPnl?: number | null,
+    archived?: boolean | null,
+    redeemable?: boolean | null,
+    mergeable?: boolean | null,
+    negRisk?: boolean | null,
+    firstEntryAt?: string | null,
+    lastActivityAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsEvents
+
+`polymarket.listUsEvents`
+
+List events on the separate Polymarket US exchange with their markets. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listUsEvents({ status: 'open', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `open \| closed` | No | Which events to list: `open` (default) or `closed`. |
+| `limit` | `number` | No | Events per page, 1–100. Default: 20. Each event carries all its markets; pages shift as events open or close, so de-duplicate by `id`. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  events?: {
+    id?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    description?: string | null,
+    category?: string | null,
+    status?: string | null,
+    active?: boolean | null,
+    closed?: boolean | null,
+    archived?: boolean | null,
+    live?: boolean | null,
+    period?: string | null,
+    image?: string | null,
+    seriesSlug?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    updatedAt?: string | null,
+    tags?: {
+      id?: string | null,
+      label?: string | null,
+      slug?: string | null
+    }[] | null,
+    marketCount?: number | null,
+    markets?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      title?: string | null,
+      description?: string | null,
+      category?: string | null,
+      marketType?: string | null,
+      status?: string | null,
+      state?: string | null,
+      active?: boolean | null,
+      closed?: boolean | null,
+      image?: string | null,
+      startsAt?: string | null,
+      endsAt?: string | null,
+      gameStartsAt?: string | null,
+      tickSize?: number | null,
+      outcomes?: {
+        name?: string | null,
+        price?: number | null,
+        long?: boolean | null,
+        team?: string | null
+      }[] | null,
+      bestBid?: number | null,
+      bestAsk?: number | null
+    }[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsSeries
+
+`polymarket.listUsSeries`
+
+List series on the Polymarket US exchange. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.listUsSeries({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Items per page, 1–100. Default: 50. |
+| `cursor` | `string` | No | Pass `page.nextCursor` from the previous response to get the next page. Keep the other filters the same. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  series?: {
+    id?: string | null,
+    slug?: string | null,
+    title?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`polymarket.search`
+
+Search Polymarket events, tags and profiles by keyword. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.search({ query: 'bitcoin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search text. The index is English: other scripts return nothing. |
+| `types` | `(events \| tags \| profiles)[] \| string` | No | What to search, comma separated: `events`, `tags`, `profiles`. Default: `events,tags`. |
+| `page` | `number` | No | Page number, 1–100. Default: 1. Polymarket can stop a deep page early and report `hasMore: false`. |
+| `limitPerType` | `number` | No | Items per page, 1–50. Default: 10. |
+| `locale` | `es \| fr \| de \| ja \| zh \| ko \| ru \| hi \| th \| tr \| vi \| pt \| it \| pl \| id \| bn \| uk \| zh-hant \| tl` | No | Translate titles and market questions into this language. Descriptions stay in English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  events?: {
+    id?: string | null,
+    slug?: string | null,
+    url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    status?: string | null,
+    archived?: boolean | null,
+    featured?: boolean | null,
+    image?: string | null,
+    icon?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    closedAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    volume?: {
+      total?: number | string | any | null | null,
+      day?: number | string | any | null | null,
+      week?: number | string | any | null | null,
+      month?: number | string | any | null | null,
+      year?: number | string | any | null | null
+    } | null,
+    liquidity?: number | string | any | null | null,
+    openInterest?: number | string | any | null | null,
+    commentCount?: number | null,
+    competitive?: number | null,
+    negRisk?: boolean | null,
+    isUserCreated?: boolean | null,
+    resolutionSource?: string | null,
+    metadata?: {
+      priceToBeat?: number | null,
+      finalPrice?: number | null,
+      gameId?: string | null,
+      league?: string | null,
+      leagueTier?: string | null,
+      tournament?: string | null,
+      originalStart?: string | null
+    } | null,
+    marketCount?: number | null,
+    tags?: {
+      id?: string | null,
+      label?: string | null,
+      slug?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    series?: {
+      id?: string | null,
+      slug?: string | null,
+      title?: string | null
+    }[] | null,
+    sports?: {
+      gameId?: number | null,
+      league?: string | null,
+      leagueName?: string | null,
+      score?: string | null,
+      period?: string | null,
+      elapsed?: string | null,
+      live?: boolean | null,
+      ended?: boolean | null,
+      startTime?: string | null,
+      week?: number | null,
+      teams?: {
+        id?: number | null,
+        name?: string | null,
+        abbreviation?: string | null,
+        record?: string | null,
+        logo?: string | null,
+        ordering?: string | null
+      }[] | null
+    } | null,
+    markets?: {
+      id?: string | null,
+      slug?: string | null,
+      question?: string | null,
+      conditionId?: string | null,
+      status?: string | null,
+      groupTitle?: string | null,
+      outcomes?: {
+        name?: string | null,
+        tokenId?: string | null,
+        price?: number | null
+      }[] | null,
+      lastTradePrice?: number | null,
+      bestBid?: number | null,
+      bestAsk?: number | null,
+      volume?: number | string | any | null | null,
+      liquidity?: number | string | any | null | null
+    }[] | null
+  }[] | null,
+  tags?: {
+    id?: string | null,
+    label?: string | null,
+    slug?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  profiles?: {
+    wallet?: string | null,
+    name?: string | null,
+    usernamePublic?: boolean | null,
+    pseudonym?: string | null,
+    image?: string | null
+  }[] | null,
+  totalResults?: number | null,
+  page?: {
+    page?: number | null,
+    hasMore?: boolean | null,
+    nextPage?: number | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUsers
+
+`polymarket.searchUsers`
+
+Search Polymarket users by name and get their wallet addresses. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.polymarket.searchUsers({ query: 'theo4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | A username or part of one. |
+| `limit` | `number` | No | Items per page, 1–50. Default: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  users?: {
+    wallet?: string | null,
+    name?: string | null,
+    usernamePublic?: boolean | null,
+    pseudonym?: string | null,
+    image?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

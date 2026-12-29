@@ -1,0 +1,246 @@
+---
+title: "WebinarGeek webhooks"
+sidebarTitle: "Webhooks"
+description: "WebinarGeek incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The WebinarGeek plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/webinargeek/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `activity`
+  - `received` (`activity.received`)
+- `questionRequest`
+  - `created` (`questionRequest.created`)
+- `registration`
+  - `created` (`registration.created`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Activity
+
+### Received
+
+`activity.received`
+
+Any other trigger, such as an unsubscribe, a payment, a viewer, a no-show or a webinar that ended. eventName says which.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `activity` | Yes | — |
+| `eventName` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `timestamp` | `string \| number \| null` | No | — |
+| `entityType` | `string` | Yes | — |
+| `entityId` | `string \| number \| null` | Yes | — |
+| `webinarId` | `string \| number \| null` | Yes | — |
+| `episodeId` | `string \| number \| null` | Yes | — |
+| `broadcastId` | `string \| number \| null` | Yes | — |
+| `subscriptionId` | `string \| number \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webinar_subscribed | webinar_question_request | activity,
+  eventName: string,
+  deliveryId: string,
+  timestamp?: string | number | null,
+  entityType: string,
+  entityId: string | number | null,
+  webinarId: string | number | null,
+  episodeId: string | number | null,
+  broadcastId: string | number | null,
+  subscriptionId: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+webinargeek({
+    webhookHooks: {
+        activity: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Question Request
+
+### Created
+
+`questionRequest.created`
+
+Someone asked a Q&A question, during a webinar or while registering. Needs the trigger "New Q&A question (before moderation)". questionRequests.list has the text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webinar_question_request` | Yes | — |
+| `eventName` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `timestamp` | `string \| number \| null` | No | — |
+| `entityType` | `string` | Yes | — |
+| `entityId` | `string \| number \| null` | Yes | — |
+| `webinarId` | `string \| number \| null` | Yes | — |
+| `episodeId` | `string \| number \| null` | Yes | — |
+| `broadcastId` | `string \| number \| null` | Yes | — |
+| `subscriptionId` | `string \| number \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webinar_subscribed | webinar_question_request | activity,
+  eventName: string,
+  deliveryId: string,
+  timestamp?: string | number | null,
+  entityType: string,
+  entityId: string | number | null,
+  webinarId: string | number | null,
+  episodeId: string | number | null,
+  broadcastId: string | number | null,
+  subscriptionId: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+webinargeek({
+    webhookHooks: {
+        questionRequest: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Registration
+
+### Created
+
+`registration.created`
+
+Someone registered for a broadcast.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `webinar_subscribed` | Yes | — |
+| `eventName` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `timestamp` | `string \| number \| null` | No | — |
+| `entityType` | `string` | Yes | — |
+| `entityId` | `string \| number \| null` | Yes | — |
+| `webinarId` | `string \| number \| null` | Yes | — |
+| `episodeId` | `string \| number \| null` | Yes | — |
+| `broadcastId` | `string \| number \| null` | Yes | — |
+| `subscriptionId` | `string \| number \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: webinar_subscribed | webinar_question_request | activity,
+  eventName: string,
+  deliveryId: string,
+  timestamp?: string | number | null,
+  entityType: string,
+  entityId: string | number | null,
+  webinarId: string | number | null,
+  episodeId: string | number | null,
+  broadcastId: string | number | null,
+  subscriptionId: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+webinargeek({
+    webhookHooks: {
+        registration: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

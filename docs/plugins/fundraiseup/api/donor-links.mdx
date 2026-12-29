@@ -1,0 +1,137 @@
+---
+title: "Fundraise Up API: Donor Links"
+sidebarTitle: "Donor Links"
+description: "Fundraise Up API reference for Donor Links: 3 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForPlan
+
+`donorLinks.createForPlan`
+
+Create a link that lets a supporter change one recurring plan without a login. Anyone with the link gets in, so send it only to that supporter. Live data only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.donorLinks.createForPlan({
+	id: 'RABCDEFG',
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: { back_url: 'https://example.org/thanks', livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the recurring plan in the format R[A-Z]&#123;7&#125;. |
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  back_url?: string,
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## createForSupporter
+
+`donorLinks.createForSupporter`
+
+Create a link that opens a supporter's Donor Portal without a login. Anyone with the link gets in, so send it only to that supporter. Live data only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.donorLinks.createForSupporter({
+	id: 'SABCDEFG',
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: { livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the supporter, formatted as S[A-Z]&#123;7&#125;. |
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  livemode: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## createUpgrade
+
+`donorLinks.createUpgrade`
+
+Create a permanent link where a supporter can turn a one-time donation into a recurring plan without a login. Send it only to that supporter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.donorLinks.createUpgrade({ id: 'DABCDEFG', idempotency_key: '11111111-2222-4333-8444-555555555555' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | One-time donation ID in the format D[A-Z]&#123;7&#125;. The donation must be eligible for upgrade. |
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

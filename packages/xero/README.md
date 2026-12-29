@@ -54,7 +54,7 @@ pnpm add @corsair-dev/xero
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

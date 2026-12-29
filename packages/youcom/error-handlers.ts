@@ -23,6 +23,12 @@ function retryAfterMs(error: Error): number | undefined {
 }
 
 export const errorHandlers = {
+	// 402: the account can't make paid requests (credits or plan limit used
+	// up). Retrying won't clear it.
+	PAYMENT_REQUIRED_ERROR: {
+		match: (error: Error) => httpStatus(error) === 402,
+		handler: async () => ({ maxRetries: 0 }),
+	},
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
 			if (httpStatus(error) === 429) return true;

@@ -1,0 +1,83 @@
+displayName: DocuWare
+description: Search, download, and manage document records in DocuWare file cabinets.
+category: files
+domain: docuware.com
+recommendedAuth: oauth_2
+overviewNote: |
+  Register an OAuth application in DocuWare Cloud and provide its origin and OAuth URLs. For a named tenant such as `acme`, connect the tenant through OAuth as shown below. Named tenants and explicitly selected accounts must use their own stored credentials. Store `api_origin` and `oauth_token_url` on accounts that use different cloud endpoints.
+
+  For standalone calls on SDKs that confirm no account was selected, pass an existing bearer token and the DocuWare Cloud origin to `docuware({ key, origin })`. Explicitly selected accounts and older SDKs require stored credentials and webhook settings.
+
+  For signed notifications, configure DocuWare to send `event`, `organizationId`, and `documentId`. Use `documentStored` for new documents and `indexChanged` for index changes. Store the organization UUID in lowercase for webhook account links and save the organization passphrase as the account webhook secret. The organization ID must match the body. DocuWare supports only `after` hooks, which receive document and organization identifiers after verification.
+examples:
+  read:
+    path: cabinets.list
+    title: List file cabinets
+    args: {"organizationId": "81f626d5-c5f7-4f45-8a98-346236297530"}
+  write:
+    path: documents.create
+    title: Create an index record
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "Fields": [{"FieldName": "DOCUMENT_TYPE", "Item": "Invoice"}]}
+apiExamples:
+  organizations.list:
+    args: {}
+  cabinets.list:
+    args: {"organizationId": "81f626d5-c5f7-4f45-8a98-346236297530"}
+  cabinets.get:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709"}
+  cabinets.countDocuments:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "dialogId": "f2e67e1c-f00d-4687-bc61-4dcd207d7544"}
+  dialogs.list:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "type": "Search"}
+  dialogs.get:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "dialogId": "f2e67e1c-f00d-4687-bc61-4dcd207d7544"}
+  documents.list:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "limit": 2, "start": 0, "fields": "DOCUMENT_TYPE"}
+  documents.get:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27}
+  documents.search:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "limit": 2, "start": 0, "fields": "DOCUMENT_TYPE", "dialogId": "f2e67e1c-f00d-4687-bc61-4dcd207d7544", "sortOrder": "DOCUMENT_TYPE Asc", "Condition": [{"DBName": "DOCUMENT_TYPE", "Value": ["Invoice"]}], "Operation": "And"}
+  documents.searchAcrossCabinets:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "dialogId": "f2e67e1c-f00d-4687-bc61-4dcd207d7544", "Condition": [{"DBName": "DOCUMENT_TYPE", "Value": ["Invoice"]}], "Operation": "And", "AdditionalCabinets": ["0242b887-0261-473d-aa59-96eb5cd5f709"], "SortOrder": [{"Field": "DOCUMENT_TYPE", "Direction": "Desc"}], "ForceRefresh": true, "AdditionalResultFields": ["DOCUMENT_TYPE"]}
+  documents.create:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "Fields": [{"FieldName": "DOCUMENT_TYPE", "Item": "Invoice"}]}
+  documents.updateIndex:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27, "Fields": [{"FieldName": "DOCUMENT_TYPE", "Item": "Invoice"}]}
+  documents.delete:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27}
+  sections.list:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27}
+  sections.get:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "sectionId": "0242b887-0261-473d-aa59-96eb5cd5f709"}
+  sections.delete:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "sectionId": "0242b887-0261-473d-aa59-96eb5cd5f709"}
+  documents.download:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27, "targetFileType": "Auto", "keepAnnotations": false}
+  sections.download:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "sectionId": "0242b887-0261-473d-aa59-96eb5cd5f709"}
+  sections.downloadThumbnail:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "sectionId": "0242b887-0261-473d-aa59-96eb5cd5f709", "page": 1}
+  workflows.listDocumentHistory:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27}
+  workflows.listInstanceHistory:
+    args: {"workflowId": "7e8559f0-eaa9-4ec0-b2ab-9423c7f3af18", "instanceId": "81f626d5-c5f7-4f45-8a98-346236297530"}
+  users.list:
+    args: {"active": true}
+  users.get:
+    args: {"userId": "7e8559f0-eaa9-4ec0-b2ab-9423c7f3af18"}
+  roles.listUsers:
+    args: {"roleId": "7e8559f0-eaa9-4ec0-b2ab-9423c7f3af18", "includeGroupUsers": true}
+  groups.listUsers:
+    args: {"groupId": "81f626d5-c5f7-4f45-8a98-346236297530"}
+  groups.list:
+    args: {"active": true}
+  roles.list:
+    args: {"active": true}
+  users.listGroups:
+    args: {"userId": "7e8559f0-eaa9-4ec0-b2ab-9423c7f3af18", "active": true}
+  users.listRoles:
+    args: {"userId": "7e8559f0-eaa9-4ec0-b2ab-9423c7f3af18", "active": true}
+  annotations.list:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709", "documentId": 27}
+  stamps.list:
+    args: {"cabinetId": "0242b887-0261-473d-aa59-96eb5cd5f709"}

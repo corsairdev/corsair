@@ -29,7 +29,7 @@ const BOLDSIGN_RATE_LIMIT_CONFIG: RateLimitConfig = {
 
 export type BoldsignRequestContext = {
 	key: string;
-	authType?: 'oauth_2';
+	authType?: 'oauth_2' | 'managed';
 };
 
 type QueryValue =
@@ -52,9 +52,10 @@ export async function makeBoldsignRequest<T>(
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
 	const key = typeof ctxOrKey === 'string' ? ctxOrKey : ctxOrKey.key;
-	// OAuth 2.0 is the plugin's sole auth type, so every request carries the
-	// access token as a Bearer token. Strip CR/LF to prevent header injection
-	// if a compromised token contained newline characters.
+	// Every auth type is OAuth 2.0 (the account's own app or Corsair's managed
+	// one), so every request carries the access token as a Bearer token. Strip
+	// CR/LF to prevent header injection if a compromised token contained
+	// newline characters.
 	const sanitizedKey = key.replace(/[\r\n]/g, '');
 	const headers: Record<string, string> = {
 		Authorization: `Bearer ${sanitizedKey}`,

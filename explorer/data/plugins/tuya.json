@@ -1,0 +1,3326 @@
+{
+  "id": "tuya",
+  "displayName": "Tuya",
+  "description": "Control Tuya Smart and Smart Life devices through Tuya Cloud. Find smart plugs, lights and sensors, read their status and manage homes, rooms, groups and scenes.",
+  "npmPackageName": "@corsair-dev/tuya",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 90,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "home",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Access Secret",
+        "placeholder": "Client Secret from the Tuya cloud project overview"
+      },
+      "client_id": {
+        "required": true,
+        "label": "Access ID",
+        "placeholder": "Client ID from the same project"
+      },
+      "region": {
+        "required": true,
+        "label": "Data center",
+        "placeholder": "us, us-east, eu, eu-west, in, sg or cn",
+        "example": "eu"
+      }
+    },
+    "check": {
+      "op": "devices.list",
+      "paid": true,
+      "args": {
+        "page_size": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "tuya.api.automations.create",
+      "shortPath": "automations.create",
+      "description": "Create an app automation that can control devices unattended. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "background",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ entity_id?: string, action_executor: string, executor_property?: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "conditions",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "preconditions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "match_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "condition_rule",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "tuya.api.automations.delete",
+      "shortPath": "automations.delete",
+      "description": "Delete an app automation. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.automations.get",
+      "shortPath": "automations.get",
+      "description": "Read an app automation and its triggers. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, enabled?: boolean | null, background?: string | null, status?: string | null, actions?: Record<string, JsonValue>[] | null, automation_id: string, conditions?: Record<string, JsonValue>[] | null, preconditions?: Record<string, JsonValue>[] | null, match_type?: number | null, condition_rule?: string | null } | { name: string, enabled?: boolean | null, background?: string | null, status?: string | null, actions?: Record<string, JsonValue>[] | null, automation_id: string, conditions?: Record<string, JsonValue>[] | null, preconditions?: Record<string, JsonValue>[] | null, match_type?: number | null, condition_rule?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.automations.list",
+      "shortPath": "automations.list",
+      "description": "List app automations in a home. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, enabled?: boolean | null, background?: string | null, status?: string | null, actions?: Record<string, JsonValue>[] | null, automation_id: string, conditions?: Record<string, JsonValue>[] | null, preconditions?: Record<string, JsonValue>[] | null, match_type?: number | null, condition_rule?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.automations.setEnabled",
+      "shortPath": "automations.setEnabled",
+      "description": "Enable or disable an app automation. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.automations.update",
+      "shortPath": "automations.update",
+      "description": "Replace an app automation and its triggers. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "background",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ entity_id?: string, action_executor: string, executor_property?: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "conditions",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "preconditions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "match_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "condition_rule",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "automation_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.categories.functions",
+      "shortPath": "categories.functions",
+      "description": "Get standard commands defined for a category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functions",
+            "optional": false,
+            "type": "{ code: string, type: string, values?: string | null, name?: string | null, desc?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "List Tuya device category codes and names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code: string, name: string }[]"
+      }
+    },
+    {
+      "path": "tuya.api.categories.status",
+      "shortPath": "categories.status",
+      "description": "Get possible status codes and values for a category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status_list",
+            "optional": false,
+            "type": "{ code?: string | null, type: string, values?: string | null, name?: string | null, desc?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.batchGet",
+      "shortPath": "devices.batchGet",
+      "description": "Get details for up to 20 devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, category: string, model?: string | null, sub?: boolean | null, icon?: string | null, is_online: boolean, custom_name?: string | null, product_id?: string | null, product_name?: string | null, active_time?: number | null, create_time?: number | null, update_time?: number | null, time_zone?: string | null, time_zone_id?: string | null, bind_space_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.devices.batchStatus",
+      "shortPath": "devices.batchStatus",
+      "description": "Read standard status values for up to 20 devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, status: { code: string, value: JsonValue }[] }[]"
+      }
+    },
+    {
+      "path": "tuya.api.devices.desiredProperties",
+      "shortPath": "devices.desiredProperties",
+      "description": "Read desired properties queued for the device. Tuya can return null for an empty queue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ code: string, value: JsonValue, dpId?: number | null, expire_time?: number | null, time?: number | null, status?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.firmware",
+      "shortPath": "devices.firmware",
+      "description": "Check firmware versions and available updates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ current_version: string, version?: string | null, upgrade_status?: number | null, channel?: number | null, type?: number | null, type_desc?: string | null, desc?: string | null, can_upgrade?: boolean | null } | { current_version: string, version?: string | null, upgrade_status?: number | null, channel?: number | null, type?: number | null, type_desc?: string | null, desc?: string | null, can_upgrade?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.devices.firmwareProgress",
+      "shortPath": "devices.firmwareProgress",
+      "description": "Read firmware update progress on a channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "progress",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "upgrade_status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.functions",
+      "shortPath": "devices.functions",
+      "description": "List standard commands supported by one device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functions",
+            "optional": false,
+            "type": "{ code: string, type: string, values?: string | null, name?: string | null, desc?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.get",
+      "shortPath": "devices.get",
+      "description": "Get a device, its product, space and online state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sub",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_online",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "custom_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "product_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "active_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "create_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "update_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bind_space_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.inSpaces",
+      "shortPath": "devices.inSpaces",
+      "description": "List devices in up to five project spaces, optionally including their child spaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20 devices."
+          },
+          {
+            "key": "last_id",
+            "optional": true,
+            "type": "string",
+            "description": "Last device ID on the previous page."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "product_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "space_ids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "is_recursion",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, category: string, model?: string | null, sub?: boolean | null, icon?: string | null, isOnline: boolean, customName?: string | null, productId?: string | null, productName?: string | null, timeZone?: string | null, createTime?: number | null, activeTime?: number | null, updateTime?: number | null, bindSpaceId?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.devices.list",
+      "shortPath": "devices.list",
+      "description": "List project devices. On a full page pass the final ID as last_id to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20 devices."
+          },
+          {
+            "key": "last_id",
+            "optional": true,
+            "type": "string",
+            "description": "Last device ID on the previous page."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "product_ids",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, category: string, model?: string | null, sub?: boolean | null, icon?: string | null, isOnline: boolean, customName?: string | null, productId?: string | null, productName?: string | null, timeZone?: string | null, createTime?: number | null, activeTime?: number | null, updateTime?: number | null, bindSpaceId?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.devices.logs",
+      "shortPath": "devices.logs",
+      "description": "Read device events. Types include online (1), offline (2), commands (5) and reports (7). Use query_type 1 for the free edition or 2 for paid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number",
+            "description": "Start time in Unix milliseconds."
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number",
+            "description": "End time in Unix milliseconds."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "types",
+            "optional": false,
+            "type": "number[]"
+          },
+          {
+            "key": "query_type",
+            "optional": true,
+            "type": "1 | 2"
+          },
+          {
+            "key": "start_row_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last_event_time",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "has_next",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "current_row_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_row_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logs",
+            "optional": false,
+            "type": "{ event_time: number, code?: string | null, value: JsonValue, event_from?: string | null, event_id?: number | null, status?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.model",
+      "shortPath": "devices.model",
+      "description": "Read device-specific properties, access modes, actions and events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": false,
+            "type": "{ code: string, name?: string | null, properties?: { code: string, name?: string | null, description?: string | null, accessMode: string, typeSpec: Record<string, JsonValue> }[] | null, actions?: { code: string }[] | null, events?: { code: string }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.properties",
+      "shortPath": "devices.properties",
+      "description": "Read the latest reported property values, optionally filtered by code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "codes",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "{ code: string, value: JsonValue, time?: number | null, dp_id?: number | null, custom_name?: string | null, name?: string | null, type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.rename",
+      "shortPath": "devices.rename",
+      "description": "Change the device name.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.devices.reportLogs",
+      "shortPath": "devices.reportLogs",
+      "description": "Read historical values for property codes. Pass last_row_key for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number",
+            "description": "Start time in Unix milliseconds."
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number",
+            "description": "End time in Unix milliseconds."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "codes",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ device_id: string, has_more: boolean, total?: number | null, last_row_key?: string | null, logs: { event_time: number, code?: string | null, value: JsonValue }[] } | { deviceId: string, hasMore: boolean, total?: number | null, lastRowKey?: string | null, logs: { code?: string | null, value: JsonValue, eventTime: number }[] }"
+      }
+    },
+    {
+      "path": "tuya.api.devices.revealLocalKey",
+      "shortPath": "devices.revealLocalKey",
+      "description": "Reveal one device’s local key if available. It can grant control on the local network. Keep it private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "local_key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.revealNetworkAndLocation",
+      "shortPath": "devices.revealNetworkAndLocation",
+      "description": "Reveal one device’s IP address, hardware UUID and precise location if available. Excludes the local key.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.runAction",
+      "shortPath": "devices.runAction",
+      "description": "Run an action from devices.model on a physical device.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "input_params",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.sendCommands",
+      "shortPath": "devices.sendCommands",
+      "description": "Control a physical device using codes from devices.specification. Confirm the target and action first. Read devices.status afterward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "commands",
+            "optional": false,
+            "type": "{ code: string, value: boolean | number | string | Record<string, boolean | number | string> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.devices.setDesiredProperties",
+      "shortPath": "devices.setDesiredProperties",
+      "description": "Queue property changes for when a device reconnects. Duration is in seconds.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "Record<string, boolean | number | string | Record<string, boolean | number | string>>"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.setProperties",
+      "shortPath": "devices.setProperties",
+      "description": "Change writable properties on an online device. Confirm the target and action first. Check devices.properties afterward.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "Record<string, boolean | number | string | Record<string, boolean | number | string>>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.signal",
+      "shortPath": "devices.signal",
+      "description": "Get Wi-Fi or Zigbee signal strength. A timestamp alone means there is no recent measurement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device_type",
+            "optional": false,
+            "type": "WiFi | wifi | zigbee"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "eventTime",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "indicatorType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signalLevel",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.specification",
+      "shortPath": "devices.specification",
+      "description": "Look up supported standard commands, value types, ranges and status codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "functions",
+            "optional": false,
+            "type": "{ code: string, type: string, values?: string | null, name?: string | null, desc?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "{ code: string, type: string, values?: string | null, name?: string | null, desc?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.state",
+      "shortPath": "devices.state",
+      "description": "Check whether a device is frozen (1) or unfrozen (0).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "state",
+            "optional": false,
+            "type": "0 | 1"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.devices.status",
+      "shortPath": "devices.status",
+      "description": "Read current standard status values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code: string, value: JsonValue }[]"
+      }
+    },
+    {
+      "path": "tuya.api.devices.subDevices",
+      "shortPath": "devices.subDevices",
+      "description": "List Zigbee devices paired with a gateway.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, category?: string | null, online: boolean, node_id?: string | null, product_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.groups.addDevices",
+      "shortPath": "groups.addDevices",
+      "description": "Add devices to a group and include them in future group commands.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "group_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "icon_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "create_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "update_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "task_expire_second",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a group of compatible devices and return its membership task.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "group_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "group_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "icon_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "create_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "update_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "task_expire_second",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a group and return its removal task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "task_expire_second",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.devices",
+      "shortPath": "groups.devices",
+      "description": "Page through the devices belonging to a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_no",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_no",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data_list",
+            "optional": false,
+            "type": "{ device_id: string, group_id: number | string, create_time?: number | null, update_time?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.forDevice",
+      "shortPath": "groups.forDevice",
+      "description": "Find all groups containing this device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ group_id: number | string, group_name: string, space_id: string, icon_url?: string | null, create_time?: number | null, update_time?: number | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get a device group by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "group_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "icon_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "create_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "update_time",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List device groups in a project space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_no",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page_no",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data_list",
+            "optional": false,
+            "type": "{ group_id: number | string, group_name: string, space_id: string, icon_url?: string | null, create_time?: number | null, update_time?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.properties",
+      "shortPath": "groups.properties",
+      "description": "List property codes and constraints for group control.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code: string, type: string, type_desc?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.groups.removeDevices",
+      "shortPath": "groups.removeDevices",
+      "description": "Remove selected devices from a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "group_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "icon_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "create_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "update_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "task_expire_second",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.setProperties",
+      "shortPath": "groups.setProperties",
+      "description": "Send property changes to every device in a group. Confirm the members and intended changes first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "Record<string, boolean | number | string | Record<string, boolean | number | string>>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.status",
+      "shortPath": "groups.status",
+      "description": "Read current property values for a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code: string, value: JsonValue, type?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.groups.task",
+      "shortPath": "groups.task",
+      "description": "Check which devices succeeded or failed in a group membership task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "task_type",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "success_devices",
+            "optional": false,
+            "type": "{ device_id: string, action: number, operate_status: number }[]"
+          },
+          {
+            "key": "failed_devices",
+            "optional": false,
+            "type": "{ device_id: string, action: number, operate_status: number }[]"
+          },
+          {
+            "key": "operating_devices",
+            "optional": false,
+            "type": "{ device_id: string, action: number, operate_status: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Rename a device group or change its product.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "group_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.homes.create",
+      "shortPath": "homes.create",
+      "description": "Create a home and optional rooms for a linked app user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "home",
+            "optional": false,
+            "type": "{ name: string, geo_name?: string, lat?: number, lon?: number }"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string"
+      }
+    },
+    {
+      "path": "tuya.api.homes.delete",
+      "shortPath": "homes.delete",
+      "description": "Delete a home. Confirm the home and the effect on all linked devices and members.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.homes.devices",
+      "shortPath": "homes.devices",
+      "description": "List devices in a home with their latest reported status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, uid?: string | null, owner_id?: string | null, category?: string | null, icon?: string | null, online: boolean, product_id?: string | null, product_name?: string | null, model?: string | null, sub?: boolean | null, node_id?: string | null, time_zone?: string | null, create_time?: number | null, update_time?: number | null, active_time?: number | null, status?: { code: string, value: JsonValue }[] | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.homes.get",
+      "shortPath": "homes.get",
+      "description": "Get a home by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.homes.linkedDevices",
+      "shortPath": "homes.linkedDevices",
+      "description": "Discover devices linked through app accounts. Use uid for homes.list and owner_id for the home. Pass last_row_key to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_update_time",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "end_update_time",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "devices",
+            "optional": false,
+            "type": "{ id: string, name: string, uid?: string | null, owner_id?: string | null, category?: string | null, icon?: string | null, online: boolean, product_id?: string | null, product_name?: string | null, model?: string | null, sub?: boolean | null, node_id?: string | null, time_zone?: string | null, create_time?: number | null, update_time?: number | null, active_time?: number | null, status?: { code: string, value: JsonValue }[] | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.homes.list",
+      "shortPath": "homes.list",
+      "description": "List homes of a linked Tuya Smart or Smart Life app user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ home_id: number | string, name: string, role?: string | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.homes.members",
+      "shortPath": "homes.members",
+      "description": "List home members and their roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uid: string, name?: string | null, admin?: boolean | null, owner?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.homes.revealLocation",
+      "shortPath": "homes.revealLocation",
+      "description": "Reveal the place name and precise location of one home if available. Keep the result private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "geo_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.homes.update",
+      "shortPath": "homes.update",
+      "description": "Update a home name and optionally its location.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "geo_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.homes.userDevices",
+      "shortPath": "homes.userDevices",
+      "description": "List an app user’s own or shared devices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "home | sharing"
+          },
+          {
+            "key": "page_no",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, uid?: string | null, owner_id?: string | null, category?: string | null, icon?: string | null, online: boolean, product_id?: string | null, product_name?: string | null, model?: string | null, sub?: boolean | null, node_id?: string | null, time_zone?: string | null, create_time?: number | null, update_time?: number | null, active_time?: number | null, status?: { code: string, value: JsonValue }[] | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.addDevices",
+      "shortPath": "rooms.addDevices",
+      "description": "Assign devices to a room.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.create",
+      "shortPath": "rooms.create",
+      "description": "Create a room and return its ID.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.delete",
+      "shortPath": "rooms.delete",
+      "description": "Delete a room from a home.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.devices",
+      "shortPath": "rooms.devices",
+      "description": "List devices and their current status in one room.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, uid?: string | null, owner_id?: string | null, category?: string | null, icon?: string | null, online: boolean, product_id?: string | null, product_name?: string | null, model?: string | null, sub?: boolean | null, node_id?: string | null, time_zone?: string | null, create_time?: number | null, update_time?: number | null, active_time?: number | null, status?: { code: string, value: JsonValue }[] | null }[]"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.list",
+      "shortPath": "rooms.list",
+      "description": "List rooms and their IDs in a home.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rooms",
+            "optional": false,
+            "type": "{ room_id: number | string, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.rooms.removeDevices",
+      "shortPath": "rooms.removeDevices",
+      "description": "Remove devices from a room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.rename",
+      "shortPath": "rooms.rename",
+      "description": "Rename a room.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rooms.replaceDevices",
+      "shortPath": "rooms.replaceDevices",
+      "description": "Replace the device list for a room.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "room_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "device_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rules.create",
+      "shortPath": "rules.create",
+      "description": "Create a cloud scene or automation. Automations need conditions and can control physical devices unattended.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "decision_expr",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "{ entity_id: string, entity_type: timer | weather | device_report, code: number, expr: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ entity_id: string, action_executor: device_issue | device_group_issue | delay, executor_property: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "effective_time",
+            "optional": true,
+            "type": "{ start: string, end: string, loops: string, time_zone_id: string }"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "scene | automation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.rules.delete",
+      "shortPath": "rules.delete",
+      "description": "Delete specified cloud rules in a space.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rule_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rules.get",
+      "shortPath": "rules.get",
+      "description": "Read a cloud rule, including its actions and conditions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "scene | automation"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "running_mode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "effective_time",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "decision_expr",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.rules.list",
+      "shortPath": "rules.list",
+      "description": "List cloud tap-to-run scenes or automations in a project space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "scene | automation"
+          },
+          {
+            "key": "page_no",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list",
+            "optional": false,
+            "type": "{ id: string, name: string, space_id: string, type: scene | automation, status?: string | null, running_mode?: string | null }[]"
+          },
+          {
+            "key": "has_more",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.rules.setEnabled",
+      "shortPath": "rules.setEnabled",
+      "description": "Enable or disable cloud automation rules in a space.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rule_ids",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rules.trigger",
+      "shortPath": "rules.trigger",
+      "description": "Run a cloud tap-to-run scene after confirming its actions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.rules.update",
+      "shortPath": "rules.update",
+      "description": "Update a cloud rule and its actions, conditions or active hours.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "decision_expr",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "{ entity_id: string, entity_type: timer | weather | device_report, code: number, expr: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ entity_id: string, action_executor: device_issue | device_group_issue | delay, executor_property: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "effective_time",
+            "optional": true,
+            "type": "{ start: string, end: string, loops: string, time_zone_id: string }"
+          },
+          {
+            "key": "rule_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.scenes.backgrounds",
+      "shortPath": "scenes.backgrounds",
+      "description": "List default background images for app scenes. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "tuya.api.scenes.create",
+      "shortPath": "scenes.create",
+      "description": "Create a tap-to-run app scene. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "background",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ entity_id?: string, action_executor: string, executor_property?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "tuya.api.scenes.delete",
+      "shortPath": "scenes.delete",
+      "description": "Delete a tap-to-run app scene. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "scene_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.scenes.list",
+      "shortPath": "scenes.list",
+      "description": "List tap-to-run scenes in a Smart Life or Tuya Smart home. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, enabled?: boolean | null, background?: string | null, status?: string | null, actions?: Record<string, JsonValue>[] | null, scene_id: string }[]"
+      }
+    },
+    {
+      "path": "tuya.api.scenes.trigger",
+      "shortPath": "scenes.trigger",
+      "description": "Run an app scene after confirming its actions. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "scene_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.scenes.update",
+      "shortPath": "scenes.update",
+      "description": "Replace the name, background and actions of an app scene. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "home_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "background",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ entity_id?: string, action_executor: string, executor_property?: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "scene_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.spaces.create",
+      "shortPath": "spaces.create",
+      "description": "Create a project space or child space.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number | string"
+      }
+    },
+    {
+      "path": "tuya.api.spaces.delete",
+      "shortPath": "spaces.delete",
+      "description": "Delete a project space.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.spaces.get",
+      "shortPath": "spaces.get",
+      "description": "Read a space, its parent and root.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "root_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.spaces.isChild",
+      "shortPath": "spaces.isChild",
+      "description": "Check the parent and child relationship between two spaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parent_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "child_id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "tuya.api.spaces.list",
+      "shortPath": "spaces.list",
+      "description": "List project space IDs. Omit space_id for top-level spaces and use last_row_key for pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "only_sub",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "(number | string)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.spaces.resources",
+      "shortPath": "spaces.resources",
+      "description": "List resource IDs and types in a project space.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "only_sub",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "last_row_key",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ res_id: string, res_type: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.spaces.update",
+      "shortPath": "spaces.update",
+      "description": "Update a project space name or description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "space_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.timers.create",
+      "shortPath": "timers.create",
+      "description": "Schedule device commands with explicit time zone, days and times. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loops",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timezone_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "instruct",
+            "optional": false,
+            "type": "{ time: string, date?: string, functions: { code: string, value: boolean | number | string | Record<string, boolean | number | string> }[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tuya.api.timers.delete",
+      "shortPath": "timers.delete",
+      "description": "Delete a scheduled device command group. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.timers.list",
+      "shortPath": "timers.list",
+      "description": "List scheduled commands for a device. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ category: { category: string, status: number }, groups: { id: string, timers: { time: string, functions: Record<string, JsonValue>[] }[] }[] }[]"
+      }
+    },
+    {
+      "path": "tuya.api.timers.setEnabled",
+      "shortPath": "timers.setEnabled",
+      "description": "Enable or disable a scheduled device command group. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    },
+    {
+      "path": "tuya.api.timers.update",
+      "shortPath": "timers.update",
+      "description": "Replace a scheduled device command group. Requires Smart Home Scene Linkage (legacy).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "loops",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timezone_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "alias_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "instruct",
+            "optional": false,
+            "type": "{ time: string, date?: string, functions: { code: string, value: boolean | number | string | Record<string, boolean | number | string> }[] }[]"
+          },
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "true"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

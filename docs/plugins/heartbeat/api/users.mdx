@@ -1,0 +1,691 @@
+---
+title: "Heartbeat API: Users"
+sidebarTitle: "Users"
+description: "Heartbeat API reference for Users: 11 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeLessons
+
+`users.completeLessons`
+
+Mark lessons as completed for a member. Heartbeat has no call to undo it, and finishing a course can start the community's own follow-ups. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.users.completeLessons({
+	body: {
+		email: 'sam@example.org',
+		completedLessons: [{ lessonID: '9e455d01-82d8-41a4-a176-fa4d9462e08b', timestamp: '2026-12-01T10:00:00Z' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  completedLessons?: {
+    lessonID?: string | number,
+    timestamp?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`users.create`
+
+Add a member with a role, which decides what they can do. createIntroductionThread also posts their bio to the community. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.users.create({
+	body: {
+		email: 'sam@example.org',
+		name: 'Sam Lee',
+		roleID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		groupIDs: ['e6ccb009-ad46-4b09-a6e9-1412d9ff0601'],
+		bio: 'Baker',
+		createIntroductionThread: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name: string,
+  roleID: string | number,
+  groupIDs?: string[],
+  profilePicture?: string,
+  bio?: string,
+  status?: string,
+  linkedin?: string,
+  twitter?: string,
+  instagram?: string,
+  website?: string,
+  createIntroductionThread?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## createPending
+
+`users.createPending`
+
+Prepare a member who gets their account the first time they log in, or change one who is already waiting. The role decides what they can do. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.users.createPending({
+	body: {
+		email: 'sam@example.org',
+		name: 'Sam Lee',
+		roleID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		groupIDs: ['e6ccb009-ad46-4b09-a6e9-1412d9ff0601'],
+		bio: 'Baker',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name: string,
+  roleID: string | number,
+  groupIDs?: string[],
+  profilePicture?: string,
+  bio?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## find
+
+`users.find`
+
+Find a member by email.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.users.find({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email of the user |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  lastLogin?: string | null,
+  role?: string | null,
+  isAdmin?: boolean | null,
+  groups?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  onboardingResponses?: {
+    question?: string | null,
+    answer?: string | null,
+    isPrivate?: boolean | null
+  }[] | null,
+  bio?: string | null,
+  avatar?: string | null,
+  linkedInSummary?: string | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    twitter?: string | null,
+    instagram?: string | null,
+    calendar?: string | null,
+    personalWebsite?: string | null,
+    community?: string | null
+  } | null,
+  linkedInData?: {
+    profileUrl?: string | null,
+    headline?: string | null,
+    company?: string | null,
+    description?: string | null,
+    location?: string | null,
+    jobs?: {
+      companyName?: string | null,
+      jobTitle?: string | null,
+      description?: string | null,
+      location?: string | null,
+      dateRange?: string | null
+    }[] | null,
+    schools?: {
+      schoolName?: string | null,
+      degree?: string | null,
+      degreeSpec?: string | null,
+      dateRange?: string | null
+    }[] | null,
+    skills?: (string | null)[] | null
+  } | null,
+  customFields?: Record<string, string | number | string | (string | null)[]> | null
+}[] | {
+  id?: string | number | null,
+  email?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  lastLogin?: string | null,
+  role?: string | null,
+  isAdmin?: boolean | null,
+  groups?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  onboardingResponses?: {
+    question?: string | null,
+    answer?: string | null,
+    isPrivate?: boolean | null
+  }[] | null,
+  bio?: string | null,
+  avatar?: string | null,
+  linkedInSummary?: string | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    twitter?: string | null,
+    instagram?: string | null,
+    calendar?: string | null,
+    personalWebsite?: string | null,
+    community?: string | null
+  } | null,
+  linkedInData?: {
+    profileUrl?: string | null,
+    headline?: string | null,
+    company?: string | null,
+    description?: string | null,
+    location?: string | null,
+    jobs?: {
+      companyName?: string | null,
+      jobTitle?: string | null,
+      description?: string | null,
+      location?: string | null,
+      dateRange?: string | null
+    }[] | null,
+    schools?: {
+      schoolName?: string | null,
+      degree?: string | null,
+      degreeSpec?: string | null,
+      dateRange?: string | null
+    }[] | null,
+    skills?: (string | null)[] | null
+  } | null,
+  customFields?: Record<string, string | number | string | (string | null)[]> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Get one member with their role, groups, profile and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.users.get({ userID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `lastLogin` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `isAdmin` | `boolean \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `onboardingResponses` | `object[] \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `linkedInSummary` | `string \| null` | No | — |
+| `socialLinks` | `object \| null` | No | — |
+| `linkedInData` | `object \| null` | No | — |
+| `customFields` | `Record<string, string \| number \| string \| (string \| null)[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="onboardingResponses full type">
+
+```text
+{
+  question?: string | null,
+  answer?: string | null,
+  isPrivate?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="socialLinks full type">
+
+```text
+{
+  linkedin?: string | null,
+  twitter?: string | null,
+  instagram?: string | null,
+  calendar?: string | null,
+  personalWebsite?: string | null,
+  community?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linkedInData full type">
+
+```text
+{
+  profileUrl?: string | null,
+  headline?: string | null,
+  company?: string | null,
+  description?: string | null,
+  location?: string | null,
+  jobs?: {
+    companyName?: string | null,
+    jobTitle?: string | null,
+    description?: string | null,
+    location?: string | null,
+    dateRange?: string | null
+  }[] | null,
+  schools?: {
+    schoolName?: string | null,
+    degree?: string | null,
+    degreeSpec?: string | null,
+    dateRange?: string | null
+  }[] | null,
+  skills?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotificationCount
+
+`users.getNotificationCount`
+
+Count the unread notifications a member has.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.users.getNotificationCount({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List every member with their role, groups, profile and custom fields. The reply can be long, so use users.find for one person.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  lastLogin?: string | null,
+  role?: string | null,
+  isAdmin?: boolean | null,
+  groups?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  onboardingResponses?: {
+    question?: string | null,
+    answer?: string | null,
+    isPrivate?: boolean | null
+  }[] | null,
+  bio?: string | null,
+  avatar?: string | null,
+  linkedInSummary?: string | null,
+  socialLinks?: {
+    linkedin?: string | null,
+    twitter?: string | null,
+    instagram?: string | null,
+    calendar?: string | null,
+    personalWebsite?: string | null,
+    community?: string | null
+  } | null,
+  linkedInData?: {
+    profileUrl?: string | null,
+    headline?: string | null,
+    company?: string | null,
+    description?: string | null,
+    location?: string | null,
+    jobs?: {
+      companyName?: string | null,
+      jobTitle?: string | null,
+      description?: string | null,
+      location?: string | null,
+      dateRange?: string | null
+    }[] | null,
+    schools?: {
+      schoolName?: string | null,
+      degree?: string | null,
+      degreeSpec?: string | null,
+      dateRange?: string | null
+    }[] | null,
+    skills?: (string | null)[] | null
+  } | null,
+  customFields?: Record<string, string | number | string | (string | null)[]> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCompletedLessons
+
+`users.listCompletedLessons`
+
+List the lessons a member has finished, newest first. Pass the last lessonID as startingAfter for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.users.listCompletedLessons({ userID: '9e455d01-82d8-41a4-a176-fa4d9462e08b', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userID` | `string \| number` | Yes | — |
+| `startingAfter` | `string` | No | Cursor for pagination - return results after this lesson ID |
+| `limit` | `number` | No | Number of results to return (1-100) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lessonID?: string | number | null,
+  completedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reactivate
+
+`users.reactivate`
+
+Let a removed member back into the community. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.users.reactivate({
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## remove
+
+`users.remove`
+
+Remove a member, found by email, so they lose access. Their posts and messages stay. users.reactivate lets them back in. The community's workflows may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.users.remove({
+	body: { email: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`users.update`
+
+Edit a member's profile or custom fields, found by email. Only the fields you send change, and null clears a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.users.update({
+	body: {
+		email: 'sam@example.org',
+		bio: 'Head baker',
+		customFields: {
+			overall_score: 82,
+			preaching_stage: 'Intermediate',
+			interests: ['Sermon prep', 'Delivery'],
+			old: null,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  profilePicture?: string,
+  bio?: string,
+  status?: string,
+  linkedin?: string,
+  twitter?: string,
+  instagram?: string,
+  customFields?: Record<string, string | number | string[] | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

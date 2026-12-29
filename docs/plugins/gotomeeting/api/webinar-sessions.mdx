@@ -1,0 +1,649 @@
+---
+title: "GoTo Meeting API: Webinar Sessions"
+sidebarTitle: "Webinar Sessions"
+description: "GoTo Meeting API reference for Webinar Sessions: 12 `gotomeeting.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoTo Meeting API reference](/plugins/gotomeeting/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attendee
+
+`webinarSessions.attendee`
+
+Retrieve registration details for a particular attendee of a specific webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.attendee({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `registrantKey` | `string \| number \| null` | No | — |
+| `registrationDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `joinUrl` | `string \| null` | No | — |
+| `timeZone` | `string \| null` | No | — |
+
+
+
+---
+
+## attendees
+
+`webinarSessions.attendees`
+
+Retrieve details for all attendees of a specific webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.attendees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  registrantKey?: string | number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  attendanceTimeInSeconds?: number | null,
+  sessionKey?: string | number | null,
+  attendance?: {
+    joinTime?: string | null,
+    leaveTime?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webinarSessions.get`
+
+Retrieves attendance details for a specific webinar session that has ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  registrantKey?: string | number | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  attendanceTimeInSeconds?: number | null,
+  sessionKey?: string | number | null,
+  attendance?: {
+    joinTime?: string | null,
+    leaveTime?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webinarSessions.list`
+
+Retrieves details for all past sessions of a specific webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  sessionInfoResources: {
+    sessionKey?: string | number | null,
+    webinarKey?: string | number | null,
+    webinarName?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    registrantsAttended?: number | null,
+    registrantCount?: number | null,
+    accountKey?: string | number | null,
+    creatingOrganizerKey?: string | number | null,
+    creatingOrganizerName?: string | null,
+    startingOrganizerKey?: string | number | null,
+    startingOrganizerName?: string | null,
+    totalPollCount?: number | null,
+    timeZone?: string | null,
+    experienceType?: string | null,
+    webinarID?: string | number | null,
+    webinarType?: number | null,
+    numRegLinkClicks?: number | null,
+    numOpenedInvitations?: number | null,
+    includeCertificate?: boolean | null,
+    followupEmailTriggered?: boolean | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForOrganizer
+
+`webinarSessions.listForOrganizer`
+
+Retrieve all completed sessions of all the webinars of a given organizer.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.listForOrganizer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `fromTime` | `string` | Yes | — |
+| `toTime` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  sessionInfoResources: {
+    sessionKey?: string | number | null,
+    webinarKey?: string | number | null,
+    webinarName?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    registrantsAttended?: number | null,
+    registrantCount?: number | null,
+    accountKey?: string | number | null,
+    creatingOrganizerKey?: string | number | null,
+    creatingOrganizerName?: string | null,
+    startingOrganizerKey?: string | number | null,
+    startingOrganizerName?: string | null,
+    totalPollCount?: number | null,
+    timeZone?: string | null,
+    experienceType?: string | null,
+    webinarID?: string | number | null,
+    webinarType?: number | null,
+    numRegLinkClicks?: number | null,
+    numOpenedInvitations?: number | null,
+    includeCertificate?: boolean | null,
+    followupEmailTriggered?: boolean | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number | null,
+  totalElements?: number | null,
+  totalPages?: number | null,
+  number?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## performance
+
+`webinarSessions.performance`
+
+Get performance details for a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.performance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionInfo` | `object \| null` | No | — |
+| `attendance` | `object \| null` | No | — |
+| `pollsAndSurveys` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sessionInfo full type">
+
+```text
+{
+  webinarName?: string | null,
+  webinarId?: string | number | null,
+  sessionKey?: string | number | null,
+  timeZone?: string | null,
+  experienceType?: string | null,
+  recurrencePeriod?: string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  registrationEmailOpenedCount?: string | null,
+  registrationLinkClickedCount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendance full type">
+
+```text
+{
+  registrantCount?: number | null,
+  percentageAttendance?: number | null,
+  averageInterestRating?: number | null,
+  averageAttentiveness?: number | null,
+  averageAttendanceTimeSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pollsAndSurveys full type">
+
+```text
+{
+  pollCount?: number | null,
+  surveyCount?: number | null,
+  questionsAsked?: number | null,
+  percentagePollsCompleted?: number | null,
+  percentageSurveysCompleted?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollAnswers
+
+`webinarSessions.pollAnswers`
+
+Get poll answers from a particular attendee of a specific webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.pollAnswers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answer?: string | null,
+  answers?: string[] | null,
+  question?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## polls
+
+`webinarSessions.polls`
+
+Retrieve all collated attendee questions and answers for polls from a specific webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.polls({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responses?: {
+    text?: string | null,
+    percentage?: number | null
+  }[] | null,
+  question?: string | null,
+  numberOfResponses?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## questions
+
+`webinarSessions.questions`
+
+Retrieve questions and answers for a past webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.questions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answers?: {
+    answer?: JsonValue | null,
+    answeredBy?: string | null,
+    answererRole?: string | null,
+    answerTime?: string | null,
+    answererEmail?: string | null
+  }[] | null,
+  question?: string | null,
+  askedBy?: string | null,
+  askerKey?: string | number | null,
+  dateAsked?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## questionsByAttendee
+
+`webinarSessions.questionsByAttendee`
+
+Get questions asked by an attendee during a webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.questionsByAttendee({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answers?: {
+    answer?: JsonValue | null,
+    answeredBy?: string | null,
+    answererRole?: string | null,
+    answerTime?: string | null,
+    answererEmail?: string | null
+  }[] | null,
+  question?: string | null,
+  askedBy?: string | null,
+  askerKey?: string | number | null,
+  dateAsked?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## surveyAnswers
+
+`webinarSessions.surveyAnswers`
+
+Retrieve survey answers from a particular attendee during a webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.surveyAnswers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+| `registrantKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answer?: string | null,
+  answers?: string[] | null,
+  question?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## surveys
+
+`webinarSessions.surveys`
+
+Retrieve surveys for a past webinar session.
+
+**Risk:** `read`
+
+```ts
+await corsair.gotomeeting.api.webinarSessions.surveys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizerKey` | `string \| number` | Yes | — |
+| `webinarKey` | `string \| number` | Yes | — |
+| `sessionKey` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  responses?: {
+    text?: string | null,
+    percentage?: number | null
+  }[] | null,
+  question?: string | null,
+  numberOfResponses?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

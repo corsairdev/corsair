@@ -1,0 +1,261 @@
+---
+title: "Virtuous API: Organization Groups"
+sidebarTitle: "Organization Groups"
+description: "Virtuous API reference for Organization Groups: 6 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`organizationGroups.addContact`
+
+Add a contact to an organization group. A user limited to a group sees only the contacts in it, so this can show the donor to more staff.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.organizationGroups.addContact({ organizationGroupId: 4821, contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationGroupId` | `string \| number` | Yes | The organization group identifier. |
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationGroupId` | `string \| number \| null` | No | — |
+| `organizationGroupUrl` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `organizationName` | `string \| number \| null` | No | — |
+| `organizationGroupName` | `string \| number \| null` | No | — |
+| `organizationGroupLocation` | `string \| number \| null` | No | — |
+| `organizationGroupDescription` | `string \| number \| null` | No | — |
+| `contactId` | `string \| number \| null` | No | — |
+| `contactName` | `string \| number \| null` | No | — |
+| `contactUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`organizationGroups.get`
+
+Returns a single organization group, including its name, location, and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.organizationGroups.get({ organizationGroupId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationGroupId` | `string \| number` | Yes | The organization group identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `organizationGroupUrl` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `organizationName` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `organizationGroupContactsUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`organizationGroups.list`
+
+Returns the organization groups defined in the organization — the departments, chapters, or campuses that contacts can belong to. Use filter to narrow the results by name. Use skip and take to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.organizationGroups.list({ skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | The optional filter. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | number | null,
+  organizationGroupUrl?: string | number | null,
+  organizationId?: string | number | null,
+  organizationName?: string | number | null,
+  name?: string | number | null,
+  location?: string | number | null,
+  description?: string | number | null,
+  organizationGroupContactsUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByContact
+
+`organizationGroups.listByContact`
+
+Returns the organization groups the contact belongs to. Returns an empty list when the contact is not visible to the API user, for example a private contact when the user can't view private contacts, or a contact outside the user's organization group when the user is restricted to that group.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.organizationGroups.listByContact({ contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  organizationGroupUrl?: string | number | null,
+  organizationId?: string | number | null,
+  organizationName?: string | number | null,
+  name?: string | number | null,
+  location?: string | number | null,
+  description?: string | number | null,
+  organizationGroupContactsUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`organizationGroups.listContacts`
+
+Returns the contacts that belong to the organization group. Use skip and take to page through the results. Only contacts the API user can view are returned, and `total` counts only those contacts. Private contacts are left out when the user can't view private contacts. A user restricted to an organization group only sees contacts in that group, so listing any other group returns an empty list with a `total` of 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.organizationGroups.listContacts({ organizationGroupId: 4821, skip: 0, take: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationGroupId` | `string \| number` | Yes | The organization group identifier. |
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  organizationGroupId?: string | number | null,
+  organizationGroupUrl?: string | number | null,
+  organizationId?: string | number | null,
+  organizationName?: string | number | null,
+  organizationGroupName?: string | number | null,
+  organizationGroupLocation?: string | number | null,
+  organizationGroupDescription?: string | number | null,
+  contactId?: string | number | null,
+  contactName?: string | number | null,
+  contactUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContact
+
+`organizationGroups.removeContact`
+
+Take a contact out of an organization group. A user limited to that group can no longer see the donor. Neither the contact nor the group is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.organizationGroups.removeContact({ organizationGroupId: 4821, contactId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationGroupId` | `string \| number` | Yes | The organization group identifier. |
+| `contactId` | `string \| number` | Yes | The contact identifier. |
+
+
+
+**Output:** `null`
+
+
+---
+

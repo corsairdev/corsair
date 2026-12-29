@@ -1,0 +1,250 @@
+---
+title: "impact.com API: Brand Promo Codes"
+sidebarTitle: "Brand Promo Codes"
+description: "impact.com API reference for Brand Promo Codes: 4 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandPromoCodes.create`
+
+Assign a promo code to a partner. Orders with this code are then credited to them, as CreditPolicy says. It does not create the code in the shop. Type LI matches the code as it is. RE reads it as a regular expression, with capital and small letters told apart, and credits every order it matches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandPromoCodes.create({
+	body: {
+		AssignedPartnerId: 999999999,
+		CampaignId: 999999999,
+		CreditPolicy: 'ALWAYS',
+		Code: 'SUMMER',
+		Type: 'LI',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AssignedPartnerId: number | string,
+  CampaignId: number | string,
+  CreditPolicy: ALWAYS | INVOLVED | WINNER,
+  Code: string,
+  Type: LI | RE,
+  StartDate?: string,
+  EndDate?: string,
+  DealId?: number | string,
+  DealName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## expire
+
+`brandPromoCodes.expire`
+
+End a promo code. The partner no longer gets credit for it. It stays in the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandPromoCodes.expire({ PromoCodeId: 'example-promo-code-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromoCodeId` | `number \| string` | Yes | The unique identifier for the promo code to expire. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandPromoCodes.get`
+
+Read one promo code.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandPromoCodes.get({ PromoCodeId: '601' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromoCodeId` | `number \| string` | Yes | The unique identifier for the promo code. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Code` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `CreditPolicy` | `string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `CampaignName` | `string \| null` | No | — |
+| `AssignedPartnerId` | `number \| string \| null` | No | — |
+| `AssignedPartnerName` | `string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `DealId` | `number \| string \| null` | No | — |
+| `DealName` | `string \| null` | No | — |
+| `DealState` | `string \| null` | No | — |
+| `DealType` | `string \| null` | No | — |
+| `DealScope` | `string \| null` | No | — |
+| `DealStartDate` | `string \| null` | No | — |
+| `DealEndDate` | `string \| null` | No | — |
+| `DiscountType` | `string \| null` | No | — |
+| `DiscountAmount` | `number \| string \| null` | No | — |
+| `DiscountCurrency` | `string \| null` | No | — |
+| `DiscountPercent` | `number \| string \| null` | No | — |
+| `MinimumPurchaseAmount` | `number \| string \| null` | No | — |
+| `MaximumSavingsAmount` | `number \| string \| null` | No | — |
+| `PurchaseLimitQuantity` | `number \| string \| null` | No | — |
+| `BogoBuyQuantity` | `number \| string \| null` | No | — |
+| `BogoBuyName` | `string \| null` | No | — |
+| `BogoGetQuantity` | `number \| string \| null` | No | — |
+| `BogoGetName` | `string \| null` | No | — |
+| `BogoGetDiscountType` | `string \| null` | No | — |
+| `SynchAdsPromoCodes` | `boolean \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`brandPromoCodes.list`
+
+List the promo codes and the partner each belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandPromoCodes.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | No | — |
+| `Code` | `string` | No | — |
+| `StartDate` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `EndDate` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `State` | `ACTIVE \| INACTIVE` | No | — |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromoCodes` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PromoCodes full type">
+
+```text
+{
+  Id?: number | string | null,
+  Code?: string | null,
+  Type?: string | null,
+  CreditPolicy?: string | null,
+  CampaignId?: number | string | null,
+  CampaignName?: string | null,
+  AssignedPartnerId?: number | string | null,
+  AssignedPartnerName?: string | null,
+  CreatedDate?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  State?: string | null,
+  DealId?: number | string | null,
+  DealName?: string | null,
+  DealState?: string | null,
+  DealType?: string | null,
+  DealScope?: string | null,
+  DealStartDate?: string | null,
+  DealEndDate?: string | null,
+  DiscountType?: string | null,
+  DiscountAmount?: number | string | null,
+  DiscountCurrency?: string | null,
+  DiscountPercent?: number | string | null,
+  MinimumPurchaseAmount?: number | string | null,
+  MaximumSavingsAmount?: number | string | null,
+  PurchaseLimitQuantity?: number | string | null,
+  BogoBuyQuantity?: number | string | null,
+  BogoBuyName?: string | null,
+  BogoGetQuantity?: number | string | null,
+  BogoGetName?: string | null,
+  BogoGetDiscountType?: string | null,
+  SynchAdsPromoCodes?: boolean | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

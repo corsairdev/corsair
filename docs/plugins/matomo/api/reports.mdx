@@ -1,0 +1,405 @@
+---
+title: "Matomo API: Reports"
+sidebarTitle: "Reports"
+description: "Matomo API reference for Reports: 10 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAllMetrics
+
+`reports.getAllMetrics`
+
+Get the main metrics of every report in one row: visits, actions, goals, speed and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.getAllMetrics({ idSite: 1, period: 'day', date: 'yesterday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `columns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+| `showColumns` | `string` | No | Only these metrics, with commas between them, such as nb_visits,bounce_rate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | No | — |
+
+
+
+---
+
+## getGraph
+
+`reports.getGraph`
+
+Draw a report as a PNG picture. When Matomo cannot draw it, the reason is written in the picture.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.getGraph({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	apiModule: 'Actions',
+	apiAction: 'getPageUrls',
+	width: 800,
+	height: 400,
+	idSubtable: 1,
+	idDimension: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `apiModule` | `string` | Yes | The module of the report, such as Actions. reports.listAvailable has it. |
+| `apiAction` | `string` | Yes | The action of the report, such as getPageUrls. reports.listAvailable has it. |
+| `graphType` | `evolution \| verticalBar \| horizontalBar \| pie \| 3dPie` | No | The kind of graph. |
+| `columns` | `string` | No | Metrics to draw, with commas between them. |
+| `labels` | `string` | No | Rows to draw in an evolution graph, with commas between them. Left out, Matomo draws the first 5. |
+| `showLegend` | `boolean` | No | Draw the legend. |
+| `width` | `number` | No | Width in pixels. |
+| `height` | `number` | No | Height in pixels. |
+| `fontSize` | `number` | No | Size of the text. |
+| `legendFontSize` | `number` | No | Size of the text of the legend. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `colors` | `string` | No | Hex colors without #, with commas between them. |
+| `textColor` | `string` | No | Hex color without #. |
+| `backgroundColor` | `string` | No | Hex color without #. |
+| `gridColor` | `string` | No | Hex color without #. |
+| `idSubtable` | `number \| string` | No | The idsubdatatable of a row, to read the rows below it. |
+| `legendAppendMetric` | `boolean` | No | Add the metric name to the legend. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `idDimension` | `number \| string` | No | Id of a custom dimension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getMetadata
+
+`reports.getMetadata`
+
+Get the name, metrics and dimension of one report.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.getMetadata({
+	idSite: 1,
+	apiModule: 'Actions',
+	apiAction: 'getPageUrls',
+	period: 'day',
+	date: 'yesterday',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `apiModule` | `string` | Yes | The module of the report, such as Actions. reports.listAvailable has it. |
+| `apiAction` | `string` | Yes | The action of the report, such as getPageUrls. reports.listAvailable has it. |
+| `apiParameters` | `Record<string, string \| number>` | No | More parameters of the report, as reports.listAvailable shows them, such as idGoal. |
+| `period` | `day \| week \| month \| year \| range` | No | The length of one period. With range, give two dates. |
+| `date` | `string` | No | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `hideMetricsDoc` | `boolean` | No | Leave out the explanations of the metrics. |
+| `showSubtableReports` | `boolean` | No | Include the reports about the rows below a row. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## getProcessed
+
+`reports.getProcessed`
+
+Get any report by its module and action, with readable names, formatted numbers and totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.getProcessed({
+	idSite: 1,
+	period: 'day',
+	date: 'yesterday',
+	apiModule: 'Actions',
+	apiAction: 'getPageUrls',
+	idDimension: 1,
+	filter_limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `apiModule` | `string` | Yes | The module of the report, such as Actions. reports.listAvailable has it. |
+| `apiAction` | `string` | Yes | The action of the report, such as getPageUrls. reports.listAvailable has it. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `apiParameters` | `Record<string, string \| number>` | No | More parameters of the report, as reports.listAvailable shows them, such as idGoal. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `showTimer` | `boolean` | No | Include how long the server took. |
+| `hideMetricsDoc` | `boolean` | No | Leave out the explanations of the metrics. |
+| `idSubtable` | `number \| string` | No | The idsubdatatable of a row, to read the rows below it. |
+| `showRawMetrics` | `boolean` | No | Include plain numbers beside the formatted ones. |
+| `format_metrics` | `0 \| 1 \| all` | No | 1 formats some metrics as text, all formats every one, 0 none. |
+| `idDimension` | `number \| string` | No | Id of a custom dimension. |
+| `filter_limit` | `number` | No | How many rows. Left out, Matomo gives 100. Read on with filter_offset, or give -1 for all of them. |
+| `filter_offset` | `number` | No | How many rows to skip, to read on after the first ones. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getRowEvolution
+
+`reports.getRowEvolution`
+
+Follow one row of a report over time, such as one page or one country. Give several periods in date, such as last30.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.getRowEvolution({
+	idSite: 1,
+	period: 'day',
+	date: 'last30',
+	apiModule: 'Actions',
+	apiAction: 'getPageUrls',
+	idDimension: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `period` | `day \| week \| month \| year \| range` | Yes | The length of one period. With range, give two dates. |
+| `date` | `string` | Yes | Several periods: last30, previous7, or two days with a comma between them. |
+| `apiModule` | `string` | Yes | The module of the report, such as Actions. reports.listAvailable has it. |
+| `apiAction` | `string` | Yes | The action of the report, such as getPageUrls. reports.listAvailable has it. |
+| `label` | `string` | No | The label of the row to follow, as the report gives it. Without it, the first rows are compared. |
+| `segment` | `string` | No | Only visits that match, such as countryCode==de;visitDuration&gt;60. A ; means and, a , means or. segments.listFields has the fields. |
+| `column` | `string` | No | The metric to follow, such as nb_visits. |
+| `idGoal` | `number \| string \| ecommerceOrder \| ecommerceAbandonedCart` | No | Id of a goal, or ecommerceOrder or ecommerceAbandonedCart. |
+| `legendAppendMetric` | `boolean` | No | Add the metric name to the legend. |
+| `idDimension` | `number \| string` | No | Id of a custom dimension. |
+| `labelSeries` | `string` | No | Other names for the rows in the reply, with commas between them. |
+| `showGoalMetricsForGoal` | `number \| string` | No | Include the metrics of this goal. |
+| `filter_limit` | `number` | No | How many rows to compare when label is left out. Left out, Matomo takes the first 100. -1 takes all of them. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## listAvailable
+
+`reports.listAvailable`
+
+List the reports of a website, each with its module, action, uniqueId and metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.listAvailable({ idSite: 1, period: 'day', date: 'yesterday' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `day \| week \| month \| year \| range` | No | The length of one period. With range, give two dates. |
+| `date` | `string` | No | A day such as 2026-12-01, today or yesterday, for the period around it. For several periods: last30, previous7, or two days with a comma between them. |
+| `hideMetricsDoc` | `boolean` | No | Leave out the explanations of the metrics. |
+| `showSubtableReports` | `boolean` | No | Include the reports about the rows below a row. |
+| `idSite` | `number \| string` | Yes | Id of the website. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listGlossary
+
+`reports.listGlossary`
+
+List every report with an explanation.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.listGlossary({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listMetricGlossary
+
+`reports.listMetricGlossary`
+
+List every metric with an explanation.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.listMetricGlossary({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listPages
+
+`reports.listPages`
+
+List the pages of the Matomo menu with the widgets on each.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.listPages({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listWidgets
+
+`reports.listWidgets`
+
+List every widget that a dashboard of a website can hold.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.reports.listWidgets({ idSite: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+

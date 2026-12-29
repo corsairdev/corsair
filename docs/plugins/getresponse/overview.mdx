@@ -1,0 +1,158 @@
+---
+title: "GetResponse plugin"
+sidebarTitle: "Overview"
+description: "Manage GetResponse contacts, lists (campaigns), tags, custom fields, newsletters, autoresponders, ecommerce data and statistics through APIv3 (219 operations)."
+---
+
+Use **GetResponse** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create an API key in GetResponse under **Tools &gt; Integrations and API &gt; API** and pass it in `key` or store it as `api_key`; it goes out as `X-Auth-Token: api-key <key>`. GetResponse expires keys that go unused for 90 days. The `key`, `environment` and `domain` options cover the default tenant only: a named tenant always uses the values stored for it.
+
+GetResponse MAX accounts live on their own API host: set `environment` to `max-us` (api3.getresponse360.com) or `max-pl` (api3.getresponse360.pl) and `domain` to the account's custom domain, which goes out in the `X-Domain` header on every call. OAuth 2 (`oauth_2`) uses your own GetResponse app (registered at app.getresponse.com/authorizations) and covers standard accounts; MAX accounts connect with an API key.
+
+"Campaigns" are GetResponse's contact lists. A list returns one page as `{ items, currentPage, totalPages, totalCount }`: `items` is GetResponse's array and the other three come from its `CurrentPage`, `TotalPages` and `TotalCount` headers. Pass `page` (from 1) and `perPage` (up to 1000, 100 by default); a page past the last one has no items. Filter a list with its `query[...]` fields (several combine with AND), sort it with its `sort[...]` fields (`ASC` or `DESC`, several allowed) and trim each item with `fields`. GetResponse allows 30,000 calls per 10 minutes, 80 per second and 10 at once per account; newsletters.create is capped at 256 calls a day.
+
+**Webhooks.** GetResponse signs nothing: create the webhook in GetResponse (**Tools &gt; Webhooks**) with a `secret` query parameter of your own on its URL, e.g. `https://your-app.com/api/webhook?secret=<value>`. Deliveries without the matching secret get 401. For the default tenant, pass the secret in the `webhookSecret` option; every other tenant stores its own with `corsair.withTenant('<tenant>').getresponse.keys.set_webhook_signature('<value>')` (several secrets separated by commas or new lines are all accepted while one replaces another; a space is part of a secret, so a passphrase is compared whole). A delivery reaches its tenant through `tenantId` on the URL (`?tenantId=<tenant>&secret=<value>`), or, without one, through the body's `account.accountId`: an OAuth sign-in stores the account id as `account_id`, and an API-key tenant sets it with `keys.set_account_id('<accountId>')` (from accounts.get). The sign-in lookup is best effort: if GetResponse's accounts call fails then, the sign-in still succeeds without the link, so `?tenantId=` on the URL always routes and `keys.set_account_id` repairs it. Handlers answer `{"status": "OK"}`, which GetResponse needs to stop retrying; a batch that mixes in an event type this plugin doesn't know is still answered, and only the known events reach their handlers. These webhooks parse Tools &gt; Webhooks deliveries only: the legacy callbacks callbacks.update sets are GET query strings they don't handle.
+
+**What you get:**
+
+- 219 typed API operations
+- 14 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/getresponse better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/getresponse better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/getresponse better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/getresponse better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { getresponse } from '@corsair-dev/getresponse';
+
+export const corsair = createCorsair({
+	plugins: [
+		getresponse(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the GetResponse API key before the first call: `pnpm corsair setup --plugin=getresponse --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+getresponse()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your GetResponse OAuth app.
+
+```ts
+getresponse({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'getresponse',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a contact by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.getresponse.api.contacts.list({ 'query[email]': 'jane.smith@gmail.com', perPage: 10 });
+```
+
+
+**Add a tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.getresponse.api.tags.create({ name: 'webinar_attendee' });
+```
+
+
+See the full list on the [API](/plugins/getresponse/api) page.
+
+## Webhooks
+
+This plugin registers **14** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/getresponse/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/getresponse/api">
+    Every `getresponse.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/getresponse/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

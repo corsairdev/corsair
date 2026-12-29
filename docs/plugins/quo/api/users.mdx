@@ -1,0 +1,175 @@
+---
+title: "Quo API: Users"
+sidebarTitle: "Users"
+description: "Quo API reference for Users: 3 `quo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Quo API reference](/plugins/quo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUser
+
+`users.getUser`
+
+Get a user by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.users.getUser({ userId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  pictureUrl: string | null,
+  role: owner | admin | member,
+  createdAt: string,
+  updatedAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPhoneNumbers
+
+`users.listUserPhoneNumbers`
+
+List a user's phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.users.listUserPhoneNumbers({ userId: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `include` | `restrictions[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  groupId: string,
+  name: string,
+  phoneNumber: string,
+  formattedNumber: string | null,
+  forward: string | null,
+  portRequestId: string | null,
+  portingStatus: string | null,
+  symbol: string | null,
+  createdAt: string,
+  updatedAt: string,
+  restrictions?: {
+    calling: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    },
+    messaging: {
+      CA: restricted | unrestricted,
+      Intl: restricted | unrestricted,
+      US: restricted | unrestricted
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`users.listUsers`
+
+List users.
+
+**Risk:** `read`
+
+```ts
+await corsair.quo.api.users.listUsers({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  email: string,
+  firstName: string | null,
+  lastName: string | null,
+  pictureUrl: string | null,
+  role: owner | admin | member,
+  createdAt: string,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

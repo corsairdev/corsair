@@ -1,0 +1,505 @@
+---
+title: "Mimecast API: Human Risk"
+sidebarTitle: "Human Risk"
+description: "Mimecast API reference for Human Risk: 7 `mimecast.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mimecast API reference](/plugins/mimecast/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDepartments
+
+`humanRisk.getDepartments`
+
+Returns risk scores, behavior metrics, attack metrics, and workforce statistics aggregated by department.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.getDepartments({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `Record<string, any> & Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## getIndividualsRiskProfiles
+
+`humanRisk.getIndividualsRiskProfiles`
+
+Retrieves current and historical risk scores for specific individuals by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.getIndividualsRiskProfiles({
+	pageSize: 1,
+	body: {
+		ids: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `monthsBack` | `number` | No | — |
+| `fields` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `individuals` | `object[]` | Yes | — |
+| `failed` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individuals full type">
+
+```text
+{
+  id: string,
+  behaviors: {
+    type: string
+  }[],
+  attacks: {
+    type: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="failed full type">
+
+```text
+{
+  id: string[],
+  code: string,
+  message: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  nextPage?: string | null,
+  batchSummary?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLocations
+
+`humanRisk.getLocations`
+
+Returns risk scores, behavior metrics, attack metrics, and workforce statistics aggregated by location (office, city, region, or other geographic designation).
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.getLocations({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `Record<string, any>[] \| null` | No | — |
+| `meta` | `Record<string, any> & Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## getOrganizationAttacks
+
+`humanRisk.getOrganizationAttacks`
+
+Returns attack-level metrics including scores, trends, and event breakdowns by attack type ( actualPhishing , malware , identity ).
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.getOrganizationAttacks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthsBack` | `number` | No | — |
+| `fields` | `attackTypes[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attackScore: number | string,
+  attackFactor: string,
+  attackTypes?: {
+    type: string,
+    attackTotal: number | string,
+    attackScore: number | string,
+    attackFactor: string,
+    trend: number | string | null,
+    events: Record<string, any>
+  }[] | null
+}& {
+  meta?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrganizationBehaviors
+
+`humanRisk.getOrganizationBehaviors`
+
+Returns behavior-level analysis with scores, event breakdowns, and trends for user actions that contribute to human risk.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.getOrganizationBehaviors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthsBack` | `number` | No | — |
+| `fields` | `events[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  behaviors?: {
+    type: string,
+    score: number | string,
+    factor: string,
+    eventCount: number | string,
+    trend: number | string | null
+  }[] | null
+}& {
+  meta?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrganizationData
+
+`humanRisk.getOrganizationData`
+
+Returns organization-wide risk trend data including monthly scores and optional risk response totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.getOrganizationData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthsBack` | `number` | No | — |
+| `fields` | `(attackTotal \| riskResponses \| totals.totalActions \| totals.notifications \| totals.outboundActions \| totals.groupChanges)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trends` | `object[]` | Yes | — |
+| `totals` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trends full type">
+
+```text
+{
+  month: string,
+  humanRiskScore: number | string,
+  humanRiskFactor: string,
+  humanRiskScoreTrend: number | string | null,
+  attackScore: number | string,
+  attackFactor: string,
+  attackTrend: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  totalActions?: number | string | null,
+  notifications?: number | string | null,
+  outboundActions?: number | string | null,
+  groupChanges?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchIndividuals
+
+`humanRisk.searchIndividuals`
+
+Returns a paginated list of individuals filtered and sorted via a POST request body.
+
+**Risk:** `read`
+
+```ts
+await corsair.mimecast.api.humanRisk.searchIndividuals({
+	pageSize: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+| `count` | `boolean` | No | — |
+| `fields` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    humanRiskScore?: {
+      gte?: number,
+      lte?: number
+    },
+    attackScore?: {
+      gte?: number,
+      lte?: number
+    },
+    displayName?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    firstName?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    lastName?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    emailAddress?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    managerName?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    managerId?: string[],
+    department?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    location?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    jobTitle?: {
+      partial?: string,
+      eq?: string,
+      ne?: string,
+      in?: string[]
+    },
+    attacks?: {
+      malware?: {
+        gte?: number,
+        lte?: number
+      },
+      identity?: {
+        gte?: number,
+        lte?: number
+      },
+      actualPhishing?: {
+        gte?: number,
+        lte?: number
+      }
+    },
+    behaviors?: {
+      training?: {
+        score?: {
+          gte?: number,
+          lte?: number
+        },
+        events?: (assigned | completed | overdue)[],
+        exclude?: (assigned | completed | overdue)[]
+      },
+      simulatedPhishing?: {
+        score?: {
+          gte?: number,
+          lte?: number
+        },
+        events?: (delivered | opened | clicked | reported | submittedData | attachmentOpened)[],
+        exclude?: (delivered | opened | clicked | reported | submittedData | attachmentOpened)[]
+      },
+      actualPhishing?: {
+        score?: {
+          gte?: number,
+          lte?: number
+        },
+        events?: (delivered | clicked | reported | blocked | attachmentDownloaded | remediated | falsePositiveRemediated)[],
+        exclude?: (delivered | clicked | reported | blocked | attachmentDownloaded | remediated | falsePositiveRemediated)[]
+      },
+      malware?: {
+        score?: {
+          gte?: number,
+          lte?: number
+        },
+        events?: (downloadAttempted | downloaded | blocked | executed | unknown)[],
+        exclude?: (downloadAttempted | downloaded | blocked | executed | unknown)[]
+      },
+      sensitiveDataHandling?: {
+        score?: {
+          gte?: number,
+          lte?: number
+        },
+        events?: (improperlyHandled | properlyHandled | unknown)[],
+        exclude?: (improperlyHandled | properlyHandled | unknown)[]
+      }
+    }
+  },
+  orderBy?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `individuals` | `object[] \| null` | No | — |
+| `meta` | `Record<string, any> & Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="individuals full type">
+
+```text
+{
+  id: string,
+  behaviors: {
+    type: string
+  }[],
+  attacks: {
+    type: string
+  }[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,371 @@
+---
+title: "Airwallex API: Meters"
+sidebarTitle: "Meters"
+description: "Airwallex API reference for Meters: 7 `airwallex.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Airwallex API reference](/plugins/airwallex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`meters.archive`
+
+Archive a Meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.meters.archive({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregation_method` | `string` | Yes | — |
+| `aggregation_property` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `dimension_keys` | `string[] \| null` | No | — |
+| `event_name` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## createMeter
+
+`meters.createMeter`
+
+Create a Meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.meters.createMeter({
+	body: {
+		aggregation_method: 'SUM',
+		event_name: 'sample',
+		name: 'sample',
+		request_id: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aggregation_method: SUM | MAX | LAST | COUNT | UNIQUE,
+  aggregation_property?: string,
+  description?: string,
+  dimension_keys?: string[],
+  event_name: string,
+  metadata?: Record<string, string>,
+  name: string,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregation_method` | `string` | Yes | — |
+| `aggregation_property` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `dimension_keys` | `string[] \| null` | No | — |
+| `event_name` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## listMeters
+
+`meters.listMeters`
+
+List all Meters
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.meters.listMeters({ page: 'sample', page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | — |
+| `event_name` | `string` | No | — |
+| `aggregation_method` | `string` | No | — |
+| `aggregation_property` | `string` | No | — |
+| `from_created_at` | `string` | No | — |
+| `to_created_at` | `string` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  aggregation_method: string,
+  aggregation_property?: string | null,
+  archived: boolean,
+  created_at: string,
+  description?: string | null,
+  dimension_keys?: string[] | null,
+  event_name: string,
+  id: string,
+  name: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSummaries
+
+`meters.listSummaries`
+
+Retrieve Summaries of a Meter
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.meters.listSummaries({
+	id: 'sample',
+	billing_customer_id: 'sample',
+	from_happened_at: '2026-01-01T00:00:00Z',
+	to_happened_at: '2026-01-01T00:00:00Z',
+	page: 'sample',
+	page_size: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `billing_customer_id` | `string` | Yes | — |
+| `from_happened_at` | `string` | Yes | — |
+| `to_happened_at` | `string` | Yes | — |
+| `grouped_by` | `string` | No | — |
+| `grouped_by_dimensions` | `string[]` | No | — |
+| `dimension_filters` | `Record<string, string>` | No | — |
+| `page` | `string` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page_after` | `string \| null` | No | — |
+| `page_before` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  billing_customer_id: string,
+  dimension_values?: Record<string, string> | null,
+  event_count: number,
+  from_happened_at: string,
+  meter_id: string,
+  to_happened_at: string,
+  value: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`meters.restore`
+
+Restore a Meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.meters.restore({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregation_method` | `string` | Yes | — |
+| `aggregation_property` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `dimension_keys` | `string[] \| null` | No | — |
+| `event_name` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## retrieveMeter
+
+`meters.retrieveMeter`
+
+Retrieve a Meter
+
+**Risk:** `read`
+
+```ts
+await corsair.airwallex.api.meters.retrieveMeter({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregation_method` | `string` | Yes | — |
+| `aggregation_property` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `dimension_keys` | `string[] \| null` | No | — |
+| `event_name` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## updateMeter
+
+`meters.updateMeter`
+
+Update a Meter
+
+**Risk:** `destructive`
+
+```ts
+await corsair.airwallex.api.meters.updateMeter({
+	id: 'sample',
+	body: { description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  dimension_keys?: string[],
+  metadata?: Record<string, string>,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregation_method` | `string` | Yes | — |
+| `aggregation_property` | `string \| null` | No | — |
+| `archived` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `dimension_keys` | `string[] \| null` | No | — |
+| `event_name` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---

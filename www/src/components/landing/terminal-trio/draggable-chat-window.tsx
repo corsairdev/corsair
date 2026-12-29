@@ -141,7 +141,7 @@ export function DraggableWindowShell({
 		<div
 			ref={shellRef}
 			onPointerDown={activate}
-			className={`absolute left-0 top-0 flex flex-col overflow-hidden rounded-[20px] border border-[#1c1c1c1a] bg-white transition-[box-shadow,opacity] duration-200 will-change-[transform,width,height] ${
+			className={`absolute left-0 top-0 flex flex-col overflow-hidden rounded-[20px] border border-border bg-card transition-[box-shadow,opacity] duration-200 will-change-[transform,width,height] ${
 				isMobile ? 'max-md:rounded-2xl' : 'touch-none'
 			}`}
 			style={{
@@ -159,7 +159,7 @@ export function DraggableWindowShell({
 			}}
 		>
 			<div
-				className="grid h-12 w-full shrink-0 select-none grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-[#1c1c1c1a] px-3 touch-none"
+				className="grid h-12 w-full shrink-0 select-none grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-border px-3 touch-none"
 				style={{
 					cursor: isMobile ? 'default' : isDragging ? 'grabbing' : 'grab',
 				}}
@@ -168,7 +168,7 @@ export function DraggableWindowShell({
 				<TrafficLights />
 				<div className="flex min-w-0 items-center justify-center gap-1.5">
 					<PersonAvatar person={person} size={18} />
-					<span className="truncate text-[13px] font-semibold text-[#1c1c1c]">
+					<span className="truncate text-[13px] font-semibold text-foreground">
 						{person.name}
 					</span>
 				</div>

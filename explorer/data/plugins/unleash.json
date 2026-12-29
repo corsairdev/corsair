@@ -1,0 +1,439 @@
+{
+  "id": "unleash",
+  "displayName": "Unleash",
+  "description": "Find Unleash Cloud flags and review their environments, rollout variants and project health.",
+  "npmPackageName": "@corsair-dev/unleash",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 10,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "instance"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "instance": {
+        "host_of": [".app.unleash-hosted.com"],
+        "required": true
+      }
+    },
+    "check": {
+      "op": "flags.types"
+    }
+  },
+  "api": [
+    {
+      "path": "unleash.api.environments.get",
+      "shortPath": "environments.get",
+      "description": "Inspect an environment by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "protected",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "List all instance environments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "{ name: string, type: string, enabled: boolean, protected?: boolean | null, sortOrder?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.flags.environment",
+      "shortPath": "flags.environment",
+      "description": "Check whether a flag is enabled in one environment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "featureName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variantCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.flags.search",
+      "shortPath": "flags.search",
+      "description": "Search flags by project, lifecycle, name or tag with offset pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lifecycle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "features",
+            "optional": false,
+            "type": "{ name: string, project: string, type: string, stale?: boolean, description?: string | null, createdAt?: string | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.flags.tags",
+      "shortPath": "flags.tags",
+      "description": "Inspect the tags on a flag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "featureName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "{ type: string, value: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.flags.types",
+      "shortPath": "flags.types",
+      "description": "Review flag types and expected lifetimes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "types",
+            "optional": false,
+            "type": "{ id: string, name: string, lifetimeDays?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.flags.variants",
+      "shortPath": "flags.variants",
+      "description": "Read variant weights without exposing payloads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "featureName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "variants",
+            "optional": false,
+            "type": "{ name: string, weight: number, weightType?: string | null, stickiness?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.projects.environments",
+      "shortPath": "projects.environments",
+      "description": "List environments available to a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "{ name: string, type: string, enabled: boolean, protected?: boolean | null, sortOrder?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects with optional archive selection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "{ id: string, name: string, description?: string | null, featureCount?: number | null, health?: number | null, staleFeatureCount?: number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "unleash.api.projects.overview",
+      "shortPath": "projects.overview",
+      "description": "Review a project and its configured environments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "environments",
+            "optional": true,
+            "type": "{ environment: string }[]"
+          },
+          {
+            "key": "featureLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "health",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

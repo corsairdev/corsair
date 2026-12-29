@@ -1,0 +1,118 @@
+displayName: LiveKit
+domain: livekit.io
+category: chat
+description: "Manage LiveKit rooms, media ingress and recording, SIP trunks, phone calls, dispatch rules and agent jobs."
+recommendedAuth: api_key
+readmeAuthLine: "Copy the project URL and key pair from LiveKit Cloud Settings, or configure a key pair on LiveKit Server 1.9 or later."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API secret from Project settings, Keys"}
+    api_id: {"required": true, "label": "API key from the same key pair"}
+    base_url: {"required": true, "label": "Project URL from Project settings or your LiveKit server", "example": "wss://demo.livekit.cloud/"}
+  check:
+    op: rooms.list
+    args: {}
+overviewNote: |
+  Copy the project URL and key pair from LiveKit Cloud Settings, or configure a key pair on LiveKit Server 1.9 or later. Pass the secret as key, the key ID as apiId and the server URL as baseUrl. Use HTTPS or WSS. HTTP and WS work only on loopback. The plugin signs short-lived RoomService grants for each call. List rooms by name or omit names for all active rooms. Send data as base64. Move and forward require server support and may require LiveKit Cloud. Egress can record or stream customer media. Configure storage on your server where possible. Ingress stream keys appear only on creation. For media pages pass nextPageToken into pageToken. For SIP pages set page.limit and page.afterId. Agent dispatch can run a paid worker. The unified egress request requires a server that implements StartEgress. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. For private or large recordings use the storage provider directly, for example S3 or Google Cloud Storage. Downloads support public HTTPS files up to 128 MiB. Configure the callback in LiveKit and store its dedicated API secret as webhook_signature. Verification checks the HS256 JWT, expiry and raw body hash. Use a different signing pair per account. Deduplicate retries before acting. Handlers receive event, room and participant IDs when available. See the [API reference](https://docs.livekit.io/reference/other/roomservice-api/).
+examples:
+  read:
+    path: rooms.list
+    title: "List active rooms, optionally filtering by name."
+    args: {}
+apiExamples:
+  rooms.list:
+    args: {"names": ["standup"]}
+  rooms.create:
+    args: {"name": "standup", "maxParticipants": 10}
+  rooms.remove:
+    args: {"room": "standup"}
+  rooms.updateMetadata:
+    args: {"room": "standup", "metadata": "ready"}
+  participants.list:
+    args: {"room": "standup"}
+  participants.get:
+    args: {"room": "standup", "identity": "speaker"}
+  participants.remove:
+    args: {"room": "standup", "identity": "speaker"}
+  participants.update:
+    args: {"room": "standup", "identity": "speaker", "name": "Host"}
+  participants.move:
+    args: {"room": "standup", "identity": "speaker", "destinationRoom": "green-room"}
+  participants.forward:
+    args: {"room": "standup", "identity": "speaker", "destinationRoom": "green-room"}
+  tracks.mute:
+    args: {"room": "standup", "identity": "speaker", "trackSid": "TR_1", "muted": true}
+  tracks.updateSubscriptions:
+    args: {"room": "standup", "identity": "speaker", "trackSids": ["TR_1"], "subscribe": true}
+  rooms.sendData:
+    args: {"room": "standup", "data": "SGk=", "kind": "RELIABLE", "destinationIdentities": ["speaker"]}
+  rooms.performRpc:
+    args: {"room": "standup", "destinationIdentity": "speaker", "method": "status", "payload": "{}"}
+  egress.startRoomCompositeEgress:
+    args: {"roomName": "standup", "fileOutputs": [{"filepath": "room.mp4"}]}
+  egress.startWebEgress:
+    args: {"url": "https://example.org/program", "fileOutputs": [{"filepath": "room.mp4"}]}
+  egress.startTrackCompositeEgress:
+    args: {"roomName": "standup", "videoTrackId": "TR_1", "fileOutputs": [{"filepath": "room.mp4"}]}
+  egress.startParticipantEgress:
+    args: {"roomName": "standup", "identity": "speaker", "fileOutputs": [{"filepath": "room.mp4"}]}
+  egress.startTrackEgress:
+    args: {"roomName": "standup", "trackId": "TR_1", "file": {"filepath": "track.ogg"}}
+  egress.startEgress:
+    args: {"roomName": "standup", "template": {"layout": "grid"}, "outputs": [{"file": {"filepath": "room.mp4"}}]}
+  egress.updateLayout:
+    args: {"layout": "grid", "egressId": "EG_1"}
+  egress.updateStream:
+    args: {"addOutputUrls": ["rtmps://example.org/live"], "egressId": "EG_1"}
+  egress.stopEgress:
+    args: {"egressId": "EG_1"}
+  egress.list:
+    args: {"roomName": "standup"}
+  ingress.list:
+    args: {"roomName": "standup"}
+  ingress.create:
+    args: {"inputType": "WHIP_INPUT", "roomName": "standup", "participantIdentity": "camera"}
+  ingress.update:
+    args: {"ingressId": "IN_1", "roomName": "standup", "participantIdentity": "camera"}
+  ingress.delete:
+    args: {"ingressId": "IN_1"}
+  agents.createDispatch:
+    args: {"room": "standup", "agentName": "assistant"}
+  agents.deleteDispatch:
+    args: {"room": "standup", "dispatchId": "AD_1"}
+  agents.listDispatch:
+    args: {"room": "standup"}
+  sip.createInboundTrunk:
+    args: {"trunk": {"name": "Reception", "numbers": ["+12025550101"]}}
+  sip.updateInboundTrunk:
+    args: {"sipTrunkId": "ST_1", "update": {"name": "Reception"}}
+  sip.listInboundTrunk:
+    args: {"page": {"limit": 10}}
+  sip.getInboundTrunk:
+    args: {"sipTrunkId": "ST_1"}
+  sip.createOutboundTrunk:
+    args: {"trunk": {"name": "Reception", "numbers": ["+12025550101"], "address": "sip.example.org"}}
+  sip.updateOutboundTrunk:
+    args: {"sipTrunkId": "ST_1", "update": {"name": "Reception"}}
+  sip.listOutboundTrunk:
+    args: {"page": {"limit": 10}}
+  sip.getOutboundTrunk:
+    args: {"sipTrunkId": "ST_1"}
+  sip.createDispatchRule:
+    args: {"dispatchRule": {"name": "Reception", "rule": {"dispatchRuleDirect": {"roomName": "lobby"}}}}
+  sip.updateDispatchRule:
+    args: {"sipDispatchRuleId": "SDR_1", "update": {"name": "Reception"}}
+  sip.listDispatchRule:
+    args: {"page": {"limit": 10}}
+  sip.deleteDispatchRule:
+    args: {"sipDispatchRuleId": "SDR_1"}
+  sip.deleteTrunk:
+    args: {"sipTrunkId": "ST_1"}
+  sip.createParticipant:
+    args: {"sipTrunkId": "ST_1", "sipCallTo": "+12025550101", "roomName": "standup"}
+  sip.transferParticipant:
+    args: {"participantIdentity": "speaker", "roomName": "standup", "transferTo": "tel:+12025550101"}
+  rooms.createWithPreset:
+    args: {"name": "standup", "maxParticipants": 10}
+  egress.downloadRecording:
+    args: {"egressId": "EG_1"}

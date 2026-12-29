@@ -1,0 +1,202 @@
+---
+title: "Koyeb API: Deployments"
+sidebarTitle: "Deployments"
+description: "Koyeb API reference for Deployments: 4 `koyeb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Koyeb API reference](/plugins/koyeb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`deployments.cancel`
+
+Cancel Deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.koyeb.api.deployments.cancel({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## get
+
+`deployments.get`
+
+Read the deployment definition including environment names and secret references. Hidden values must stay marked when editing.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.deployments.get({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  allocated_at?: string | null,
+  started_at?: string | null,
+  succeeded_at?: string | null,
+  terminated_at?: string | null,
+  organization_id?: string | number | null,
+  project_id?: string | number | null,
+  app_id?: string | number | null,
+  service_id?: string | number | null,
+  parent_id?: string | number | null,
+  child_id?: string | number | null,
+  status?: string | null,
+  metadata?: {
+  } | null,
+  definition?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  messages?: string[] | null,
+  provisioning_info?: {
+  } | null,
+  database_info?: {
+  } | null,
+  skip_build?: boolean | null,
+  role?: string | null,
+  version?: string | null,
+  deployment_group?: string | null,
+  instance_snapshot_id?: string | number | null,
+  created_by?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScaling
+
+`deployments.getScaling`
+
+Get Deployment Scaling.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.deployments.getScaling({ id: '01234567-89ab-4cde-8123-456789abcdef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `region` | `string` | No | — |
+| `replica_index` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `replicas` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="replicas full type">
+
+```text
+{
+  region?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+List Deployments.
+
+**Risk:** `read`
+
+```ts
+await corsair.koyeb.api.deployments.list({ limit: '1', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | No | — |
+| `service_id` | `string \| number` | No | — |
+| `limit` | `number \| string` | No | — |
+| `offset` | `number \| string` | No | — |
+| `statuses` | `(PENDING \| PROVISIONING \| SCHEDULED \| CANCELING \| CANCELED \| ALLOCATING \| STARTING \| HEALTHY \| DEGRADED \| UNHEALTHY \| STOPPING \| STOPPED \| ERRORING \| ERROR \| STASHED \| SLEEPING)[]` | No | — |
+| `ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deployments` | `object[] \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `has_next` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deployments full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

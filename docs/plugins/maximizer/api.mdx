@@ -1,0 +1,1106 @@
+---
+title: "Maximizer API reference"
+sidebarTitle: "API"
+description: "API reference for the Maximizer plugin in Corsair: every `maximizer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### configuration
+
+`accounts.configuration`
+
+Read the fiscal year and corporate currency configuration for the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.accounts.configuration({
+	Configuration: {
+		SystemOption: { FiscalYearStartMonth: 1, CorporateCurrency: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Configuration full type">
+
+```text
+{
+  SystemOption?: {
+    FiscalYearStartMonth?: number,
+    MultiCurrencyEnabled?: number,
+    CorporateCurrency?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### session
+
+`accounts.session`
+
+Read the current address book and user, including the WorkspaceId used for webhook delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.accounts.session({
+	AddressBook: { WorkspaceId: 1, DisplayValue: 1 },
+	User: { DisplayName: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AddressBook` | `object` | No | — |
+| `User` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="AddressBook full type">
+
+```text
+{
+  Udbid?: number,
+  Database?: number,
+  DisplayValue?: number,
+  WorkspaceId?: number
+}
+```
+</Accordion>
+
+<Accordion title="User full type">
+
+```text
+{
+  Key?: {
+    Value?: number,
+    Uid?: number
+  },
+  DisplayName?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### system
+
+`accounts.system`
+
+Get system information from the current Octopus Cloud instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.accounts.system({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### verifyToken
+
+`accounts.verifyToken`
+
+Verify that the configured Octopus access token is still valid. The vendor returns 401 for an invalid or expired token.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.accounts.verifyToken({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### versions
+
+`accounts.versions`
+
+Read current and supported object versions to select compatible Octopus requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.accounts.versions({
+	Current: { DisplayValue: 1 },
+	Supported: [{ DisplayValue: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Current` | `object` | No | — |
+| `Supported` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="Current full type">
+
+```text
+{
+  DisplayValue?: number,
+  Major?: number,
+  Minor?: number,
+  Beta?: number
+}
+```
+</Accordion>
+
+<Accordion title="Supported full type">
+
+```text
+{
+  DisplayValue?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+## Objects
+
+### create
+
+`objects.create`
+
+Create a record for a documented CRM entity. Use the Read endpoint to look up field options before inserting records with required setup keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.objects.create({
+	entity: 'AbEntry',
+	data: { Key: null, Type: 'Company', CompanyName: 'Example Co.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `AbEntry \| Address \| Appointment \| Campaign \| CampaignSubscriber \| Case \| CurrencyRate \| Document \| DocumentLibrary \| FavoriteList \| Folder \| InteractionLog \| KeyFieldDefinition \| KeyFieldList \| Lead \| Note \| Opportunity \| ProcessSetup \| ProcessStageSetup \| RelatedEntry \| SalesProcessSetup \| SalesStageSetup \| SalesTeam \| Task \| Territory \| Workflow \| WorkflowAction \| WorkflowStage \| WorkflowTaskTemplate` | Yes | — |
+| `data` | `object` | Yes | — |
+| `Compatibility` | `object` | No | — |
+| `Globalization` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Key?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="Compatibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Globalization full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`objects.delete`
+
+Permanently delete the specified record using its opaque Maximizer key. Use a read operation to identify the correct entry first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.objects.delete({ entity: 'AbEntry', key: 'QWJFbnRyeQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `AbEntry \| Address \| Appointment \| Campaign \| CampaignSubscriber \| Case \| ColumnSetup \| CurrencyRate \| Document \| DocumentLibrary \| FavoriteList \| Folder \| InteractionLog \| KeyFieldDefinition \| KeyFieldList \| Lead \| Note \| Opportunity \| ProcessSetup \| ProcessStageSetup \| RelatedEntry \| SalesProcessSetup \| SalesTeam \| Task \| Territory \| Workflow \| WorkflowAction \| WorkflowStage \| WorkflowTaskTemplate` | Yes | — |
+| `key` | `string` | Yes | — |
+| `Compatibility` | `object` | No | — |
+| `Configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="Compatibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Configuration full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### read
+
+`objects.read`
+
+Read one CRM object type with an optional field projection, selection criteria, grouping, ordering, metadata, or field options.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.objects.read({
+	entity: 'AbEntry',
+	query: {
+		Scope: {
+			Fields: { Key: 1, CompanyName: 1 },
+		},
+		Criteria: { Top: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `AbEntry \| Activity \| Address \| Appointment \| Campaign \| CampaignSubscriber \| Case \| ColumnSetup \| CurrencyRate \| Document \| DocumentLibrary \| FavoriteList \| Folder \| Interaction \| InteractionLog \| KeyFieldDefinition \| KeyFieldList \| Lead \| Note \| Opportunity \| ProcessSetup \| ProcessStageSetup \| RelatedEntry \| SalesProcessSetup \| SalesStage \| SalesStageSetup \| SalesTeam \| Schema \| Task \| Territory \| User \| Workflow \| WorkflowAction \| WorkflowInstance \| WorkflowStage \| WorkflowTaskTemplate` | Yes | — |
+| `query` | `object` | Yes | — |
+| `Compatibility` | `object` | No | — |
+| `Configuration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  Scope?: {
+  },
+  Criteria?: {
+  },
+  GroupBy?: {
+  },
+  OrderBy?: {
+  },
+  Metadata?: {
+  },
+  FieldOptions?: {
+  },
+  Data?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="Compatibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Configuration full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### update
+
+`objects.update`
+
+Update an existing CRM record by providing its opaque key and the fields to change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.objects.update({
+	entity: 'AbEntry',
+	data: { Key: 'QWJFbnRyeQ==', CompanyName: 'Example Co.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `AbEntry \| Address \| Appointment \| Campaign \| Case \| ColumnSetup \| CurrencyRate \| DocumentLibrary \| FavoriteList \| Folder \| InteractionLog \| KeyFieldDefinition \| KeyFieldList \| Lead \| Note \| Opportunity \| ProcessSetup \| ProcessStageSetup \| RelatedEntry \| SalesProcessSetup \| SalesStageSetup \| SalesTeam \| Task \| Territory \| Workflow \| WorkflowAction \| WorkflowStage \| WorkflowTaskTemplate` | Yes | — |
+| `data` | `object` | Yes | — |
+| `Compatibility` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Key: string
+}
+```
+</Accordion>
+
+<Accordion title="Compatibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+### validate
+
+`objects.validate`
+
+Validate required fields on an opportunity or task before creating or updating it. The vendor returns data and validation details.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.objects.validate({
+	entity: 'Task',
+	data: { Key: 'VGFzaw==', Completed: true },
+	Compatibility: { TaskObject: '2.0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `Opportunity \| Task` | Yes | — |
+| `data` | `object` | Yes | — |
+| `Compatibility` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="Compatibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---
+
+## Webhook Subscriptions
+
+### addRecipient
+
+`webhookSubscriptions.addRecipient`
+
+Add a recipient to a subscription in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookSubscriptions.addRecipient({ SubscriptionId: 'example', Recipient: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionId` | `string` | Yes | — |
+| `Recipient` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### create
+
+`webhookSubscriptions.create`
+
+Combination of TargetId + Entity + Op must be unique. Filter operators: Operators applied to field values Supported field types: string, bool, int, float Syntax: "field-name": &#123; "operator": "field-value" &#125; $EQ =&gt; equal $NE =&gt; not equal $GT =&gt; greater than $GE =&gt; greater than or equal $LT =&gt; lower than $LE =&gt; lower than or equal $IN =&gt; in (list of values) $NIN =&gt; not in (list of values) $LIKE =&gt; like (with % as the only possible wildcard) $NLIKE =&gt; not like (with % as the only possible wildcard) Operators applied to field names Syntax: "operator": "field-name" $EXISTS =&gt; field exists in either Original or New data sections $NEXISTS =&gt; field does not exist in both Original and New data sections Note about User Defined Fields (UDFs): In the Maximizer CRM, UDFs can be referred to by using three different notations: Udf/$TYPEID(xx) =&gt; xx represents an unique integer identifier of the Udf field Udf/$NAME(nn) =&gt; nn represents the name of the Udf field Udf/$TAG(tt) =&gt; tt represents the tag of the Udf field (for internal use only) As for events, the UDFs are always generated with the default Udf/$TYPEID notation. This means we cannot use the other notations to create filters for events containing UDFs, as they won't be represented that way in the event and there will be no match. If you want to create a filter for a UDF, you must use the Udf/$TYPEID notation. To find out the actual TypeId for the UDF you want to filter, you can use Octopus API to read the object definition using the Metadata/Schema search. Please refer to the Developer Portal for more details on how to use the Octopus API for this purpose.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookSubscriptions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Entity` | `string \| null` | No | — |
+| `Op` | `string \| null` | No | — |
+| `TargetId` | `string` | No | — |
+| `Recipients` | `string[] \| null` | No | — |
+| `Filter` | `any[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Item?: {
+    SubscriptionId?: string | null,
+    Entity?: string | null | null,
+    Op?: string | null | null,
+    TargetId?: string | null,
+    Recipients?: string[] | null | null,
+    Filter?: any[] | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhookSubscriptions.delete`
+
+Delete a subscription in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookSubscriptions.delete({ SubscriptionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`webhookSubscriptions.list`
+
+Get list of subscriptions in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetId` | `string` | No | Optional filter by Target Id |
+| `Entity` | `string` | No | Optional filter by Entity |
+| `Op` | `string` | No | Optional filter by Operation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Items?: {
+    SubscriptionId?: string | null,
+    Entity?: string | null | null,
+    Op?: string | null | null,
+    TargetId?: string | null,
+    Recipients?: string[] | null | null,
+    Filter?: any[] | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeRecipient
+
+`webhookSubscriptions.removeRecipient`
+
+Delete a recipient from a subscription in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookSubscriptions.removeRecipient({ SubscriptionId: 'example', Recipient: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionId` | `string` | Yes | — |
+| `Recipient` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### update
+
+`webhookSubscriptions.update`
+
+Combination of TargetId + Entity + Op must be unique. Filter operators: Operators applied to field values Supported field types: string, bool, int, float Syntax: "field-name": &#123; "operator": "field-value" &#125; $EQ =&gt; equal $NE =&gt; not equal $GT =&gt; greater than $GE =&gt; greater than or equal $LT =&gt; lower than $LE =&gt; lower than or equal $IN =&gt; in (list of values) $NIN =&gt; not in (list of values) $LIKE =&gt; like (with % as the only possible wildcard) $NLIKE =&gt; not like (with % as the only possible wildcard) Operators applied to field names Syntax: "operator": "field-name" $EXISTS =&gt; field exists in either Original or New data sections $NEXISTS =&gt; field does not exist in both Original and New data sections Note about User Defined Fields (UDFs): In the Maximizer CRM, UDFs can be referred to by using three different notations: Udf/$TYPEID(xx) =&gt; xx represents an unique integer identifier of the Udf field Udf/$NAME(nn) =&gt; nn represents the name of the Udf field Udf/$TAG(tt) =&gt; tt represents the tag of the Udf field (for internal use only) As for events, the UDFs are always generated with the default Udf/$TYPEID notation. This means we cannot use the other notations to create filters for events containing UDFs, as they won't be represented that way in the event and there will be no match. If you want to create a filter for a UDF, you must use the Udf/$TYPEID notation. To find out the actual TypeId for the UDF you want to filter, you can use Octopus API to read the object definition using the Metadata/Schema search. Please refer to the Developer Portal for more details on how to use the Octopus API for this purpose.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookSubscriptions.update({ SubscriptionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubscriptionId` | `string` | Yes | — |
+| `Entity` | `string \| null` | No | — |
+| `Op` | `string \| null` | No | — |
+| `TargetId` | `string` | No | — |
+| `Recipients` | `string[] \| null` | No | — |
+| `Filter` | `any[] \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Item?: {
+    SubscriptionId?: string | null,
+    Entity?: string | null | null,
+    Op?: string | null | null,
+    TargetId?: string | null,
+    Recipients?: string[] | null | null,
+    Filter?: any[] | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhook Targets
+
+### create
+
+`webhookTargets.create`
+
+Create a target in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookTargets.create({
+	Name: 'Corsair delivery',
+	Endpoint: { Url: 'https://example.com/maximizer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | — |
+| `Endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Endpoint full type">
+
+```text
+{
+  Url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Item?: {
+    TargetId?: string | null,
+    Name?: string | null | null,
+    Enabled?: boolean | null,
+    Endpoint?: {
+      Url?: string | null | null,
+      Headers?: {
+        Key?: string | null | null,
+        Value?: string | null | null
+      }[] | null | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhookTargets.delete`
+
+Delete an existing target in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookTargets.delete({ TargetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### disable
+
+`webhookTargets.disable`
+
+Disable a target in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookTargets.disable({ TargetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### enable
+
+`webhookTargets.enable`
+
+Enable a target in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookTargets.enable({ TargetId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Maximizer accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`webhookTargets.list`
+
+Get list of targets in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `read`
+
+```ts
+await corsair.maximizer.api.webhookTargets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | Optional filter by Target name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Items?: {
+    TargetId?: string | null,
+    Name?: string | null | null,
+    Enabled?: boolean | null,
+    Endpoint?: {
+      Url?: string | null | null,
+      Headers?: {
+        Key?: string | null | null,
+        Value?: string | null | null
+      }[] | null | null
+    } | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhookTargets.update`
+
+Update an existing target in the connected Maximizer workspace using an administrator credential.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.webhookTargets.update({
+	Name: 'Corsair delivery',
+	Endpoint: { Url: 'https://example.com/maximizer' },
+	TargetId: '11111111-1111-4111-8111-111111111111',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetId` | `string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `Endpoint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Endpoint full type">
+
+```text
+{
+  Url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Item?: {
+    TargetId?: string | null,
+    Name?: string | null | null,
+    Enabled?: boolean | null,
+    Endpoint?: {
+      Url?: string | null | null,
+      Headers?: {
+        Key?: string | null | null,
+        Value?: string | null | null
+      }[] | null | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workflows
+
+### start
+
+`workflows.start`
+
+Start the selected workflow on a parent address-book entry and create its first tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.maximizer.api.workflows.start({ Key: 'V29ya2Zsb3c=', ParentKey: 'QWJFbnRyeQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Key` | `string` | Yes | — |
+| `ParentKey` | `string` | Yes | — |
+| `WithKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `number \| null` | No | — |
+| `Msg` | `string[] \| null` | No | — |
+
+
+
+---

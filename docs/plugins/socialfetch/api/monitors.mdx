@@ -1,0 +1,698 @@
+---
+title: "Social Fetch API: Monitors"
+sidebarTitle: "Monitors"
+description: "Social Fetch API reference for Monitors: 9 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitors.create`
+
+Create a monitor that polls a watchable source on a schedule. Starts recurring checks that spend credits until the monitor is paused or deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.monitors.create({
+	name: 'NASA on X',
+	operationId: 'twitter.getProfileTweets',
+	params: { handle: 'nasa' },
+	schedule: { type: 'interval', minutes: 1440 },
+	webhookEndpointId: 'whe_52b0c9de',
+	spendCapCredits: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dryRun` | `boolean` | No | When true, validates the monitor and returns a cost preview without creating anything or running the baseline check. |
+| `name` | `string` | No | Optional display name for the monitor. A default is generated from the source and params when omitted. |
+| `operationId` | `string \| number` | Yes | Watchable public API operation id to poll. See `monitors.listSources`. |
+| `params` | `object` | Yes | Parameters for the watched operation. |
+| `schedule` | `object` | Yes | Polling schedule for a monitor: a fixed interval or a cron expression. |
+| `webhookEndpointId` | `string \| number` | No | Existing webhook endpoint id (owned by this account) to deliver events to. Mutually exclusive with `webhook`. |
+| `webhook` | `object` | No | Create a new webhook endpoint inline for this monitor. Mutually exclusive with `webhookEndpointId`. |
+| `spendCapCredits` | `number` | No | Optional monthly credit spend cap for this monitor. |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: interval,
+  minutes: number
+} | {
+  type: cron,
+  expression: string,
+  timezone: string
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operationId?: string | null,
+  params?: {
+  } | null,
+  schedule?: {
+    type?: string | null,
+    minutes?: number | null
+  } | {
+    type?: string | null,
+    expression?: string | null,
+    timezone?: string | null
+  } | null,
+  nextRunAt?: string | null,
+  costPreview?: {
+    perCheckCredits?: number | null,
+    perDayCredits?: number | null,
+    perMonthCredits?: number | null
+  } | null,
+  baseline?: {
+    outcome?: string | null,
+    previewItems?: (any | null)[] | null
+  } | null,
+  webhookEndpoint?: {
+    id?: string | null,
+    secret?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Delete a monitor permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.monitors.delete({ id: 'mon_e4f81f1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Monitor identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: true | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get a monitor by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.monitors.get({ id: 'mon_e4f81f1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Monitor identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operationId?: string | null,
+  params?: {
+  } | null,
+  status?: string | null,
+  statusReason?: string | null,
+  schedule?: {
+    type?: string | null,
+    minutes?: number | null
+  } | {
+    type?: string | null,
+    expression?: string | null,
+    timezone?: string | null
+  } | null,
+  nextRunAt?: string | null,
+  webhookEndpointId?: string | null,
+  spendCapCredits?: number | null,
+  spendThisMonth?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List monitors for the authenticated account.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| paused \| exhausted \| broken` | No | Optional filter to only return monitors in this status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  monitors?: {
+    id?: string | null,
+    name?: string | null,
+    operationId?: string | null,
+    params?: {
+    } | null,
+    status?: string | null,
+    statusReason?: string | null,
+    schedule?: {
+      type?: string | null,
+      minutes?: number | null
+    } | {
+      type?: string | null,
+      expression?: string | null,
+      timezone?: string | null
+    } | null,
+    nextRunAt?: string | null,
+    webhookEndpointId?: string | null,
+    spendCapCredits?: number | null,
+    spendThisMonth?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChecks
+
+`monitors.listChecks`
+
+List recent poll/check history for a monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.monitors.listChecks({ id: 'mon_e4f81f1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Monitor identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checks?: (any | null)[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`monitors.listEvents`
+
+List detected events for a monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.monitors.listEvents({ id: 'mon_e4f81f1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Monitor identifier. |
+| `cursor` | `string` | No | Opaque pagination cursor from a previous response's `data.page.nextCursor` (or legacy `data.nextCursor`). |
+| `limit` | `number` | No | Maximum number of events to return. Defaults to 25 server-side. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  events?: {
+    id?: string | null,
+    type?: string | null,
+    payload?: {
+    } | null,
+    creditsCharged?: number | null,
+    createdAt?: string | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSources
+
+`monitors.listSources`
+
+List Social Fetch operations that can be watched by a monitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.monitors.listSources({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sources?: {
+    operationId?: string | null,
+    displayName?: string | null,
+    mode?: string | null,
+    defaultIntervalMinutes?: number | null,
+    minIntervalMinutes?: number | null,
+    docsTitle?: string | null,
+    inputHint?: string | null,
+    sampleEvent?: {
+      id?: string | null,
+      apiVersion?: string | null,
+      type?: string | null,
+      createdAt?: string | null,
+      monitor?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      source?: {
+        operationId?: string | null,
+        params?: {
+        } | null
+      } | null,
+      data?: {
+      } | null,
+      billing?: {
+        creditsCharged?: number | null
+      } | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trigger
+
+`monitors.trigger`
+
+Manually trigger a monitor poll outside its schedule. Spends the credits of one check.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.socialfetch.api.monitors.trigger({ id: 'mon_e4f81f1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Monitor identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  triggered?: true | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Update a monitor's schedule, destination, or status. A shorter schedule or a resumed monitor spends more credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.socialfetch.api.monitors.update({ id: 'mon_e4f81f1b', status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Monitor identifier. |
+| `name` | `string` | No | New display name for the monitor. |
+| `schedule` | `object` | No | New polling schedule for the monitor. |
+| `webhookEndpointId` | `string \| null \| number` | No | Webhook endpoint id (owned by this account) to deliver events to. Pass `null` to detach the current webhook endpoint. |
+| `spendCapCredits` | `number \| null` | No | Monthly credit spend cap for this monitor. Pass `null` to remove the cap. |
+| `status` | `active \| paused` | No | Set to `paused` to pause the monitor, or `active` to resume it. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  type: interval,
+  minutes: number
+} | {
+  type: cron,
+  expression: string,
+  timezone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  operationId?: string | null,
+  params?: {
+  } | null,
+  status?: string | null,
+  statusReason?: string | null,
+  schedule?: {
+    type?: string | null,
+    minutes?: number | null
+  } | {
+    type?: string | null,
+    expression?: string | null,
+    timezone?: string | null
+  } | null,
+  nextRunAt?: string | null,
+  webhookEndpointId?: string | null,
+  spendCapCredits?: number | null,
+  spendThisMonth?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,247 @@
+---
+title: "Climatiq API reference"
+sidebarTitle: "API"
+description: "API reference for the Climatiq plugin in Corsair: every `climatiq.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Emissions
+
+### estimate
+
+`emissions.estimate`
+
+Calculate one estimate for weight, distance, freight, money, count, volume, area or energy.
+
+**Risk:** `read`
+
+```ts
+await corsair.climatiq.api.emissions.estimate({
+	emission_factor: { activity_id: 'metals-type_steel_section', data_version: '^33' },
+	parameters: { weight: 100, weight_unit: 'kg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emission_factor` | `object` | Yes | — |
+| `parameters` | `object` | Yes | — |
+| `apply_inflation_adjustment` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="emission_factor full type">
+
+```text
+{
+  id: string
+} | {
+  activity_id: string,
+  data_version: string,
+  region?: string,
+  source?: string,
+  year?: number,
+  source_lca_activity?: string,
+  year_fallback?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  money: number,
+  money_unit: string
+} | {
+  weight: number,
+  weight_unit: g | kg | t | ton | lb
+} | {
+  distance: number,
+  distance_unit: m | km | ft | mi | nmi
+} | {
+  weight: number,
+  weight_unit: g | kg | t | ton | lb,
+  distance: number,
+  distance_unit: m | km | ft | mi | nmi
+} | {
+  number: number
+} | {
+  energy: number,
+  energy_unit: Wh | kWh | MWh | GWh | MJ | GJ | TJ | BTU | MMBTU | therm
+} | {
+  volume: number,
+  volume_unit: ml | l | m3 | cubic_foot | gallon_us | bbl
+} | {
+  area: number,
+  area_unit: m2 | km2 | ft2 | ha
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `co2e` | `number` | Yes | — |
+| `co2e_unit` | `string` | Yes | — |
+| `emission_factor` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emission_factor full type">
+
+```text
+{
+  name: string,
+  activity_id: string,
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Factors
+
+### search
+
+`factors.search`
+
+Search a data release for emission factors. Advance page through last_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.climatiq.api.factors.search({
+	data_version: '^37',
+	query: 'light duty trucks',
+	year: 2021,
+	results_per_page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_version` | `string` | Yes | — |
+| `region` | `string` | No | — |
+| `source` | `string` | No | — |
+| `year` | `number` | No | — |
+| `source_lca_activity` | `string` | No | — |
+| `query` | `string` | No | — |
+| `activity_id` | `string` | No | — |
+| `id` | `string` | No | — |
+| `category` | `string` | No | — |
+| `sector` | `string` | No | — |
+| `unit_type` | `string` | No | — |
+| `page` | `number` | No | — |
+| `results_per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number` | Yes | — |
+| `last_page` | `number` | Yes | — |
+| `total_results` | `number` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string,
+  activity_id: string,
+  name: string,
+  year?: number | null,
+  region?: string | null,
+  source?: string | null,
+  unit_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Units
+
+### list
+
+`units.list`
+
+List the parameter names and units accepted by each unit type.
+
+**Risk:** `read`
+
+```ts
+await corsair.climatiq.api.units.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit_types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="unit_types full type">
+
+```text
+{
+  unit_type: string,
+  units: Record<string, string[]>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Versions
+
+### get
+
+`versions.get`
+
+Read the latest data release identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.climatiq.api.versions.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latest_release` | `string` | Yes | — |
+
+
+
+---

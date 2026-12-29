@@ -1,0 +1,4189 @@
+{
+  "id": "bolcom",
+  "displayName": "bol Retailer API",
+  "description": "Manage bol offers, orders, shipments, returns and invoices. Follow asynchronous jobs and signed seller notifications.",
+  "npmPackageName": "@corsair-dev/bolcom",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 86,
+    "webhooks": 7,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "client_id"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "Client ID",
+        "placeholder": "Copy the ID from your bol API settings",
+        "example": "retailer-client"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Client secret",
+        "placeholder": "Copy the secret for the same client ID"
+      }
+    },
+    "check": {
+      "op": "offers.list",
+      "args": {
+        "pageSize": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "bolcom.api.commissions.get",
+      "shortPath": "commissions.get",
+      "description": "Get all commissions and reductions by EAN per single EAN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "NEW | AS_NEW | GOOD | REASONABLE | MODERATE"
+          },
+          {
+            "key": "unitPrice",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unitPrice",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "fixedAmount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "percentage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalCost",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalCostWithoutReduction",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "reductions",
+            "optional": false,
+            "type": "{ maximumPrice?: number | string | null, costReduction?: number | string | null, startDate?: string | null, endDate?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.commissions.getBulk",
+      "shortPath": "commissions.getBulk",
+      "description": "Get all commissions and reductions by EAN in bulk.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ commissionQueries: { ean: string | number, condition?: NEW | AS_NEW | GOOD | REASONABLE | MODERATE | null, unitPrice: number | string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commissions",
+            "optional": false,
+            "type": "{ ean?: string | number | null, condition?: string | null, unitPrice?: number | string | null, fixedAmount?: number | string | null, percentage?: number | string | null, totalCost?: number | string | null, totalCostWithoutReduction?: number | string | null, reductions: { maximumPrice?: number | string | null, costReduction?: number | string | null, startDate?: string | null, endDate?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.commissions.getRates",
+      "shortPath": "commissions.getRates",
+      "description": "Get a list of commissions by EAN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ products: { ean: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "successfulQueries",
+            "optional": false,
+            "type": "{ index?: number | string | null, status?: number | string | null, commissionRates: { ean?: string | number | null, dateRanges: { startDate?: JsonValue | null, endDate?: JsonValue | null, rates?: JsonValue | null }[] | null }[] | null }[] | null"
+          },
+          {
+            "key": "failedQueries",
+            "optional": false,
+            "type": "{ index?: number | string | null, status?: number | string | null, violations: { name?: string | null, reason?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.content.getProduct",
+      "shortPath": "content.getProduct",
+      "description": "Get catalog product details by EAN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | nl-BE | nl-NL | fr | fr-BE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "gpc",
+            "optional": true,
+            "type": "{ chunkId?: string | number | null } | null"
+          },
+          {
+            "key": "enrichment",
+            "optional": true,
+            "type": "{ status?: number | string | null } | null"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ id?: string | number | null, values: { value?: string | null, unitId?: string | number | null, valueId?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "parties",
+            "optional": false,
+            "type": "{ name?: string | null, type?: string | null, role?: string | null }[] | null"
+          },
+          {
+            "key": "audioTracks",
+            "optional": false,
+            "type": "{ discNumber?: string | null, trackNumber?: string | null, discSide?: string | null, title?: string | null, artistName?: string | null, playTime?: string | null, clipUrl?: string | null, clipType?: string | null }[] | null"
+          },
+          {
+            "key": "series",
+            "optional": false,
+            "type": "{ name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.content.getRecommendations",
+      "shortPath": "content.getRecommendations",
+      "description": "Get chunk recommendations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ productContents: { attributes: { id: string | number, values: { value: JsonValue }[] }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recommendations",
+            "optional": false,
+            "type": "{ predictions: { chunkId?: string | number | null, probability?: number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.content.getReport",
+      "shortPath": "content.getReport",
+      "description": "Get an upload report by upload id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "{ id?: string | number | null, values: { value?: string | null, unitId?: string | number | null }[] | null, status?: string | null, subStatus?: string | null, subStatusDescription?: string | null }[] | null"
+          },
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ url?: string | null, labels: string[] | null, status?: string | null, subStatus?: string | null, subStatusDescription?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.content.submit",
+      "shortPath": "content.submit",
+      "description": "Submit product text and assets for processing in the shared catalog. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ language: nl | nl-BE | fr | fr-BE, attributes: { id: string | number, values: { value: string, unitId?: string | number }[] }[], assets?: { url: string, labels: string[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ rel?: string | null, href?: string | null, hreflang?: string | null, media?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.deliveryPromise.listProfiles",
+      "shortPath": "deliveryPromise.listProfiles",
+      "description": "Get delivery promise profiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ profileId?: string | number | null, name?: string | null, isDefault?: boolean | null, workingDays: { dayOfWeek?: string | null, isDeliveryDay?: boolean | null, latestOrderTime?: string | null, minCarrierDeliveryDays?: number | string | null, maxCarrierDeliveryDays?: number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.insights.getOffer",
+      "shortPath": "insights.getOffer",
+      "description": "Get offer insights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "DAY | WEEK | MONTH"
+          },
+          {
+            "key": "numberOfPeriods",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "PRODUCT_VISITS | BUY_BOX_PERCENTAGE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerInsights",
+            "optional": false,
+            "type": "{ name?: string | null, type?: string | null, total?: number | string | null, countries: { countryCode?: string | null, value?: number | string | null }[] | null, periods: { period?: { day?: number | string | null, week?: number | string | null, month?: number | string | null, year?: number | string | null } | null, total?: number | string | null, countries: { countryCode?: JsonValue | null, value?: JsonValue | null }[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.insights.getPerformance",
+      "shortPath": "insights.getPerformance",
+      "description": "Get performance indicators.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "CANCELLATIONS | FULFILMENT | PHONE_AVAILABILITY | RESPONSE_TIME | CASE_ITEM_RATIO | TRACK_AND_TRACE | RETURNS | REVIEWS"
+          },
+          {
+            "key": "year",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "week",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "performanceIndicators",
+            "optional": false,
+            "type": "{ name?: string | null, type?: string | null, details?: { period?: { week?: string | null, year?: string | null } | null, score?: { conforms?: boolean | null, numerator?: number | string | null, denominator?: number | string | null, value?: number | string | null, distanceToNorm?: number | string | null } | null, norm?: { condition?: string | null, value?: number | string | null } | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.insights.getProductRanks",
+      "shortPath": "insights.getProductRanks",
+      "description": "Get product ranks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "SEARCH | BROWSE"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | nl-BE | nl-NL | fr | fr-BE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ranks",
+            "optional": false,
+            "type": "{ categoryId?: string | number | null, searchTerm?: string | null, wasSponsored?: boolean | null, rank?: number | string | null, impressions?: number | string | null }[]"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.insights.getSalesForecast",
+      "shortPath": "insights.getSalesForecast",
+      "description": "Get sales forecast.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "weeksAhead",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "{ minimum?: number | string | null, maximum?: number | string | null } | null"
+          },
+          {
+            "key": "countries",
+            "optional": false,
+            "type": "{ countryCode?: string | null, minimum?: number | string | null, maximum?: number | string | null }[] | null"
+          },
+          {
+            "key": "periods",
+            "optional": false,
+            "type": "{ weeksAhead?: number | string | null, total?: { minimum?: number | string | null, maximum?: number | string | null } | null, countries: { countryCode?: string | null, minimum?: number | string | null, maximum?: number | string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.insights.getSearchTerms",
+      "shortPath": "insights.getSearchTerms",
+      "description": "Get search terms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerm",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period",
+            "optional": false,
+            "type": "DAY | WEEK | MONTH"
+          },
+          {
+            "key": "numberOfPeriods",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "relatedSearchTerms",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchTerms",
+            "optional": true,
+            "type": "{ searchTerm?: string | null, type?: string | null, total?: number | string | null, countries: { countryCode?: string | null, value?: number | string | null }[] | null, periods: { period?: { day?: string | null, week?: string | null, month?: string | null, year?: string | null } | null, total?: number | string | null, countries: { countryCode?: string | null, value?: number | string | null }[] | null }[] | null, relatedSearchTerms: { total?: number | string | null, searchTerm?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.inventory.list",
+      "shortPath": "inventory.list",
+      "description": "Get LVB/FBB inventory.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "stock",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inventory",
+            "optional": false,
+            "type": "{ ean?: string | number | null, bsku?: string | null, gradedStock?: number | string | null, regularStock?: number | string | null, title?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Get an invoice by invoice id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ID",
+            "optional": true,
+            "type": "{ value?: string | number | null } | null"
+          },
+          {
+            "key": "IssueDate",
+            "optional": true,
+            "type": "{ value?: string | number | null } | null"
+          },
+          {
+            "key": "InvoiceTypeCode",
+            "optional": true,
+            "type": "{ value?: string | number | null } | null"
+          },
+          {
+            "key": "InvoiceLine",
+            "optional": false,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.getPdf",
+      "shortPath": "invoices.getPdf",
+      "description": "Download the invoice as PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.getSpecification",
+      "shortPath": "invoices.getSpecification",
+      "description": "Get an invoice specification by invoice id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceSpecification",
+            "optional": false,
+            "type": "Record<string, JsonValue>[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.getSpreadsheet",
+      "shortPath": "invoices.getSpreadsheet",
+      "description": "Download the invoice specification as an Excel workbook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "Get all invoices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "periodStartDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "periodEndDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "invoiceListItems",
+            "optional": false,
+            "type": "{ invoiceId?: string | number | null, invoiceType?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.listRequests",
+      "shortPath": "invoices.listRequests",
+      "description": "Get a list of invoice requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipmentId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invoiceRequests",
+            "optional": false,
+            "type": "{ shipmentId?: string | number | null, orderId?: string | number | null, customerAccountNumber?: string | null, billingDetails?: { salutation?: string | null, firstName?: string | null, surname?: string | null, streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, company?: string | null, vatNumber?: string | null, kvkNumber?: string | null } | null, products: { description?: string | null, quantity?: number | string | null, unitPrice?: number | string | null }[] | null, status?: string | null, statusTransitions: { status?: string | null, statusDateTime?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.invoices.upload",
+      "shortPath": "invoices.upload",
+      "description": "Send a PDF invoice for a shipment to bol. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipmentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ invoice: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.offers.create",
+      "shortPath": "offers.create",
+      "description": "Publish a new offer with pricing, fulfilment and stock.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ ean: string | number, unknownProductTitle?: string, economicOperatorId?: string | number, reference?: string, onHoldByRetailer?: boolean, condition: { category: NEW | SECONDHAND | REFURBISHED } | { category: NEW | SECONDHAND | REFURBISHED, state: AS_NEW | GOOD | REASONABLE | MODERATE, comment?: string } | { category: NEW | SECONDHAND | REFURBISHED, grade: A | B | C, margin: boolean }, pricing: { bundlePrices: { quantity: number, unitPrice: number }[] }, countryAvailabilities?: { countryCode: NL | BE }[], fulfilment: { method: FBR | FBB, schedule?: BOL_DELIVERY_PROMISE | MY_DELIVERY_PROMISE | SHIPPING_VIA_BOL, profileId?: string | number, deliveryPromise?: { minimumDaysToCustomer: number, maximumDaysToCustomer: number, ultimateOrderTime?: string } }, stock?: { amount: number, managedByRetailer: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.offers.delete",
+      "shortPath": "offers.delete",
+      "description": "Delete offer by id.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bolcom.api.offers.editText",
+      "shortPath": "offers.editText",
+      "description": "Edit only the reference or fallback title of an offer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ unknownProductTitle?: string, reference?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bolcom.api.offers.get",
+      "shortPath": "offers.get",
+      "description": "Get an offer by offer id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ean",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "onHoldByRetailer",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "economicOperatorId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unknownProductTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stock",
+            "optional": true,
+            "type": "{ amount?: number | string | null, correctedStock?: number | string | null, managedByRetailer?: boolean | null } | null"
+          },
+          {
+            "key": "countryAvailabilities",
+            "optional": false,
+            "type": "{ countryCode?: string | null, forSale?: boolean | null }[] | null"
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "{ category?: string | null } | { category?: string | null, state?: string | null, comment?: string | null } | { category?: string | null, grade?: string | null, margin?: boolean | null } | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ bolProductId?: string | number | null } | null"
+          },
+          {
+            "key": "pricing",
+            "optional": true,
+            "type": "{ bundlePrices: { quantity?: number | string | null, unitPrice?: number | string | null }[] | null } | null"
+          },
+          {
+            "key": "fulfilment",
+            "optional": true,
+            "type": "{ method?: string | null, schedule?: string | null, profileId?: string | number | null, deliveryPromise?: { minimumDaysToCustomer?: number | string | null, maximumDaysToCustomer?: number | string | null, ultimateOrderTime?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.offers.getSaleRestrictions",
+      "shortPath": "offers.getSaleRestrictions",
+      "description": "Get not for sale reasons for an offer by offer id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "countries",
+            "optional": false,
+            "type": "{ countryCode?: string | null, reasons: ({ category?: string | null, code?: string | null, description?: string | null, missingAttributes: JsonValue[] | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null } | { category?: string | null, code?: string | null, description?: string | null })[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.offers.list",
+      "shortPath": "offers.list",
+      "description": "Get offers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "eans",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "forSale",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": false,
+            "type": "{ offerId?: string | number | null, ean?: string | number | null, lastModifiedDateTime?: string | null, reference?: string | null, onHoldByRetailer?: boolean | null, economicOperatorId?: string | number | null, unknownProductTitle?: string | null, stock?: { amount?: number | string | null, correctedStock?: number | string | null, managedByRetailer?: boolean | null } | null, countryAvailabilities: { countryCode?: string | null, forSale?: boolean | null }[] | null, condition?: { category?: string | null } | { category?: string | null, state?: string | null, comment?: string | null } | { category?: string | null, grade?: string | null, margin?: boolean | null } | null, product?: { bolProductId?: string | number | null } | null, pricing?: { bundlePrices: { quantity?: number | string | null, unitPrice?: number | string | null }[] | null } | null, fulfilment?: { method?: string | null, schedule?: string | null, profileId?: string | number | null, deliveryPromise?: { minimumDaysToCustomer?: number | string | null, maximumDaysToCustomer?: number | string | null, ultimateOrderTime?: string | null } | null } | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, nextCursor?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.offers.update",
+      "shortPath": "offers.update",
+      "description": "Change live price, stock, availability, economic operator or fulfilment. Use editText for just the title or reference.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offerId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ unknownProductTitle?: string, economicOperatorId?: string | number, onHoldByRetailer?: boolean, reference?: string, countryAvailabilities?: { countryCode: NL | BE }[], pricing?: { bundlePrices: { quantity: number, unitPrice: number }[] }, fulfilment?: { method: FBR | FBB, schedule?: BOL_DELIVERY_PROMISE | MY_DELIVERY_PROMISE | SHIPPING_VIA_BOL, profileId?: string | number, deliveryPromise?: { minimumDaysToCustomer: number, maximumDaysToCustomer: number, ultimateOrderTime?: string } }, stock?: { amount?: number, managedByRetailer?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bolcom.api.operators.create",
+      "shortPath": "operators.create",
+      "description": "Create a new economic operator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalReference?: string | null, name: string, address: { street: string, houseNumber: string, additionalAddressInfo?: string | null, postalCode: string, city: string, country: AT | BE | BG | HR | CY | CZ | DK | EE | FI | FR | DE | GR | HU | IE | IT | LV | LT | LU | MT | NL | PL | PT | RO | SK | SI | ES | SE | XI }, contactInformation: { emailAddress: string, phoneNumber: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, houseNumber?: string | null, additionalAddressInfo?: string | null, postalCode?: string | null, city?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "contactInformation",
+            "optional": true,
+            "type": "{ emailAddress?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.operators.delete",
+      "shortPath": "operators.delete",
+      "description": "Delete a specific economic operator associated with a retailer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, houseNumber?: string | null, additionalAddressInfo?: string | null, postalCode?: string | null, city?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "contactInformation",
+            "optional": true,
+            "type": "{ emailAddress?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.operators.get",
+      "shortPath": "operators.get",
+      "description": "Retrieve a specific economic operator associated with a retailer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, houseNumber?: string | null, additionalAddressInfo?: string | null, postalCode?: string | null, city?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "contactInformation",
+            "optional": true,
+            "type": "{ emailAddress?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.operators.list",
+      "shortPath": "operators.list",
+      "description": "Retrieve economic operators based on partial match search on a name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operators",
+            "optional": false,
+            "type": "{ id?: string | number | null, externalReference?: string | null, name?: string | null, address?: { street?: string | null, houseNumber?: string | null, additionalAddressInfo?: string | null, postalCode?: string | null, city?: string | null, country?: string | null } | null, contactInformation?: { emailAddress?: string | null, phoneNumber?: string | null } | null, status?: string | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "{ pageSize?: number | string | null, pageNumber?: number | string | null, numberOfPages?: number | string | null, totalCount?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.operators.replace",
+      "shortPath": "operators.replace",
+      "description": "Replace the operator record. Include all address and contact fields you want to retain.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ externalReference?: string | null, name: string, address: { street: string, houseNumber: string, additionalAddressInfo?: string | null, postalCode: string, city: string, country: AT | BE | BG | HR | CY | CZ | DK | EE | FI | FR | DE | GR | HU | IE | IT | LV | LT | LU | MT | NL | PL | PT | RO | SK | SI | ES | SE | XI }, contactInformation: { emailAddress: string, phoneNumber: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "externalReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ street?: string | null, houseNumber?: string | null, additionalAddressInfo?: string | null, postalCode?: string | null, city?: string | null, country?: string | null } | null"
+          },
+          {
+            "key": "contactInformation",
+            "optional": true,
+            "type": "{ emailAddress?: string | null, phoneNumber?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.orders.cancelItems",
+      "shortPath": "orders.cancelItems",
+      "description": "Cancel order items or confirm a customer cancellation request. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderItems: { orderItemId: string | number, reasonCode: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get an order by order id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "pickupPoint",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "orderPlacedDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipmentDetails",
+            "optional": true,
+            "type": "{ pickupPointName?: string | null, salutation?: string | null, firstName?: string | null, surname?: string | null, streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, extraAddressInformation?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, email?: string | null, company?: string | null, deliveryPhoneNumber?: string | null, language?: string | null } | null"
+          },
+          {
+            "key": "billingDetails",
+            "optional": true,
+            "type": "{ salutation?: string | null, firstName?: string | null, surname?: string | null, streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, extraAddressInformation?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, email?: string | null, company?: string | null, vatNumber?: string | null, kvkNumber?: string | null, orderReference?: string | null } | null"
+          },
+          {
+            "key": "orderItems",
+            "optional": false,
+            "type": "{ orderItemId?: string | number | null, cancellationRequest?: boolean | null, fulfilment?: { method?: string | null, distributionParty?: string | null, latestDeliveryDate?: string | null, exactDeliveryDate?: string | null, expiryDate?: string | null, timeFrameType?: string | null } | null, offer?: { offerId?: string | number | null, reference?: string | null } | null, product?: { ean?: string | number | null, title?: string | null } | null, quantity?: number | string | null, quantityShipped?: number | string | null, quantityCancelled?: number | string | null, unitPrice?: number | string | null, totalPrice?: number | string | null, discounts: { title?: string | null, amount?: number | string | null }[] | null, commission?: number | string | null, additionalServices: { serviceType?: string | null }[] | null, latestChangedDateTime?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Get a list of orders.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fulfilmentMethod",
+            "optional": true,
+            "type": "FBR | FBB | ALL"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "OPEN | SHIPPED | ALL"
+          },
+          {
+            "key": "changeIntervalMinute",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "latestChangeDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vvbOnly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orders",
+            "optional": false,
+            "type": "{ orderId?: string | number | null, orderPlacedDateTime?: string | null, orderItems: { orderItemId?: string | number | null, ean?: string | number | null, fulfilmentMethod?: string | null, fulfilmentStatus?: string | null, quantity?: number | string | null, quantityShipped?: number | string | null, quantityCancelled?: number | string | null, cancellationRequest?: boolean | null, latestChangedDateTime?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.processes.get",
+      "shortPath": "processes.get",
+      "description": "Get the status of an asynchronous process by process status id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": false,
+            "type": "{ href?: string | null, rel?: string | null, method?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.processes.getBulk",
+      "shortPath": "processes.getBulk",
+      "description": "Get the status of multiple asynchronous processes by an array of process status ids for a retailer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ processStatusQueries: { processStatusId: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatuses",
+            "optional": false,
+            "type": "{ processStatusId?: string | number | null, entityId?: string | number | null, eventType?: string | null, description?: string | null, status?: string | null, errorMessage?: string | null, createTimestamp?: string | null, links: { href?: string | null, rel?: string | null, method?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.processes.list",
+      "shortPath": "processes.list",
+      "description": "Get the status of an asynchronous process by entity id and event type for a retailer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entityId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "eventType",
+            "optional": false,
+            "type": "CREATE_SHIPMENT | CANCEL_ORDER | CHANGE_TRANSPORT | HANDLE_RETURN_ITEM | CREATE_RETURN_ITEM | CREATE_INBOUND | DELETE_OFFER | CREATE_OFFER | UPDATE_OFFER | UPDATE_OFFER_STOCK | UPDATE_OFFER_PRICE | CREATE_OFFER_EXPORT | UNPUBLISHED_OFFER_REPORT | CREATE_PRODUCT_CONTENT | CREATE_SUBSCRIPTION | UPDATE_SUBSCRIPTION | DELETE_SUBSCRIPTION | SEND_SUBSCRIPTION_TST_MSG | CREATE_SHIPPING_LABEL | CREATE_REPLENISHMENT | UPDATE_REPLENISHMENT | REQUEST_PRODUCT_DESTINATIONS | CREATE_SOV_SEARCH_TERM_REPORT | CREATE_SOV_CATEGORY_REPORT | UPLOAD_INVOICE | CREATE_CAMPAIGN_PERFORMANCE_REPORT"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatuses",
+            "optional": false,
+            "type": "{ processStatusId?: string | number | null, entityId?: string | number | null, eventType?: string | null, description?: string | null, status?: string | null, errorMessage?: string | null, createTimestamp?: string | null, links: { href?: string | null, rel?: string | null, method?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.exportWhiteSpots",
+      "shortPath": "products.exportWhiteSpots",
+      "description": "Download the CSV of assortment opportunities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.getAssets",
+      "shortPath": "products.getAssets",
+      "description": "Get product assets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assets",
+            "optional": false,
+            "type": "{ usage?: string | null, order?: number | string | null, variants: { size?: string | null, width?: number | string | null, height?: number | string | null, mimeType?: string | null, url?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.getIdentifiers",
+      "shortPath": "products.getIdentifiers",
+      "description": "Get product ids by EAN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bolProductId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eans",
+            "optional": false,
+            "type": "{ ean?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.getPlacement",
+      "shortPath": "products.getPlacement",
+      "description": "Get product placement.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "NL | BE"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | nl-BE | nl-NL | fr | fr-BE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "{ categoryId?: string | number | null, categoryName?: string | null, subcategories: { id?: string | number | null, name?: string | null, subcategories: JsonValue[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.getPriceBoundaries",
+      "shortPath": "products.getPriceBoundaries",
+      "description": "Get price star boundaries by EAN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastModifiedDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priceStarBoundaryLevels",
+            "optional": false,
+            "type": "{ level?: number | string | null, boundaryPrice?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.getRatings",
+      "shortPath": "products.getRatings",
+      "description": "Get product ratings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ratings",
+            "optional": false,
+            "type": "{ rating?: number | string | null, count?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.listCategories",
+      "shortPath": "products.listCategories",
+      "description": "Get product categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | nl-BE | nl-NL | fr | fr-BE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "{ categoryId?: string | number | null, categoryName?: string | null, order?: number | string | null, subcategories: JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.listFilters",
+      "shortPath": "products.listFilters",
+      "description": "Get product list filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "categoryId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | nl-BE | nl-NL | fr | fr-BE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categoryData",
+            "optional": true,
+            "type": "{ categoryName?: string | null, categoryValues: { categoryValueId?: string | number | null, categoryValueName?: string | null }[] | null } | null"
+          },
+          {
+            "key": "filterRanges",
+            "optional": false,
+            "type": "{ rangeId?: string | number | null, rangeName?: string | null, min?: number | string | null, max?: number | string | null, unit?: string | null }[] | null"
+          },
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ filterName?: string | null, filterValues: { filterValueId?: string | number | null, filterValueName?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.listOffers",
+      "shortPath": "products.listOffers",
+      "description": "Get a list of competing offers by EAN.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ean",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "countryCode",
+            "optional": true,
+            "type": "NL | BE"
+          },
+          {
+            "key": "bestOfferOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "condition",
+            "optional": true,
+            "type": "ALL | BAD | MODERATE | REASONABLE | GOOD | AS_NEW | NEW | REFURBISHED_A | REFURBISHED_B | REFURBISHED_C"
+          },
+          {
+            "key": "includeRefurbishedConditions",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offers",
+            "optional": false,
+            "type": "{ offerId?: string | number | null, retailerId?: string | number | null, countryCode?: string | null, bestOffer?: boolean | null, price?: number | string | null, fulfilmentMethod?: string | null, condition?: string | null, ultimateOrderTime?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.products.search",
+      "shortPath": "products.search",
+      "description": "Find products by category, search term and filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | nl-BE | nl-NL | fr | fr-BE"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ countryCode?: NL | BE | null, searchTerm?: string | null, categoryId?: string | number | null, filterRanges?: { rangeId: string | number, min: number, max: number }[] | null, filterValues?: { filterValueId: string | number }[] | null, sort?: RELEVANCE | POPULARITY | PRICE_ASC | PRICE_DESC | RELEASE_DATE | RATING | WISHLIST | null, page?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ title?: string | null, eans: { ean?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.promotions.get",
+      "shortPath": "promotions.get",
+      "description": "Get a promotion by promotion id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promotionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promotionId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "startDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "countries",
+            "optional": false,
+            "type": "{ countryCode?: string | null }[] | null"
+          },
+          {
+            "key": "promotionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "retailerSpecificPromotion",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "campaign",
+            "optional": true,
+            "type": "{ name?: string | null, startDateTime?: string | null, endDateTime?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.promotions.list",
+      "shortPath": "promotions.list",
+      "description": "Get a list of promotions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promotionType",
+            "optional": false,
+            "type": "AWARENESS | PRICE_OFF"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promotions",
+            "optional": false,
+            "type": "{ promotionId?: string | number | null, title?: string | null, startDateTime?: string | null, endDateTime?: string | null, countries: { countryCode?: string | null }[] | null, promotionType?: string | null, retailerSpecificPromotion?: boolean | null, campaign?: { name?: string | null, startDateTime?: string | null, endDateTime?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.promotions.listProducts",
+      "shortPath": "promotions.listProducts",
+      "description": "Get a list of products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "promotionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ ean?: string | number | null, relevanceScores: { countryCode?: string | null, relevanceScore?: number | string | null }[] | null, maximumPrice?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.create",
+      "shortPath": "replenishments.create",
+      "description": "Book a replenishment. Pickup and labelling by bol can incur fees. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reference: string, deliveryInfo?: { expectedDeliveryDate: string, transporterCode: string } | null, labelingByBol: boolean, numberOfLoadCarriers: number, pickupAppointment?: { address: { streetName: string, houseNumber: string, zipCode: string, houseNumberExtension?: string | null, city: string, countryCode: string, attentionOf: string }, pickupTimeSlot: { fromDateTime: string, untilDateTime: string }, commentToTransporter?: string | null } | null, lines: { ean: string | number, quantity: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.get",
+      "shortPath": "replenishments.get",
+      "description": "Get a replenishment by replenishment id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replenishmentId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replenishmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "creationDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "labelingByBol",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deliveryInformation",
+            "optional": true,
+            "type": "{ expectedDeliveryDate?: string | null, transporterCode?: string | null, destinationWarehouse?: { streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, attentionOf?: string | null } | null } | null"
+          },
+          {
+            "key": "pickupAppointment",
+            "optional": true,
+            "type": "{ commentToTransporter?: string | null, address?: { streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, attentionOf?: string | null } | null, pickupTimeSlot?: { fromDateTime?: string | null, untilDateTime?: string | null } | null, pickupDateTime?: string | null, cancellationReason?: string | null } | null"
+          },
+          {
+            "key": "numberOfLoadCarriers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "loadCarriers",
+            "optional": false,
+            "type": "{ sscc?: string | null, transportLabelTrackAndTrace?: string | null, transportState?: string | null, transportStateUpdateDateTime?: string | null }[] | null"
+          },
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "{ ean?: string | number | null, lineState?: string | null, quantityAnnounced?: number | string | null, quantityReceived?: number | string | null, quantityInProgress?: number | string | null, quantityWithGradedState?: number | string | null, quantityWithRegularState?: number | string | null }[] | null"
+          },
+          {
+            "key": "invalidLines",
+            "optional": false,
+            "type": "{ type?: string | null, quantityAnnounced?: number | string | null, quantityReceived?: number | string | null, quantityInProgress?: number | string | null, quantityWithGradedState?: number | string | null, quantityWithRegularState?: number | string | null }[] | null"
+          },
+          {
+            "key": "stateTransitions",
+            "optional": false,
+            "type": "{ state?: string | null, stateDateTime?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.getCarrierLabels",
+      "shortPath": "replenishments.getCarrierLabels",
+      "description": "Get load carrier labels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replenishmentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "labelType",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.getDestinations",
+      "shortPath": "replenishments.getDestinations",
+      "description": "Get product destinations by product destinations id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productDestinationsId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productDestinations",
+            "optional": false,
+            "type": "{ destinationWarehouse?: { address?: { streetName?: string | null, houseNumber?: number | string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, attentionOf?: string | null, houseNumberExtension?: string | null } | null } | null, eans: { ean?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.getPickList",
+      "shortPath": "replenishments.getPickList",
+      "description": "Get pick list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replenishmentId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.getProductLabels",
+      "shortPath": "replenishments.getProductLabels",
+      "description": "Download printable product labels as a PDF.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ labelFormat: string, products: { ean: string | number, quantity: number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.list",
+      "shortPath": "replenishments.list",
+      "description": "Get replenishments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ean",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replenishments",
+            "optional": false,
+            "type": "{ replenishmentId?: string | number | null, reference?: string | null, creationDateTime?: string | null, lines: { ean?: string | number | null }[] | null, invalidLines: { type?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.listDeliveryDates",
+      "shortPath": "replenishments.listDeliveryDates",
+      "description": "Get delivery dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deliveryDates",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.listPickupSlots",
+      "shortPath": "replenishments.listPickupSlots",
+      "description": "Find available pickup times for a given address and load.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ address: { streetName: string, houseNumber: string, houseNumberExtension?: string | null, zipCode: string, city: string, countryCode: string }, numberOfLoadCarriers: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "timeSlots",
+            "optional": false,
+            "type": "{ fromDateTime?: string | null, untilDateTime?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.requestDestinations",
+      "shortPath": "replenishments.requestDestinations",
+      "description": "Request product destinations. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ eans: { ean: string | number }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.replenishments.update",
+      "shortPath": "replenishments.update",
+      "description": "Update or cancel an inbound replenishment, replacing any supplied carrier list. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replenishmentId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ state?: CANCELLED | null, deliveryInfo?: { expectedDeliveryDate: string } | null, numberOfLoadCarriers?: number | null, loadCarriers?: { sscc: string }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.retailers.get",
+      "shortPath": "retailers.get",
+      "description": "Retrieves the retailer information for a retailer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vatNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "kvkNumber",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrationDateTime",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "countryAvailability",
+            "optional": false,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.retailers.getPerformance",
+      "shortPath": "retailers.getPerformance",
+      "description": "Retrieves the current performance status for authenticated retailer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "monitoringSystem",
+            "optional": true,
+            "type": "{ description?: string | null, strike?: { count?: number | string | null, weeks: { week?: string | null, reasons: string[] | null }[] | null, monitorPeriod?: { startWeek?: string | null, endWeek?: string | null } | null } | null } | null"
+          },
+          {
+            "key": "policy",
+            "optional": true,
+            "type": "{ pointsLeft?: number | string | null, violations: { violationId?: string | number | null, registrationDateTime?: JsonValue | null, category?: string | null, subCategory?: string | null, violationType?: string | null, points?: number | string | null, isProportionalityApplied?: boolean | null, preProportionalPoints?: number | string | null }[] | null } | null"
+          },
+          {
+            "key": "qualityScore",
+            "optional": true,
+            "type": "{ yearWeek?: string | null, score?: number | string | null, shippingMethodScores: { shippingMethod?: string | null, score?: number | string | null, weight?: number | string | null, kpiScores: { kpiName?: string | null, score?: number | string | null, norm?: number | string | null, aggregationLevel?: string | null }[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.retailers.getRatings",
+      "shortPath": "retailers.getRatings",
+      "description": "Retrieves the rating of a retailer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratingCounts",
+            "optional": true,
+            "type": "{ total?: number | string | null, positive?: number | string | null, negative?: number | string | null, excluded?: number | string | null } | null"
+          },
+          {
+            "key": "calculationDateTime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.retailers.getScores",
+      "shortPath": "retailers.getScores",
+      "description": "Retrieves the KPI scores of the current retailer for a given week.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpi",
+            "optional": false,
+            "type": "CANCELLATIONS | CASE_ITEM_RATIO | FULFILMENT | HANDOVER | ON_TIME | RESPONSE_TIME | RETURNS | REVIEWS | TRACK_AND_TRACE"
+          },
+          {
+            "key": "week",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpi",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "{ numerator?: number | string | null, denominator?: number | string | null, value?: number | string | null, distanceToNorm?: number | string | null, conformsToNorm?: boolean | null } | null"
+          },
+          {
+            "key": "norm",
+            "optional": true,
+            "type": "{ type?: string | null, condition?: string | null, value?: number | string | null } | null"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null } | null"
+          },
+          {
+            "key": "excluded",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.returns.create",
+      "shortPath": "returns.create",
+      "description": "Create and immediately handle a return, which can refund the customer. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderItemId: string | number, quantityReturned: number, handlingResult: RETURN_RECEIVED | EXCHANGE_PRODUCT | RETURN_DOES_NOT_MEET_CONDITIONS | REPAIR_PRODUCT | CUSTOMER_KEEPS_PRODUCT_PAID }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.returns.get",
+      "shortPath": "returns.get",
+      "description": "Get a return by return id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "returnId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "returnId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registrationDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fulfilmentMethod",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "returnItems",
+            "optional": false,
+            "type": "{ rmaId?: string | number | null, orderId?: string | number | null, ean?: string | number | null, title?: string | null, expectedQuantity?: number | string | null, returnReason?: { mainReason?: string | null, detailedReason?: string | null, customerComments?: string | null } | null, trackAndTrace?: string | null, transporterName?: string | null, handled?: boolean | null, processingResults: { quantity?: number | string | null, processingResult?: string | null, handlingResult?: string | null, processingDateTime?: string | null }[] | null, customerDetails?: { salutation?: string | null, firstName?: string | null, surname?: string | null, streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, extraAddressInformation?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, email?: string | null, deliveryPhoneNumber?: string | null, company?: string | null, vatNumber?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.returns.handle",
+      "shortPath": "returns.handle",
+      "description": "Set or revise a return outcome, which can refund the customer. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rmaId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ handlingResult: RETURN_RECEIVED | EXCHANGE_PRODUCT | RETURN_DOES_NOT_MEET_CONDITIONS | REPAIR_PRODUCT | CUSTOMER_KEEPS_PRODUCT_PAID | STILL_APPROVED | null, quantityReturned: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.returns.list",
+      "shortPath": "returns.list",
+      "description": "Get returns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "handled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fulfilmentMethod",
+            "optional": true,
+            "type": "FBR | FBB"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "returns",
+            "optional": false,
+            "type": "{ returnId?: string | number | null, registrationDateTime?: string | null, fulfilmentMethod?: string | null, returnItems: { rmaId?: string | number | null, orderId?: string | number | null, ean?: string | number | null, expectedQuantity?: number | string | null, returnReason?: { mainReason?: string | null, detailedReason?: string | null, customerComments?: string | null } | null, handled?: boolean | null, processingResults: { quantity?: JsonValue | null, processingResult?: JsonValue | null, handlingResult?: JsonValue | null, processingDateTime?: JsonValue | null }[] | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shipments.addTracking",
+      "shortPath": "shipments.addTracking",
+      "description": "Add tracking visible to the buyer using the transport ID from shipments.get. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transportId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ transporterCode?: string | null, trackAndTrace: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shipments.create",
+      "shortPath": "shipments.create",
+      "description": "Ship the selected items and notify the customer. Omitting quantity ships the entire open quantity. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderItems: { orderItemId: string | number, quantity?: number | null }[], shipmentReference?: string | null, shippingLabelId?: string | number | null, transport?: { transporterCode: string, trackAndTrace?: string | null } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shipments.get",
+      "shortPath": "shipments.get",
+      "description": "Get a shipment by shipment id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipmentId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "shipmentDateTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipmentReference",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pickupPoint",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "{ orderId?: string | number | null, orderPlacedDateTime?: string | null } | null"
+          },
+          {
+            "key": "shipmentDetails",
+            "optional": true,
+            "type": "{ pickupPointName?: string | null, salutation?: string | null, firstName?: string | null, surname?: string | null, streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, extraAddressInformation?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, email?: string | null, company?: string | null, deliveryPhoneNumber?: string | null, language?: string | null } | null"
+          },
+          {
+            "key": "billingDetails",
+            "optional": true,
+            "type": "{ salutation?: string | null, firstName?: string | null, surname?: string | null, streetName?: string | null, houseNumber?: string | null, houseNumberExtension?: string | null, extraAddressInformation?: string | null, zipCode?: string | null, city?: string | null, countryCode?: string | null, email?: string | null, company?: string | null, vatNumber?: string | null, kvkNumber?: string | null, orderReference?: string | null } | null"
+          },
+          {
+            "key": "shipmentItems",
+            "optional": false,
+            "type": "{ orderItemId?: string | number | null, fulfilment?: { method?: string | null, distributionParty?: string | null, latestDeliveryDate?: string | null } | null, offer?: { offerId?: string | number | null, reference?: string | null } | null, product?: { ean?: string | number | null, title?: string | null } | null, quantity?: number | string | null, quantityShipped?: number | string | null, unitPrice?: number | string | null, commission?: number | string | null }[] | null"
+          },
+          {
+            "key": "transport",
+            "optional": true,
+            "type": "{ transportId?: string | number | null, transporterCode?: string | null, trackAndTrace?: string | null, shippingLabelId?: string | number | null, transportEvents: { eventCode?: string | null, eventDateTime?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shipments.list",
+      "shortPath": "shipments.list",
+      "description": "Get shipment list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fulfilmentMethod",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shipments",
+            "optional": false,
+            "type": "{ shipmentId?: string | number | null, shipmentDateTime?: string | null, shipmentReference?: string | null, order?: { orderId?: string | number | null, orderPlacedDateTime?: string | null } | null, shipmentItems: { orderItemId?: string | number | null, ean?: string | number | null }[] | null, transport?: { transportId?: string | number | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shippingLabels.create",
+      "shortPath": "shippingLabels.create",
+      "description": "Buy a shipping label with an offer from getDeliveryOptions. Accepted for processing. Check processes.get with processStatusId before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderItems: { orderItemId: string | number, quantity?: number | null }[], shippingLabelOfferId: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "processStatusId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createTimestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ href?: string | null, hreflang?: string | null, title?: string | null, type?: string | null, deprecation?: string | null, profile?: string | null, name?: string | null, templated?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shippingLabels.get",
+      "shortPath": "shippingLabels.get",
+      "description": "Get a shipping label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shippingLabelId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.shippingLabels.getDeliveryOptions",
+      "shortPath": "shippingLabels.getDeliveryOptions",
+      "description": "Get delivery options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderItems: { orderItemId: string | number, quantity?: number | null }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deliveryOptions",
+            "optional": false,
+            "type": "{ shippingLabelOfferId?: string | number | null, recommended?: boolean | null, validUntilDate?: string | null, transporterCode?: string | null, labelType?: string | null, labelDisplayName?: string | null, labelPrice?: { totalPrice?: number | string | null } | null, packageRestrictions?: { maxWeight?: string | null, maxDimensions?: string | null } | null, handoverDetails?: { meetsCustomerExpectation?: boolean | null, earliestHandoverDateTime?: string | null, latestHandoverDateTime?: string | null, collectionMethod?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.cleanup",
+      "shortPath": "subscriptions.cleanup",
+      "description": "Remove subscriptions using their one-time removal tokens without sending account credentials.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ removalTokens: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Send future notifications to this destination. Save the one-time removal token securely.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ resources: (TEST | PROCESS_STATUS | SHIPMENT | PRICE_STAR_BOUNDARY | COMPETING_OFFER | OFFER_FOR_SALE | OFFER_NOT_FOR_SALE | ORDER)[], eventDestination: string, subscriptionType: WEBHOOK | GCP_PUBSUB | AWS_SQS, enabled?: boolean, identity?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resources",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eventDestination",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "removalToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.delete",
+      "shortPath": "subscriptions.delete",
+      "description": "Remove a Specific Event Notification Subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Fetch Details of a Specific Event Notification Subscription.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resources",
+            "optional": false,
+            "type": "string[] | null"
+          },
+          {
+            "key": "eventDestination",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriptionType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "identity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "autoDisabledReason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.getKeys",
+      "shortPath": "subscriptions.getKeys",
+      "description": "Get the current RSA public keys for validating notifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signatureKeys",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, publicKey?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "Retrieve All Retailer Event Notification Subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ id?: string | number | null, resources: string[] | null, eventDestination?: string | null, subscriptionType?: string | null, enabled?: boolean | null, identity?: string | null, autoDisabledReason?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.sendTest",
+      "shortPath": "subscriptions.sendTest",
+      "description": "Send a test event to the subscription destination.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bolcom.api.subscriptions.update",
+      "shortPath": "subscriptions.update",
+      "description": "Update an Existing Event Notification Subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ resources?: (TEST | PROCESS_STATUS | SHIPMENT | PRICE_STAR_BOUNDARY | COMPETING_OFFER | OFFER_FOR_SALE | OFFER_NOT_FOR_SALE | ORDER)[], eventDestination?: string, subscriptionType?: WEBHOOK | GCP_PUBSUB | AWS_SQS, enabled?: boolean, identity?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "bolcom.webhooks.orders.cancellationRequested",
+      "shortPath": "orders.cancellationRequested",
+      "description": "bol ORDER.ORDER_ITEM_CANCELLATION_REQUEST with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        orders: {\n            cancellationRequested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "bolcom.webhooks.orders.created",
+      "shortPath": "orders.created",
+      "description": "bol ORDER.ORDER_CREATED with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        orders: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "bolcom.webhooks.processes.failed",
+      "shortPath": "processes.failed",
+      "description": "bol PROCESS_STATUS.FAILURE with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        processes: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "bolcom.webhooks.processes.succeeded",
+      "shortPath": "processes.succeeded",
+      "description": "bol PROCESS_STATUS.SUCCESS with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        processes: {\n            succeeded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "bolcom.webhooks.processes.timedOut",
+      "shortPath": "processes.timedOut",
+      "description": "bol PROCESS_STATUS.TIMEOUT with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        processes: {\n            timedOut: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "bolcom.webhooks.shipments.transportUpdated",
+      "shortPath": "shipments.transportUpdated",
+      "description": "bol SHIPMENT.UPDATE_TRANSPORT_EVENT with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        shipments: {\n            transportUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "bolcom.webhooks.subscriptions.test",
+      "shortPath": "subscriptions.test",
+      "description": "bol TEST.NEW with retailer ID, resource ID and timestamp.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "retailerId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ resource: string, type: string, resourceId: number | string }"
+          }
+        ]
+      },
+      "responseType": "{ retailerId: number | string, timestamp: string, event: { resource: string, type: string, resourceId: number | string } }",
+      "usageExample": "bolcom({\n    webhookHooks: {\n        subscriptions: {\n            test: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

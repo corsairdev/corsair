@@ -1,0 +1,324 @@
+---
+title: "SonarQube API: Authorizations"
+sidebarTitle: "Authorizations"
+description: "SonarQube API reference for Authorizations: 8 `sonarqube.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SonarQube API reference](/plugins/sonarqube/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroupMembership
+
+`authorizations.addGroupMembership`
+
+Add a user to a group. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.authorizations.addGroupMembership({
+	body: { userId: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId?: string | number,
+  groupId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  groupId?: string | number | null,
+  userId?: string | number | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createGroup
+
+`authorizations.createGroup`
+
+Create a new group. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.authorizations.createGroup({
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  managed?: boolean | null,
+  default?: boolean | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteGroup
+
+`authorizations.deleteGroup`
+
+Deletes a group. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.authorizations.deleteGroup({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## fetchGroup
+
+`authorizations.fetchGroup`
+
+Fetch a single group. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.authorizations.fetchGroup({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `managed` | `boolean \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeGroupMembership
+
+`authorizations.removeGroupMembership`
+
+Remove a user from a group. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.authorizations.removeGroupMembership({ id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## searchGroupMemberships
+
+`authorizations.searchGroupMemberships`
+
+Get the list of groups and members matching the query. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.authorizations.searchGroupMemberships({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | — |
+| `groupId` | `string \| number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageIndex` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupMemberships` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## searchGroups
+
+`authorizations.searchGroups`
+
+Get the list of groups. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.sonarqube.api.authorizations.searchGroups({ pageSize: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `managed` | `boolean` | No | — |
+| `q` | `string` | No | — |
+| `userId` | `string \| number` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageIndex` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `Record<string, JsonValue>[] \| null` | No | — |
+| `page` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateGroup
+
+`authorizations.updateGroup`
+
+Update a group name or description. Server and edition availability varies. Cloud may return 404.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sonarqube.api.authorizations.updateGroup({
+	id: 'sample',
+	body: { name: 'sample', description: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `managed` | `boolean \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,790 @@
+---
+title: "Rapid7 API reference"
+sidebarTitle: "API"
+description: "API reference for the Rapid7 plugin in Corsair: every `rapid7.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### get
+
+`assets.get`
+
+Read InsightVM asset status
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.assets.get({ id: '12344375-34a7-40d3-9821-90db0b5cc90e-default-asset-7912' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `host_name` | `string \| null` | No | — |
+| `risk_score` | `number \| null` | No | — |
+| `critical_vulnerabilities` | `number \| null` | No | — |
+| `assessed_for_vulnerabilities` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`assets.list`
+
+List InsightVM assets
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.assets.list({ size: 5, asset: 'last_scan_end > 2025-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `asset` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  host_name?: string | null,
+  risk_score?: number | null,
+  critical_vulnerabilities?: number | null,
+  assessed_for_vulnerabilities?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cursor?: string | null,
+  number?: number | null,
+  size?: number | null,
+  totalPages?: number | null,
+  totalResources?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Engines
+
+### get
+
+`engines.get`
+
+Read InsightVM engine status
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.engines.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`engines.list`
+
+List InsightVM engines
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.engines.list({ size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: string | null,
+  last_seen?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cursor?: string | null,
+  number?: number | null,
+  size?: number | null,
+  totalPages?: number | null,
+  totalResources?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Investigations
+
+### alerts
+
+`investigations.alerts`
+
+Read alerts linked to an investigation
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.investigations.alerts({ id: 'case-1', size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `index` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  alertType?: string | null,
+  createdTime?: string | null,
+  alertSource?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  index: number,
+  size: number,
+  total_pages?: number | null,
+  total_data?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`investigations.get`
+
+Get an investigation
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.investigations.get({ id: 'case-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrn` | `string \| object` | Yes | — |
+| `title` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `disposition` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rrn full type">
+
+```text
+string | {
+  resource: string,
+  regionCode?: string | null,
+  organizationId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`investigations.list`
+
+List investigations by status, priority or date
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.investigations.list({ index: 0, size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `number` | No | — |
+| `size` | `number` | No | — |
+| `statuses` | `string` | No | — |
+| `priorities` | `string` | No | — |
+| `sources` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rrn: string | {
+    resource: string,
+    regionCode?: string | null,
+    organizationId?: string | null
+  },
+  title: string,
+  status: string,
+  priority?: string | null,
+  disposition?: string | null,
+  created_time?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  index: number,
+  size: number,
+  total_pages?: number | null,
+  total_data?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### productAlerts
+
+`investigations.productAlerts`
+
+Read associated Rapid7 product alert types
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.investigations.productAlerts({ id: 'case-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setDisposition
+
+`investigations.setDisposition`
+
+Change investigation disposition
+
+**Risk:** `write`
+
+```ts
+await corsair.rapid7.api.investigations.setDisposition({ id: 'case-1', disposition: 'MALICIOUS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `disposition` | `BENIGN \| MALICIOUS \| NOT_APPLICABLE` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrn` | `string \| object` | Yes | — |
+| `title` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `disposition` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rrn full type">
+
+```text
+string | {
+  resource: string,
+  regionCode?: string | null,
+  organizationId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPriority
+
+`investigations.setPriority`
+
+Change investigation priority
+
+**Risk:** `write`
+
+```ts
+await corsair.rapid7.api.investigations.setPriority({ id: 'case-1', priority: 'HIGH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `priority` | `UNSPECIFIED \| LOW \| MEDIUM \| HIGH \| CRITICAL` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrn` | `string \| object` | Yes | — |
+| `title` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `disposition` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rrn full type">
+
+```text
+string | {
+  resource: string,
+  regionCode?: string | null,
+  organizationId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setStatus
+
+`investigations.setStatus`
+
+Change investigation status
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rapid7.api.investigations.setStatus({ id: 'case-1', status: 'INVESTIGATING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `OPEN \| CLOSED \| INVESTIGATING \| WAITING` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rrn` | `string \| object` | Yes | — |
+| `title` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `priority` | `string \| null` | No | — |
+| `disposition` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rrn full type">
+
+```text
+string | {
+  resource: string,
+  regionCode?: string | null,
+  organizationId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scans
+
+### get
+
+`scans.get`
+
+Read InsightVM scan status
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.scans.get({ id: '12345678-1234-4123-8123-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `started` | `string \| null` | No | — |
+| `finished` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`scans.list`
+
+List InsightVM scans
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.scans.list({ size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  status?: string | null,
+  started?: string | null,
+  finished?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cursor?: string | null,
+  number?: number | null,
+  size?: number | null,
+  totalPages?: number | null,
+  totalResources?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sites
+
+### list
+
+`sites.list`
+
+List InsightVM sites
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.sites.list({ size: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cursor?: string | null,
+  number?: number | null,
+  size?: number | null,
+  totalPages?: number | null,
+  totalResources?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Vulnerabilities
+
+### list
+
+`vulnerabilities.list`
+
+List InsightVM vulnerabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.rapid7.api.vulnerabilities.list({ size: 5, vulnerability: 'modified > 2025-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `vulnerability` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title: string,
+  severity?: string | null,
+  risk_score?: number | null,
+  cves?: string | string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  cursor?: string | null,
+  number?: number | null,
+  size?: number | null,
+  totalPages?: number | null,
+  totalResources?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

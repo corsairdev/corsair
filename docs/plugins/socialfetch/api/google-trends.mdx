@@ -1,0 +1,708 @@
+---
+title: "Social Fetch API: Google Trends"
+sidebarTitle: "Google Trends"
+description: "Social Fetch API reference for Google Trends: 9 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInterestByRegion
+
+`googleTrends.getInterestByRegion`
+
+Get Google Trends search interest by place for one to five terms. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.getInterestByRegion({
+	query: ['coffee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string[] \| string` | Yes | One to five search terms, comma-separated or repeated when a term contains a comma. A topic is `id:` plus a Knowledge Graph id (`id:/m/02vqfm`), as the suggestions endpoint returns it. |
+| `geo` | `"" \| string` | No | Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`. |
+| `category` | `number` | No | Category id from the categories endpoint. `0` (the default) means all categories. |
+| `source` | `web \| images \| news \| youtube \| shopping` | No | Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`. |
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+| `time` | `string` | No | Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted). Default: `today 12-m`. |
+| `resolution` | `region \| dma \| city` | No | Region resolution: `region` for subdivisions, `dma` for US metro areas, or `city`. The default is the one Google Trends picks for the geo. A place without a city-level breakdown is refused as input. |
+| `includeLowVolume` | `boolean` | No | Include places with too little search volume to appear by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  geo?: string | null,
+  category?: number | null,
+  source?: string | null,
+  language?: string | null,
+  queries?: string[] | null,
+  time?: string | null,
+  includeLowVolume?: boolean | null,
+  resolution?: string | null,
+  regions?: {
+    geo?: string | null,
+    name?: string | null,
+    values?: number[] | null,
+    hasData?: boolean[] | null,
+    leadingTermIndex?: number | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInterestOverTime
+
+`googleTrends.getInterestOverTime`
+
+Get Google Trends search interest over time for one to five terms. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.getInterestOverTime({
+	query: ['coffee'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string[] \| string` | Yes | One to five search terms, comma-separated or repeated when a term contains a comma. A topic is `id:` plus a Knowledge Graph id (`id:/m/02vqfm`), as the suggestions endpoint returns it. |
+| `geo` | `"" \| string` | No | Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`. |
+| `category` | `number` | No | Category id from the categories endpoint. `0` (the default) means all categories. |
+| `source` | `web \| images \| news \| youtube \| shopping` | No | Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`. |
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+| `time` | `string[] \| string` | No | One or two ranges for one term; two must differ. Named `now 1-H`/`4-H`/`1-d`/`7-d`, `today 1-m`/`3-m`/`12-m`/`5-y`, `all`; custom `YYYY-MM-DD YYYY-MM-DD`; named pairs must match in length. Default: `today 12-m`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  geo?: string | null,
+  category?: number | null,
+  source?: string | null,
+  language?: string | null,
+  queries?: string[] | null,
+  times?: string[] | null,
+  resolution?: string | null,
+  points?: {
+    time?: string | null,
+    label?: string | null,
+    values?: number[] | null,
+    hasData?: boolean[] | null,
+    isPartial?: boolean | null,
+    period?: number | null
+  }[] | null,
+  averages?: number[] | null,
+  notes?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRelatedQueries
+
+`googleTrends.getRelatedQueries`
+
+Get the top and rising related queries on Google Trends. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.getRelatedQueries({ query: 'coffee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | One search term, or a topic as `id:` followed by a Knowledge Graph id (`id:/m/02vqfm`). A single term may contain a comma; send it as one parameter value. |
+| `geo` | `"" \| string` | No | Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`. |
+| `category` | `number` | No | Category id from the categories endpoint. `0` (the default) means all categories. |
+| `source` | `web \| images \| news \| youtube \| shopping` | No | Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`. |
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+| `time` | `string` | No | Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted). Default: `today 12-m`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  geo?: string | null,
+  category?: number | null,
+  source?: string | null,
+  language?: string | null,
+  query?: string | null,
+  time?: string | null,
+  top?: {
+    query?: string | null,
+    value?: number | null
+  }[] | null,
+  rising?: {
+    query?: string | null,
+    change?: {
+      percent?: number | null,
+      breakout?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`googleTrends.getReport`
+
+Get Google Trends interest over time, by region and related queries in one request. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.getReport({ query: 'coffee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | One search term, or a topic as `id:` followed by a Knowledge Graph id (`id:/m/02vqfm`). A single term may contain a comma; send it as one parameter value. |
+| `geo` | `"" \| string` | No | Place: a country code (`US`, `DE`), a subdivision (`US-CA`, `DE-BY`) or an empty string for worldwide. Lowercase input is accepted and normalised to uppercase. Default: `US`. |
+| `category` | `number` | No | Category id from the categories endpoint. `0` (the default) means all categories. |
+| `source` | `web \| images \| news \| youtube \| shopping` | No | Property to search: `web` (default), `images`, `news`, `youtube` or `shopping`. |
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+| `time` | `string` | No | Time range: `now 1-H`, `now 4-H`, `now 1-d`, `now 7-d`, `today 1-m`, `today 3-m`, `today 12-m`, `today 5-y`, `all`, or a custom `YYYY-MM-DD YYYY-MM-DD` range (hourly `YYYY-MM-DDTHH` is accepted). Default: `today 12-m`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  geo?: string | null,
+  category?: number | null,
+  source?: string | null,
+  language?: string | null,
+  query?: string | null,
+  time?: string | null,
+  timeSeries?: {
+    resolution?: string | null,
+    points?: {
+      time?: string | null,
+      label?: string | null,
+      values?: number[] | null,
+      hasData?: boolean[] | null,
+      isPartial?: boolean | null,
+      period?: number | null
+    }[] | null,
+    averages?: number[] | null,
+    notes?: string[] | null
+  } | null,
+  regions?: {
+    resolution?: string | null,
+    regions?: {
+      geo?: string | null,
+      name?: string | null,
+      values?: number[] | null,
+      hasData?: boolean[] | null,
+      leadingTermIndex?: number | null,
+      coordinates?: {
+        lat?: number | null,
+        lng?: number | null
+      } | null
+    }[] | null
+  } | null,
+  relatedQueries?: {
+    top?: {
+      query?: string | null,
+      value?: number | null
+    }[] | null,
+    rising?: {
+      query?: string | null,
+      change?: {
+        percent?: number | null,
+        breakout?: boolean | null
+      } | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`googleTrends.listCategories`
+
+List the categories Google Trends explore requests accept. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.listCategories({ language: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  language?: string | null,
+  total?: number | null,
+  categories?: {
+    id?: number | null,
+    name?: string | null,
+    level?: number | null,
+    parentId?: number | null,
+    path?: number[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGeos
+
+`googleTrends.listGeos`
+
+List the places Google Trends explore requests accept. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.listGeos({ country: 'US', level: 'metro' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+| `country` | `string` | No | Only the places of this country, e.g. `US`. |
+| `level` | `country \| subdivision \| metro` | No | Only places at this level: `country`, `subdivision` (states, provinces, regions) or `metro` (US Nielsen DMAs). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  language?: string | null,
+  country?: string | null,
+  level?: string | string | string | null | null,
+  total?: number | null,
+  geos?: {
+    id?: string | null,
+    name?: string | null,
+    level?: string | null,
+    parentId?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`googleTrends.listSuggestions`
+
+List the topics Google Trends suggests for a text. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.listSuggestions({ query: 'coffee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Text to suggest topics for, 1 to 120 characters. |
+| `language` | `string` | No | Interface language, as Google calls `hl` (`en-US`, `de`, `ja`, `ar`). It localises names, dates and type text; it does not translate the queries. Default: `en-US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  query?: string | null,
+  language?: string | null,
+  limit?: 5 | null,
+  topics?: {
+    id?: string | null,
+    title?: string | null,
+    type?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrending
+
+`googleTrends.listTrending`
+
+List the searches trending on Google Trends by place. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.listTrending({ geo: 'US', hours: 24, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `geo` | `string` | No | Place: an ISO 3166-1 country code (`US`, `DE`) or a subdivision code (`US-CA`, `DE-BY`). Lowercase input is accepted and normalised to uppercase. Default: `US`. |
+| `hours` | `4 \| 24 \| 48 \| 168` | No | Window in hours: 4, 24, 48 or 168. Default: 24. Google Trends offers no other window. |
+| `category` | `number` | No | Trending category id: `0` (all, default), 1 to 11 or 13 to 20; for example `17` is Sports. This is the trending list's own set, not the categories endpoint's tree. |
+| `active` | `boolean` | No | Only trends still active (`true`) or only ended ones (`false`). Omit for both. |
+| `sort` | `recency \| volume` | No | How to order the list: `recency` (newest start first, the default) or `volume` (largest search-volume bucket first). |
+| `limit` | `number` | No | Trends per page, 1 to 100. Default: 25. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  geo?: string | null,
+  hours?: number | null,
+  category?: number | null,
+  active?: boolean | null,
+  sort?: string | null,
+  limit?: number | null,
+  trends?: {
+    query?: string | null,
+    geo?: string | null,
+    startedAt?: string | null,
+    endedAt?: string | null,
+    searchVolume?: number | null,
+    growthPercent?: number | null,
+    relatedSearches?: string[] | null,
+    categories?: number[] | null,
+    categoryNames?: string[] | null
+  }[] | null,
+  page?: {
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTrendingHeadlines
+
+`googleTrends.listTrendingHeadlines`
+
+List the ten searches trending on Google Trends with their news. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.googleTrends.listTrendingHeadlines({ geo: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `geo` | `string` | No | Place: an ISO 3166-1 country code (`US`, `DE`) or a subdivision code (`US-CA`, `DE-BY`). Lowercase input is accepted and normalised to uppercase. Default: `US`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  geo?: string | null,
+  limit?: 10 | null,
+  trends?: {
+    query?: string | null,
+    searchVolume?: {
+      label?: string | null,
+      min?: number | null
+    } | null,
+    startedAt?: string | null,
+    image?: {
+      url?: string | null,
+      source?: string | null
+    } | null,
+    news?: {
+      title?: string | null,
+      url?: string | null,
+      source?: string | null,
+      image?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

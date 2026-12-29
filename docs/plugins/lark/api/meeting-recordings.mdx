@@ -1,0 +1,149 @@
+---
+title: "Lark API: Meeting Recordings"
+sidebarTitle: "Meeting Recordings"
+description: "Lark API reference for Meeting Recordings: 4 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`meetingRecordings.get`
+
+Obtain recording files of a meeting. Scopes (any one): `vc:record:readonly`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.meetingRecordings.get({ meeting_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording` | `object \| null` | No | Recording file data |
+
+<AccordionGroup>
+<Accordion title="recording full type">
+
+```text
+{
+  url?: string | null,
+  duration?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPermission
+
+`meetingRecordings.setPermission`
+
+Authorize recording files. Authorizes a meeting's recording files to an organization/user or makes them public to the public network. It changes who can watch the recording. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:record`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingRecordings.setPermission({
+	meeting_id: '6911188411932033028',
+	permission_objects: [{ id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b', type: 1, permission: 1 }],
+	action_type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `permission_objects` | `object[]` | Yes | Authorized object list |
+| `action_type` | `0 \| 1` | No | Authorize or cancel authorization, default authorization Values: `0`: Authorize; `1`: Cancel authorization |
+
+<AccordionGroup>
+<Accordion title="permission_objects full type">
+
+```text
+{
+  id?: string,
+  type: 1 | 2 | 3 | 4,
+  permission: 1
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## start
+
+`meetingRecordings.start`
+
+Start recording in a meeting. Lark tells every participant that the meeting is being recorded. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:record`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingRecordings.start({ meeting_id: '6911188411932033028', timezone: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of video conference, generated after the conference is started) |
+| `timezone` | `number` | No | Time zone used for displaying the file recording time [-12,12] |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## stop
+
+`meetingRecordings.stop`
+
+Stop recording in the meeting. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `vc:record`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.meetingRecordings.stop({ meeting_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string` | Yes | Meeting ID (Unique identifier of a video conference, generated after the conference is started) |
+
+
+
+**Output:** _empty object_
+
+
+---
+

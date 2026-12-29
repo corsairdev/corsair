@@ -1,0 +1,313 @@
+displayName: Vonage
+domain: vonage.com
+category: chat
+description: "Send Vonage messages, manage calls, conversations, verification workflows, video, reports, numbers, applications and subaccounts."
+recommendedAuth: api_key
+readmeAuthLine: "Copy the API key and secret from the Vonage dashboard."
+connect:
+  fields:
+    api_key: {"required": true, "label": "API secret from the Vonage dashboard"}
+    api_id: {"required": true, "label": "API key shown next to your secret"}
+    application_id: {"needed_for": "Voice, Video and other JWT routes", "label": "Application ID from the Vonage Applications dashboard", "example": "aaaabbbb-1111-2222-3333-444455556666"}
+    private_key: {"needed_for": "Voice, Video and other JWT routes", "multiline": true, "label": "PEM private key downloaded when creating the Vonage application"}
+  check:
+    op: account.balance
+    args: {}
+overviewNote: |
+  Copy the API key and secret from the Vonage dashboard. Pass the secret as key and the key as apiId. For number lists, increment index starting at 1 and use size to set the page length. Use international numbers without a leading plus. Check each SMS status before retrying. Status 0 means accepted, not delivered. For JWT operations, supply applicationId and the matching PEM privateKey from Applications. The client signs a short-lived RS256 token per request. Configure application capabilities before using Voice, Video or Messages. Reconcile paid operations before retrying. File downloads return a Corsair file object. The read limit is 128 MiB. Larger recordings must be retrieved from the provider. A download never starts a recording. Use the Vonage SDK in your application to issue client tokens for video sessions. Download an archive after processing completes. Only subaccounts.createSubAccount returns the new secret. Ask Vonage support to enable HMAC-SHA256 signed SMS POST callbacks. Enable signed JSON webhooks for Messages, Voice and Verify. Save the Vonage signature secret as webhook_signature. The plugin verifies HS256, payload_hash and a five-minute window for JSON. Incoming events include message content and sender. Deduplicate by event or message ID. Configure SMS delivery as application/x-www-form-urlencoded POST. Use the Voice status callback, never answer_url, because call control needs an NCCO response. See the [API reference](https://developer.vonage.com/en/api/sms).
+examples:
+  read:
+    path: account.balance
+    title: "Read the current balance and auto-reload setting."
+    args: {}
+apiExamples:
+  account.balance:
+    args: {}
+  account.update:
+    args: {"moCallBackUrl": "https://example.org/inbound", "drCallBackUrl": "https://example.org/receipts"}
+  numbers.list:
+    args: {"index": 1, "size": 10}
+  numbers.search:
+    args: {"index": 1, "country": "GB"}
+  numbers.buy:
+    args: {"country": "GB", "msisdn": "447700900000"}
+  numbers.cancel:
+    args: {"country": "GB", "msisdn": "447700900000"}
+  numbers.update:
+    args: {"country": "GB", "msisdn": "447700900000", "moHttpUrl": "https://example.org/inbound"}
+  sms.send:
+    args: {"to": "447700900000", "text": "Your order is ready.", "from": "Acme"}
+  applications.list:
+    args: {"page_size": 1, "page": 1}
+  applications.create:
+    args: {"body": {"name": "sample"}}
+  applications.get:
+    args: {"id": "123456789"}
+  applications.update:
+    args: {"id": "123456789", "body": {"name": "sample"}}
+  applications.delete:
+    args: {"id": "123456789"}
+  applications.getUsers:
+    args: {"page_size": 1}
+  applications.createUser:
+    args: {"body": {}}
+  applications.getUser:
+    args: {"id": "123456789"}
+  applications.updateUser:
+    args: {"id": "123456789", "body": {}}
+  applications.deleteUser:
+    args: {"id": "123456789"}
+  messages.send:
+    args: {"body": {"message_type": "text", "text": "Your order is ready.", "to": "sample", "from": "sample", "channel": "sms"}}
+  messages.update:
+    args: {"message_uuid": "123456789", "body": {"status": "read"}}
+  voice.listCalls:
+    args: {"page_size": 1}
+  voice.createCall:
+    args: {"body": {"to": [{"type": "phone", "number": "sample"}]}}
+  voice.getCall:
+    args: {"call_uuid": "123456789"}
+  voice.updateCall:
+    args: {"call_uuid": "123456789", "body": {"action": "hangup"}}
+  voice.startTalk:
+    args: {"call_uuid": "123456789", "body": {"text": "Your order is ready."}}
+  voice.stopTalk:
+    args: {"call_uuid": "123456789"}
+  voice.startStream:
+    args: {"call_uuid": "123456789", "body": {"stream_url": ["https://example.org/events"]}}
+  voice.stopStream:
+    args: {"call_uuid": "123456789"}
+  voice.sendDtmf:
+    args: {"call_uuid": "123456789", "body": {"digits": "sample"}}
+  voice.subscribeDtmf:
+    args: {"call_uuid": "123456789", "body": {}}
+  voice.unsubscribeDtmf:
+    args: {"call_uuid": "123456789"}
+  conversations.pushNcco:
+    args: {"conversation_uuid": "123456789", "body": [{"action": "talk", "text": "Your order is ready."}]}
+  conversations.record:
+    args: {"conversation_uuid": "123456789", "body": {"action": "start"}}
+  conversations.startTalk:
+    args: {"conversation_uuid": "123456789", "body": {"text": "Your order is ready."}}
+  conversations.stopTalk:
+    args: {"conversation_uuid": "123456789"}
+  conversations.startStream:
+    args: {"conversation_uuid": "123456789", "body": {"stream_url": ["https://example.org/events"]}}
+  conversations.stopStream:
+    args: {"conversation_uuid": "123456789"}
+  conversations.list:
+    args: {"page_size": 1}
+  conversations.create:
+    args: {"body": {}}
+  conversations.retrieve:
+    args: {"conversation_id": "123456789"}
+  conversations.replace:
+    args: {"conversation_id": "123456789", "body": {}}
+  conversations.delete:
+    args: {"conversation_id": "123456789"}
+  conversations.getMembers:
+    args: {"conversation_id": "123456789", "page_size": 1}
+  conversations.createMember:
+    args: {"conversation_id": "123456789", "body": {"state": "invited", "user": {}, "channel": {"type": "app"}}}
+  conversations.getCurrentUser:
+    args: {"conversation_id": "123456789"}
+  conversations.getMember:
+    args: {"conversation_id": "123456789", "member_id": "123456789"}
+  conversations.updateMember:
+    args: {"conversation_id": "123456789", "member_id": "123456789", "body": {"state": "joined"}}
+  conversations.createEvent:
+    args: {"conversation_id": "123456789", "body": {"type": "message", "body": {"message_type": "text", "text": "Your order is ready."}}}
+  conversations.getEvents:
+    args: {"conversation_id": "123456789", "page_size": 1}
+  conversations.getEvent:
+    args: {"conversation_id": "123456789", "event_id": 1}
+  conversations.deleteEvent:
+    args: {"conversation_id": "123456789", "event_id": 1}
+  conversations.getUsers:
+    args: {"user_id": "123456789", "page_size": 1}
+  sip.listDomains:
+    args: {}
+  sip.createDomain:
+    args: {"body": {"name": "sample", "acl": ["sample"]}}
+  sip.getDomain:
+    args: {"domain_name": "sample"}
+  sip.updateDomain:
+    args: {"domain_name": "sample", "body": {"name": "sample", "acl": ["sample"]}}
+  sip.deleteDomain:
+    args: {"domain_name": "sample"}
+  sip.listDomainUsers:
+    args: {"domain_name": "sample"}
+  sip.createDomainUser:
+    args: {"domain_name": "sample", "body": {"key": "sample", "secret": "sample"}}
+  sip.getDomainUser:
+    args: {"domain_name": "sample", "user_key": "sample"}
+  sip.updateDomainUser:
+    args: {"domain_name": "sample", "user_key": "sample", "body": {"key": "sample", "secret": "sample"}}
+  sip.deleteDomainUser:
+    args: {"domain_name": "sample", "user_key": "sample"}
+  sip.listDomainEndpoints:
+    args: {"domain_name": "sample"}
+  sip.createDomainEndpoint:
+    args: {"domain_name": "sample", "body": {"uri": "sample"}}
+  sip.getDomainEndpoint:
+    args: {"domain_name": "sample", "endpoint_id": "123456789"}
+  sip.updateDomainEndpoint:
+    args: {"domain_name": "sample", "endpoint_id": "123456789", "body": {"uri": "sample"}}
+  sip.deleteDomainEndpoint:
+    args: {"domain_name": "sample", "endpoint_id": "123456789"}
+  media.listAndSearchMediaItems:
+    args: {"page_size": 1}
+  media.retrieve:
+    args: {"id": "123456789"}
+  media.update:
+    args: {"id": "123456789", "body": {}}
+  media.delete:
+    args: {"id": "123456789"}
+  voice.createNumberAssociation:
+    args: {"body": {"lvn": "sample", "credential_name": "sample"}}
+  voice.deleteNumberAssociation:
+    args: {"id": "123456789"}
+  voice.listProviders:
+    args: {}
+  verify.newRequest:
+    args: {"body": {"brand": "Acme", "workflow": [{"channel": "sms", "to": "12025550101"}]}}
+  verify.cancelRequest:
+    args: {"request_id": "123456789"}
+  verify.nextWorkflow:
+    args: {"request_id": "123456789"}
+  verify.listTemplates:
+    args: {"page_size": 1, "page": 1}
+  verify.createTemplate:
+    args: {"body": {"name": "sample"}}
+  verify.getTemplate:
+    args: {"template_id": "123456789"}
+  verify.deleteTemplate:
+    args: {"template_id": "123456789"}
+  verify.updateTemplate:
+    args: {"template_id": "123456789", "body": {}}
+  verify.listTemplateFragments:
+    args: {"template_id": "123456789", "page_size": 1, "page": 1}
+  verify.addTemplateFragmentToTemplate:
+    args: {"template_id": "123456789", "body": {"channel": "sms", "locale": "sample", "text": "Your order is ready."}}
+  verify.getTemplateFragment:
+    args: {"template_id": "123456789", "template_fragment_id": "123456789"}
+  verify.updateTemplateFragment:
+    args: {"template_id": "123456789", "template_fragment_id": "123456789", "body": {"text": "Your order is ready."}}
+  verify.deleteTemplateFragment:
+    args: {"template_id": "123456789", "template_fragment_id": "123456789"}
+  insight.getBasic:
+    args: {"number": "sample"}
+  insight.getStandard:
+    args: {"number": "sample"}
+  insight.requestAdvancedLookup:
+    args: {"callback": "sample", "number": "sample"}
+  insight.getAdvanced:
+    args: {"number": "sample"}
+  reports.createSyncReport:
+    args: {"product": "SMS", "account_id": "123456789"}
+  reports.createJob:
+    args: {"body": {"product": "SMS", "account_id": "123456789"}}
+  reports.getJob:
+    args: {"reportId": "123456789"}
+  reports.abortJob:
+    args: {"reportId": "123456789"}
+  reports.downloadReport:
+    args: {"file_id": "123456789"}
+  subaccounts.list:
+    args: {}
+  subaccounts.createSubAccount:
+    args: {"body": {"name": "sample"}}
+  subaccounts.retrieveSubaccount:
+    args: {"subaccount_key": "sample"}
+  subaccounts.modifySubaccount:
+    args: {"subaccount_key": "sample", "body": {}}
+  subaccounts.retrieveSubaccountVoiceCpsLimit:
+    args: {"subaccount_key": "sample"}
+  subaccounts.modifySubaccountVoiceCpsLimit:
+    args: {"subaccount_key": "sample", "body": {"cps_limit": 1}}
+  subaccounts.retrieveCreditTransfers:
+    args: {"start_date": "sample"}
+  subaccounts.transferCredit:
+    args: {"body": {"from": "sample", "to": "sample", "amount": 1}}
+  subaccounts.retrieveBalanceTransfers:
+    args: {"start_date": "sample"}
+  subaccounts.transferBalance:
+    args: {"body": {"from": "sample", "to": "sample", "amount": 1}}
+  subaccounts.transferNumber:
+    args: {"body": {}}
+  video.sendSignal:
+    args: {"session_id": "123456789", "body": {"type": "sample", "data": "sample"}}
+  video.sendConnectionSignal:
+    args: {"session_id": "123456789", "connection_id": "123456789", "body": {"type": "sample", "data": "sample"}}
+  video.disconnect:
+    args: {"session_id": "123456789", "connection_id": "123456789"}
+  video.getStream:
+    args: {"session_id": "123456789", "stream_id": "123456789"}
+  video.listStreams:
+    args: {"session_id": "123456789"}
+  video.updateStreams:
+    args: {"session_id": "123456789", "body": {"items": [{}]}}
+  video.muteStream:
+    args: {"session_id": "123456789", "stream_id": "123456789"}
+  video.muteParticipants:
+    args: {"session_id": "123456789", "body": {"active": true, "excludedStreamIds": ["123456789"]}}
+  video.listConnections:
+    args: {"session_id": "123456789"}
+  video.migrateSession:
+    args: {"session_id": "123456789"}
+  video.listArchives:
+    args: {"offset": 1}
+  video.startArchive:
+    args: {"body": {"sessionId": "123456789"}}
+  video.getArchive:
+    args: {"archive_id": "123456789"}
+  video.deleteArchive:
+    args: {"archive_id": "123456789"}
+  video.updateArchiveStreams:
+    args: {"archive_id": "123456789", "body": {"removeStream": "sample"}}
+  video.stopArchive:
+    args: {"archive_id": "123456789"}
+  video.updateArchiveLayout:
+    args: {"archive_id": "123456789", "body": {}}
+  video.dial:
+    args: {"body": {"sessionId": "123456789", "token": "sample", "sip": {"uri": "sample"}}}
+  video.playDtmf:
+    args: {"session_id": "123456789", "body": {"digits": "sample"}}
+  video.playConnectionDtmf:
+    args: {"session_id": "123456789", "connection_id": "123456789", "body": {"digits": "sample"}}
+  video.listBroadcasts:
+    args: {"offset": 1}
+  video.startBroadcast:
+    args: {"body": {"sessionId": "123456789", "outputs": {}}}
+  video.getBroadcast:
+    args: {"broadcast_id": "123456789"}
+  video.stopBroadcast:
+    args: {"broadcast_id": "123456789"}
+  video.updateBroadcastLayout:
+    args: {"broadcast_id": "123456789", "body": {}}
+  video.updateBroadcastStreams:
+    args: {"broadcast_id": "123456789", "body": {}}
+  video.startCaptions:
+    args: {"body": {"sessionId": "123456789", "token": "sample"}}
+  video.stopCaptions:
+    args: {"captions_id": "123456789"}
+  video.connect:
+    args: {"body": {"sessionId": "123456789", "token": "sample", "websocket": {"uri": "wss://example.org/audio"}}}
+  video.startRender:
+    args: {"body": {}}
+  video.listRenders:
+    args: {"offset": 1}
+  video.getRender:
+    args: {"experience_composer_id": "123456789"}
+  video.deleteRender:
+    args: {"experience_composer_id": "123456789"}
+  media.download:
+    args: {"id": "media-123"}
+  voice.downloadRecording:
+    args: {"id": "recording-123"}
+  video.createSession:
+    args: {"archiveMode": "manual"}
+  verify.checkCode:
+    args: {"request_id": "verify-1", "body": {"code": "123456"}}
+  video.downloadArchive:
+    args: {"archive_id": "123456789"}

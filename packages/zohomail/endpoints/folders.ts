@@ -1,5 +1,9 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedZohoRequest, resolveAccountId } from '../client';
+import {
+	makeAuthenticatedZohoRequest,
+	resolveAccountId,
+	resolveZohoMailRegion,
+} from '../client';
 import type { ZohoMailEndpoints } from '../index';
 import type { ZohoFolder, ZohoResponse } from '../types';
 import { zohoEntityId } from '../webhooks/types';
@@ -28,7 +32,7 @@ async function syncFolder(
 }
 
 export const list: ZohoMailEndpoints['foldersList'] = async (ctx, input) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	const res = await makeAuthenticatedZohoRequest<ZohoResponse<ZohoFolder[]>>(
@@ -53,7 +57,7 @@ export const list: ZohoMailEndpoints['foldersList'] = async (ctx, input) => {
 };
 
 export const get: ZohoMailEndpoints['foldersGet'] = async (ctx, input) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	const res = await makeAuthenticatedZohoRequest<ZohoResponse<ZohoFolder>>(
@@ -78,7 +82,7 @@ export const create: ZohoMailEndpoints['foldersCreate'] = async (
 	ctx,
 	input,
 ) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	const res = await makeAuthenticatedZohoRequest<ZohoResponse<ZohoFolder>>(
@@ -110,7 +114,7 @@ export const update: ZohoMailEndpoints['foldersUpdate'] = async (
 	ctx,
 	input,
 ) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	// Zoho folder updates take a lowercase-verb `mode`; `rename` also needs the
@@ -138,7 +142,7 @@ export const deleteFolder: ZohoMailEndpoints['foldersDelete'] = async (
 	ctx,
 	input,
 ) => {
-	const region = ctx.options.region;
+	const region = await resolveZohoMailRegion(ctx);
 	const accountId = await resolveAccountId(ctx, region, input.accountId);
 
 	await makeAuthenticatedZohoRequest<ZohoResponse<unknown>>(

@@ -1,0 +1,229 @@
+---
+title: "Digistore24 API: Shipping"
+sidebarTitle: "Shipping"
+description: "Digistore24 API reference for Shipping: 5 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shipping.create`
+
+Create a shipping cost rule. It changes what buyers pay unless is_active is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.shipping.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Name of the shipping cost policy |
+| `position` | `number` | No | Display position |
+| `is_active` | `boolean` | No | Whether the policy is active |
+| `for_product_ids` | `string \| number` | No | Comma separated list of product IDs this policy applies to |
+| `for_countries` | `string` | No | Comma separated list of ISO country codes (e.g. US,DE) |
+| `for_currencies` | `string` | No | Comma separated list of currency codes (e.g. USD,EUR) |
+| `fee_type` | `total_fee \| fee_per_unit` | No | Type of fee calculation |
+| `billing_cycle` | `once \| monthly` | No | When the shipping fee is charged |
+| `currency` | `string` | No | Currency code for the fees (e.g. USD) |
+| `scale_level_count` | `number` | No | Number of discount levels (1-5) |
+| `scale_1_amount` | `number` | No | Base shipping cost amount |
+| `scale_2_from` | `number` | No | Number of items for second discount level |
+| `scale_2_amount` | `number` | No | Shipping cost for scale_2_from or more items |
+| `scale_3_from` | `number` | No | Number of items for third discount level |
+| `scale_3_amount` | `number` | No | Shipping cost for scale_3_from or more items |
+| `scale_4_from` | `number` | No | Number of items for fourth discount level |
+| `scale_4_amount` | `number` | No | Shipping cost for scale_4_from or more items |
+| `scale_5_from` | `number` | No | Number of items for fifth discount level |
+| `scale_5_amount` | `number` | No | Shipping cost for scale_5_from or more items |
+| `label_en` | `string` | No | Label on the order form, language en |
+| `label_de` | `string` | No | Label on the order form, language de |
+| `label_es` | `string` | No | Label on the order form, language es |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  policy_id?: string | number | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`shipping.delete`
+
+Delete a shipping cost rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.shipping.delete({ policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | ID of the shipping cost policy to delete |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`shipping.get`
+
+Get one shipping cost rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.shipping.get({ policy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | ID of the shipping cost policy to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `Record<string, any> \| any[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`shipping.list`
+
+List your shipping cost rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.shipping.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  modified_at?: string | number | boolean | null,
+  rules?: (Record<string, any> | any[])[] | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`shipping.update`
+
+Change a shipping cost rule, and so what buyers pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.shipping.update({ policy_id: 1, name: 'Autumn sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | The ID of the shipping cost policy to update |
+| `name` | `string` | No | Name of the shipping cost policy |
+| `position` | `number` | No | Display position of the policy |
+| `is_active` | `boolean` | No | Whether the policy is active |
+| `for_product_ids` | `string \| number` | No | Comma-separated list of product IDs this policy applies to. Default is "all" |
+| `for_countries` | `string` | No | Comma-separated list of two-character ISO country codes this policy applies to (e.g., US,CA,UK). Default is "all" |
+| `for_currencies` | `string` | No | Comma-separated list of three-character currency codes this policy applies to (e.g., USD,EUR). Default is "all" |
+| `fee_type` | `total_fee \| fee_per_unit` | No | Type of fee calculation |
+| `billing_cycle` | `once \| monthly` | No | When the shipping fee is charged |
+| `currency` | `string` | No | Currency of the shipping fees (e.g., USD, EUR) |
+| `scale_level_count` | `number` | No | Number of discount levels (1-5) |
+| `scale_1_amount` | `number` | No | Shipping cost amount for the first level |
+| `scale_2_from` | `number` | No | Number of items for second discount level |
+| `scale_2_amount` | `number` | No | Shipping cost amount for scale_2_from or more items |
+| `scale_3_from` | `number` | No | Number of items for third discount level |
+| `scale_3_amount` | `number` | No | Shipping cost amount for scale_3_from or more items |
+| `scale_4_from` | `number` | No | Number of items for fourth discount level |
+| `scale_4_amount` | `number` | No | Shipping cost amount for scale_4_from or more items |
+| `scale_5_from` | `number` | No | Number of items for fifth discount level |
+| `scale_5_amount` | `number` | No | Shipping cost amount for scale_5_from or more items |
+| `label_en` | `string` | No | Label on the order form, language en |
+| `label_de` | `string` | No | Label on the order form, language de |
+| `label_es` | `string` | No | Label on the order form, language es |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  is_modified?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

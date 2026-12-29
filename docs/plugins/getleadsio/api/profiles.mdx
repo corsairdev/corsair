@@ -1,0 +1,103 @@
+---
+title: "GetLeads.io API: Profiles"
+sidebarTitle: "Profiles"
+description: "GetLeads.io API reference for Profiles: 1 `getleadsio.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lookupLive
+
+`profiles.lookupLive`
+
+Looks up LinkedIn profiles live, at the time of the request, rather than from the GetLeads database. Switched on per account on request: for an account without it this answers 404 "Not found." and the MCP tool `getleads_enrich_profile` is not listed. Ask GetLeads to switch it on. Returns the person's current role, company and profile details; emails and phone numbers are usually absent (use `/api/v1/enrich/from-linkedin` for those). Paid from the prepaid wallet, not plan credits: $0.002 per profile found ($2 per 1,000). The most the batch can cost is held first; profiles not found, suppressed, timed out or failed are released, so only found profiles are charged. A profile sent twice in one request (in any spelling) is looked up and charged once. Wallet history shows these as "Profile lookup". Lookups not finished within about 40 seconds come back as `timed_out`, free of charge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.profiles.lookupLive({
+	items: [{ linkedin_url: 'https://www.linkedin.com/in/sam-example/' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  linkedin_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `attempted` | `number \| null` | No | — |
+| `successful` | `number \| null` | No | Results found, counting a profile sent twice twice. |
+| `profiles_charged` | `number \| null` | No | Distinct profiles charged (wallet_charged_cents = profiles_charged x 0.2). |
+| `wallet_charged_cents` | `number \| null` | No | — |
+| `wallet_balance_cents` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: boolean | null,
+  linkedin_url?: string | null,
+  error?: string | null,
+  current_linkedin_url?: string | null,
+  full_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  headline?: string | null,
+  job_title?: string | null,
+  job_started_at?: string | null,
+  seniority?: string | null,
+  job_function?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  company_linkedin_url?: string | null,
+  company_industry?: string | null,
+  company_size?: string | null,
+  company_founded_year?: number | null,
+  company_country?: string | null,
+  location?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  work_email?: string | null,
+  personal_emails?: string[] | null,
+  phone?: string | null,
+  linkedin_id?: string | null,
+  connections?: number | null,
+  followers?: number | null,
+  summary?: string | null,
+  skills?: string[] | null,
+  is_open_to_work?: boolean | null,
+  is_hiring?: boolean | null,
+  is_premium?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

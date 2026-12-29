@@ -1,0 +1,350 @@
+---
+title: "Sequenzy API: Lists"
+sidebarTitle: "Lists"
+description: "Sequenzy API reference for Lists: 6 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSubscribersToList
+
+`lists.addSubscribersToList`
+
+Add subscribers to list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.lists.addSubscribersToList({
+	listId: 'example',
+	body: {
+		emails: ['customer@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[],
+  duplicateStrategy?: skip | merge | overwrite,
+  enrollInSequences?: boolean,
+  optInMode?: default | confirmed | double_opt_in
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `listId` | `string \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `processed` | `number \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+| `skipped` | `number \| null` | No | — |
+| `addedToList` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `duplicateInputCount` | `number \| null` | No | — |
+| `ignoredBlankCount` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  email?: string | null,
+  success: boolean,
+  created?: boolean | null,
+  updated?: boolean | null,
+  skipped?: boolean | null,
+  addedToList?: boolean | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create subscriber list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.lists.create({
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  isPrivate?: boolean,
+  allowMemberUnsubscribe?: boolean,
+  unsubscribeListOnly?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  isPrivate?: boolean | null,
+  allowMemberUnsubscribe?: boolean | null,
+  unsubscribeListOnly?: boolean | null,
+  createdAt?: string | null,
+  subscriberCount?: number | null,
+  activeSubscriberCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete subscriber list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.lists.delete({ listId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `removedMemberships` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List subscriber lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.lists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `lists` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  isPrivate?: boolean | null,
+  allowMemberUnsubscribe?: boolean | null,
+  unsubscribeListOnly?: boolean | null,
+  createdAt?: string | null,
+  subscriberCount?: number | null,
+  activeSubscriberCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeSubscribersFromList
+
+`lists.removeSubscribersFromList`
+
+Remove subscribers from list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.lists.removeSubscribersFromList({
+	listId: 'example',
+	body: {
+		emails: ['customer@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails?: string[],
+  subscriberIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `removed` | `number \| null` | No | — |
+| `notFound` | `string[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Update subscriber list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.lists.update({
+	listId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  isPrivate?: boolean,
+  allowMemberUnsubscribe?: boolean,
+  unsubscribeListOnly?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  isPrivate?: boolean | null,
+  allowMemberUnsubscribe?: boolean | null,
+  unsubscribeListOnly?: boolean | null,
+  createdAt?: string | null,
+  subscriberCount?: number | null,
+  activeSubscriberCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

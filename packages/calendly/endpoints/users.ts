@@ -137,7 +137,7 @@ export const listMeetingLocations: CalendlyEndpoints['usersListMeetingLocations'
 	async (ctx, input) => {
 		const result = await makeCalendlyRequest<
 			CalendlyEndpointOutputs['usersListMeetingLocations']
-		>('user_meeting_locations', ctx.key, {
+		>('locations', ctx.key, {
 			method: 'GET',
 			query: input,
 		});

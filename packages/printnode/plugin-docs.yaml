@@ -1,0 +1,70 @@
+displayName: PrintNode
+domain: printnode.com
+description: "Inspect connected computers and printers, submit and cancel print jobs and read scale measurements."
+category: developer
+readmeAuthLine: "Store the PrintNode API key for each connected account."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true, label: "PrintNode API key" }
+  check:
+    op: account.me
+overviewNote: |
+  Create an API key in your PrintNode account. Use Basic authentication with an empty password. Start with the account and printers reads. List pages use limit, after and dir. A single printer or job lookup still returns a collection.
+
+  Submitting a job prints on physical hardware. Verify the printer and quantity first. Pass an optional idempotencyKey on jobs.create to protect against duplicate jobs within 24 hours. Do not resubmit after an uncertain result without checking the job list. The plugin omits cancel-all, subaccount and key management. Webhook inspection and removal omit receiver secrets.
+
+  See the [PrintNode API reference](https://www.printnode.com/en/docs/api/curl).
+
+examples:
+  read:
+    path: account.me
+    args: {}
+  write:
+    path: jobs.create
+    args: {"body":{"printerId":1,"title":"example","contentType":"pdf_uri","content":"https://example.org/label.pdf","source":"example"},"idempotencyKey":"shipping-label-42"}
+apiExamples:
+  account.me:
+    args: {}
+  computers.list:
+    args: {"limit":1}
+  computers.get:
+    args: {"computerId":1}
+  computers.delete:
+    args: {"computerId":1}
+  printers.list:
+    args: {"limit":1}
+  printers.get:
+    args: {"printerId":1}
+  printers.listForComputer:
+    args: {"computerId":1,"limit":1}
+  printers.getForComputer:
+    args: {"computerId":1,"printerId":1}
+  jobs.list:
+    args: {"limit":1}
+  jobs.create:
+    args: {"body":{"printerId":1,"title":"example","contentType":"pdf_uri","content":"https://example.org/label.pdf","source":"example"},"idempotencyKey":"shipping-label-42"}
+  jobs.get:
+    args: {"jobId":1}
+  jobs.cancel:
+    args: {"jobId":1}
+  jobs.listForPrinter:
+    args: {"printerId":1,"limit":1}
+  jobs.getForPrinter:
+    args: {"printerId":1,"jobId":1}
+  jobs.cancelForPrinter:
+    args: {"printerId":1,"jobId":1}
+  jobs.states:
+    args: {"limit":1}
+  jobs.getStates:
+    args: {"jobId":1}
+  scales.list:
+    args: {"computerId":1}
+  scales.byName:
+    args: {"computerId":1,"deviceName":"example"}
+  scales.get:
+    args: {"computerId":1,"deviceName":"example","deviceNum":1}
+  webhooks.list:
+    args: {}
+  webhooks.delete:
+    args: {"webhookId":1}

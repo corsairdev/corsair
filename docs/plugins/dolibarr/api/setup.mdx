@@ -1,0 +1,204 @@
+---
+title: "Dolibarr API: Setup"
+sidebarTitle: "Setup"
+description: "Dolibarr API reference for Setup: 5 `dolibarr.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompany
+
+`setup.getCompany`
+
+Gives your own company as Dolibarr knows it. The user of the key has to be an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.setup.getCompany({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `country_code` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `idprof1` | `string \| number \| null` | No | — |
+| `idprof2` | `string \| number \| null` | No | — |
+| `idprof3` | `string \| number \| null` | No | — |
+| `idprof4` | `string \| number \| null` | No | — |
+| `tva_intra` | `string \| number \| null` | No | — |
+| `tva_assuj` | `boolean \| number \| string \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getVersion
+
+`setup.getVersion`
+
+Gives the version of your Dolibarr. Any key that works can read it.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.setup.getVersion({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| number` | Yes | — |
+
+
+
+---
+
+## listCustomFields
+
+`setup.listCustomFields`
+
+Lists the custom fields that were added to records. The user of the key has to be an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.setup.listCustomFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `elementtype` | `string` | No | Only fields of this kind of record, by its name in Dolibarr, such as societe, product, commande or facture |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  size?: string | number | null,
+  required?: boolean | number | string | null,
+  elementtype?: string | number | null,
+  values?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDictionary
+
+`setup.listDictionary`
+
+Lists the values of one of the lists that records pick from, such as countries, VAT rates or payment terms, with their ids and codes. Gives 100 at a time unless limit says otherwise.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.setup.listDictionary({ dictionary: 'countries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dictionary` | `availability \| civilities \| contact_types \| countries \| currencies \| event_types \| expensereport_types \| holiday_types \| incoterms \| legal_form \| ordering_methods \| ordering_origins \| payment_terms \| payment_types \| regions \| shipping_methods \| staff \| states \| thirdparty_types \| ticket_categories \| ticket_severities \| ticket_types \| units \| vat` | Yes | Which list |
+| `type` | `string` | No | Only values of this type. For contact_types the record, such as commande or project; for event_types such as user or system |
+| `country` | `number` | No | Only values of this country, by its id from the list countries. For regions, states, legal_form and vat. Left out, vat gives those of your own country |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+| `page` | `number` | No | Page. The first one is 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  label?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  source?: string | number | null,
+  country_id?: string | number | null,
+  rate?: number | string | null,
+  days?: number | string | null,
+  active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModules
+
+`setup.listModules`
+
+Lists the parts of Dolibarr that are switched on.
+
+**Risk:** `read`
+
+```ts
+await corsair.dolibarr.api.setup.listModules({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+

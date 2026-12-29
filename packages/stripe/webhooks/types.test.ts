@@ -43,6 +43,30 @@ describe('verifyStripeWebhookSignature', () => {
 		expect(result).toEqual({ valid: false, error: 'Missing webhook secret' });
 	});
 
+	it('should accept a Hub-verified delivery, which arrives without a secret', () => {
+		const result = verifyStripeWebhookSignature(
+			{
+				...requestWith({ 'stripe-signature': 't=123,v1=abc' }, stripeEventBody),
+				hubVerified: true,
+			},
+			undefined,
+		);
+
+		expect(result).toEqual({ valid: true });
+	});
+
+	it('should still fail closed without a secret when hubVerified is false', () => {
+		const result = verifyStripeWebhookSignature(
+			{
+				...requestWith({ 'stripe-signature': 't=123,v1=abc' }, stripeEventBody),
+				hubVerified: false,
+			},
+			undefined,
+		);
+
+		expect(result).toEqual({ valid: false, error: 'Missing webhook secret' });
+	});
+
 	it('should fail when rawBody is missing', () => {
 		const result = verifyStripeWebhookSignature(
 			requestWith({ 'stripe-signature': 't=123,v1=abc' }),

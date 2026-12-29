@@ -1,0 +1,138 @@
+---
+title: "Adobe Commerce API: Transactions"
+sidebarTitle: "Transactions"
+description: "Adobe Commerce API reference for Transactions: 2 `adobecommerce.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Commerce API reference](/plugins/adobecommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Loads a specified transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.transactions.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `payment_id` | `string \| number \| null` | No | — |
+| `txn_id` | `string \| number \| null` | No | — |
+| `parent_txn_id` | `string \| number \| null` | No | — |
+| `txn_type` | `string \| null` | No | — |
+| `is_closed` | `string \| number \| null` | No | — |
+| `additional_information` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `child_transactions` | `object[] \| null` | No | — |
+| `extension_attributes` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="child_transactions full type">
+
+```text
+{
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Lists transactions that match specified search criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobecommerce.api.transactions.list({ 'searchCriteria[pageSize]': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterGroups` | `object[]` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][field]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][value]` | `string` | No | — |
+| `searchCriteria[filterGroups][0][filters][0][conditionType]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][field]` | `string` | No | — |
+| `searchCriteria[sortOrders][0][direction]` | `string` | No | — |
+| `searchCriteria[pageSize]` | `number` | No | — |
+| `searchCriteria[currentPage]` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterGroups full type">
+
+```text
+{
+  field: string,
+  value: number | string,
+  conditionType?: string
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `search_criteria` | `object \| null` | No | — |
+| `total_count` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="search_criteria full type">
+
+```text
+{
+  filter_groups?: Record<string, JsonValue>[] | null,
+  sort_orders?: Record<string, JsonValue>[] | null,
+  page_size?: string | number | null,
+  current_page?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

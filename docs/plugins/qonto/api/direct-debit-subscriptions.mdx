@@ -1,0 +1,306 @@
+---
+title: "Qonto API: Direct Debit Subscriptions"
+sidebarTitle: "Direct Debit Subscriptions"
+description: "Qonto API reference for Direct Debit Subscriptions: 4 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`directDebitSubscriptions.cancel`
+
+Stop a planned direct debit. Collections that are at the bank of the client already still go through. The reply can still show the old state: read it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.directDebitSubscriptions.cancel({ direct_debit_subscription_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_subscription_id` | `number \| string` | Yes | The SEPA Direct Debit subscription ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_subscription full type">
+
+```text
+{
+  id?: number | string | null,
+  direct_debit_mandate_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  initial_collection_date?: string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  reference?: string | null,
+  status?: string | null,
+  schedule_type?: string | null,
+  schedule_custom_interval?: number | string | null,
+  schedule_custom_unit?: string | null,
+  schedule_total_collection_count?: number | string | null,
+  schedule_next_collection_date?: string | null,
+  schedule_end_date?: string | null,
+  notify_client?: boolean | null,
+  sign_url?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`directDebitSubscriptions.create`
+
+Debit a client once or again and again by SEPA. Without direct_debit_mandate_id Qonto makes a new mandate that the client has to sign first. schedule_total_collection_count is required: null collects without an end.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.directDebitSubscriptions.create({
+	body: {
+		direct_debit_subscription: {
+			client_id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+			bank_account_id: '497f6eca-6276-4993-bfeb-53cbbbba6f09',
+			initial_collection_date: '2096-11-15',
+			amount: { value: '250.00', currency: 'EUR' },
+			reference: 'INV-2026-001',
+			notify_client: true,
+			schedule_type: 'one_off',
+			schedule_total_collection_count: null,
+			send_mandate_signature_email: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  direct_debit_subscription: {
+    client_id: number | string,
+    direct_debit_mandate_id?: number | string,
+    bank_account_id: number | string,
+    initial_collection_date: string,
+    amount: {
+      value: string,
+      currency: EUR
+    },
+    reference: string,
+    notify_client: boolean,
+    schedule_type: one_off | weekly | monthly | quarterly | yearly | custom,
+    schedule_custom_interval?: number,
+    schedule_custom_unit?: weeks | months | years,
+    schedule_total_collection_count: number | null,
+    send_mandate_signature_email: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_subscription full type">
+
+```text
+{
+  id?: number | string | null,
+  direct_debit_mandate_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  initial_collection_date?: string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  reference?: string | null,
+  status?: string | null,
+  schedule_type?: string | null,
+  schedule_custom_interval?: number | string | null,
+  schedule_custom_unit?: string | null,
+  schedule_total_collection_count?: number | string | null,
+  schedule_next_collection_date?: string | null,
+  schedule_end_date?: string | null,
+  notify_client?: boolean | null,
+  sign_url?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`directDebitSubscriptions.get`
+
+Read one planned direct debit. The link to sign its mandate is left out: see directDebitMandates.revealSignUrl.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.directDebitSubscriptions.get({ direct_debit_subscription_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_subscription_id` | `number \| string` | Yes | The SEPA Direct Debit subscription ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_subscription full type">
+
+```text
+{
+  id?: number | string | null,
+  direct_debit_mandate_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  initial_collection_date?: string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  reference?: string | null,
+  status?: string | null,
+  schedule_type?: string | null,
+  schedule_custom_interval?: number | string | null,
+  schedule_custom_unit?: string | null,
+  schedule_total_collection_count?: number | string | null,
+  schedule_next_collection_date?: string | null,
+  schedule_end_date?: string | null,
+  notify_client?: boolean | null,
+  sign_url?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`directDebitSubscriptions.list`
+
+List the planned SEPA direct debits. Links that open without a sign-in are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.directDebitSubscriptions.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Must be greater than 0. The default is 1. |
+| `per_page` | `number` | No | Number of records per page. Must be between 1 and 100. The default is 100. |
+| `status` | `(pending_mandate_signature \| scheduled \| in_progress)[]` | No | Filter subscriptions by status. |
+| `sort_by` | `amount:asc \| amount:desc` | No | Sort subscriptions by a field. Format is `field:direction` (e.g. `amount:desc`). When omitted, subscriptions are sorted by client name, ascending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_subscriptions` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_subscriptions full type">
+
+```text
+{
+  id?: number | string | null,
+  direct_debit_mandate_id?: number | string | null,
+  bank_account_id?: number | string | null,
+  initial_collection_date?: string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  reference?: string | null,
+  status?: string | null,
+  schedule_type?: string | null,
+  schedule_custom_interval?: number | string | null,
+  schedule_custom_unit?: string | null,
+  schedule_total_collection_count?: number | string | null,
+  schedule_next_collection_date?: string | null,
+  schedule_end_date?: string | null,
+  notify_client?: boolean | null,
+  sign_url?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

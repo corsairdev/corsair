@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePushbulletRequest } from '../client';
 import type { PushbulletEndpoints } from '../index';
+import { callPushbullet } from './call';
 import type { PushbulletEndpointOutputs } from './types';
 import {
 	PushbulletEndpointInputSchemas,
@@ -12,9 +12,9 @@ export const create: PushbulletEndpoints['pushesCreate'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.pushesCreate.parse(input);
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['pushesCreate']
-	>('pushes', ctx.key, {
+	>(ctx, 'pushes', {
 		method: 'POST',
 		body: { ...parsed },
 		schema: PushbulletEndpointOutputSchemas.pushesCreate,
@@ -52,13 +52,15 @@ export const create: PushbulletEndpoints['pushesCreate'] = async (
 
 export const list: PushbulletEndpoints['pushesList'] = async (ctx, input) => {
 	const parsed = PushbulletEndpointInputSchemas.pushesList.parse(input);
-	const result = await makePushbulletRequest<
-		PushbulletEndpointOutputs['pushesList']
-	>('pushes', ctx.key, {
-		method: 'GET',
-		query: parsed,
-		schema: PushbulletEndpointOutputSchemas.pushesList,
-	});
+	const result = await callPushbullet<PushbulletEndpointOutputs['pushesList']>(
+		ctx,
+		'pushes',
+		{
+			method: 'GET',
+			query: parsed,
+			schema: PushbulletEndpointOutputSchemas.pushesList,
+		},
+	);
 
 	await logEventFromContext(
 		ctx,
@@ -75,9 +77,9 @@ export const update: PushbulletEndpoints['pushesUpdate'] = async (
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.pushesUpdate.parse(input);
 	const { iden, ...body } = parsed;
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['pushesUpdate']
-	>(`pushes/${encodeURIComponent(iden)}`, ctx.key, {
+	>(ctx, `pushes/${encodeURIComponent(iden)}`, {
 		method: 'POST',
 		body,
 		schema: PushbulletEndpointOutputSchemas.pushesUpdate,
@@ -115,9 +117,9 @@ export const remove: PushbulletEndpoints['pushesDelete'] = async (
 	input,
 ) => {
 	const parsed = PushbulletEndpointInputSchemas.pushesDelete.parse(input);
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['pushesDelete']
-	>(`pushes/${encodeURIComponent(parsed.iden)}`, ctx.key, {
+	>(ctx, `pushes/${encodeURIComponent(parsed.iden)}`, {
 		method: 'DELETE',
 		schema: PushbulletEndpointOutputSchemas.pushesDelete,
 	});
@@ -147,9 +149,9 @@ export const removeAll: PushbulletEndpoints['pushesDeleteAll'] = async (
 	// DELETE /v2/pushes takes no body or query; the empty schema only keeps
 	// the endpoint signature uniform. The server deletes asynchronously, so
 	// the local cache is evicted optimistically below (best-effort).
-	const result = await makePushbulletRequest<
+	const result = await callPushbullet<
 		PushbulletEndpointOutputs['pushesDeleteAll']
-	>('pushes', ctx.key, {
+	>(ctx, 'pushes', {
 		method: 'DELETE',
 		schema: PushbulletEndpointOutputSchemas.pushesDeleteAll,
 	});

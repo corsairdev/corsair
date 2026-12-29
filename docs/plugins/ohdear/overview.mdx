@@ -1,0 +1,131 @@
+---
+title: "Oh Dear plugin"
+sidebarTitle: "Overview"
+description: "Manage Oh Dear monitors and review uptime and incidents."
+---
+
+Use **Oh Dear** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a full-access token for the target team. The [monitor API](https://ohdear.app/docs/api/monitors) accepts a team ID when creating a monitor. Use public HTTP or HTTPS targets without embedded credentials. Changing a target can affect monitoring and alert delivery.
+Add the Corsair HTTPS endpoint in [Oh Dear notification settings](https://ohdear.app/docs/tools-and-sdks/webhooks). Store the team's web hook signing secret using the account’s set_webhook_signature method. Preserve OhDear-Signature and the original request body. Subscribe to monitor additions and supported uptime, performance, certificate, application health, domain or AI alerts. Deduplicate by uuid. For uptime recoveries, a warning in run.result indicates partial connectivity. The receiver omits URLs, labels, request headers and check payloads.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+For read access alone, create a scoped token under API access for the monitors and status pages you need. Pagination starts at page 1. Use UTC timestamps in YYYYMMDDHHmmss format for uptime and downtime, with an end time after the start and before tomorrow. Maintenance periods use the team timezone.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 13 typed API operations
+- 15 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ohdear better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ohdear better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ohdear better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ohdear better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ohdear } from '@corsair-dev/ohdear';
+
+export const corsair = createCorsair({
+	plugins: [
+		ohdear(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `ohdear({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ohdear',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List visible monitors, optionally filtered by tag or comma-separated team IDs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ohdear.api.monitors.list({ page: 1, pageSize: 20 });
+```
+
+
+**`monitors.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ohdear.api.monitors.create({ url: 'https://example.org/', team_id: 12, type: 'http' });
+```
+
+
+See the full list on the [API](/plugins/ohdear/api) page.
+
+## Webhooks
+
+This plugin registers **15** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/ohdear/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ohdear/api">
+    Every `ohdear.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/ohdear/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

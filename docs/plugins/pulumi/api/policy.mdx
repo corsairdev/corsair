@@ -1,0 +1,533 @@
+---
+title: "Pulumi API: Policy"
+sidebarTitle: "Policy"
+description: "Pulumi API reference for Policy: 11 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createException
+
+`policy.createException`
+
+Create policy exception for policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.policy.createException({
+	orgName: 'acme',
+	body: {
+		match: [{}],
+		policyPack: 'sample',
+		reason: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expiresInSeconds?: number,
+  match: Record<string, JsonValue>[],
+  policyPack: string,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  changeRequestId?: string | number | null,
+  createdAt?: string | null,
+  createdBy?: Record<string, JsonValue> | null,
+  expiresAt?: string | null,
+  id?: string | number | null,
+  match?: Record<string, JsonValue>[] | null,
+  policyPack?: string | null,
+  reason?: string | null,
+  removedAt?: string | null,
+  removedBy?: Record<string, JsonValue> | null,
+  status?: string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getException
+
+`policy.getException`
+
+Returns a policy exception by ID, active or removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.getException({ orgName: 'acme', exceptionId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `exceptionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `Record<string, JsonValue> \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `match` | `Record<string, JsonValue>[] \| null` | No | — |
+| `policyPack` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `removedAt` | `string \| null` | No | — |
+| `removedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getFinding
+
+`policy.getFinding`
+
+Returns the details of a specific policy Finding, including the failing resource, the policy pack and policy that flagged it, the enforcement level (advisory or mandatory), severity, and the current triage status.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.getFinding({ orgName: 'acme', findingId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `findingId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `Record<string, JsonValue> \| null` | No | — |
+| `policyIssue` | `Record<string, JsonValue> \| null` | No | — |
+| `policyPack` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## getFindingsCompliance
+
+`policy.getFindingsCompliance`
+
+Returns compliance data for policy Findings grouped by entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.getFindingsCompliance({
+	orgName: 'acme',
+	body: { entity: 'stack' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  continuationToken?: string,
+  entity: stack | account | severity,
+  size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `string[] \| null` | No | — |
+| `continuationToken` | `string \| null` | No | — |
+| `rows` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getFindingsFilters
+
+`policy.getFindingsFilters`
+
+Returns the available filter options for listing policy Findings, such as policy pack names, enforcement levels, severity values, and resource types.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.getFindingsFilters({
+	orgName: 'acme',
+	body: { field: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `closed` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  field: string,
+  filterModel?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| null` | No | — |
+| `values` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getFindingsMetadata
+
+`policy.getFindingsMetadata`
+
+Returns high-level policy compliance counts for an organization: the number of enabled policies, the number of policies with open Findings, the number of resources with open Findings, and the number of resources governed by a policy group.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.getFindingsMetadata({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyTotalCount` | `number \| string \| null` | No | — |
+| `policyWithIssuesCount` | `number \| string \| null` | No | — |
+| `resourcesTotalCount` | `number \| string \| null` | No | — |
+| `resourcesWithIssuesCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listExceptions
+
+`policy.listExceptions`
+
+Lists the organization's policy exceptions, most recently created first.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.listExceptions({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `continuationToken` | `string` | No | — |
+| `maxResults` | `number` | No | — |
+| `policy` | `string` | No | — |
+| `policyPack` | `string` | No | — |
+| `stack` | `string` | No | — |
+| `status` | `(active \| removed)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | — |
+| `exceptions` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listFindings
+
+`policy.listFindings`
+
+Returns the policy Findings for an organization, with pagination and filtering via the grid request format.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.listFindings({
+	orgName: 'acme',
+	body: {
+		filterModel: {},
+		groupKeys: ['sample'],
+		rowGroupCols: [{}],
+		sortModel: [{}],
+		valueCols: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `closed` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endRow?: number,
+  filterModel: Record<string, JsonValue>,
+  groupKeys: string[],
+  rowGroupCols: Record<string, JsonValue>[],
+  sortModel: Record<string, JsonValue>[],
+  startRow?: number,
+  valueCols: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupData` | `Record<string, JsonValue>[] \| null` | No | — |
+| `policyIssues` | `Record<string, JsonValue>[] \| null` | No | — |
+| `rowCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listFindingsPolicies
+
+`policy.listFindingsPolicies`
+
+Returns policy compliance data grouped by policy pack and policy name, showing how many stacks are in compliance or have open Findings for each individual policy rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.policy.listFindingsPolicies({
+	orgName: 'acme',
+	body: {
+		filterModel: {},
+		groupKeys: ['sample'],
+		rowGroupCols: [{}],
+		sortModel: [{}],
+		valueCols: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  endRow?: number,
+  filterModel: Record<string, JsonValue>,
+  groupKeys: string[],
+  rowGroupCols: Record<string, JsonValue>[],
+  sortModel: Record<string, JsonValue>[],
+  startRow?: number,
+  valueCols: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string \| null` | No | — |
+| `policies` | `Record<string, JsonValue>[] \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## removeException
+
+`policy.removeException`
+
+Marks an active policy exception removed and returns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.policy.removeException({ orgName: 'acme', exceptionId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `exceptionId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeRequestId` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `Record<string, JsonValue> \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `match` | `Record<string, JsonValue>[] \| null` | No | — |
+| `policyPack` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `removedAt` | `string \| null` | No | — |
+| `removedBy` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## updateFinding
+
+`policy.updateFinding`
+
+Updates a policy Finding's triage status and other mutable fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.pulumi.api.policy.updateFinding({
+	orgName: 'acme',
+	findingId: 'sample',
+	body: { assignedTo: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `findingId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assignedTo?: string,
+  priority?: p0 | p1 | p2 | p3 | p4,
+  status?: open | in_progress | by_design | fixed | ignored
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy` | `Record<string, JsonValue> \| null` | No | — |
+| `policyIssue` | `Record<string, JsonValue> \| null` | No | — |
+| `policyPack` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

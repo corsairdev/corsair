@@ -1,0 +1,364 @@
+---
+title: "SendPulse API: File Manager"
+sidebarTitle: "File Manager"
+description: "SendPulse API reference for File Manager: 8 `sendpulse.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SendPulse API reference](/plugins/sendpulse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkFileExists
+
+`fileManager.checkFileExists`
+
+Check if file exists
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.fileManager.checkFileExists({
+	body: { path: 'path_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  path: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+
+
+
+---
+
+## createDirectory
+
+`fileManager.createDirectory`
+
+Create directory
+
+**Risk:** `write`
+
+```ts
+await corsair.sendpulse.api.fileManager.createDirectory({
+	body: { pathToStore: 'pathtostore_1', name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pathToStore: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+| `isFolder` | `boolean` | Yes | — |
+| `size` | `number` | Yes | — |
+| `filesCount` | `number` | Yes | — |
+| `children` | `string[]` | Yes | — |
+
+
+
+---
+
+## deleteFile
+
+`fileManager.deleteFile`
+
+Delete file from storage
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendpulse.api.fileManager.deleteFile({
+	body: { path: 'path_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  path: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## filterFiles
+
+`fileManager.filterFiles`
+
+Filter files
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.fileManager.filterFiles({
+	body: { path: 'path_1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  path: string,
+  fromDate?: string | null,
+  toDate?: string | null,
+  sort?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path: string,
+  lastModified: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDirectoryContents
+
+`fileManager.getDirectoryContents`
+
+Get directory contents
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.fileManager.getDirectoryContents({ path: 'path_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    path: string,
+    name: string,
+    isFolder: boolean,
+    size: number,
+    filesCount: number,
+    directoriesCount: number
+  } | {
+    path: string,
+    name: string,
+    isFolder: boolean,
+    size: number,
+    date: number,
+    extension: string | null,
+    thumb: string | null,
+    stream: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDirectoryTree
+
+`fileManager.getDirectoryTree`
+
+Get directory tree
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.fileManager.getDirectoryTree({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  path: string,
+  name: string,
+  hasFiles?: boolean,
+  children: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStorageStats
+
+`fileManager.getStorageStats`
+
+Get storage statistics
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.fileManager.getStorageStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileCount` | `number` | Yes | — |
+| `directoryCount` | `number` | Yes | — |
+| `usedSpace` | `number` | Yes | — |
+| `tariffStorageSpace` | `number` | Yes | — |
+| `availableSpace` | `number` | Yes | — |
+
+
+
+---
+
+## searchFiles
+
+`fileManager.searchFiles`
+
+Search files and directories
+
+**Risk:** `read`
+
+```ts
+await corsair.sendpulse.api.fileManager.searchFiles({ search: 'search_1', path: 'path_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | — |
+| `path` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    path: string,
+    name: string,
+    isFolder: boolean,
+    size: number,
+    filesCount: number
+  } | {
+    path: string,
+    name: string,
+    isFolder: boolean,
+    size: number,
+    date: number,
+    extension: string | null,
+    thumb: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

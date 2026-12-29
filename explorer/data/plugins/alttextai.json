@@ -10,6 +10,7 @@
     "webhooks": 0,
     "db": 1
   },
+  "category": "ai",
   "auth": [
     {
       "authType": "api_key",
@@ -17,6 +18,15 @@
       "accountFields": ["api_key", "webhook_signature"]
     }
   ],
+  "connect": {
+    "check": {
+      "op": "account.get",
+      "refused": {
+        "status": 403,
+        "says": "this api key is not valid"
+      }
+    }
+  },
   "api": [
     {
       "path": "alttextai.api.account.get",
@@ -38,12 +48,12 @@
           {
             "key": "webhook_url",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "notification_email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "usage",
@@ -78,27 +88,27 @@
           {
             "key": "remove_symbols",
             "optional": true,
-            "type": "string[]"
+            "type": "string[] | null"
           },
           {
             "key": "gpt_prompt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "max_chars",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "subscription",
             "optional": true,
-            "type": "{ plan_name?: string, usage_quota?: number, status?: string, expires_at?: string }"
+            "type": "{ plan_name?: string, usage_quota?: number, status?: string, expires_at?: string } | null"
           },
           {
             "key": "errors",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       }
@@ -129,12 +139,12 @@
           {
             "key": "webhook_url",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "notification_email",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "usage",
@@ -169,27 +179,27 @@
           {
             "key": "remove_symbols",
             "optional": true,
-            "type": "string[]"
+            "type": "string[] | null"
           },
           {
             "key": "gpt_prompt",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "max_chars",
             "optional": true,
-            "type": "number"
+            "type": "number | null"
           },
           {
             "key": "subscription",
             "optional": true,
-            "type": "{ plan_name?: string, usage_quota?: number, status?: string, expires_at?: string }"
+            "type": "{ plan_name?: string, usage_quota?: number, status?: string, expires_at?: string } | null"
           },
           {
             "key": "errors",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           }
         ]
       }
@@ -197,7 +207,7 @@
     {
       "path": "alttextai.api.images.bulkCreate",
       "shortPath": "images.bulkCreate",
-      "description": "Upload a CSV of image URLs for batch alt text generation",
+      "description": "Upload a CSV of image URLs for batch alt text generation. Takes the file as a public link, base64 or a Blob; on Corsair, pass a Files id.",
       "riskLevel": "write",
       "input": {
         "kind": "object",
@@ -205,8 +215,8 @@
           {
             "key": "file",
             "optional": false,
-            "type": "custom",
-            "description": "CSV file with image URLs to process"
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The CSV of image URLs to process: a public URL, {url, filename?, contentType?}, or {base64, filename?, contentType?}; a Blob or File from TypeScript. On Corsair, pass a Files id (fil_…)."
           },
           {
             "key": "email",
@@ -232,12 +242,12 @@
           {
             "key": "row_errors",
             "optional": true,
-            "type": "tuple[]"
+            "type": "[number, string][]"
           },
           {
             "key": "error",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -253,7 +263,7 @@
           {
             "key": "image",
             "optional": false,
-            "type": "{ url?: string, raw?: string, asset_id?: string, metadata?: {} }"
+            "type": "{ url?: string, raw?: string, asset_id?: string, metadata?: Record<string, any> }"
           },
           {
             "key": "async",
@@ -333,12 +343,12 @@
           {
             "key": "alt_text",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "alt_texts",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "tags",
@@ -348,7 +358,7 @@
           {
             "key": "metadata",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "created_at",
@@ -363,12 +373,12 @@
           {
             "key": "errors",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "error_code",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -405,12 +415,12 @@
           {
             "key": "alt_text",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "alt_texts",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "tags",
@@ -420,7 +430,7 @@
           {
             "key": "metadata",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "created_at",
@@ -435,12 +445,12 @@
           {
             "key": "errors",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "error_code",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -477,12 +487,12 @@
           {
             "key": "alt_text",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "alt_texts",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "tags",
@@ -492,7 +502,7 @@
           {
             "key": "metadata",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "created_at",
@@ -507,12 +517,12 @@
           {
             "key": "errors",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "error_code",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }
@@ -551,7 +561,7 @@
           {
             "key": "images",
             "optional": false,
-            "type": "{ asset_id?: string, url?: string, alt_text?: string | null, alt_texts?: {}, tags?: string[], metadata?: {}, created_at?: number, credits_used?: number, errors?: {}, error_code?: string | null }[]"
+            "type": "{ asset_id?: string, url?: string, alt_text?: string | null, alt_texts?: Record<string, string>, tags?: string[], metadata?: Record<string, any>, created_at?: number, credits_used?: number, errors?: Record<string, any>, error_code?: string | null }[]"
           }
         ]
       }
@@ -597,7 +607,7 @@
           {
             "key": "url",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "total_processed",
@@ -607,7 +617,7 @@
           {
             "key": "errors",
             "optional": true,
-            "type": "any"
+            "type": "any | null"
           },
           {
             "key": "scraped_images",
@@ -649,7 +659,7 @@
           {
             "key": "images",
             "optional": false,
-            "type": "{ asset_id?: string, url?: string, alt_text?: string | null, alt_texts?: {}, tags?: string[], metadata?: {}, created_at?: number, credits_used?: number, errors?: {}, error_code?: string | null }[]"
+            "type": "{ asset_id?: string, url?: string, alt_text?: string | null, alt_texts?: Record<string, string>, tags?: string[], metadata?: Record<string, any>, created_at?: number, credits_used?: number, errors?: Record<string, any>, error_code?: string | null }[]"
           }
         ]
       }
@@ -682,7 +692,7 @@
           {
             "key": "image",
             "optional": false,
-            "type": "{ alt_text?: string, asset_id?: string, metadata?: {} }"
+            "type": "{ alt_text?: string, asset_id?: string, metadata?: Record<string, any> }"
           }
         ]
       },
@@ -702,12 +712,12 @@
           {
             "key": "alt_text",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           },
           {
             "key": "alt_texts",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, string>"
           },
           {
             "key": "tags",
@@ -717,7 +727,7 @@
           {
             "key": "metadata",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "created_at",
@@ -732,12 +742,12 @@
           {
             "key": "errors",
             "optional": true,
-            "type": "{}"
+            "type": "Record<string, any>"
           },
           {
             "key": "error_code",
             "optional": true,
-            "type": "string"
+            "type": "string | null"
           }
         ]
       }

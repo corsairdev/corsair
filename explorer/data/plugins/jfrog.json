@@ -1,0 +1,5039 @@
+{
+  "id": "jfrog",
+  "displayName": "JFrog",
+  "description": "Search JFrog Artifactory, manage artifacts, repositories and replication, and track release bundle distribution.",
+  "npmPackageName": "@corsair-dev/jfrog",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 143,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "system.distributionPing"
+    }
+  },
+  "api": [
+    {
+      "path": "jfrog.api.artifactManagement.copyItem",
+      "shortPath": "artifactManagement.copyItem",
+      "description": "Copy Item",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "srcRepoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "srcFilePath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dry",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "suppressLayouts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "failFast",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ level?: INFO | WARNING | ERROR | null, message?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.artifactManagement.deleteItem",
+      "shortPath": "artifactManagement.deleteItem",
+      "description": "Delete Item",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filePath",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.artifactManagement.moveItem",
+      "shortPath": "artifactManagement.moveItem",
+      "description": "Move Item",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "srcRepoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "srcFilePath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dry",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "suppressLayouts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "failFast",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ level?: INFO | WARNING | ERROR | null, message?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.artifactRetrieval.getRubyGemVersionList",
+      "shortPath": "artifactRetrieval.getRubyGemVersionList",
+      "description": "Get RubyGem Version List",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "gemName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ authors?: string | null, built_at?: string | null, created_at?: string | null, description?: string | null, downloads_count?: number | null, metadata?: Record<string, JsonValue> | null, number?: string | null, summary?: string | null, platform?: string | null, ruby_version?: string | null, prerelease?: boolean | null, licenses?: string[] | null, requirements?: string[] | null, sha?: string | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.binaryTasks.deleteFailedBinaryTasks",
+      "shortPath": "binaryTasks.deleteFailedBinaryTasks",
+      "description": "Delete Failed Binary Tasks",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sha1",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedTasks",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.binaryTasks.getListOfFailedBinaryTasks",
+      "shortPath": "binaryTasks.getListOfFailedBinaryTasks",
+      "description": "Get List of Failed Binary Tasks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sha1?: string | null, repoKey?: string | null, creationTime?: number | null, failuresCount?: number | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.binaryTasks.replayFailedBinaryTasks",
+      "shortPath": "binaryTasks.replayFailedBinaryTasks",
+      "description": "Replay Failed Binary Tasks",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sha1",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "replayTasks",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.checksumReplication.getChecksumReplication",
+      "shortPath": "checksumReplication.getChecksumReplication",
+      "description": "Get Checksum Replication",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkBinaryExistenceAllowed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "trustUntil",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV1.abortReleaseBundleV1Distribution",
+      "shortPath": "distributeReleaseBundleV1.abortReleaseBundleV1Distribution",
+      "description": "Abort Release Bundle V1 Distribution",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV1.deleteReleaseBundleV1VersionFromDistributionEdges",
+      "shortPath": "distributeReleaseBundleV1.deleteReleaseBundleV1VersionFromDistributionEdges",
+      "description": "Delete Release Bundle V1 Version from Distribution Edges",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dry_run?: boolean, distribution_rules?: { site_name?: string, city_name?: string, country_codes?: string[], priority?: low | medium | high }[], on_success?: keep | delete }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sites",
+            "optional": true,
+            "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV1.distributeDynamicReleaseBundleV1",
+      "shortPath": "distributeReleaseBundleV1.distributeDynamicReleaseBundleV1",
+      "description": "Dynamic Distribute Release Bundle V1",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ distribution_rules: { site_name?: string, city_name?: string, country_codes?: string[], priority?: low | medium | high }[], spec?: { queries?: JsonValue[], project_key?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sites",
+            "optional": true,
+            "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV1.distributeReleaseBundleV1Version",
+      "shortPath": "distributeReleaseBundleV1.distributeReleaseBundleV1Version",
+      "description": "Distribute Release Bundle V1 Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dry_run?: boolean, distribution_rules?: { site_name?: string, city_name?: string, country_codes?: string[], priority?: low | medium | high }[], auto_create_missing_repositories?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sites",
+            "optional": true,
+            "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV1.getDistributionEdgeNodes",
+      "shortPath": "distributeReleaseBundleV1.getDistributionEdgeNodes",
+      "description": "Get Distribution Edge Nodes",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "include_source_artifactory",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edge_nodes",
+            "optional": true,
+            "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV2.abortReleaseBundleV2Distribution",
+      "shortPath": "distributeReleaseBundleV2.abortReleaseBundleV2Distribution",
+      "description": "Abort Release Bundle V2 Distribution",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repository_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV2.distributeReleaseBundleV2Version",
+      "shortPath": "distributeReleaseBundleV2.distributeReleaseBundleV2Version",
+      "description": "Distribute Release Bundle V2 Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repository_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dry_run?: boolean, distribution_rules?: { site_name?: string, city_name?: string, country_codes?: string[], priority?: low | medium | high }[], auto_create_missing_repositories?: boolean, modifications?: Record<string, JsonValue>, insecure_tls?: boolean, include_evidence?: boolean, priority?: low | medium | high }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sites",
+            "optional": true,
+            "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV2.getDistributionStatusDetailsByTrackerId",
+      "shortPath": "distributeReleaseBundleV2.getDistributionStatusDetailsByTrackerId",
+      "description": "Get Distribution Status Details by Tracker ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "distribution_tracker",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "distribution_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "distributed_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "low | medium | high | null"
+          },
+          {
+            "key": "edge_nodes",
+            "optional": true,
+            "type": "{ name?: string | null, service_id?: string | null, status?: string | null, priority?: low | medium | high | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV2.getReleaseBundleV2DistributionTrackers",
+      "shortPath": "distributeReleaseBundleV2.getReleaseBundleV2DistributionTrackers",
+      "description": "Get Release Bundle V2 Distribution Trackers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repository_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ distribution_id?: number | null, status?: string | null, distributed_by?: string | null, started?: string | null, type?: string | null, priority?: low | medium | high | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV2.remoteDeleteReleaseBundleV2Distribution",
+      "shortPath": "distributeReleaseBundleV2.remoteDeleteReleaseBundleV2Distribution",
+      "description": "Remote Delete Release Bundle V2 Distribution",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repository_key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dry_run?: boolean, distribution_rules?: { site_name?: string, city_name?: string, country_codes?: string[], priority?: low | medium | high }[], auto_create_missing_repositories?: boolean, priority?: low | medium | high }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sites",
+            "optional": true,
+            "type": "{ service_id?: string | null, name?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distributeReleaseBundleV2.updateReleaseBundleV2DistributionPriority",
+      "shortPath": "distributeReleaseBundleV2.updateReleaseBundleV2DistributionPriority",
+      "description": "Update Distribution Priority",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "distribution_tracker",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ priority?: low | medium | high, distribution_rules?: { site_name?: string, city_name?: string, country_codes?: string[], priority?: low | medium | high }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "distribution_tracker_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "distribution_tracker_friendly_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "release_bundle_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "low | medium | high | null"
+          },
+          {
+            "key": "edges",
+            "optional": true,
+            "type": "{ edge_node_name?: string | null, status?: string | null, previous_priority?: low | medium | high | null, effective_priority?: low | medium | high | null, result?: applied | recorded | skipped | unchanged | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.distribution.getAllBundles",
+      "shortPath": "distribution.getAllBundles",
+      "description": "Get All Bundles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "target | source"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundles",
+            "optional": true,
+            "type": "Record<string, { version?: string | null, created?: string | null, status?: string | null }[]> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.exportAndImportReleaseBundleV1.exportReleaseBundleV1Version",
+      "shortPath": "exportAndImportReleaseBundleV1.exportReleaseBundleV1Version",
+      "description": "Export Release Bundle V1 Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.exportAndImportReleaseBundleV1.getExportedReleaseBundleV1Status",
+      "shortPath": "exportAndImportReleaseBundleV1.getExportedReleaseBundleV1Status",
+      "description": "Get Exported Release Bundle V1 Status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "IN_PROGRESS | NOT_EXPORTED | FAILED | COMPLETED | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationManagement.convertFederatedRepositoryToLocal",
+      "shortPath": "federationManagement.convertFederatedRepositoryToLocal",
+      "description": "Convert Federated Repository to a Local Repository",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { failedConversionRepositories?: Record<string, string> | null }"
+      }
+    },
+    {
+      "path": "jfrog.api.federationManagement.convertLocalRepositoryToFederated",
+      "shortPath": "federationManagement.convertLocalRepositoryToFederated",
+      "description": "Convert Local Repository to a Federated Repository",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationManagement.federatedRepositoryForceFullSync",
+      "shortPath": "federationManagement.federatedRepositoryForceFullSync",
+      "description": "Federated Repository Force Full Sync",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mirror",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resultPaths",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationManagement.federatedRepositoryFullSync",
+      "shortPath": "federationManagement.federatedRepositoryFullSync",
+      "description": "Federated Repository Full Sync",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mirror",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isDry",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resultPaths",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationManagement.getListOfInconsistentFederatedRepositories",
+      "shortPath": "federationManagement.getListOfInconsistentFederatedRepositories",
+      "description": "Get List of Inconsistent Federated Repositories",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "jfrog.api.federationManagement.reconnectToFederationClient",
+      "shortPath": "federationManagement.reconnectToFederationClient",
+      "description": "Reconnect to Federation Client",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationMonitoring.getFederationConnectionDetails",
+      "shortPath": "federationMonitoring.getFederationConnectionDetails",
+      "description": "Get Federation Connection Details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberConnections",
+            "optional": true,
+            "type": "{ localRepoKey?: string | null, localPlatformUrl?: string | null, remoteRepoKey?: string | null, remotePlatformUrl?: string | null, status?: string | null, lagInMs?: number | null, queuedEvents?: number | null, disabled?: boolean | null, supported?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationMonitoring.getFederationStateDetails",
+      "shortPath": "federationMonitoring.getFederationStateDetails",
+      "description": "Get Federation State Details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "federations",
+            "optional": true,
+            "type": "{ localRepoKey?: string | null, memberInfoList?: { url?: string | null, repoKey?: string | null, aggregatedStatus?: string | null, isSupported?: boolean | null, isDisabled?: boolean | null, isInLag?: boolean | null }[] | null, priority?: HIGH | STANDARD | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationMonitoring.getFederationStateSummaries",
+      "shortPath": "federationMonitoring.getFederationStateSummaries",
+      "description": "Get Federation State Summaries",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "federationStates",
+            "optional": true,
+            "type": "{ HEALTHY?: number | null, NOT_AVAILABLE?: number | null, DELAYED?: number | null, PENDING_FS?: number | null, FULL_SYNC_RUNNING?: number | null, ERROR?: number | null, DISABLED?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.federationMonitoring.prioritizeFederatedRepository",
+      "shortPath": "federationMonitoring.prioritizeFederatedRepository",
+      "description": "Prioritize Federated Repository",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priorityLevel",
+            "optional": false,
+            "type": "high | standard"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.itemManagementAPIs.deleteItemProperties",
+      "shortPath": "itemManagementAPIs.deleteItemProperties",
+      "description": "Delete Item Properties",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itemPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recursive",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.itemManagementAPIs.getStorageItem",
+      "shortPath": "itemManagementAPIs.getStorageItem",
+      "description": "Get Storage Item Information",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itemPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "list",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "deep",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "listFolders",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mdTimestamps",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeRootPath",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ uri?: string | null, size?: string | null, lastModified?: string | null, folder?: boolean | null, sha1?: string | null, mdTimestamps?: Record<string, string> | null }[] | null"
+          },
+          {
+            "key": "lastDownloaded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "downloadCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lastDownloadedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastModified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, string[]> | null"
+          },
+          {
+            "key": "principals",
+            "optional": true,
+            "type": "{ users?: Record<string, string[]> | null, groups?: Record<string, string[]> | null } | null"
+          },
+          {
+            "key": "repo",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "children",
+            "optional": true,
+            "type": "{ uri?: string | null, folder?: boolean | null }[] | null"
+          },
+          {
+            "key": "downloadUri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remoteUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "checksums",
+            "optional": true,
+            "type": "{ md5?: string | null, sha1?: string | null, sha256?: string | null } | null"
+          },
+          {
+            "key": "originalChecksums",
+            "optional": true,
+            "type": "{ md5?: string | null, sha1?: string | null, sha256?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.itemManagementAPIs.setItemProperties",
+      "shortPath": "itemManagementAPIs.setItemProperties",
+      "description": "Set Item Properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itemPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recursive",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.itemManagementAPIs.updateItemProperties",
+      "shortPath": "itemManagementAPIs.updateItemProperties",
+      "description": "Update Item Properties",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "itemPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recursiveProperties",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "atomicProperties",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ props?: Record<string, string | string[] | null> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.legacyFederationMonitoring.getFederatedRepositoryStatus",
+      "shortPath": "legacyFederationMonitoring.getFederatedRepositoryStatus",
+      "description": "Get Federated Repository Status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "localKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "binariesTasksInfo",
+            "optional": true,
+            "type": "{ inProgressTasks?: number | null, failingTasks?: number | null } | null"
+          },
+          {
+            "key": "mirrorEventsStatusInfo",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "federatedArtifactStatus",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.legacyFederationMonitoring.getFederatedRepositoryStatusV2",
+      "shortPath": "legacyFederationMonitoring.getFederatedRepositoryStatusV2",
+      "description": "Get Federated Repository Status (v2)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "localKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "binariesTasksInfo",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "mirrorEventsStatusInfo",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "federatedArtifactStatus",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.legacyFederationMonitoring.getFederationMirrorLagTime",
+      "shortPath": "legacyFederationMonitoring.getFederationMirrorLagTime",
+      "description": "Get Federation Mirror Lag Time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thresholdTimeInMs",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ localRepoKey?: string | null, remoteUrl?: string | null, remoteRepoKey?: string | null, lagInMS?: number | null, eventRegistrationTimeStamp?: number | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.legacyFederationMonitoring.getFederationSyncState",
+      "shortPath": "legacyFederationMonitoring.getFederationSyncState",
+      "description": "Get Federation Sync State",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | null, status?: SYNCING | FULL_SYNC_RUNNING | DISABLED | OUT_OF_SYNC | null, members?: { remoteKey?: string | null, remoteUrl?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.legacyFederationMonitoring.getUnavailableMirrors",
+      "shortPath": "legacyFederationMonitoring.getUnavailableMirrors",
+      "description": "Get Unavailable Mirrors",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ localRepoKey?: string | null, remoteUrl?: string | null, remoteRepoKey?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.maintenance.distributeByLastDays",
+      "shortPath": "maintenance.distributeByLastDays",
+      "description": "Distribute by Last Days",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ date: string, lastNumberOfDays: number, edgeName: string, autoCreateMissingRepositories?: boolean, priority?: low | medium | high }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalTriggered",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "triggered",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.maintenance.getStuckDistributions",
+      "shortPath": "maintenance.getStuckDistributions",
+      "description": "Get Stuck Distributions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ bundleName?: string | null, bundleVersion?: string | null, releaseBundlesSchema?: RBV1 | RBV2 | RBV2_ATW | null, distributionFriendlyId?: number | null, status?: STORING_IN_PROGRESS | XRAY_SCAN_IN_PROGRESS | QUEUED | IN_PROGRESS | VALIDATE | CLOSE_IN_PROGRESS | ABORT_IN_PROGRESS | null, distributionTrackerId?: number | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateAlpineRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateAlpineRepositoryMetadata",
+      "description": "Calculate Alpine Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateBowerIndex",
+      "shortPath": "metadataCalculation.calculateBowerIndex",
+      "description": "Calculate Bower Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates",
+      "shortPath": "metadataCalculation.calculateCachedRemoteDebianRepositoryCoordinates",
+      "description": "Calculate Cached Remote Debian Repository Coordinates",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateCargoRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateCargoRepositoryMetadata",
+      "description": "Calculate Cargo Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateCocoaPodsIndex",
+      "shortPath": "metadataCalculation.calculateCocoaPodsIndex",
+      "description": "Calculate CocoaPods Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateConanRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateConanRepositoryMetadata",
+      "description": "Calculate Conan Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateCondaRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateCondaRepositoryMetadata",
+      "description": "Calculate Conda Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateCranRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateCranRepositoryMetadata",
+      "description": "Calculate CRAN Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateDebianRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateDebianRepositoryMetadata",
+      "description": "Calculate Debian Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "writeProps",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateHelmChartIndex",
+      "shortPath": "metadataCalculation.calculateHelmChartIndex",
+      "description": "Calculate Helm Chart Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateMavenIndex",
+      "shortPath": "metadataCalculation.calculateMavenIndex",
+      "description": "Calculate Maven Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateMavenMetadata",
+      "shortPath": "metadataCalculation.calculateMavenMetadata",
+      "description": "Calculate Maven Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "noneRecursive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateNpmRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateNpmRepositoryMetadata",
+      "description": "Calculate Npm Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateNuGetRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateNuGetRepositoryMetadata",
+      "description": "Calculate NuGet Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateOpkgRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateOpkgRepositoryMetadata",
+      "description": "Calculate Opkg Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "writeProps",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculatePubRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculatePubRepositoryMetadata",
+      "description": "Calculate Pub Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculatePypiRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculatePypiRepositoryMetadata",
+      "description": "Calculate PyPI Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateRubyGemsIndex",
+      "shortPath": "metadataCalculation.calculateRubyGemsIndex",
+      "description": "Calculate RubyGems Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateSwiftIndex",
+      "shortPath": "metadataCalculation.calculateSwiftIndex",
+      "description": "Calculate Swift Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateTerraformIndex",
+      "shortPath": "metadataCalculation.calculateTerraformIndex",
+      "description": "Calculate Terraform Index",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.calculateYumRepositoryMetadata",
+      "shortPath": "metadataCalculation.calculateYumRepositoryMetadata",
+      "description": "Calculate YUM Repository Metadata",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.createDebianSnapshot",
+      "shortPath": "metadataCalculation.createDebianSnapshot",
+      "description": "Create Debian Snapshot",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string, targetRepo: string, distribution: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metadataCalculation.helmChartsPartialReIndexing",
+      "shortPath": "metadataCalculation.helmChartsPartialReIndexing",
+      "description": "Helm Charts Partial Re-Indexing",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pathForPartialReindex",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metrics.getArtifactoryApplicationMetrics",
+      "shortPath": "metrics.getArtifactoryApplicationMetrics",
+      "description": "Get Artifactory Application Metrics",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metrics.getOpenMetricsForArtifactory",
+      "shortPath": "metrics.getOpenMetricsForArtifactory",
+      "description": "Get the Open Metrics for Artifactory",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.metrics.getOpenMetricsForDistribution",
+      "shortPath": "metrics.getOpenMetricsForDistribution",
+      "description": "Get Open Metrics for Distribution",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.permissions.deleteDistributionPermission",
+      "shortPath": "permissions.deleteDistributionPermission",
+      "description": "Delete Permission by Name",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permission_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.permissions.getAllDistributionPermissions",
+      "shortPath": "permissions.getAllDistributionPermissions",
+      "description": "Get All Permissions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, resourceType?: DESTINATION | null, distribution_destinations?: { siteName?: string | null, cityName?: string | null, countryCodes?: string[] | null }[] | null, principals?: { users?: Record<string, (distribute | delete)[]> | null, groups?: Record<string, (distribute | delete)[]> | null } | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.permissions.getDistributionPermissionByName",
+      "shortPath": "permissions.getDistributionPermissionByName",
+      "description": "Get Permission by Name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permission_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "DESTINATION | null"
+          },
+          {
+            "key": "distribution_destinations",
+            "optional": true,
+            "type": "{ siteName?: string | null, cityName?: string | null, countryCodes?: string[] | null }[] | null"
+          },
+          {
+            "key": "principals",
+            "optional": true,
+            "type": "{ users?: Record<string, (distribute | delete)[]> | null, groups?: Record<string, (distribute | delete)[]> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.permissions.setDistributionPermission",
+      "shortPath": "permissions.setDistributionPermission",
+      "description": "Create or Update Destination Permission by Name",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "permission_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: string, name?: string, resourceType?: DESTINATION, distribution_destinations?: { siteName?: string, cityName?: string, countryCodes?: string[] }[], principals?: { users?: Record<string, (distribute | delete)[]>, groups?: Record<string, (distribute | delete)[]> } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "DESTINATION | null"
+          },
+          {
+            "key": "distribution_destinations",
+            "optional": true,
+            "type": "{ siteName?: string | null, cityName?: string | null, countryCodes?: string[] | null }[] | null"
+          },
+          {
+            "key": "principals",
+            "optional": true,
+            "type": "{ users?: Record<string, (distribute | delete)[]> | null, groups?: Record<string, (distribute | delete)[]> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.pruningUnreferencedData.getPudProcessStatus",
+      "shortPath": "pruningUnreferencedData.getPudProcessStatus",
+      "description": "Get Status of the PUD Process",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "running | stopped | finished | error | null"
+          },
+          {
+            "key": "dryRun",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "timing",
+            "optional": true,
+            "type": "{ startedAtMillis?: number | null, startedAt?: string | null, durationMillis?: number | null, duration?: string | null, lastUpdatedMillis?: number | null, lastUpdated?: string | null } | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "report",
+            "optional": true,
+            "type": "{ totalBinariesProcessed?: number | null, totalBinariesCleaned?: number | null, totalBytesCleaned?: number | null } | null"
+          },
+          {
+            "key": "lastHandledDirectory",
+            "optional": true,
+            "type": "{ name?: string | null, status?: running | stopped | finished | error | null, binariesProcessed?: number | null, binariesCleaned?: number | null, bytesCleaned?: number | null, timing?: { startedAtMillis?: number | null, startedAt?: string | null, durationMillis?: number | null, duration?: string | null, lastUpdatedMillis?: number | null, lastUpdated?: string | null } | null } | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.pruningUnreferencedData.startPudProcess",
+      "shortPath": "pruningUnreferencedData.startPudProcess",
+      "description": "Start PUD Process",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ dryRun?: boolean, startFromDirectory?: string, startFromBinary?: number, binaryOlderThanDays?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.pruningUnreferencedData.stopPudProcess",
+      "shortPath": "pruningUnreferencedData.stopPudProcess",
+      "description": "Stop PUD Process",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.puppet.getPuppetModules",
+      "shortPath": "puppet.getPuppetModules",
+      "description": "Get Puppet Modules",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.puppet.getPuppetReleases",
+      "shortPath": "puppet.getPuppetReleases",
+      "description": "Get Puppet Releases",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "current",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.createReleaseBundleV1Version",
+      "shortPath": "releaseBundlesV1.createReleaseBundleV1Version",
+      "description": "Create Release Bundle V1 Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, version: string, dry_run?: boolean, sign_immediately?: boolean, signing_key_alias?: string, storing_repository?: string, description?: string, release_notes?: { content: string, syntax?: markdown | asciidoc | plain_text }, spec: { queries: { aql: string, query_name?: string, mappings?: { input: string, output: string }[], added_props?: { key: string, values?: JsonValue[] }[], exclude_props_patterns?: string[] }[], project_key?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "storing_repository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "release_notes",
+            "optional": true,
+            "type": "{ content: string, syntax?: markdown | asciidoc | plain_text | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "OPEN | SIGNED | STORED | READY_FOR_DISTRIBUTION | null"
+          },
+          {
+            "key": "state_details",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "artifacts_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "xray_triggering_status",
+            "optional": true,
+            "type": "TRIGGERED | NOT_TRIGGERED | PENDING_TRIGGERING | null"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "{ queries: { aql: string, query_name?: string | null, mappings?: { input: string, output: string }[] | null, added_props?: { key: string, values?: JsonValue[] | null }[] | null, exclude_props_patterns?: string[] | null }[], project_key?: string | null } | null"
+          },
+          {
+            "key": "artifacts",
+            "optional": true,
+            "type": "{ checksum?: string | null, source_artifactory_id?: string | null, sourceRepoPath?: string | null, targetRepoPath?: string | null, props?: { key: string, values?: JsonValue[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.deleteAllReleaseBundleV1Versions",
+      "shortPath": "releaseBundlesV1.deleteAllReleaseBundleV1Versions",
+      "description": "Delete All Release Bundle V1 Versions",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "archive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.deleteReleaseBundleV1Version",
+      "shortPath": "releaseBundlesV1.deleteReleaseBundleV1Version",
+      "description": "Delete Release Bundle V1 Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "archive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.deleteReleaseBundleVersion",
+      "shortPath": "releaseBundlesV1.deleteReleaseBundleVersion",
+      "description": "Delete a Release Bundle Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundleName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bundleVersion",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getAllBundles",
+      "shortPath": "releaseBundlesV1.getAllBundles",
+      "description": "Get All Bundles",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_pos",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, version?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getAllBundleVersions",
+      "shortPath": "releaseBundlesV1.getAllBundleVersions",
+      "description": "Get All Bundle Versions",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundleName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ version?: string | null, created?: string | null, status?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getDistributionStatusDetails",
+      "shortPath": "releaseBundlesV1.getDistributionStatusDetails",
+      "description": "Get Distribution Status Details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Name",
+      "shortPath": "releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Name",
+      "description": "Get Distribution Status Details by Release Bundle V1 Name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1TrackerId",
+      "shortPath": "releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1TrackerId",
+      "description": "Get Distribution Status Details by Release Bundle V1 Tracker ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "distribution_tracker",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "distribution_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "distributed_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "low | medium | high | null"
+          },
+          {
+            "key": "edge_nodes",
+            "optional": true,
+            "type": "{ name?: string | null, service_id?: string | null, status?: string | null, priority?: low | medium | high | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Version",
+      "shortPath": "releaseBundlesV1.getDistributionStatusDetailsByReleaseBundleV1Version",
+      "description": "Get Distribution Status Details by Release Bundle V1 Version",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>[]"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getReleaseBundleV1VersionDetails",
+      "shortPath": "releaseBundlesV1.getReleaseBundleV1VersionDetails",
+      "description": "Get Release Bundle V1 Version Details",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "jws | jose"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ text: string } | { name?: string | null, version?: string | null, description?: string | null, created?: string | null, status?: string | null, artifacts?: { repo_path?: string | null, checksum?: string | null, props?: Record<string, JsonValue>[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getReleaseBundleV1VersionsByName",
+      "shortPath": "releaseBundlesV1.getReleaseBundleV1VersionsByName",
+      "description": "Get Release Bundle V1 Versions by Name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start_pos",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ version?: string | null, created?: string | null, status?: string | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getReleaseBundleVersion",
+      "shortPath": "releaseBundlesV1.getReleaseBundleVersion",
+      "description": "Get a Release Bundle Version",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bundleName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "bundleVersion",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "jws | json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ text: string } | { name?: string | null, version?: string | null, description?: string | null, created?: string | null, artifacts?: { repo_path?: string | null, checksum?: string | null, props?: Record<string, JsonValue>[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.getReleaseBundleVersionImportStatus",
+      "shortPath": "releaseBundlesV1.getReleaseBundleVersionImportStatus",
+      "description": "Get Release Bundle Version Import Status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "IN_PROGRESS | NOT_EXPORTED | FAILED | COMPLETED | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.releaseBundlesV1.updateReleaseBundleV1Version",
+      "shortPath": "releaseBundlesV1.updateReleaseBundleV1Version",
+      "description": "Update Release Bundle V1 Version",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "release_bundle_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "release_bundle_version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dry_run?: boolean, sign_immediately?: boolean, signing_key_alias?: string, storing_repository?: string, description?: string, release_notes?: { content: string, syntax?: markdown | asciidoc | plain_text }, spec: { queries: { aql: string, query_name?: string, mappings?: { input: string, output: string }[], added_props?: { key: string, values?: JsonValue[] }[], exclude_props_patterns?: string[] }[], project_key?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "storing_repository",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "release_notes",
+            "optional": true,
+            "type": "{ content: string, syntax?: markdown | asciidoc | plain_text | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "OPEN | SIGNED | STORED | READY_FOR_DISTRIBUTION | null"
+          },
+          {
+            "key": "state_details",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "artifacts_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "xray_triggering_status",
+            "optional": true,
+            "type": "TRIGGERED | NOT_TRIGGERED | PENDING_TRIGGERING | null"
+          },
+          {
+            "key": "spec",
+            "optional": true,
+            "type": "{ queries: { aql: string, query_name?: string | null, mappings?: { input: string, output: string }[] | null, added_props?: { key: string, values?: JsonValue[] | null }[] | null, exclude_props_patterns?: string[] | null }[], project_key?: string | null } | null"
+          },
+          {
+            "key": "artifacts",
+            "optional": true,
+            "type": "{ checksum?: string | null, source_artifactory_id?: string | null, sourceRepoPath?: string | null, targetRepoPath?: string | null, props?: { key: string, values?: JsonValue[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.checkIfRepositoryExists",
+      "shortPath": "repositories.checkIfRepositoryExists",
+      "description": "Check If Repository Exists",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(local | remote | virtual | federated | releaseBundle)[]"
+          },
+          {
+            "key": "projectKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exists",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "matchingRepoTypes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "projectKey",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.createMultipleRepositories",
+      "shortPath": "repositories.createMultipleRepositories",
+      "description": "Create Multiple Repositories",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "({ key: string, rclass: local, projectKey?: string, environments?: string[], packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | terraformbackend | vagrant | ansible | generic, description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, checksumPolicyType?: client-checksums | server-generated-checksums, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, maxUniqueTags?: number, snapshotVersionBehavior?: unique | non-unique | deployer, suppressPomConsistencyChecks?: boolean, blackedOut?: boolean, xrayIndex?: boolean, propertySets?: string[], archiveBrowsingEnabled?: boolean, calculateYumMetadata?: boolean, yumRootDepth?: number, dockerApiVersion?: V2, terraformType?: MODULE | PROVIDER, enableFileListsIndexing?: string, optionalIndexCompressionFormats?: string[], downloadRedirect?: string, cdnRedirect?: string, blockPushingSchema1?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string, forceNugetAuthentication?: boolean, forceP2Authentication?: boolean, forceConanAuthentication?: boolean, encryptStates?: boolean, priorityResolution?: string, contentSynchronisation?: Record<string, JsonValue> } | { key: string, rclass: remote, url?: string, projectScopedReadUpstream?: boolean, upstreamRepoKey?: string, upstreamProjectKey?: string, projectKey?: string, environments?: string[], packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic, username?: string, password?: string, proxy?: string, disableProxy?: boolean, description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, remoteRepoLayoutRef?: string, remoteRepoChecksumPolicyType?: generate-if-absent | fail | ignore-and-generate | pass-thru, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, suppressPomConsistencyChecks?: boolean, hardFail?: boolean, offline?: boolean, blackedOut?: boolean, storeArtifactsLocally?: boolean, socketTimeoutMillis?: number, localAddress?: string, retrievalCachePeriodSecs?: number, missedRetrievalCachePeriodSecs?: number, unusedArtifactsCleanupPeriodHours?: number, assumedOfflinePeriodSecs?: number, fetchJarsEagerly?: boolean, fetchSourcesEagerly?: boolean, shareConfiguration?: boolean, synchronizeProperties?: boolean, blockMismatchingMimeTypes?: boolean, xrayIndex?: boolean, propertySets?: string[], allowAnyHostAuth?: boolean, enableCookieManagement?: boolean, enableTokenAuthentication?: boolean, contentSynchronisation?: Record<string, JsonValue> } | { key: string, rclass: virtual, projectKey?: string, environments?: string[], packageType?: alpine | composer | bower | chef | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic, repositories: string[], description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, debianDefaultArchitectures?: string, artifactoryRequestsCanRetrieveRemoteArtifacts?: boolean, keyPair?: string, pomRepositoryReferencesCleanupPolicy?: discard_active_reference | discard_any_reference | nothing, defaultDeploymentRepo?: string, optionalIndexCompressionFormats?: string[], forceMavenAuthentication?: boolean, externalDependenciesEnabled?: boolean, externalDependenciesPatterns?: string[], externalDependenciesRemoteRepo?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string } | { key: string, rclass: federated, projectKey?: string, environments?: string[], packageType?: alpine | maven | gradle | ivy | sbt | helm | helmoci | huggingfaceml | cargo | cocoapods | opkg | rpm | nuget | cran | gems | npm | bower | debian | composer | oci | pypi | docker | vagrant | gitlfs | go | ansible | conan | conda | chef | puppet | generic, members?: { url?: string, enabled?: string }[], description?: string, proxy?: string, disableProxy?: boolean, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, checksumPolicyType?: client-checksums | server-generated-checksums, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, maxUniqueTags?: number, snapshotVersionBehavior?: unique | non-unique | deployer, suppressPomConsistencyChecks?: boolean, blackedOut?: boolean, xrayIndex?: boolean, propertySets?: string[], archiveBrowsingEnabled?: boolean, calculateYumMetadata?: boolean, yumRootDepth?: number, dockerApiVersion?: V2, enableFileListsIndexing?: string, optionalIndexCompressionFormats?: string[], downloadRedirect?: string, cdnRedirect?: string, blockPushingSchema1?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string, priorityResolution?: boolean })[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.createRepository",
+      "shortPath": "repositories.createRepository",
+      "description": "Create Repository",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ key: string, rclass: local, projectKey?: string, environments?: string[], packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | terraformbackend | vagrant | ansible | generic, description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, checksumPolicyType?: client-checksums | server-generated-checksums, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, maxUniqueTags?: number, snapshotVersionBehavior?: unique | non-unique | deployer, suppressPomConsistencyChecks?: boolean, blackedOut?: boolean, xrayIndex?: boolean, propertySets?: string[], archiveBrowsingEnabled?: boolean, calculateYumMetadata?: boolean, yumRootDepth?: number, dockerApiVersion?: V2, terraformType?: MODULE | PROVIDER, enableFileListsIndexing?: string, optionalIndexCompressionFormats?: string[], downloadRedirect?: string, cdnRedirect?: string, blockPushingSchema1?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string, forceNugetAuthentication?: boolean, forceP2Authentication?: boolean, forceConanAuthentication?: boolean, encryptStates?: boolean, priorityResolution?: string, contentSynchronisation?: Record<string, JsonValue> } | { key: string, rclass: remote, url?: string, projectScopedReadUpstream?: boolean, upstreamRepoKey?: string, upstreamProjectKey?: string, projectKey?: string, environments?: string[], packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic, username?: string, password?: string, proxy?: string, disableProxy?: boolean, description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, remoteRepoLayoutRef?: string, remoteRepoChecksumPolicyType?: generate-if-absent | fail | ignore-and-generate | pass-thru, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, suppressPomConsistencyChecks?: boolean, hardFail?: boolean, offline?: boolean, blackedOut?: boolean, storeArtifactsLocally?: boolean, socketTimeoutMillis?: number, localAddress?: string, retrievalCachePeriodSecs?: number, missedRetrievalCachePeriodSecs?: number, unusedArtifactsCleanupPeriodHours?: number, assumedOfflinePeriodSecs?: number, fetchJarsEagerly?: boolean, fetchSourcesEagerly?: boolean, shareConfiguration?: boolean, synchronizeProperties?: boolean, blockMismatchingMimeTypes?: boolean, xrayIndex?: boolean, propertySets?: string[], allowAnyHostAuth?: boolean, enableCookieManagement?: boolean, enableTokenAuthentication?: boolean, contentSynchronisation?: Record<string, JsonValue> } | { key: string, rclass: virtual, projectKey?: string, environments?: string[], packageType?: alpine | composer | bower | chef | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic, repositories: string[], description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, debianDefaultArchitectures?: string, artifactoryRequestsCanRetrieveRemoteArtifacts?: boolean, keyPair?: string, pomRepositoryReferencesCleanupPolicy?: discard_active_reference | discard_any_reference | nothing, defaultDeploymentRepo?: string, optionalIndexCompressionFormats?: string[], forceMavenAuthentication?: boolean, externalDependenciesEnabled?: boolean, externalDependenciesPatterns?: string[], externalDependenciesRemoteRepo?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string } | { key: string, rclass: federated, projectKey?: string, environments?: string[], packageType?: alpine | maven | gradle | ivy | sbt | helm | helmoci | huggingfaceml | cargo | cocoapods | opkg | rpm | nuget | cran | gems | npm | bower | debian | composer | oci | pypi | docker | vagrant | gitlfs | go | ansible | conan | conda | chef | puppet | generic, members?: { url?: string, enabled?: string }[], description?: string, proxy?: string, disableProxy?: boolean, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, checksumPolicyType?: client-checksums | server-generated-checksums, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, maxUniqueTags?: number, snapshotVersionBehavior?: unique | non-unique | deployer, suppressPomConsistencyChecks?: boolean, blackedOut?: boolean, xrayIndex?: boolean, propertySets?: string[], archiveBrowsingEnabled?: boolean, calculateYumMetadata?: boolean, yumRootDepth?: number, dockerApiVersion?: V2, enableFileListsIndexing?: string, optionalIndexCompressionFormats?: string[], downloadRedirect?: string, cdnRedirect?: string, blockPushingSchema1?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string, priorityResolution?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.deleteRepositories",
+      "shortPath": "repositories.deleteRepositories",
+      "description": "Delete Multiple Repositories",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "statusMessage",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reports",
+            "optional": false,
+            "type": "({ repoKey: string, statusMsg: string, deletedArtifactsCount: number, success: true } | { repoKey: string, statusMsg: string, deletedArtifactsCount: number, deleteArtifactsFailureCount: number, errors: { status: number, message: string }[], success: false })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.deleteRepository",
+      "shortPath": "repositories.deleteRepository",
+      "description": "Delete Repository",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "statusMsg",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deletedArtifactsCount",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.getBatchOfRepositoriesByName",
+      "shortPath": "repositories.getBatchOfRepositoriesByName",
+      "description": "Get Batch of Repositories by Name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { key: string, packageType?: string | null, description?: string | null, notes?: string | null, includesPattern?: string | null, excludesPattern?: string | null, rclass?: string | null }>"
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.getConnectableRepositories",
+      "shortPath": "repositories.getConnectableRepositories",
+      "description": "Get Connectable Repositories",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "targetPackageType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keySearch",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "{ repoKey?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.getProjectScopedConsumers",
+      "shortPath": "repositories.getProjectScopedConsumers",
+      "description": "Get Project-Scoped Consumers of a Repository",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "projectKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consumers",
+            "optional": true,
+            "type": "{ repoKey?: string | null, projectKey?: string | null, projectName?: string | null, created?: number | null, stages?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.getRepositoriesByTypeAndProject",
+      "shortPath": "repositories.getRepositoriesByTypeAndProject",
+      "description": "Get Repositories by Type and Project",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "local | remote | virtual | federated | distribution"
+          },
+          {
+            "key": "packageType",
+            "optional": true,
+            "type": "bower | cargo | chef | cocoapods | composer | conan | cran | debian | docker | gems | gitlfs | go | gradle | helm | ivy | maven | nuget | opkg | p2 | pub | puppet | pypi | rpm | sbt | swift | terraform | vagrant | yum | generic"
+          },
+          {
+            "key": "project",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | null, type?: string | null, description?: string | null, url?: string | null, packageType?: string | null, upstreamRepoKey?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.repositories.updateRepositoryConfiguration",
+      "shortPath": "repositories.updateRepositoryConfiguration",
+      "description": "Update Repository Configuration",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ key: string, rclass: local, projectKey?: string, environments?: string[], packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | terraformbackend | vagrant | ansible | generic, description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, checksumPolicyType?: client-checksums | server-generated-checksums, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, maxUniqueTags?: number, snapshotVersionBehavior?: unique | non-unique | deployer, suppressPomConsistencyChecks?: boolean, blackedOut?: boolean, xrayIndex?: boolean, propertySets?: string[], archiveBrowsingEnabled?: boolean, calculateYumMetadata?: boolean, yumRootDepth?: number, dockerApiVersion?: V2, terraformType?: MODULE | PROVIDER, enableFileListsIndexing?: string, optionalIndexCompressionFormats?: string[], downloadRedirect?: string, cdnRedirect?: string, blockPushingSchema1?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string, forceNugetAuthentication?: boolean, forceP2Authentication?: boolean, forceConanAuthentication?: boolean, encryptStates?: boolean, priorityResolution?: string, contentSynchronisation?: Record<string, JsonValue> } | { key: string, rclass: remote, url?: string, projectScopedReadUpstream?: boolean, upstreamRepoKey?: string, upstreamProjectKey?: string, projectKey?: string, environments?: string[], packageType?: alpine | cargo | composer | bower | chef | cocoapods | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | opkg | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic, username?: string, password?: string, proxy?: string, disableProxy?: boolean, description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, remoteRepoLayoutRef?: string, remoteRepoChecksumPolicyType?: generate-if-absent | fail | ignore-and-generate | pass-thru, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, suppressPomConsistencyChecks?: boolean, hardFail?: boolean, offline?: boolean, blackedOut?: boolean, storeArtifactsLocally?: boolean, socketTimeoutMillis?: number, localAddress?: string, retrievalCachePeriodSecs?: number, missedRetrievalCachePeriodSecs?: number, unusedArtifactsCleanupPeriodHours?: number, assumedOfflinePeriodSecs?: number, fetchJarsEagerly?: boolean, fetchSourcesEagerly?: boolean, shareConfiguration?: boolean, synchronizeProperties?: boolean, blockMismatchingMimeTypes?: boolean, xrayIndex?: boolean, propertySets?: string[], allowAnyHostAuth?: boolean, enableCookieManagement?: boolean, enableTokenAuthentication?: boolean, contentSynchronisation?: Record<string, JsonValue> } | { key: string, rclass: virtual, projectKey?: string, environments?: string[], packageType?: alpine | composer | bower | chef | conan | conda | cran | debian | docker | helm | helmoci | huggingfaceml | gems | gitlfs | go | gradle | ivy | maven | npm | nuget | oci | pub | puppet | pypi | rpm | sbt | swift | terraform | ansible | generic, repositories: string[], description?: string, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, debianDefaultArchitectures?: string, artifactoryRequestsCanRetrieveRemoteArtifacts?: boolean, keyPair?: string, pomRepositoryReferencesCleanupPolicy?: discard_active_reference | discard_any_reference | nothing, defaultDeploymentRepo?: string, optionalIndexCompressionFormats?: string[], forceMavenAuthentication?: boolean, externalDependenciesEnabled?: boolean, externalDependenciesPatterns?: string[], externalDependenciesRemoteRepo?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string } | { key: string, rclass: federated, projectKey?: string, environments?: string[], packageType?: alpine | maven | gradle | ivy | sbt | helm | helmoci | huggingfaceml | cargo | cocoapods | opkg | rpm | nuget | cran | gems | npm | bower | debian | composer | oci | pypi | docker | vagrant | gitlfs | go | ansible | conan | conda | chef | puppet | generic, members?: { url?: string, enabled?: string }[], description?: string, proxy?: string, disableProxy?: boolean, notes?: string, includesPattern?: string, excludesPattern?: string, repoLayoutRef?: string, debianTrivialLayout?: boolean, checksumPolicyType?: client-checksums | server-generated-checksums, handleReleases?: boolean, handleSnapshots?: boolean, maxUniqueSnapshots?: number, maxUniqueTags?: number, snapshotVersionBehavior?: unique | non-unique | deployer, suppressPomConsistencyChecks?: boolean, blackedOut?: boolean, xrayIndex?: boolean, propertySets?: string[], archiveBrowsingEnabled?: boolean, calculateYumMetadata?: boolean, yumRootDepth?: number, dockerApiVersion?: V2, enableFileListsIndexing?: string, optionalIndexCompressionFormats?: string[], downloadRedirect?: string, cdnRedirect?: string, blockPushingSchema1?: string, primaryKeyPairRef?: string, secondaryKeyPairRef?: string, priorityResolution?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.repositoryReplication.getRemoteRepositoriesRegisteredForReplication",
+      "shortPath": "repositoryReplication.getRemoteRepositoriesRegisteredForReplication",
+      "description": "Get Remote Repositories Registered for Replication",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[]"
+      }
+    },
+    {
+      "path": "jfrog.api.repositoryReplication.getReplicationStatus",
+      "shortPath": "repositoryReplication.getReplicationStatus",
+      "description": "Get Replication Status",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoPath",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "unknown | never_run | incomplete | error | warn | ok | inconsistent | partial_failure | null"
+          },
+          {
+            "key": "lastCompleted",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "targets",
+            "optional": true,
+            "type": "{ url?: string | null, repoKey?: string | null, status?: unknown | never_run | incomplete | error | warn | ok | inconsistent | partial_failure | null, lastCompleted?: string | null }[] | null"
+          },
+          {
+            "key": "repositories",
+            "optional": true,
+            "type": "Record<string, { status?: unknown | never_run | incomplete | error | warn | ok | inconsistent | partial_failure | null, lastCompleted?: string | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.retention.getConfiguredRetentionPoliciesList",
+      "shortPath": "retention.getConfiguredRetentionPoliciesList",
+      "description": "Get the Configured Retention Policies List",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "bundle_name | bundle_version | distribution_time | keep"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "pattern",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ include_keep?: boolean, type: MAX_VERSIONS_PER_RELEASE_BUNDLE | MAX_DAYS_TO_KEEP }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ bundle_name?: string | null, bundle_version?: string | null, creation_time?: number | null, distribution_time?: number | null, keep?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.retention.getRetentionOperationsHistory",
+      "shortPath": "retention.getRetentionOperationsHistory",
+      "description": "Get the Retention Operations History",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "bundle_name | bundle_version | operation | created | created_by"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ bundle_name?: string | null, bundle_version?: string | null, operation?: DELETE | KEEP | UNKEEP | null, created?: string | null, created_by?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.retention.getRetentionPolicyConfiguration",
+      "shortPath": "retention.getRetentionPolicyConfiguration",
+      "description": "Get Retention Policy Configuration",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "automatic",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "num_of_versions_to_keep_per_release_bundle",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_days_to_keep",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "cron_pattern",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_deletions_per_background_run",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.retention.queryStatusOfRetentionService",
+      "shortPath": "retention.queryStatusOfRetentionService",
+      "description": "Query the Status of the Retention Service",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enable",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.findParentManifestLists",
+      "shortPath": "searches.findParentManifestLists",
+      "description": "Find Parent Manifest Lists",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo-key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ dockerRepository: string, tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "parentManifestLists",
+            "optional": true,
+            "type": "{ dockerRepository?: string | null, digest?: string | null, tags?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.listDockerRepositories",
+      "shortPath": "searches.listDockerRepositories",
+      "description": "List Docker Repositories",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo-key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repositories",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.listDockerTags",
+      "shortPath": "searches.listDockerTags",
+      "description": "List Docker Tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo-key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "imageName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "n",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchAql",
+      "shortPath": "searches.searchAql",
+      "description": "Artifactory Query Language (AQL)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "Record<string, JsonValue>[] | null"
+          },
+          {
+            "key": "range",
+            "optional": true,
+            "type": "{ start_pos?: number | null, end_pos?: number | null, total?: number | null, limit?: number | null, notification?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchArchive",
+      "shortPath": "searches.searchArchive",
+      "description": "Archive Entries Search (Class Search)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ entry?: string | null, archiveUris?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchArtifact",
+      "shortPath": "searches.searchArtifact",
+      "description": "Artifact Search (Quick Search)",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchBadChecksum",
+      "shortPath": "searches.searchBadChecksum",
+      "description": "Bad Checksum Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "md5 | sha1"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null, serverMd5?: string | null, clientMd5?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchBuildArtifacts",
+      "shortPath": "searches.searchBuildArtifacts",
+      "description": "Build Artifacts Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ buildName: string, buildNumber: string, buildStatus?: string, repos?: string[], mappings?: { input?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ downloadUri?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchChecksum",
+      "shortPath": "searches.searchChecksum",
+      "description": "Checksum Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "md5",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sha1",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sha256",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchCreation",
+      "shortPath": "searches.searchCreation",
+      "description": "Artifacts Created in Date Range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null, created?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchDates",
+      "shortPath": "searches.searchDates",
+      "description": "Artifacts With Date in Date Range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dateFields",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null, created?: string | null, lastModified?: string | null, lastDownloaded?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchDependency",
+      "shortPath": "searches.searchDependency",
+      "description": "Builds for Dependency",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sha1",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchGavc",
+      "shortPath": "searches.searchGavc",
+      "description": "GAVC Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "g",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "a",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "v",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "c",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "specific",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null, downloadUri?: string | null, ext?: string | null, version?: string | null, classifier?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchLatestVersion",
+      "shortPath": "searches.searchLatestVersion",
+      "description": "Artifact Latest Version Search Based on Layout",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "g",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "a",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "v",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchLatestVersionByProperties",
+      "shortPath": "searches.searchLatestVersionByProperties",
+      "description": "Artifact Latest Version Search Based on Properties",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listFiles",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artifacts",
+            "optional": true,
+            "type": "{ uri?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchLicense",
+      "shortPath": "searches.searchLicense",
+      "description": "License Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "unapproved",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unknown",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "notfound",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "neutral",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "approved",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "autofind",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null, license?: string | null, found?: string | null, status?: approved | unapproved | neutral | unknown | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchPattern",
+      "shortPath": "searches.searchPattern",
+      "description": "Pattern Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pattern",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repositoryUri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourcePattern",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchUsage",
+      "shortPath": "searches.searchUsage",
+      "description": "Artifacts Not Downloaded Since",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notUsedSince",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "createdBefore",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ uri?: string | null, lastDownloaded?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.searches.searchVersions",
+      "shortPath": "searches.searchVersions",
+      "description": "Artifact Version Search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "g",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "a",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "v",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remote",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "repos",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ version?: string | null, integration?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.storageInfo.getStorageSummaryInfo",
+      "shortPath": "storageInfo.getStorageSummaryInfo",
+      "description": "Get Storage Summary Info",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "binariesSummary",
+            "optional": true,
+            "type": "{ binariesCount?: string | null, binariesSize?: string | null, artifactsSize?: string | null, optimization?: string | null, itemsCount?: string | null, artifactsCount?: string | null } | null"
+          },
+          {
+            "key": "fileStoreSummary",
+            "optional": true,
+            "type": "{ storageType?: string | null, storageDirectory?: string | null, totalSpace?: string | null, usedSpace?: string | null, freeSpace?: string | null } | null"
+          },
+          {
+            "key": "repositoriesSummaryList",
+            "optional": true,
+            "type": "{ repoKey?: string | null, repoType?: string | null, foldersCount?: number | null, filesCount?: number | null, usedSpace?: string | null, itemsCount?: number | null, packageType?: string | null, percentage?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.storageInfo.refreshStorageSummaryInfo",
+      "shortPath": "storageInfo.refreshStorageSummaryInfo",
+      "description": "Refresh Storage Summary Info",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.system.distributionPing",
+      "shortPath": "system.distributionPing",
+      "description": "Distribution Ping",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "detail",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.system.getDistributionSystemInfo",
+      "shortPath": "system.getDistributionSystemInfo",
+      "description": "Get Distribution System Info",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "serviceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "STABLE | UNSTABLE | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.systemOperations.getBackgroundTasks",
+      "shortPath": "systemOperations.getBackgroundTasks",
+      "description": "Get Background Tasks",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, state?: scheduled | running | stopped | cancelled | null, description?: string | null, nodeId?: string | null, started?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.systemOperations.optimizeSystemStorage",
+      "shortPath": "systemOperations.optimizeSystemStorage",
+      "description": "Optimize System Storage",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.systemOperations.zapCache",
+      "shortPath": "systemOperations.zapCache",
+      "description": "Zap Cache",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoPath",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "Message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.systemReplication.blockSystemReplication",
+      "shortPath": "systemReplication.blockSystemReplication",
+      "description": "Block System Replication",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "push",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pull",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.systemReplication.unblockSystemReplication",
+      "shortPath": "systemReplication.unblockSystemReplication",
+      "description": "Unblock System Replication",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "push",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pull",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.trashCan.deleteItemFromTrashCan",
+      "shortPath": "trashCan.deleteItemFromTrashCan",
+      "description": "Delete Item From Trash Can",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoPath",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.trashCan.deleteRedundantRecordsToTrashCanDirectories",
+      "shortPath": "trashCan.deleteRedundantRecordsToTrashCanDirectories",
+      "description": "Delete Redundant Records to Trash Can Directories",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ batchSize?: number, pauseBetweenBatchesMs?: number, batchesCount?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "info",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.trashCan.emptyTrashCan",
+      "shortPath": "trashCan.emptyTrashCan",
+      "description": "Empty Trash Can",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "httpStatus",
+            "optional": false,
+            "type": "202"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.trashCan.restoreItemFromTrashCan",
+      "shortPath": "trashCan.restoreItemFromTrashCan",
+      "description": "Restore Item from Trash Can",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromPath",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction-size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "jfrog.api.vCS.getVcsBranches",
+      "shortPath": "vCS.getVcsBranches",
+      "description": "Get VCS Branches",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userOrg",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, commitId?: string | null, isBranch?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "jfrog.api.vCS.getVcsTags",
+      "shortPath": "vCS.getVcsTags",
+      "description": "Get VCS Tags",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repoKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "userOrg",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repo",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | null, commitId?: string | null, isBranch?: boolean | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "jfrog.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "description": "A signed JFrog domain event, without repository or artifact content.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ domain: string, event_type: string }",
+      "usageExample": "jfrog({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

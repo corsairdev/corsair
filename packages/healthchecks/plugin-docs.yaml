@@ -1,0 +1,88 @@
+displayName: Healthchecks.io
+description: "Monitor scheduled jobs, report job runs, inspect ping logs and status changes, and manage checks and notification assignments."
+domain: healthchecks.io
+category: developer
+readmeAuthLine: "Use a project API key. Choose a read-write key for updates and ping history. Store credentials for each tenant or account before its first authenticated call."
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { required: true }
+  check:
+    op: checks.list
+overviewNote: |
+  Create a project API key in **Settings → API Access** at [Healthchecks.io](https://healthchecks.io/). Use the read-only key for checks, status changes and badges. Use the read-write key for changes, integration lists, ping history or reporting a job run. The connect form checks either key by listing its checks. A project ping key is a different credential.
+
+  The [Management API v3](https://healthchecks.io/docs/api/) returns a unique_key for a read-only connection and a UUID for a read-write connection. A check UUID authorizes pings. `checks.list`, `checks.get`, `checks.update`, `checks.pause` and `checks.resume` omit it from their results. Treat `checks.create` as destructive because it can match an existing check and return its private ping identifier. Only grant access to callers trusted to report job runs. Use the read-only unique key for lookups or store the UUID securely when creating a check. For an existing check, authorized operators can obtain its UUID from the Healthchecks dashboard. For scheduled checks set schedule and tz. For interval checks set timeout in seconds. Both use grace in seconds. To filter by several tags pass an array in tag.
+
+  Set `targetAccountId` on every write to the selected Corsair account row ID (`corsair_accounts.id`). A standalone client with a local key and no database uses `default`. Database-backed writes require a stored key on that account. The plugin verifies the selected account and its current key before contacting Healthchecks.
+
+  Before connecting a second Healthchecks project for the same tenant, set `multiAccount: true` alongside `multiTenancy: true` in `createCorsair`. Give each project its own account row. Replacing the key on an existing row can redirect an approved operation to another project. Before switching projects, stop new requests, cancel outstanding approvals and wait for active operations to finish.
+
+  Choose the account on the server from the projects the caller may use. Pass the same ID to `withTenant` and `targetAccountId`. For an explicitly selected project, retry the approved request on that same scoped client. Avoid automatic execution for multi-project approvals because it can select the tenant default. If execution has already failed, request fresh approval.
+
+  To modify an existing check or send a ping, use `healthchecksCheckRef` locally with the check UUID from creation or the dashboard. Pass the resulting `checkRef` in the operation arguments. This reference identifies a check within a connected project and cannot be used as a ping URL. The SDK lists the project’s checks with its read-write key and requires exactly one match before dispatch. These operations therefore include a management API read.
+
+  ```ts
+  import { healthchecksCheckRef } from '@corsair-dev/healthchecks';
+
+  // Configure createCorsair with multiTenancy: true and multiAccount: true first.
+  const accountId = 'acme-monitoring';
+  const monitors = corsair.withTenant('acme', { accounts: { healthchecks: accountId } }).healthchecks;
+  const checkRef = healthchecksCheckRef(process.env.HEALTHCHECKS_CHECK_UUID!);
+  await monitors.api.pings.success({ targetAccountId: accountId, checkRef });
+  ```
+
+  Approval records can include diagnostic text, and hosted review may send arguments to Hub. Never put a UUID or other secret in the diagnostic body or run ID. Use a new run ID for each job. Check the monitor’s history before resubmitting an interrupted operation.
+
+  Use `pings.start` and `pings.success` with the same run ID (`rid`) to measure duration. The [Pinging API](https://healthchecks.io/docs/http_api/) accepts up to five pings a minute for each check. The SDK sends the signal without the management key. Signals can trigger real alerts. Slug URLs with a separate ping key and automatic provisioning are outside this connection.
+
+  To attach notifications, use integrations.list and pass comma-separated IDs in channels. An asterisk selects all integrations. Healthchecks.io custom webhooks are configured in its dashboard and have no standard signed delivery format.
+
+  Use `checks.list` to verify project credentials. The public service status endpoint only reports platform availability. When Hub is configured, `service.status` first verifies the key with a separate `checks.list` request.
+
+examples:
+  read:
+    path: checks.list
+    title: Find production backup checks
+    args: { tag: [production, backup] }
+  write:
+    path: checks.create
+    title: Monitor an hourly job
+    args: { targetAccountId: "acme-monitoring", name: Hourly backup, slug: hourly-backup, timeout: 3600, grace: 600 }
+apiExamples:
+  checks.list:
+    args: { tag: [production, backup], slug: db-backup }
+  checks.get:
+    args: { id: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  checks.create:
+    args: { targetAccountId: "acme-monitoring", name: Daily backup, slug: db-backup, schedule: "0 6 * * *", tz: UTC, grace: 600, unique: [slug] }
+  checks.update:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c", tags: "production backup", grace: 900 }
+  checks.pause:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c" }
+  checks.resume:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c" }
+  checks.delete:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c" }
+  pings.list:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d" }
+  pings.getBody:
+    args: { uuid: "803f680d-e89b-492b-82ef-2be7b774a92d", n: 3 }
+  pings.start:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c", rid: "123e4567-e89b-12d3-a456-426614174000" }
+  pings.success:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c", rid: "123e4567-e89b-12d3-a456-426614174000" }
+  pings.failure:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c", body: "Backup failed" }
+  pings.log:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c", body: "Copy complete" }
+  pings.exit:
+    args: { targetAccountId: "acme-monitoring", checkRef: "6b530bed5ec5b753577b02abc7d738a4d981d048d6e2b415681c1d53a24b713c", exitStatus: 0 }
+  flips.list:
+    args: { id: "803f680d-e89b-492b-82ef-2be7b774a92d", seconds: 86400 }
+  integrations.list:
+    args: {}
+  badges.list:
+    args: {}
+  service.status:
+    args: {}

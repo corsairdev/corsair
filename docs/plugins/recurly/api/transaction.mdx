@@ -1,0 +1,352 @@
+---
+title: "Recurly API: Transaction"
+sidebarTitle: "Transaction"
+description: "Recurly API reference for Transaction: 3 `recurly.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Recurly API reference](/plugins/recurly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTransaction
+
+`transaction.getTransaction`
+
+Fetch a transaction
+
+**Risk:** `read`
+
+```ts
+await corsair.recurly.api.transaction.getTransaction({ transaction_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `original_transaction_id` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `initiator` | `customer \| merchant \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `merchant_reason_code` | `incremental \| no_show \| resubmission \| service_extension \| split_shipment \| top_up \| null` | No | — |
+| `voided_by_invoice` | `object \| null` | No | — |
+| `subscription_ids` | `string[] \| null` | No | — |
+| `type` | `authorization \| capture \| purchase \| refund \| verify \| null` | No | — |
+| `origin` | `api \| chargeback \| external_recovery \| force_collect \| hpp \| merchant \| recurly_admin \| recurlyjs \| recurring \| refunded_externally \| transparent \| token_api \| api_force_collect \| api_sub_change \| api_verify_card \| refund_balance \| amazon_v2_ipn \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `status` | `chargeback \| declined \| error \| pending \| processing \| scheduled \| success \| void \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `backup_payment_method_used` | `boolean \| null` | No | — |
+| `refunded` | `boolean \| null` | No | — |
+| `collection_method` | `automatic \| manual \| null` | No | — |
+| `ip_address_country` | `string \| null` | No | — |
+| `status_code` | `string \| null` | No | — |
+| `status_message` | `string \| null` | No | — |
+| `customer_message_locale` | `string \| null` | No | — |
+| `payment_gateway` | `object \| null` | No | — |
+| `gateway_reference` | `string \| null` | No | — |
+| `gateway_response_code` | `string \| null` | No | — |
+| `gateway_response_time` | `number \| null` | No | — |
+| `cvv_check` | `D \| I \| M \| N \| P \| S \| U \| X \| null` | No | — |
+| `avs_check` | `A \| B \| C \| D \| E \| F \| G \| H \| I \| J \| K \| L \| M \| N \| O \| P \| Q \| R \| S \| T \| U \| V \| W \| X \| Y \| Z \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `collected_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  code?: string | null,
+  parent_account_id?: string | null,
+  bill_to?: string | null,
+  dunning_campaign_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  number?: string | null,
+  business_entity_id?: string | null,
+  type?: charge | credit | legacy | null,
+  state?: open | pending | processing | past_due | paid | closed | failed | voided | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voided_by_invoice full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  number?: string | null,
+  business_entity_id?: string | null,
+  type?: charge | credit | legacy | null,
+  state?: open | pending | processing | past_due | paid | closed | failed | voided | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_gateway full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  type?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccountTransactions
+
+`transaction.listAccountTransactions`
+
+List an account's transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.recurly.api.transaction.listAccountTransactions({ account_id: 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `ids` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `sort` | `created_at \| updated_at` | No | — |
+| `begin_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `type` | `authorization \| capture \| payment \| purchase \| refund \| verify` | No | — |
+| `success` | `true` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `has_more` | `boolean` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  uuid?: string | null,
+  original_transaction_id?: string | null,
+  account?: {
+    id: string,
+    object?: string | null,
+    code?: string | null,
+    parent_account_id?: string | null,
+    bill_to?: string | null,
+    dunning_campaign_id?: string | null
+  } | null,
+  initiator?: customer | merchant | null,
+  invoice?: {
+    id: string,
+    object?: string | null,
+    number?: string | null,
+    business_entity_id?: string | null,
+    type?: charge | credit | legacy | null,
+    state?: open | pending | processing | past_due | paid | closed | failed | voided | null
+  } | null,
+  merchant_reason_code?: incremental | no_show | resubmission | service_extension | split_shipment | top_up | null,
+  voided_by_invoice?: {
+    id: string,
+    object?: string | null,
+    number?: string | null,
+    business_entity_id?: string | null,
+    type?: charge | credit | legacy | null,
+    state?: open | pending | processing | past_due | paid | closed | failed | voided | null
+  } | null,
+  subscription_ids?: string[] | null,
+  type?: authorization | capture | purchase | refund | verify | null,
+  origin?: api | chargeback | external_recovery | force_collect | hpp | merchant | recurly_admin | recurlyjs | recurring | refunded_externally | transparent | token_api | api_force_collect | api_sub_change | api_verify_card | refund_balance | amazon_v2_ipn | null,
+  currency?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  status?: chargeback | declined | error | pending | processing | scheduled | success | void | null,
+  success?: boolean | null,
+  backup_payment_method_used?: boolean | null,
+  refunded?: boolean | null,
+  collection_method?: automatic | manual | null,
+  ip_address_country?: string | null,
+  status_code?: string | null,
+  status_message?: string | null,
+  customer_message_locale?: string | null,
+  payment_gateway?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  gateway_reference?: string | null,
+  gateway_response_code?: string | null,
+  gateway_response_time?: number | null,
+  cvv_check?: D | I | M | N | P | S | U | X | null,
+  avs_check?: A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  voided_at?: string | null,
+  collected_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`transaction.listTransactions`
+
+List a site's transactions
+
+**Risk:** `read`
+
+```ts
+await corsair.recurly.api.transaction.listTransactions({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `sort` | `created_at \| updated_at` | No | — |
+| `begin_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `type` | `authorization \| capture \| payment \| purchase \| refund \| verify` | No | — |
+| `success` | `true` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `has_more` | `boolean` | Yes | — |
+| `next` | `string \| null \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object?: string | null,
+  uuid?: string | null,
+  original_transaction_id?: string | null,
+  account?: {
+    id: string,
+    object?: string | null,
+    code?: string | null,
+    parent_account_id?: string | null,
+    bill_to?: string | null,
+    dunning_campaign_id?: string | null
+  } | null,
+  initiator?: customer | merchant | null,
+  invoice?: {
+    id: string,
+    object?: string | null,
+    number?: string | null,
+    business_entity_id?: string | null,
+    type?: charge | credit | legacy | null,
+    state?: open | pending | processing | past_due | paid | closed | failed | voided | null
+  } | null,
+  merchant_reason_code?: incremental | no_show | resubmission | service_extension | split_shipment | top_up | null,
+  voided_by_invoice?: {
+    id: string,
+    object?: string | null,
+    number?: string | null,
+    business_entity_id?: string | null,
+    type?: charge | credit | legacy | null,
+    state?: open | pending | processing | past_due | paid | closed | failed | voided | null
+  } | null,
+  subscription_ids?: string[] | null,
+  type?: authorization | capture | purchase | refund | verify | null,
+  origin?: api | chargeback | external_recovery | force_collect | hpp | merchant | recurly_admin | recurlyjs | recurring | refunded_externally | transparent | token_api | api_force_collect | api_sub_change | api_verify_card | refund_balance | amazon_v2_ipn | null,
+  currency?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  status?: chargeback | declined | error | pending | processing | scheduled | success | void | null,
+  success?: boolean | null,
+  backup_payment_method_used?: boolean | null,
+  refunded?: boolean | null,
+  collection_method?: automatic | manual | null,
+  ip_address_country?: string | null,
+  status_code?: string | null,
+  status_message?: string | null,
+  customer_message_locale?: string | null,
+  payment_gateway?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    name?: string | null
+  } | null,
+  gateway_reference?: string | null,
+  gateway_response_code?: string | null,
+  gateway_response_time?: number | null,
+  cvv_check?: D | I | M | N | P | S | U | X | null,
+  avs_check?: A | B | C | D | E | F | G | H | I | J | K | L | M | N | O | P | Q | R | S | T | U | V | W | X | Y | Z | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  voided_at?: string | null,
+  collected_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

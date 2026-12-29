@@ -1,0 +1,1175 @@
+---
+title: "Prospeo API reference"
+sidebarTitle: "API"
+description: "API reference for the Prospeo plugin in Corsair: every `prospeo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read your Prospeo plan, balance and credit renewal date.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="response full type">
+
+```text
+{
+  current_plan?: string | null,
+  next_quota_renewal_date?: string | null,
+  current_team_members?: number | null,
+  remaining_credits?: number | null,
+  used_credits?: number | null,
+  next_quota_renewal_days?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Companies
+
+### enrich
+
+`companies.enrich`
+
+Enrich a single company record.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.companies.enrich({
+	data: { company_website: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_website?: string,
+  company_linkedin_url?: string,
+  company_name?: string,
+  company_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `free_enrichment` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  company_id?: string | null,
+  name?: string | null,
+  website?: string | null,
+  domain?: string | null,
+  linkedin_url?: string | null,
+  industry?: string | null,
+  description?: string | null,
+  headcount?: number | null,
+  employee_count?: number | null,
+  location?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enrichMany
+
+`companies.enrichMany`
+
+Enrich up to 50 company records synchronously.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.companies.enrichMany({
+	data: [{ identifier: 'record-1', company_website: 'example.org' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  company_website?: string,
+  company_linkedin_url?: string,
+  company_name?: string,
+  company_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_cost` | `number \| null` | No | — |
+| `matched` | `object[] \| null` | No | — |
+| `not_matched` | `string[] \| null` | No | — |
+| `invalid_datapoints` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matched full type">
+
+```text
+{
+  identifier?: string | null,
+  company?: {
+    company_id?: string | null,
+    name?: string | null,
+    website?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industry?: string | null,
+    description?: string | null,
+    headcount?: number | null,
+    employee_count?: number | null,
+    location?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`companies.search`
+
+Search companies with page and filter controls.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.companies.search({
+	page: 1,
+	filters: {
+		company_industry: {
+			include: ['Software Development'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | — |
+| `page` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  company?: {
+    names?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    websites?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  company_location_search?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_headcount_range?: string[],
+  company_headcount_custom?: {
+    min?: number,
+    max?: number
+  },
+  company_industry?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_keywords?: {
+    include?: string[],
+    exclude?: string[],
+    include_all?: boolean,
+    search_everywhere?: boolean,
+    sources?: string[]
+  },
+  company_attributes?: {
+    b2b?: boolean,
+    compliance_match_mode?: string,
+    has_api?: boolean,
+    has_case_studies?: boolean,
+    has_chat_support?: boolean,
+    has_gdpr?: boolean,
+    has_iso27001?: boolean,
+    has_soc2?: boolean,
+    has_sso?: boolean,
+    other_compliance?: string[],
+    uses_ai?: boolean
+  },
+  company_naics?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_sics?: {
+    include?: (number | string)[],
+    exclude?: (number | string)[]
+  },
+  company_revenue?: {
+    include_unknown_revenue?: boolean,
+    max?: string,
+    min?: string
+  },
+  company_type?: {
+    status?: string,
+    subtypes?: {
+      include?: string[]
+    },
+    business_model?: string,
+    is_mainly_ai?: boolean,
+    has_public_pricing?: boolean
+  } | string,
+  company_funding?: {
+    accelerator_name?: string,
+    funding_date?: number,
+    investors?: string[],
+    last_funding?: {
+      min?: string,
+      max?: string
+    },
+    stage?: string[],
+    total_funding?: {
+      min?: string,
+      max?: string
+    },
+    was_in_accelerator?: boolean
+  },
+  company_technology?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_founded?: {
+    min?: number,
+    max?: number,
+    include_unknown_founded?: boolean
+  },
+  company_headcount_growth?: {
+    departments?: string[],
+    max?: number,
+    min?: number,
+    timeframe_month?: number
+  },
+  company_job_posting_hiring_for?: {
+    boolean_search?: string,
+    exclude?: string[],
+    include?: string[],
+    match_type?: string
+  },
+  company_job_posting_quantity?: {
+    min?: number,
+    max?: number
+  },
+  company_headcount_by_department?: {
+    department?: string,
+    min?: number,
+    max?: number
+  }[],
+  company_email_provider?: string[],
+  company_headcount_by_location?: {
+    entries?: {
+      country?: string,
+      min_headcount?: number,
+      max_headcount?: number
+    }[]
+  },
+  company_news?: {
+    categories?: string[],
+    keywords?: string[],
+    timeframe_days?: number
+  },
+  company_intent?: {
+    topic_ids?: string[],
+    active_research?: boolean,
+    in_depth_research?: boolean
+  },
+  company_key_execs?: {
+    event_types?: string[],
+    timeframe_days?: number
+  },
+  company_website_traffic?: {
+    max_monthly_visits?: number,
+    min_country_pct?: number | null,
+    min_monthly_visits?: number,
+    top_countries?: string[],
+    visit_change?: {
+      max_change?: number | null,
+      min_change?: number | null,
+      period?: string
+    },
+    max_country_pct?: number | null
+  },
+  company_key_customers?: {
+    include?: string[]
+  },
+  company_lookalike?: {
+    company_oids?: string[],
+    domain?: string,
+    icp_text?: string,
+    match_all?: boolean,
+    minimum_tier?: string,
+    same_language?: boolean
+  },
+  company_website_search?: {
+    exclude_keywords?: string[],
+    has_developer_docs_page?: boolean,
+    has_security_page?: boolean,
+    include_keywords?: string[],
+    match_mode?: string,
+    page_scope?: string[],
+    search_in?: {
+      page_body?: boolean,
+      page_titles?: boolean
+    },
+    url_contains?: string
+  },
+  company_icp?: {
+    company_sizes?: string[],
+    departments?: {
+      include?: string[],
+      match_mode?: string
+    },
+    geographic_markets?: string[],
+    geographic_scope?: string,
+    industries?: string[],
+    titles_include?: string[]
+  },
+  company_google_discovery?: {
+    seo_keywords?: string[]
+  },
+  company_products_services?: {
+    products_include?: string[],
+    products_exclude?: string[],
+    products_match_all?: boolean,
+    service_tags_include?: string[],
+    service_tags_match_all?: boolean
+  },
+  company_integrations?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_awards?: {
+    include?: string[],
+    match_mode?: string
+  },
+  company_operating_languages?: {
+    include?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  per_page?: number | null,
+  total_page?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  company?: {
+    company_id?: string | null,
+    name?: string | null,
+    website?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industry?: string | null,
+    description?: string | null,
+    headcount?: number | null,
+    employee_count?: number | null,
+    location?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Filters
+
+### suggest
+
+`filters.suggest`
+
+Find supported search filter values.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.filters.suggest({ location_search: 'united states' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_search` | `string` | No | — |
+| `job_title_search` | `string` | No | — |
+| `technology_search` | `string` | No | — |
+| `industry_search` | `string` | No | — |
+| `naics_search` | `string` | No | — |
+| `sic_search` | `string` | No | — |
+| `company_operating_languages_search` | `string` | No | — |
+| `company_google_discovery_search` | `string` | No | — |
+| `company_key_customers_search` | `string` | No | — |
+| `company_integrations_search` | `string` | No | — |
+| `company_products_services_products_search` | `string` | No | — |
+| `company_products_services_services_search` | `string` | No | — |
+| `company_icp_titles_search` | `string` | No | — |
+| `company_icp_industries_search` | `string` | No | — |
+| `company_icp_geographic_markets_search` | `string` | No | — |
+| `company_icp_other_departments_search` | `string` | No | — |
+| `company_awards_search` | `string` | No | — |
+| `company_awards_compliance_search` | `string` | No | — |
+| `company_headcount_by_location_search` | `string` | No | — |
+| `company_funding_investors_search` | `string` | No | — |
+| `company_funding_accelerator_search` | `string` | No | — |
+| `company_website_traffic_countries_search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `location_suggestions` | `object[] \| null` | No | — |
+| `job_title_suggestions` | `string[] \| null` | No | — |
+| `technology_suggestions` | `string[] \| null` | No | — |
+| `industry_suggestions` | `string[] \| null` | No | — |
+| `naics_suggestions` | `object[] \| null` | No | — |
+| `sic_suggestions` | `object[] \| null` | No | — |
+| `company_operating_languages_suggestions` | `string[] \| null` | No | — |
+| `company_google_discovery_suggestions` | `string[] \| null` | No | — |
+| `company_key_customers_suggestions` | `string[] \| null` | No | — |
+| `company_integrations_suggestions` | `string[] \| null` | No | — |
+| `company_products_services_products_suggestions` | `string[] \| null` | No | — |
+| `company_products_services_services_suggestions` | `string[] \| null` | No | — |
+| `company_icp_titles_suggestions` | `string[] \| null` | No | — |
+| `company_icp_industries_suggestions` | `string[] \| null` | No | — |
+| `company_icp_geographic_markets_suggestions` | `string[] \| null` | No | — |
+| `company_icp_other_departments_suggestions` | `string[] \| null` | No | — |
+| `company_awards_suggestions` | `string[] \| null` | No | — |
+| `company_awards_compliance_suggestions` | `string[] \| null` | No | — |
+| `company_headcount_by_location_suggestions` | `string[] \| null` | No | — |
+| `company_funding_investors_suggestions` | `string[] \| null` | No | — |
+| `company_funding_accelerator_suggestions` | `string[] \| null` | No | — |
+| `company_website_traffic_countries_suggestions` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location_suggestions full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="naics_suggestions full type">
+
+```text
+{
+  code?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sic_suggestions full type">
+
+```text
+{
+  code?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### enrich
+
+`people.enrich`
+
+Enrich a single person record.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.people.enrich({
+	data: { first_name: 'Ada', last_name: 'Lovelace', company_website: 'example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `only_verified_email` | `boolean` | No | — |
+| `enrich_mobile` | `boolean` | No | — |
+| `only_verified_mobile` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  full_name?: string,
+  linkedin_url?: string,
+  email?: string,
+  company_name?: string,
+  company_website?: string,
+  company_linkedin_url?: string,
+  person_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `free_enrichment` | `boolean \| null` | No | — |
+| `person` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  person_id?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  linkedin_url?: string | null,
+  job_title?: string | null,
+  current_job_title?: string | null,
+  email?: {
+  } | null,
+  mobile?: {
+  } | null,
+  location?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  company_id?: string | null,
+  name?: string | null,
+  website?: string | null,
+  domain?: string | null,
+  linkedin_url?: string | null,
+  industry?: string | null,
+  description?: string | null,
+  headcount?: number | null,
+  employee_count?: number | null,
+  location?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enrichMany
+
+`people.enrichMany`
+
+Enrich up to 50 person records synchronously.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.people.enrichMany({
+	data: [{
+		identifier: 'record-1',
+		first_name: 'Ada',
+		last_name: 'Lovelace',
+		company_website: 'example.org',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `only_verified_email` | `boolean` | No | — |
+| `enrich_mobile` | `boolean` | No | — |
+| `only_verified_mobile` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier: string,
+  first_name?: string,
+  last_name?: string,
+  full_name?: string,
+  linkedin_url?: string,
+  email?: string,
+  company_name?: string,
+  company_website?: string,
+  company_linkedin_url?: string,
+  person_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `total_cost` | `number \| null` | No | — |
+| `matched` | `object[] \| null` | No | — |
+| `not_matched` | `string[] \| null` | No | — |
+| `invalid_datapoints` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matched full type">
+
+```text
+{
+  identifier?: string | null,
+  person?: {
+    person_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    linkedin_url?: string | null,
+    job_title?: string | null,
+    current_job_title?: string | null,
+    email?: {
+    } | null,
+    mobile?: {
+    } | null,
+    location?: {
+    } | null
+  } | null,
+  company?: {
+    company_id?: string | null,
+    name?: string | null,
+    website?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industry?: string | null,
+    description?: string | null,
+    headcount?: number | null,
+    employee_count?: number | null,
+    location?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`people.search`
+
+Search people with page and filter controls.
+
+**Risk:** `read`
+
+```ts
+await corsair.prospeo.api.people.search({
+	page: 1,
+	filters: {
+		company_industry: {
+			include: ['Software Development'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | — |
+| `page` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  person_search?: {
+    include?: string[],
+    exclude?: string[],
+    match_mode?: string
+  },
+  person_name?: {
+    include?: string[],
+    person_oids?: string[]
+  },
+  person_name_or_job_title?: string,
+  person_job_title?: {
+    boolean_search?: string,
+    exclude?: string[],
+    include?: string[],
+    match_mode?: string
+  },
+  person_department?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  person_seniority?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  person_location_search?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  person_contact_details?: {
+    email?: string[],
+    mobile?: string[],
+    operator?: string,
+    hide_people_with_details_already_revealed?: boolean
+  },
+  max_person_per_company?: number,
+  person_year_of_experience?: {
+    min?: number,
+    max?: number
+  },
+  person_time_in_current_role?: {
+    min?: number,
+    max?: number
+  },
+  person_time_in_current_company?: {
+    min?: number,
+    max?: number
+  },
+  person_job_change?: {
+    timeframe_days?: number,
+    only_promotion?: boolean,
+    only_new_company?: boolean
+  },
+  person_education?: {
+    schools?: string[],
+    degrees?: string[],
+    fields_of_study?: string[],
+    graduated_min?: number,
+    graduated_max?: number
+  },
+  person_awards_certifications?: {
+    certifications?: string[],
+    certification_issuers?: string[],
+    certification_year_min?: number,
+    certification_year_max?: number
+  },
+  person_past_job_title?: {
+    include?: string[],
+    match_mode?: string,
+    combine_with_current?: string
+  },
+  person_past_company?: {
+    company_oids?: string[],
+    combine_with_current?: string
+  },
+  company?: {
+    company_oids?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    names?: {
+      exclude?: string[],
+      include?: string[]
+    },
+    websites?: {
+      include?: string[],
+      exclude?: string[]
+    }
+  },
+  company_location_search?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_headcount_range?: string[],
+  company_headcount_custom?: {
+    min?: number,
+    max?: number
+  },
+  company_industry?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_keywords?: {
+    include?: string[],
+    exclude?: string[],
+    include_all?: boolean,
+    search_everywhere?: boolean,
+    sources?: string[]
+  },
+  company_attributes?: {
+    b2b?: boolean,
+    compliance_match_mode?: string,
+    has_api?: boolean,
+    has_case_studies?: boolean,
+    has_chat_support?: boolean,
+    has_gdpr?: boolean,
+    has_iso27001?: boolean,
+    has_soc2?: boolean,
+    has_sso?: boolean,
+    other_compliance?: string[],
+    uses_ai?: boolean
+  },
+  company_naics?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_sics?: {
+    include?: (number | string)[],
+    exclude?: (number | string)[]
+  },
+  company_revenue?: {
+    include_unknown_revenue?: boolean,
+    max?: string,
+    min?: string
+  },
+  company_type?: {
+    status?: string,
+    subtypes?: {
+      include?: string[]
+    },
+    business_model?: string,
+    is_mainly_ai?: boolean,
+    has_public_pricing?: boolean
+  } | string,
+  company_funding?: {
+    accelerator_name?: string,
+    funding_date?: number,
+    investors?: string[],
+    last_funding?: {
+      min?: string,
+      max?: string
+    },
+    stage?: string[],
+    total_funding?: {
+      min?: string,
+      max?: string
+    },
+    was_in_accelerator?: boolean
+  },
+  company_technology?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_founded?: {
+    min?: number,
+    max?: number,
+    include_unknown_founded?: boolean
+  },
+  company_headcount_growth?: {
+    departments?: string[],
+    max?: number,
+    min?: number,
+    timeframe_month?: number
+  },
+  company_job_posting_hiring_for?: {
+    boolean_search?: string,
+    exclude?: string[],
+    include?: string[],
+    match_type?: string
+  },
+  company_job_posting_quantity?: {
+    min?: number,
+    max?: number
+  },
+  company_headcount_by_department?: {
+    department?: string,
+    min?: number,
+    max?: number
+  }[],
+  company_email_provider?: string[],
+  company_headcount_by_location?: {
+    entries?: {
+      country?: string,
+      min_headcount?: number,
+      max_headcount?: number
+    }[]
+  },
+  company_news?: {
+    categories?: string[],
+    keywords?: string[],
+    timeframe_days?: number
+  },
+  company_intent?: {
+    topic_ids?: string[],
+    active_research?: boolean,
+    in_depth_research?: boolean
+  },
+  company_key_execs?: {
+    event_types?: string[],
+    timeframe_days?: number
+  },
+  company_website_traffic?: {
+    max_monthly_visits?: number,
+    min_country_pct?: number | null,
+    min_monthly_visits?: number,
+    top_countries?: string[],
+    visit_change?: {
+      max_change?: number | null,
+      min_change?: number | null,
+      period?: string
+    },
+    max_country_pct?: number | null
+  },
+  company_key_customers?: {
+    include?: string[]
+  },
+  company_lookalike?: {
+    company_oids?: string[],
+    domain?: string,
+    icp_text?: string,
+    match_all?: boolean,
+    minimum_tier?: string,
+    same_language?: boolean
+  },
+  company_website_search?: {
+    exclude_keywords?: string[],
+    has_developer_docs_page?: boolean,
+    has_security_page?: boolean,
+    include_keywords?: string[],
+    match_mode?: string,
+    page_scope?: string[],
+    search_in?: {
+      page_body?: boolean,
+      page_titles?: boolean
+    },
+    url_contains?: string
+  },
+  company_icp?: {
+    company_sizes?: string[],
+    departments?: {
+      include?: string[],
+      match_mode?: string
+    },
+    geographic_markets?: string[],
+    geographic_scope?: string,
+    industries?: string[],
+    titles_include?: string[]
+  },
+  company_google_discovery?: {
+    seo_keywords?: string[]
+  },
+  company_products_services?: {
+    products_include?: string[],
+    products_exclude?: string[],
+    products_match_all?: boolean,
+    service_tags_include?: string[],
+    service_tags_match_all?: boolean
+  },
+  company_integrations?: {
+    include?: string[],
+    exclude?: string[]
+  },
+  company_awards?: {
+    include?: string[],
+    match_mode?: string
+  },
+  company_operating_languages?: {
+    include?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | null,
+  per_page?: number | null,
+  total_page?: number | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  person?: {
+    person_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null,
+    linkedin_url?: string | null,
+    job_title?: string | null,
+    current_job_title?: string | null,
+    email?: {
+    } | null,
+    mobile?: {
+    } | null,
+    location?: {
+    } | null
+  } | null,
+  company?: {
+    company_id?: string | null,
+    name?: string | null,
+    website?: string | null,
+    domain?: string | null,
+    linkedin_url?: string | null,
+    industry?: string | null,
+    description?: string | null,
+    headcount?: number | null,
+    employee_count?: number | null,
+    location?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

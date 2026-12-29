@@ -1,0 +1,800 @@
+---
+title: "GitBook API: Space Permissions"
+sidebarTitle: "Space Permissions"
+description: "GitBook API reference for Space Permissions: 12 `gitbook.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GitBook API reference](/plugins/gitbook/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUserPermissionInContent
+
+`spacePermissions.getUserPermissionInContent`
+
+Explain a member's content access
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.getUserPermissionInContent({
+	organizationId: 'sample',
+	userId: 'sample',
+	query: { space: 'sample', collection: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  space?: string,
+  collection?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permission` | `JsonValue \| null` | No | — |
+| `currentPermission` | `JsonValue \| null` | No | — |
+| `origin` | `JsonValue \| null` | No | — |
+| `trail` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trail full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  title?: string | null,
+  detailsVisible?: boolean | null,
+  permission?: JsonValue | null,
+  source?: string | null,
+  contributes?: boolean | null,
+  team?: {
+    id?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## inviteToSpace
+
+`spacePermissions.inviteToSpace`
+
+Invite a user or a team to a space
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.spacePermissions.inviteToSpace({
+	spaceId: 'sample',
+	body: { role: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## listContentOverridesForMember
+
+`spacePermissions.listContentOverridesForMember`
+
+List a member's content access differences
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.listContentOverridesForMember({
+	organizationId: 'sample',
+	userId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		site: 'sample',
+		search: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  site?: string,
+  search?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  content?: {
+    type?: string | null,
+    id?: string | null,
+    title?: string | null
+  } | null,
+  permission?: JsonValue | null,
+  origin?: JsonValue | null,
+  sourceTitle?: string | null,
+  canManage?: boolean | null,
+  canManageSource?: boolean | null,
+  canEdit?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembersInSpace
+
+`spacePermissions.listMembersInSpace`
+
+List the organization members who can access a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.listMembersInSpace({
+	spaceId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		search: 'sample',
+		capability: 'review',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  search?: string,
+  capability?: review
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  role?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null,
+  disabled?: JsonValue | null,
+  personalAPITokens?: string | null,
+  directoryManagedBy?: string | null,
+  directoryDisplayName?: string | null,
+  joinedAt?: string | null,
+  lastSeenAt?: string | null,
+  sso?: boolean | null,
+  serviceAccount?: boolean | null,
+  spaces?: number | null,
+  teams?: number | null,
+  sites?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPermissionsAggregateInCollection
+
+`spacePermissions.listPermissionsAggregateInCollection`
+
+List all collections users permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.listPermissionsAggregateInCollection({
+	collectionId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		includeOrigin: true,
+		role: 'admin',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  includeOrigin?: boolean,
+  role?: admin | create | edit | review | comment | read
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: string | null,
+  origin?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPermissionsAggregateInSpace
+
+`spacePermissions.listPermissionsAggregateInSpace`
+
+List all space users permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.listPermissionsAggregateInSpace({
+	spaceId: 'sample',
+	query: {
+		page: 'sample',
+		limit: 1,
+		includeOrigin: true,
+		role: 'admin',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number,
+  includeOrigin?: boolean,
+  role?: admin | create | edit | review | comment | read
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: string | null,
+  origin?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTeamPermissionsInSpace
+
+`spacePermissions.listTeamPermissionsInSpace`
+
+List an org team's permission in a space
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.listTeamPermissionsInSpace({
+	spaceId: 'sample',
+	query: { page: 'sample', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: string | null,
+  team?: {
+    object?: string | null,
+    id?: string | null,
+    title?: JsonValue | null,
+    members?: number | null,
+    spaces?: number | null,
+    createdAt?: JsonValue | null,
+    directoryManagedBy?: string | null,
+    permissions?: {
+      admin?: boolean | null,
+      view?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUserPermissionsInSpace
+
+`spacePermissions.listUserPermissionsInSpace`
+
+List space user permissions
+
+**Risk:** `read`
+
+```ts
+await corsair.gitbook.api.spacePermissions.listUserPermissionsInSpace({
+	spaceId: 'sample',
+	query: { page: 'sample', limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  page?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="next full type">
+
+```text
+{
+  page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  permission?: string | null,
+  origin?: JsonValue | null,
+  user?: {
+    object?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    email?: string | null,
+    photoURL?: string | null,
+    urls?: {
+      location?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTeamFromSpace
+
+`spacePermissions.removeTeamFromSpace`
+
+Remove an org team from a space
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.spacePermissions.removeTeamFromSpace({ spaceId: 'sample', teamId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `teamId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204 \| 205` | Yes | — |
+
+
+
+---
+
+## removeUserFromSpace
+
+`spacePermissions.removeUserFromSpace`
+
+Remove a space user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.spacePermissions.removeUserFromSpace({ spaceId: 'sample', userId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204 \| 205` | Yes | — |
+
+
+
+---
+
+## updateTeamPermissionInSpace
+
+`spacePermissions.updateTeamPermissionInSpace`
+
+Update an org team's permission in a space
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.spacePermissions.updateTeamPermissionInSpace({
+	spaceId: 'sample',
+	teamId: 'sample',
+	body: { role: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `teamId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---
+
+## updateUserPermissionInSpace
+
+`spacePermissions.updateUserPermissionInSpace`
+
+Update space user permissions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitbook.api.spacePermissions.updateUserPermissionInSpace({
+	spaceId: 'sample',
+	userId: 'sample',
+	body: { role: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spaceId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `204` | Yes | — |
+
+
+
+---

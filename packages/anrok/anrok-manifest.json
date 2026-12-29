@@ -1,0 +1,2473 @@
+{
+  "source": "https://apidocs.anrok.com/openapi.yaml",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "address.resolve",
+      "method": "POST",
+      "path": "/v1/seller/address/resolve",
+      "tag": "Address resolution",
+      "summary": "Resolve an address",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "description": "The country's full name or 2-letter ISO code",
+            "type": ["string", "null"]
+          },
+          "line1": {
+            "description": "The \"delivery line\" of the address",
+            "type": ["string", "null"]
+          },
+          "city": {
+            "description": "City or town name",
+            "type": ["string", "null"]
+          },
+          "region": {
+            "description": "Other principal subdivision (i.e. province, state, county)",
+            "type": ["string", "null"]
+          },
+          "postalCode": {
+            "description": "Postal code",
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "output": {
+        "$ref": "ResolveAddressSuccess"
+      }
+    },
+    {
+      "id": "certificateRequests.create",
+      "method": "POST",
+      "path": "/v1/seller/certificateRequests/create",
+      "tag": "Customer certificates",
+      "summary": "Create customer certificate request",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "$ref": "CustomerId"
+          },
+          "customerName": {
+            "$ref": "CustomerName"
+          },
+          "emailAddress": {
+            "description": "The email address of the customer contact to send the certificate request to.",
+            "type": "string"
+          },
+          "sendEmail": {
+            "description": "Whether to email the certificate request to the recipient. If `false`, the request is created but no email is sent — you can share the resulting `requestLink` directly.",
+            "type": "boolean",
+            "default": true
+          },
+          "autoApprove": {
+            "description": "Whether to automatically approve the certificate once the customer submits it, instead of leaving the submission pending review in the Anrok dashboard. If a submission cannot be approved automatically, it falls back to the standard review flow.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": ["customerId", "emailAddress"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "description": "The Anrok-assigned ID of the certificate request.",
+            "type": "string"
+          },
+          "requestLink": {
+            "description": "The URL the customer can use to upload their certificate.",
+            "type": "string"
+          }
+        },
+        "required": ["requestId", "requestLink"]
+      }
+    },
+    {
+      "id": "certificates.archive",
+      "method": "POST",
+      "path": "/v1/seller/certificates/id:{certificateId}/archive",
+      "tag": "Customer certificates",
+      "summary": "Archive customer certificate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "certificateId": {
+            "type": "string",
+            "description": "ID of the certificate.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["certificateId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "certificates.create",
+      "method": "POST",
+      "path": "/v1/seller/certificates/create",
+      "tag": "Customer certificates",
+      "summary": "Create customer certificate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "$ref": "CustomerId"
+          },
+          "customerName": {
+            "$ref": "CustomerName"
+          },
+          "effectiveDateBegin": {
+            "description": "Effective date of certificate",
+            "type": "string"
+          },
+          "exemptionNumber": {
+            "description": "Certificate exemption number. This is used for display purposes only.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Optional internal notes.",
+            "type": "string"
+          },
+          "type": {
+            "description": "The type of exemption the certificate represents. If omitted or null, no type is recorded. - `agricultural`: agricultural use. - `directPay`: direct pay permit. - `educational`: educational institution. - `energy`: energy-related exemption. - `governmentFederal`: federal government entity. - `governmentOther`: other government entity. - `governmentState`: state government entity. - `healthcare`: healthcare organization. - `manufacturing`: used in manufacturing. - `nativeAmericanTribal`: Native American tribal entity. - `nonprofit`: nonprofit organization. - `other`: other exemption type. - `religious`: religious organization. - `resale`: purchased for resale. - `researchDevelopment`: research and development use.",
+            "type": ["string", "null"],
+            "enum": [
+              "agricultural",
+              "directPay",
+              "educational",
+              "energy",
+              "governmentFederal",
+              "governmentOther",
+              "governmentState",
+              "healthcare",
+              "manufacturing",
+              "nativeAmericanTribal",
+              "nonprofit",
+              "other",
+              "religious",
+              "resale",
+              "researchDevelopment",
+              null
+            ]
+          },
+          "certificateFile": {
+            "$ref": "CustomerCertificateFile"
+          },
+          "jurises": {
+            "description": "Jurisdictions for which certificate applies",
+            "type": "array",
+            "items": {
+              "$ref": "CustomerCertificateJuris"
+            }
+          }
+        },
+        "required": [
+          "customerId",
+          "effectiveDateBegin",
+          "certificateFile",
+          "jurises"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Certificate ID"
+          }
+        }
+      }
+    },
+    {
+      "id": "certificates.get",
+      "method": "POST",
+      "path": "/v1/seller/certificates/id:{certificateId}/get",
+      "tag": "Customer certificates",
+      "summary": "Get customer certificate",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "certificateId": {
+            "type": "string",
+            "description": "ID of the certificate.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["certificateId"]
+      },
+      "output": {
+        "$ref": "CustomerCertificateResponse"
+      }
+    },
+    {
+      "id": "certificates.list",
+      "method": "POST",
+      "path": "/v1/seller/certificates/list",
+      "tag": "Customer certificates",
+      "summary": "List customer certificates",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "description": "The filter to apply to the returned certificates. Cannot be provided together with `cursor`.",
+            "type": "object",
+            "properties": {
+              "customerId": {
+                "description": "Only return certificates belonging to this customer.",
+                "type": "string"
+              },
+              "status": {
+                "description": "Only return certificates with this status. If omitted, certificates of all statuses are returned.",
+                "type": "string",
+                "enum": ["active", "expiringSoon", "expired", "archived"]
+              }
+            }
+          },
+          "limit": {
+            "description": "The maximum number of certificates to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page. Cannot be provided together with `filter`.",
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "certificates": {
+            "description": "The list of certificates.",
+            "type": "array",
+            "items": {
+              "$ref": "CustomerCertificateResponse"
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use to fetch the next page of results. Null if there are no more pages.",
+            "type": ["string", "null"]
+          },
+          "hasMore": {
+            "description": "Whether there are more certificates available beyond this page.",
+            "type": "boolean"
+          }
+        },
+        "required": ["certificates", "nextCursor", "hasMore"]
+      }
+    },
+    {
+      "id": "customers.create",
+      "method": "POST",
+      "path": "/v1/seller/customers/create",
+      "tag": "Customers",
+      "summary": "Create customer",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "Your unique identifier for this customer. This must exactly match the customer ID that your billing system or integration will send on transactions, so that the customer's transactions and exemption certificates link up. For Anrok-native billing integrations, customer IDs are prefixed with the integration type (for example `stripe:cus_K39sWBu92Lo`). Customer IDs are unique across the entire seller account.",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "CustomerName"
+          },
+          "emailAddress": {
+            "description": "Optional email address of the customer.",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "customers.get",
+      "method": "POST",
+      "path": "/v1/seller/customers/id:{customerId}/get",
+      "tag": "Customers",
+      "summary": "Get customer",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "description": "The customer ID. URL-encode the ID if it contains special characters such as `:` or `/`.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["customerId"]
+      },
+      "output": {
+        "$ref": "CustomerResponse"
+      }
+    },
+    {
+      "id": "customers.list",
+      "method": "POST",
+      "path": "/v1/seller/customers/list",
+      "tag": "Customers",
+      "summary": "List customers",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "description": "The maximum number of customers to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page.",
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "customers": {
+            "description": "The list of customers, in ascending customer ID order.",
+            "type": "array",
+            "items": {
+              "$ref": "CustomerResponse"
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use to fetch the next page of results. Null if there are no more pages.",
+            "type": ["string", "null"]
+          },
+          "hasMore": {
+            "description": "Whether there are more customers available beyond this page.",
+            "type": "boolean"
+          }
+        },
+        "required": ["customers", "nextCursor", "hasMore"]
+      }
+    },
+    {
+      "id": "filings.list",
+      "method": "POST",
+      "path": "/v1/seller/filings/list",
+      "tag": "Filings",
+      "summary": "List filings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "description": "The filter to apply to the returned filings.",
+            "type": "object",
+            "properties": {
+              "jurisId": {
+                "description": "The jurisdiction to filter by.",
+                "type": "string"
+              },
+              "periodEndDateRangeInclusive": {
+                "description": "The filing period end date range to filter by.",
+                "type": "string"
+              }
+            }
+          },
+          "limit": {
+            "description": "The maximum number of filings to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page.",
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "filings": {
+            "description": "The list of filings.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "jurisId": {
+                  "description": "The ID of the jurisdiction.",
+                  "type": "string"
+                },
+                "jurisFilingId": {
+                  "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The name of the filing.",
+                  "type": "string"
+                },
+                "isAutomaticallyUpdatedForTransactionChanges": {
+                  "description": "Whether the filing is automatically updated based on transaction changes. This is determined based on the status of the filing. For example, a transaction may be automatically added to or removed from a filing if the transaction's accounting date changes while the filing is \"open\". However, the filing is not automatically updated if the filing is locked for seller review. The filing may still be updated manually if this field is true.",
+                  "type": "boolean"
+                },
+                "isFiled": {
+                  "description": "Whether the filing has been filed.",
+                  "type": "boolean"
+                },
+                "period": {
+                  "description": "The period of the filing.",
+                  "type": "object",
+                  "properties": {
+                    "begin": {
+                      "description": "The beginning date of the filing period.",
+                      "type": "string"
+                    },
+                    "endInclusive": {
+                      "description": "The end date of the filing period (inclusive).",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use for pagination.",
+            "type": "string"
+          },
+          "hasMore": {
+            "description": "Whether there are more filings to fetch.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "filings.listTransactionIds",
+      "method": "POST",
+      "path": "/v1/seller/filings/id:{jurisId}/id:{jurisFilingId}/listTransactionIds",
+      "tag": "Filings",
+      "summary": "List filing transaction IDs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jurisId": {
+            "type": "string",
+            "description": "The ID of the jurisdiction of the filing.",
+            "x-corsair-in": "path"
+          },
+          "jurisFilingId": {
+            "type": "string",
+            "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction.",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "description": "The maximum number of transaction IDs to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2500,
+            "default": 100
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page.",
+            "type": "string"
+          }
+        },
+        "required": ["jurisId", "jurisFilingId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transactionIds": {
+            "description": "The IDs of the transactions included in the filing, ordered by the transaction's accounting date.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use to fetch the next page of transaction IDs. This is null when there are no more transaction IDs to fetch.",
+            "type": ["string", "null"]
+          }
+        }
+      }
+    },
+    {
+      "id": "filings.listTransactionsWithRates",
+      "method": "POST",
+      "path": "/v1/seller/filings/id:{jurisId}/id:{jurisFilingId}/listTransactionsWithConversionRates",
+      "tag": "Filings",
+      "summary": "List filing transactions with conversion rates",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jurisId": {
+            "type": "string",
+            "description": "The ID of the jurisdiction of the filing.",
+            "x-corsair-in": "path"
+          },
+          "jurisFilingId": {
+            "type": "string",
+            "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction.",
+            "x-corsair-in": "path"
+          },
+          "limit": {
+            "description": "The maximum number of transactions with conversion rates to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page.",
+            "type": "string"
+          }
+        },
+        "required": ["jurisId", "jurisFilingId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transactionsWithConversionRates": {
+            "description": "The transactions included in the filing, each with the currency conversion rate used, ordered by the transaction's accounting date.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "The ID of the transaction.",
+                  "type": "string"
+                },
+                "fromCurrency": {
+                  "description": "The three letter ISO currency code of the transaction.",
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "toCurrency": {
+                  "description": "The three letter ISO currency code of the filing.",
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 3
+                },
+                "rate": {
+                  "description": "The conversion rate used to convert amounts from the transaction currency to the filing currency, as a decimal number formatted as a string. This is null when the transaction currency is the same as the filing currency and no conversion was applied.",
+                  "type": ["string", "null"]
+                }
+              }
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use to fetch the next page of transactions with conversion rates. This is null when there are no more transactions to fetch.",
+            "type": ["string", "null"]
+          }
+        }
+      }
+    },
+    {
+      "id": "filings.removeTransactions",
+      "method": "POST",
+      "path": "/v1/seller/filings/id:{jurisId}/id:{jurisFilingId}/removeTransactions",
+      "tag": "Filings",
+      "summary": "Remove transactions from a filing",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jurisId": {
+            "type": "string",
+            "description": "The ID of the jurisdiction of the filing.",
+            "x-corsair-in": "path"
+          },
+          "jurisFilingId": {
+            "type": "string",
+            "description": "The ID of the filing. This is a unique identifier for the filing within the jurisdiction.",
+            "x-corsair-in": "path"
+          },
+          "transactionIds": {
+            "description": "IDs of the transactions to remove from the filing. Must contain between 1 and 100 IDs.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": ["jurisId", "jurisFilingId", "transactionIds"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "description": "One entry per requested transaction ID, in request order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "The transaction ID.",
+                  "type": "string"
+                },
+                "status": {
+                  "description": "`removed` if the transaction was removed from the filing; `error` if it could not be removed.",
+                  "type": "string",
+                  "enum": ["removed", "error"]
+                },
+                "reason": {
+                  "description": "Present only when `status` is `error`. `notFound` means the transaction was not in this filing (unknown, already removed, or in a different filing).",
+                  "type": "string",
+                  "enum": ["notFound"]
+                }
+              },
+              "required": ["id", "status"]
+            }
+          }
+        },
+        "required": ["transactions"]
+      }
+    },
+    {
+      "id": "productIdMappings.add",
+      "method": "POST",
+      "path": "/v1/seller/integrations/id:{integrationId}/productIdMapping/add",
+      "tag": "Product mappings",
+      "summary": "Add product mapping",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "description": "Your unique integration ID.",
+            "x-corsair-in": "path"
+          },
+          "sourceId": {
+            "description": "Source product ID from billing system.",
+            "type": "string"
+          },
+          "targetId": {
+            "description": "Target product ID on Anrok. This product must already exist in Anrok.",
+            "type": "string"
+          },
+          "shouldOverwrite": {
+            "description": "Whether this request should override an existing `sourceId` mapping.",
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": ["integrationId", "sourceId", "targetId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "productIdMappings.list",
+      "method": "POST",
+      "path": "/v1/seller/integrations/id:{integrationId}/productIdMapping/list",
+      "tag": "Product mappings",
+      "summary": "List product mappings",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "description": "Your unique integration ID.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["integrationId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "productTaxCategories.list",
+      "method": "POST",
+      "path": "/v1/seller/productTaxCategories/list",
+      "tag": "Products",
+      "summary": "List product tax categories",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "productTaxCategories": {
+            "description": "The list of all available product tax categories.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "ProductTaxCategoryId"
+                },
+                "name": {
+                  "description": "The display name of the product tax category.",
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name"]
+            }
+          }
+        },
+        "required": ["productTaxCategories"]
+      }
+    },
+    {
+      "id": "products.create",
+      "method": "POST",
+      "path": "/v1/seller/products/create",
+      "tag": "Products",
+      "summary": "Create product",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "description": "Your unique identifier for this product. The external ID may contain only alphanumeric characters, spaces, and `.-_:`. It must not contain leading or trailing spaces or consecutive spaces.",
+            "type": "string"
+          },
+          "taxCategoryId": {
+            "description": "Identifier for the product tax category (PTC), consisting of a `type` and `id`, to assign to this product. A PTC may be one of the standard PTCs that Anrok provides or a custom PTC that has been created on your seller account. Use the [List product tax categories endpoint](#tag/Products/operation/productTaxCategoriesList) to list the PTCs that are available on your seller account.",
+            "$ref": "ProductTaxCategoryId"
+          },
+          "name": {
+            "description": "The product's display name.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Optional description of the product.",
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["externalId", "taxCategoryId", "name"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "products.get",
+      "method": "POST",
+      "path": "/v1/seller/products/externalId:{externalId}/get",
+      "tag": "Products",
+      "summary": "Get product",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "description": "The external ID of the product.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["externalId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "description": "The product's external ID.",
+            "type": "string"
+          },
+          "taxCategoryId": {
+            "description": "The identifier for the product's product tax category (PTC).",
+            "$ref": "ProductTaxCategoryId"
+          },
+          "name": {
+            "description": "The product's display name.",
+            "type": "string"
+          },
+          "description": {
+            "description": "The product's description. Empty string if no description has been set.",
+            "type": "string"
+          }
+        },
+        "required": ["externalId", "taxCategoryId", "name", "description"]
+      }
+    },
+    {
+      "id": "products.list",
+      "method": "POST",
+      "path": "/v1/seller/products/list",
+      "tag": "Products",
+      "summary": "List products",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "description": "The maximum number of products to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page.",
+            "type": "string"
+          },
+          "includeDefaultProducts": {
+            "description": "Whether to include default products and default shipping products from any integrations in the response. When `false`, only regular products are returned.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "products": {
+            "description": "The list of products, in descending order of creation time (`createdTime`).",
+            "type": "array",
+            "items": {
+              "$ref": "ProductResponse"
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use to fetch the next page of results. Null if there are no more pages.",
+            "type": ["string", "null"]
+          },
+          "hasMore": {
+            "description": "Whether there are more products available beyond this page.",
+            "type": "boolean"
+          }
+        },
+        "required": ["products", "nextCursor", "hasMore"]
+      }
+    },
+    {
+      "id": "taxIds.validate",
+      "method": "POST",
+      "path": "/v1/seller/taxId/validate",
+      "tag": "Tax ID validation",
+      "summary": "Validate tax IDs",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "customerAddress": {
+            "description": "The customer address. This address determines the applicable taxable jurisdictions for the customer. If the provided address cannot be resolved to a taxable jurisdiction with high confidence Anrok will return customerAddressCouldNotResolve.",
+            "$ref": "CustomerAddress"
+          },
+          "customerTaxIds": {
+            "description": "The tax IDs to validate.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "description": "The tax ID to validate.",
+                  "type": "string"
+                }
+              },
+              "required": ["value"]
+            }
+          }
+        },
+        "required": ["customerAddress", "customerTaxIds"]
+      },
+      "output": {
+        "$ref": "ValidateTaxIdSuccess"
+      }
+    },
+    {
+      "id": "transactions.estimate",
+      "method": "POST",
+      "path": "/v1/seller/transactions/createEphemeral",
+      "tag": "Transactions",
+      "summary": "Create ephemeral transaction",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lineItems": {
+            "description": "The line items in the transaction.",
+            "type": "array",
+            "items": {
+              "$ref": "TransactionLineItem"
+            }
+          },
+          "currencyCode": {
+            "description": "Three letter ISO currency code (case insensitive).",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "customerAddress": {
+            "description": "The address where the product will be delivered or used. This address determines the taxing jurisdictions and rates for destination-based sourcing. For SaaS companies, this is typically the billing address. All address fields are optional: fields can be omitted or have null value, but empty strings are not allowed. Anrok will return an error if the address does not have enough information to determine the top-level taxing jurisdiction with high confidence.",
+            "anyOf": [
+              {
+                "$ref": "CustomerAddress"
+              },
+              {
+                "$ref": "CustomerLegacyUsOnlyAddress"
+              }
+            ]
+          },
+          "customerName": {
+            "$ref": "CustomerName"
+          },
+          "customerEmailAddress": {
+            "$ref": "CustomerEmailAddress"
+          },
+          "customerTaxIds": {
+            "description": "Tax IDs for the customer receiving the product",
+            "type": "array",
+            "items": {
+              "$ref": "CustomerTaxId"
+            }
+          },
+          "shipFromAddress": {
+            "description": "Optional. The address where the product will be shipped from. Some jurisdictions calculate taxes based on the ship-from address. Defaults to your Anrok business address if omitted.",
+            "anyOf": [
+              {
+                "$ref": "CustomerAddress"
+              },
+              {
+                "$ref": "CustomerLegacyUsOnlyAddress"
+              }
+            ]
+          },
+          "accountingDate": {
+            "description": "The date that this transaction occurred, for accounting purposes. Accounting date will typically correspond to the invoice date. This is used to determine which tax return the transaction belongs to.",
+            "type": "string"
+          },
+          "accountingTime": {
+            "description": "The time that this transaction occurred, for accounting purposes. If `accountingDate` is not provided, `accountingTime` is required to compute an accounting date for the transaction.",
+            "type": "string"
+          },
+          "accountingTimeZone": {
+            "description": "A “tz database” string used to compute an accounting date from the request's `accountingTime`. The request cannot provide both an `accountingDate` and an `accountingTimeZone`. If `accountingTime` is provided without specifying an `accountingTimeZone`, the time zone configured on the seller account will be used.",
+            "type": "string",
+            "enum": [
+              "UTC",
+              "America/New_York",
+              "America/Chicago",
+              "America/Denver",
+              "America/Los_Angeles",
+              "America/Anchorage",
+              "Pacific/Honolulu",
+              "Australia/Perth",
+              "Australia/Adelaide",
+              "Australia/Darwin",
+              "Australia/Brisbane",
+              "Australia/Sydney",
+              "America/Halifax",
+              "America/Toronto",
+              "America/Winnipeg",
+              "America/Regina",
+              "America/Edmonton",
+              "America/Vancouver",
+              "Europe/Berlin",
+              "Europe/Brussels",
+              "Europe/Dublin",
+              "Europe/Helsinki",
+              "Europe/London",
+              "Europe/Paris",
+              "Europe/Rome",
+              "Europe/Stockholm",
+              "Asia/Tokyo",
+              "Asia/Singapore"
+            ]
+          },
+          "taxDate": {
+            "description": "The date to use for tax calculations. If omitted, Anrok will use the accounting date.",
+            "type": "string"
+          },
+          "userFriendlyId": {
+            "description": "Optional. A human-readable ID for the transaction. This is typically the invoice number displayed in your billing system.",
+            "type": "string"
+          },
+          "taxAmountAdded": {
+            "description": "Optional. The total amount of tax already on this invoice, in the smallest denomination of the currency (e.g. cents). Not used for tax calculation; Anrok compares this against the tax it calculates in order to track tax discrepancies. If omitted, Anrok does not calculate tax discrepancies.",
+            "type": "integer"
+          },
+          "customerId": {
+            "description": "The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - Customer IDs are unique across the entire seller account.",
+            "type": "string"
+          }
+        },
+        "required": ["lineItems", "currencyCode", "customerAddress"]
+      },
+      "output": {
+        "$ref": "CreateEphemeralTransactionSuccess"
+      }
+    },
+    {
+      "id": "transactions.get",
+      "method": "POST",
+      "path": "/v1/seller/transactions/id:{transactionId}/get",
+      "tag": "Transactions",
+      "summary": "Get transaction",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "ID of the transaction.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["transactionId"]
+      },
+      "output": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "version": {
+                "description": "The version of the transaction. Incremented each time the transaction is updated.",
+                "type": "integer"
+              }
+            },
+            "required": ["version"]
+          },
+          {
+            "oneOf": [
+              {
+                "$ref": "NormalTransactionResponse"
+              },
+              {
+                "$ref": "VoidedTransactionResponse"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "transactions.list",
+      "method": "POST",
+      "path": "/v1/seller/transactions/list",
+      "tag": "Transactions",
+      "summary": "List transactions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "description": "The filter to apply to the returned transactions.",
+            "oneOf": [
+              {
+                "$ref": "LastModifiedAfterFilter"
+              },
+              {
+                "$ref": "FilingInfoFilter"
+              }
+            ]
+          },
+          "limit": {
+            "description": "The maximum number of transactions to return.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10
+          },
+          "cursor": {
+            "description": "The cursor to use for pagination. This is the value of the `nextCursor` field returned from the previous page.",
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "description": "The list of transactions.",
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "NormalTransactionResponse"
+                },
+                {
+                  "$ref": "VoidedTransactionResponse"
+                }
+              ]
+            }
+          },
+          "nextCursor": {
+            "description": "The cursor to use for pagination.",
+            "type": "string"
+          },
+          "hasMore": {
+            "description": "Whether there are more transactions to fetch.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "id": "transactions.negate",
+      "method": "POST",
+      "path": "/v1/seller/transactions/createNegation",
+      "tag": "Transactions",
+      "summary": "Create negation",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "originalTransactionId": {
+            "description": "The ID of the transaction you want to negate.",
+            "type": "string"
+          },
+          "newTransactionId": {
+            "description": "The ID for the new negated transaction.",
+            "type": "string"
+          },
+          "originalTransactionExpectedVersion": {
+            "description": "The expected transaction version. The refund will fail if this is not the latest version of the transaction.",
+            "type": "integer"
+          }
+        },
+        "required": ["originalTransactionId", "newTransactionId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "transactions.upsert",
+      "method": "POST",
+      "path": "/v1/seller/transactions/createOrUpdate",
+      "tag": "Transactions",
+      "summary": "Create or update transaction",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lineItems": {
+            "description": "The line items in the transaction.",
+            "type": "array",
+            "items": {
+              "$ref": "TransactionLineItem"
+            }
+          },
+          "currencyCode": {
+            "description": "Three letter ISO currency code (case insensitive).",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+          },
+          "customerAddress": {
+            "description": "The address where the product will be delivered or used. This address determines the taxing jurisdictions and rates for destination-based sourcing. For SaaS companies, this is typically the billing address. All address fields are optional: fields can be omitted or have null value, but empty strings are not allowed. Anrok will return an error if the address does not have enough information to determine the top-level taxing jurisdiction with high confidence.",
+            "anyOf": [
+              {
+                "$ref": "CustomerAddress"
+              },
+              {
+                "$ref": "CustomerLegacyUsOnlyAddress"
+              }
+            ]
+          },
+          "customerName": {
+            "$ref": "CustomerName"
+          },
+          "customerEmailAddress": {
+            "$ref": "CustomerEmailAddress"
+          },
+          "customerTaxIds": {
+            "description": "Tax IDs for the customer receiving the product",
+            "type": "array",
+            "items": {
+              "$ref": "CustomerTaxId"
+            }
+          },
+          "shipFromAddress": {
+            "description": "Optional. The address where the product will be shipped from. Some jurisdictions calculate taxes based on the ship-from address. Defaults to your Anrok business address if omitted.",
+            "anyOf": [
+              {
+                "$ref": "CustomerAddress"
+              },
+              {
+                "$ref": "CustomerLegacyUsOnlyAddress"
+              }
+            ]
+          },
+          "accountingDate": {
+            "description": "The date that this transaction occurred, for accounting purposes. Accounting date will typically correspond to the invoice date. This is used to determine which tax return the transaction belongs to.",
+            "type": "string"
+          },
+          "accountingTime": {
+            "description": "The time that this transaction occurred, for accounting purposes. If `accountingDate` is not provided, `accountingTime` is required to compute an accounting date for the transaction.",
+            "type": "string"
+          },
+          "accountingTimeZone": {
+            "description": "A “tz database” string used to compute an accounting date from the request's `accountingTime`. The request cannot provide both an `accountingDate` and an `accountingTimeZone`. If `accountingTime` is provided without specifying an `accountingTimeZone`, the time zone configured on the seller account will be used.",
+            "type": "string",
+            "enum": [
+              "UTC",
+              "America/New_York",
+              "America/Chicago",
+              "America/Denver",
+              "America/Los_Angeles",
+              "America/Anchorage",
+              "Pacific/Honolulu",
+              "Australia/Perth",
+              "Australia/Adelaide",
+              "Australia/Darwin",
+              "Australia/Brisbane",
+              "Australia/Sydney",
+              "America/Halifax",
+              "America/Toronto",
+              "America/Winnipeg",
+              "America/Regina",
+              "America/Edmonton",
+              "America/Vancouver",
+              "Europe/Berlin",
+              "Europe/Brussels",
+              "Europe/Dublin",
+              "Europe/Helsinki",
+              "Europe/London",
+              "Europe/Paris",
+              "Europe/Rome",
+              "Europe/Stockholm",
+              "Asia/Tokyo",
+              "Asia/Singapore"
+            ]
+          },
+          "taxDate": {
+            "description": "The date to use for tax calculations. If omitted, Anrok will use the accounting date.",
+            "type": "string"
+          },
+          "userFriendlyId": {
+            "description": "Optional. A human-readable ID for the transaction. This is typically the invoice number displayed in your billing system.",
+            "type": "string"
+          },
+          "taxAmountAdded": {
+            "description": "Optional. The total amount of tax already on this invoice, in the smallest denomination of the currency (e.g. cents). Not used for tax calculation; Anrok compares this against the tax it calculates in order to track tax discrepancies. If omitted, Anrok does not calculate tax discrepancies.",
+            "type": "integer"
+          },
+          "customerId": {
+            "$ref": "CustomerId"
+          },
+          "id": {
+            "description": "The ID of the new transaction. This must be unique across the entire seller account. This is typically the billing system's invoice ID with some prefix to disambiguate different systems.",
+            "type": "string"
+          }
+        },
+        "required": ["lineItems", "currencyCode", "customerAddress", "id"]
+      },
+      "output": {
+        "$ref": "CreateOrUpdateTransactionSuccess"
+      }
+    },
+    {
+      "id": "transactions.void",
+      "method": "POST",
+      "path": "/v1/seller/transactions/id:{transactionId}/void",
+      "tag": "Transactions",
+      "summary": "Void transaction",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "ID of the transaction.",
+            "x-corsair-in": "path"
+          },
+          "transactionExpectedVersion": {
+            "description": "The expected transaction version. The void will fail if this is not the latest version of the transaction.",
+            "type": "integer"
+          }
+        },
+        "required": ["transactionId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "definitions": {
+    "CommonTransactionProperties": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The ID of the transaction.",
+          "type": "string"
+        },
+        "anrokCreatedTime": {
+          "description": "The timestamp when the transaction was created in Anrok.",
+          "type": "string"
+        },
+        "anrokModifiedTime": {
+          "description": "The timesstamp when the transaction was last modified in Anrok.",
+          "type": "string"
+        },
+        "sourceBillingSystem": {
+          "description": "The billing system that the transaction originated from, if any.",
+          "type": ["object", "null"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "integrationId": {
+              "type": "string"
+            },
+            "externalAccountId": {
+              "description": "The account ID in the source billing system that this integration is connected to, prefixed with the environment, e.g. `production:acct_1JSW342eZvKYlo2C` for a Stripe account. Use `integrationId` to tell integrations apart; this field adds context. Null for integration types without an external account, such as Recurly and Zuora.",
+              "type": ["string", "null"]
+            },
+            "invoiceId": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "CreateEphemeralTransactionSuccess": {
+      "type": "object",
+      "properties": {
+        "taxAmountToCollect": {
+          "description": "The total tax amount to collect from the customer, in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "integer"
+        },
+        "lineItems": {
+          "description": "The tax amount to collect, pre-tax amount, and taxes by jurisdiction for each line item. Line items are returned in the same order they are received.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "Identifier for the line item that was provided in the request. If no identifier was provided, this is null.",
+                "type": ["string", "null"]
+              },
+              "taxAmountToCollect": {
+                "description": "The tax amount to collect for the line item, in the smallest denomination of the currency (e.g. cents or pennies).",
+                "type": "integer"
+              },
+              "preTaxAmount": {
+                "description": "The pre-tax amount for the line item, in the smallest denomination of the currency (e.g. cents or pennies).",
+                "type": "string"
+              },
+              "jurises": {
+                "description": "For each jurisdiction, either a list of taxes for the line item, or a reason that the line item is not taxed.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "The ID of the jurisdiction.",
+                      "type": "string"
+                    },
+                    "name": {
+                      "description": "The name of the jurisdiction.",
+                      "type": "string"
+                    },
+                    "notTaxedReason": {
+                      "description": "A reason that the line item is not taxed, or null if it is taxed.",
+                      "oneOf": [
+                        {
+                          "$ref": "NotTaxedReason"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "taxes": {
+                      "description": "A list of taxes for the line item in the jurisdiction, or null if it is not taxed.",
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "taxName": {
+                            "description": "The name or abbreviation of the tax type (e.g. \"VAT\" or \"Tax\").",
+                            "type": "string"
+                          },
+                          "taxableAmount": {
+                            "description": "The amount on which tax is calculated, in the smallest denomination of the currency (e.g. cents or pennies).",
+                            "type": "string"
+                          },
+                          "taxAmount": {
+                            "description": "The amount of tax, in the smallest denomination of the currency (e.g. cents or pennies).",
+                            "type": "string"
+                          },
+                          "taxRate": {
+                            "description": "The tax rate, between 0 and 1. Make sure to include the taxableAmount in your tax rate calculations.",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "preTaxAmount": {
+          "description": "The total pre-tax amount for the transaction, in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "jurisSummaries": {
+          "description": "For each jurisdiction, a summary of the reasons that the line items are not taxed, or null if some items are taxed.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The ID of the jurisdiction.",
+                "type": "string"
+              },
+              "name": {
+                "description": "The name of the jurisdiction.",
+                "type": "string"
+              },
+              "notTaxedReasons": {
+                "description": "A list of the distinct reasons that the line items are not taxed, or null if some items are taxed.",
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "NotTaxedReason"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "taxComplianceMessage": {
+          "description": "Notices required for invoices (e.g. reverse-charge notices, filing-amount disclosures, or VAT gross-up formulas) for non-US jurisdictions. Controlled by the API integration's tax compliance message configuration (on by default). Omitted for legacy API keys. When present, the value is a string if a message applies, or null if none applies.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "CreateOrUpdateTransactionSuccess": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "description": "The transaction version",
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "$ref": "CreateEphemeralTransactionSuccess"
+        }
+      ]
+    },
+    "CustomerAddress": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "description": "The country's full name or 2-letter ISO code",
+          "type": ["string", "null"]
+        },
+        "line1": {
+          "description": "The \"delivery line\" of the address",
+          "type": ["string", "null"]
+        },
+        "city": {
+          "description": "City or town name",
+          "type": ["string", "null"]
+        },
+        "region": {
+          "description": "Other principal subdivision (i.e. province, state, county)",
+          "type": ["string", "null"]
+        },
+        "postalCode": {
+          "description": "Postal code",
+          "type": ["string", "null"]
+        }
+      },
+      "required": []
+    },
+    "CustomerCertificateFile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "File name",
+          "type": "string"
+        },
+        "contentsBase64": {
+          "description": "Base64 encoded certificate image contents",
+          "type": "string"
+        }
+      },
+      "required": ["name", "contentsBase64"]
+    },
+    "CustomerCertificateJuris": {
+      "type": "object",
+      "properties": {
+        "jurisId": {
+          "description": "Jurisdiction ID for which this exemption should apply (US only).",
+          "type": "string",
+          "enum": [
+            "us-AK",
+            "us-AL",
+            "us-AR",
+            "us-AS",
+            "us-AZ",
+            "us-CA",
+            "us-CO",
+            "us-CT",
+            "us-DC",
+            "us-DE",
+            "us-FL",
+            "us-GA",
+            "us-GU",
+            "us-HI",
+            "us-IA",
+            "us-ID",
+            "us-IL",
+            "us-IN",
+            "us-KS",
+            "us-KY",
+            "us-LA",
+            "us-MA",
+            "us-MD",
+            "us-ME",
+            "us-MI",
+            "us-MN",
+            "us-MO",
+            "us-MP",
+            "us-MS",
+            "us-MT",
+            "us-NC",
+            "us-ND",
+            "us-NE",
+            "us-NH",
+            "us-NJ",
+            "us-NM",
+            "us-NV",
+            "us-NY",
+            "us-OH",
+            "us-OK",
+            "us-OR",
+            "us-PA",
+            "us-PR",
+            "us-RI",
+            "us-SC",
+            "us-SD",
+            "us-TN",
+            "us-TX",
+            "us-UT",
+            "us-VA",
+            "us-VI",
+            "us-VT",
+            "us-WA",
+            "us-WI",
+            "us-WV",
+            "us-WY"
+          ]
+        },
+        "registrationId": {
+          "description": "Registration ID for jurisdiction. This is used for display purposes only.",
+          "type": "string"
+        },
+        "effectiveDateEndi": {
+          "description": "Expiration date of certificate in this jurisdiction",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Optional internal notes. This is used for display purposes only.",
+          "type": "string"
+        }
+      },
+      "required": ["jurisId"]
+    },
+    "CustomerCertificateJurisResponse": {
+      "type": "object",
+      "properties": {
+        "jurisId": {
+          "description": "Jurisdiction ID for which this exemption applies.",
+          "type": "string"
+        },
+        "registrationId": {
+          "description": "Registration ID for the jurisdiction. This is used for display purposes only.",
+          "type": "string"
+        },
+        "effectiveDateEndi": {
+          "description": "Expiration date of the certificate in this jurisdiction. Null if the certificate has no expiration date in this jurisdiction.",
+          "type": ["string", "null"]
+        },
+        "notes": {
+          "description": "Optional internal notes. This is used for display purposes only.",
+          "type": "string"
+        }
+      },
+      "required": ["jurisId", "registrationId", "effectiveDateEndi", "notes"]
+    },
+    "CustomerCertificateResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The Anrok-assigned ID of the certificate.",
+          "type": "string"
+        },
+        "status": {
+          "description": "The current status of the certificate. - `active`: the certificate is valid. - `expiringSoon`: the certificate is valid but expires within 60 days in at least one jurisdiction. - `expired`: the certificate has expired in every jurisdiction it covers. - `archived`: the certificate has been archived.",
+          "type": "string",
+          "enum": ["active", "expiringSoon", "expired", "archived"]
+        },
+        "customerId": {
+          "description": "The Anrok customer ID of the customer the certificate belongs to.",
+          "type": "string"
+        },
+        "customerName": {
+          "description": "The name of the customer.",
+          "type": "string"
+        },
+        "createdTime": {
+          "description": "The time at which the certificate was created in Anrok.",
+          "type": "string"
+        },
+        "effectiveDateBegin": {
+          "description": "Effective date of the certificate.",
+          "type": "string"
+        },
+        "expiryDate": {
+          "description": "The earliest expiration date across all jurisdictions covered by the certificate. Null if no jurisdiction has an expiration date set.",
+          "type": ["string", "null"]
+        },
+        "exemptionNumber": {
+          "description": "Certificate exemption number.",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Optional internal notes.",
+          "type": "string"
+        },
+        "type": {
+          "description": "The type of exemption the certificate represents. Null if no type has been recorded. - `agricultural`: agricultural use. - `directPay`: direct pay permit. - `educational`: educational institution. - `energy`: energy-related exemption. - `governmentFederal`: federal government entity. - `governmentOther`: other government entity. - `governmentState`: state government entity. - `healthcare`: healthcare organization. - `manufacturing`: used in manufacturing. - `nativeAmericanTribal`: Native American tribal entity. - `nonprofit`: nonprofit organization. - `other`: other exemption type. - `religious`: religious organization. - `resale`: purchased for resale. - `researchDevelopment`: research and development use.",
+          "type": ["string", "null"],
+          "enum": [
+            "agricultural",
+            "directPay",
+            "educational",
+            "energy",
+            "governmentFederal",
+            "governmentOther",
+            "governmentState",
+            "healthcare",
+            "manufacturing",
+            "nativeAmericanTribal",
+            "nonprofit",
+            "other",
+            "religious",
+            "resale",
+            "researchDevelopment",
+            null
+          ]
+        },
+        "jurises": {
+          "description": "The jurisdictions to which the certificate applies.",
+          "type": "array",
+          "items": {
+            "$ref": "CustomerCertificateJurisResponse"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "customerId",
+        "customerName",
+        "createdTime",
+        "effectiveDateBegin",
+        "expiryDate",
+        "exemptionNumber",
+        "notes",
+        "type",
+        "jurises"
+      ]
+    },
+    "CustomerEmailAddress": {
+      "description": "The email address of the customer. This is used for display purposes only.",
+      "type": "string"
+    },
+    "CustomerId": {
+      "description": "The Anrok customer ID used to link transactions for the same customer and to look up tax exemption certificates for a customer. This is typically the billing system's customer ID with a prefix to disambiguate. - If customerId is provided without customerName, that customer object must already exist in Anrok. - If both customerId and customerName are provided, the customer object will be created if it is not already present. - Customer IDs are unique across the entire seller account.",
+      "type": "string"
+    },
+    "CustomerLegacyUsOnlyAddress": {
+      "type": "object",
+      "deprecated": true,
+      "properties": {
+        "country": {
+          "type": "string",
+          "enum": ["us"]
+        },
+        "line1": {
+          "description": "The \"delivery line\" of the address",
+          "type": ["string", "null"]
+        },
+        "city": {
+          "description": "The standard USPS format",
+          "type": ["string", "null"]
+        },
+        "state": {
+          "description": "The standard USPS format",
+          "type": ["string", "null"]
+        },
+        "zipCode": {
+          "description": "The standard USPS format",
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["country"]
+    },
+    "CustomerName": {
+      "description": "The name of the customer. This is used for display purposes only.",
+      "type": "string"
+    },
+    "CustomerResponse": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Your unique identifier for this customer.",
+          "type": "string"
+        },
+        "name": {
+          "$ref": "CustomerName"
+        },
+        "emailAddress": {
+          "description": "The email address of the customer, if one has been provided.",
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["id", "name", "emailAddress"]
+    },
+    "CustomerTaxId": {
+      "type": "object",
+      "description": "The customer VAT registration number for a non-US country",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["genericVatNumber", "euVrn"],
+          "description": "This setting is purely metadata and does not affect tax calculation."
+        },
+        "value": {
+          "description": "The customer VAT registration number for a non-US country",
+          "type": "string"
+        }
+      },
+      "required": ["type", "value"]
+    },
+    "DefaultProduct": {
+      "description": "A default product is assigned to transactions from an integration with line items whose external ID is not configured in Anrok. Default products are only returned when `includeDefaultProducts` is `true` in the request.",
+      "allOf": [
+        {
+          "$ref": "ProductBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "productType": {
+              "type": "string",
+              "const": "default"
+            },
+            "defaultForSellerIntegrationId": {
+              "description": "The ID of the integration that this default product belongs to.",
+              "type": "string"
+            },
+            "defaultForLineItemType": {
+              "description": "The line item type that this default product applies to (either `product` or `shipping`).",
+              "type": "string",
+              "enum": ["product", "shipping"]
+            }
+          },
+          "required": [
+            "defaultForSellerIntegrationId",
+            "defaultForLineItemType"
+          ]
+        }
+      ]
+    },
+    "FilingInfoFilter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["filingInfo"]
+        },
+        "value": {
+          "type": "object",
+          "description": "Only return transactions that are associated with the specified filing.",
+          "properties": {
+            "filingAssociationStatus": {
+              "type": "string",
+              "enum": ["associated"]
+            },
+            "jurisId": {
+              "type": "string"
+            },
+            "jurisFilingId": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "JurisSummary": {
+      "description": "Summary of the tax amount due and tax ID validation for a jurisdiction.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The ID of the jurisdiction.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the jurisdiction.",
+          "type": "string"
+        },
+        "preTaxAmount": {
+          "description": "The pre-tax amount in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "taxAmountDue": {
+          "$ref": "TaxAmountDue"
+        },
+        "taxIdValidation": {
+          "type": "object",
+          "properties": {
+            "processedTaxIds": {
+              "description": "The tax IDs that were processed.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "taxId": {
+                    "description": "The tax ID.",
+                    "type": "string"
+                  },
+                  "isValid": {
+                    "description": "Whether the tax ID is valid.",
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "LastModifiedAfterFilter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["lastModifiedAfter"]
+        },
+        "value": {
+          "type": "string",
+          "description": "Only return transactions that were last modified after this time in Anrok. Must be an ISO 8601 date-time in UTC."
+        }
+      }
+    },
+    "LineItem": {
+      "description": "Line item details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The ID of the line item in the source billing system, if available.",
+          "type": ["string", "null"]
+        },
+        "product": {
+          "type": "object",
+          "properties": {
+            "internalId": {
+              "description": "The internal ID of the product.",
+              "type": "string"
+            },
+            "externalId": {
+              "description": "The external ID of the product.",
+              "type": "string"
+            },
+            "name": {
+              "description": "The name of the product.",
+              "type": "string"
+            },
+            "productTaxCategory": {
+              "description": "The tax category of the product.",
+              "type": "object",
+              "properties": {
+                "type": {
+                  "description": "The type of the product tax category.",
+                  "type": "string",
+                  "enum": ["standard", "custom"]
+                },
+                "id": {
+                  "description": "The ID of the product tax category.",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "The name of the product tax category.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "quantity": {
+          "description": "The quantity of the line item.",
+          "type": ["string", "null"]
+        },
+        "unitPrice": {
+          "description": "The unit price of the line item in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": ["string", "null"]
+        },
+        "inputAmount": {
+          "description": "The input amount of the line item in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "integer"
+        },
+        "preTaxAmount": {
+          "description": "The pre-tax amount of the line item in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "taxAmountDue": {
+          "$ref": "TaxAmountDue"
+        },
+        "jurises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "The name of the jurisdiction.",
+                "type": "string"
+              },
+              "id": {
+                "description": "The ID of the jurisdiction.",
+                "type": "string"
+              },
+              "calc": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "isRemitting": {
+                        "description": "Whether the seller is remitting tax to the jurisdiction.",
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "taxes": {
+                        "description": "The taxes for each line item for the jurisdiction.",
+                        "type": "array",
+                        "items": {
+                          "$ref": "LineItemJurisTax"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "isRemitting": {
+                        "description": "Whether the seller is remitting tax to the jurisdiction.",
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "taxesIfWereRemitting": {
+                        "description": "The taxes for each line item for the jurisdiction if the seller were remitting tax.",
+                        "type": "array",
+                        "items": {
+                          "$ref": "LineItemJurisTax"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "LineItemJurisTax": {
+      "description": "Taxes for a line item for a jurisdiction or region.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The ID of the jurisdiction or region.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the jurisdiction or region.",
+          "type": "string"
+        },
+        "nonTaxableAmount": {
+          "description": "The non-taxable amount of the line item in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "exemptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "description": "The reason for the exemption.",
+                "type": "string",
+                "enum": ["reverseCharge", "customerExempt", "transactionExempt"]
+              },
+              "amount": {
+                "description": "The amount of the exemption in the smallest denomination of the currency (e.g. cents or pennies).",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "taxableAmount": {
+          "description": "The taxable amount of the line item in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "rate": {
+          "description": "The tax rate.",
+          "type": ["string", "null"]
+        },
+        "taxAmount": {
+          "description": "The tax amount of the line item in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "object",
+          "properties": {
+            "inclusive": {
+              "description": "The inclusive tax amount in the smallest denomination of the currency (e.g. cents or pennies).",
+              "type": "string"
+            },
+            "exclusive": {
+              "description": "The exclusive tax amount in the smallest denomination of the currency (e.g. cents or pennies).",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "NormalTransactionBody": {
+      "type": "object",
+      "properties": {
+        "accountingDate": {
+          "description": "The date that this transaction occurred, for accounting purposes.",
+          "type": "string"
+        },
+        "taxDate": {
+          "description": "The date to use for tax calculations.",
+          "type": "string"
+        },
+        "currencyCode": {
+          "description": "Three letter ISO currency code (case insensitive).",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3
+        },
+        "customer": {
+          "type": ["object", "null"],
+          "properties": {
+            "id": {
+              "description": "The Anrok customer ID.",
+              "type": "string"
+            },
+            "name": {
+              "description": "The name of the customer.",
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "addresses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "address": {
+                "$ref": "CustomerAddress"
+              }
+            }
+          }
+        },
+        "inputAmount": {
+          "type": "integer",
+          "description": "The input amount in the smallest denomination of the currency (e.g. cents or pennies)."
+        },
+        "preTaxAmount": {
+          "type": "string",
+          "description": "The pre-tax amount in the smallest denomination of the currency (e.g. cents or pennies)."
+        },
+        "taxAmountDue": {
+          "allOf": [
+            {
+              "$ref": "TaxAmountDue"
+            },
+            {}
+          ]
+        },
+        "taxAmountAdded": {
+          "type": "object",
+          "properties": {
+            "expected": {
+              "type": "integer",
+              "description": "The expected tax amount to add in the smallest denomination of the currency (e.g. cents or pennies)."
+            },
+            "seen": {
+              "type": "integer",
+              "description": "The tax amount that Anrok saw was added in the smallest denomination of the currency (e.g. cents or pennies)."
+            }
+          }
+        },
+        "invoiceTotalAmountExpected": {
+          "type": "integer",
+          "description": "The expected total amount of the invoice in the smallest denomination of the currency (e.g. cents or pennies)."
+        },
+        "jurisSummaries": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "JurisSummary"
+              },
+              {}
+            ]
+          }
+        },
+        "lineItems": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "LineItem"
+              },
+              {}
+            ]
+          }
+        }
+      }
+    },
+    "NormalTransactionResponse": {
+      "description": "Normal transaction",
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "normal"
+            }
+          }
+        },
+        {
+          "$ref": "CommonTransactionProperties"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "body": {
+              "$ref": "NormalTransactionBody"
+            }
+          }
+        }
+      ]
+    },
+    "NotTaxedReason": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "The reason a line item is not taxed.",
+          "type": "string",
+          "enum": [
+            "exempt",
+            "jurisHasNoTax",
+            "notCollecting",
+            "productNotTaxed"
+          ]
+        },
+        "reason": {
+          "description": "The detailed reason for an exemption. Only set when the type is 'exempt'.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": ["reverseCharge", "customerExempt", "transactionExempt"]
+            }
+          }
+        }
+      }
+    },
+    "ProductBase": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The product's display name.",
+          "type": "string"
+        },
+        "description": {
+          "description": "The product's description. Empty string if no description has been set.",
+          "type": "string"
+        },
+        "taxCategoryId": {
+          "description": "The identifier for the product's product tax category (PTC).",
+          "$ref": "ProductTaxCategoryId"
+        },
+        "taxCategoryName": {
+          "description": "The display name of the product's product tax category (PTC).",
+          "type": "string"
+        },
+        "createdTime": {
+          "description": "The time at which the product was created in Anrok.",
+          "type": "string"
+        },
+        "productType": {
+          "description": "The type of product. A `regular` product corresponds to a product from your billing system with an external ID. A `default` product is assigned to transactions from an integration with line items whose external ID is not configured in Anrok.",
+          "type": "string",
+          "enum": ["regular", "default"]
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "taxCategoryId",
+        "taxCategoryName",
+        "createdTime",
+        "productType"
+      ]
+    },
+    "ProductResponse": {
+      "description": "A product in your Anrok account. The shape depends on `productType`. `regular` products include an `externalId`; `default` products include `defaultForSellerIntegrationId` and `defaultForLineItemType`.",
+      "oneOf": [
+        {
+          "$ref": "RegularProduct"
+        },
+        {
+          "$ref": "DefaultProduct"
+        }
+      ]
+    },
+    "ProductTaxCategoryId": {
+      "description": "Identifier for a product tax category (PTC), consisting of a `type` and `id`. A PTC may be one of the standard PTCs that Anrok provides or a custom PTC that has been created on your seller account.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Whether this PTC is one of Anrok's standard PTCs or a custom PTC defined on your seller account.",
+          "type": "string",
+          "enum": ["standard", "custom"]
+        },
+        "id": {
+          "description": "The ID of the PTC. For a standard PTC, this is an Anrok internal identifier (for example, `saasBusiness`). For a custom PTC, this is the ID assigned when the PTC was created on the seller account.",
+          "type": "string"
+        }
+      },
+      "required": ["type", "id"]
+    },
+    "RegularProduct": {
+      "description": "A regular product, created in your Anrok account and identified by an external ID.",
+      "allOf": [
+        {
+          "$ref": "ProductBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "productType": {
+              "type": "string",
+              "const": "regular"
+            },
+            "externalId": {
+              "description": "Your unique external ID for the product.",
+              "type": "string"
+            }
+          },
+          "required": ["externalId"]
+        }
+      ]
+    },
+    "ResolveAddressSuccess": {
+      "type": "object",
+      "properties": {
+        "resolvedAddress": {
+          "description": "The resolved customer address. For addresses in the United States and Canada the full address is returned; for all other countries only the country is populated.",
+          "$ref": "CustomerAddress"
+        },
+        "jurisdictions": {
+          "description": "The taxable jurisdiction(s) the address resolves to.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The jurisdiction's unique identifier.",
+                "type": "string"
+              },
+              "name": {
+                "description": "A user-friendly name for the jurisdiction.",
+                "type": "string"
+              }
+            },
+            "required": ["id", "name"]
+          }
+        }
+      },
+      "required": ["resolvedAddress", "jurisdictions"]
+    },
+    "TaxAmountDue": {
+      "description": "The tax amount due in the smallest denomination of the currency (e.g. cents or pennies).",
+      "type": "object",
+      "properties": {
+        "inclusive": {
+          "description": "The inclusive tax amount in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "exclusive": {
+          "description": "The exclusive tax amount in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        },
+        "total": {
+          "description": "The total tax amount in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "string"
+        }
+      }
+    },
+    "TransactionLineItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Optional identifier for the line item. This is saved by Anrok and returned in the response, but not used for anything by Anrok.",
+          "type": "string"
+        },
+        "productExternalId": {
+          "description": "A product ID that has already been defined in the Anrok UI (under \"Product IDs\"). This is used to determine whether the line item is taxable.",
+          "type": "string"
+        },
+        "amount": {
+          "description": "The sale price in the smallest denomination of the currency (e.g. cents or pennies).",
+          "type": "integer",
+          "minimum": -100000000000,
+          "maximum": 100000000000
+        },
+        "isTaxIncludedInAmount": {
+          "description": "Whether the line item already includes tax in the amount.",
+          "type": "boolean"
+        },
+        "quantity": {
+          "description": "The quantity of the line item, as a string (e.g. `3` or `0.5`).",
+          "type": "string"
+        }
+      },
+      "required": ["productExternalId", "amount"]
+    },
+    "ValidateTaxIdSuccess": {
+      "type": "object",
+      "properties": {
+        "jurises": {
+          "description": "List of applicable taxable jurisdictions that require tax ID collection/validation based on the customer address.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "A user-friendly name for the jurisdiction.",
+                "type": "string"
+              },
+              "taxIdNames": {
+                "description": "List of applicable tax IDs to collect/validate for the jurisdiction.",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "description": "A user-friendly tax ID name.",
+                    "type": "string"
+                  },
+                  "abbreviation": {
+                    "description": "The tax ID abbreviation (if any).",
+                    "type": ["string", "null"]
+                  }
+                }
+              },
+              "validTaxIds": {
+                "description": "A list of tax IDs from the API request that are valid in the jurisdiction.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "description": "The valid tax ID(s) from the request.",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "VoidedTransactionResponse": {
+      "description": "Voided transaction",
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "void"
+            }
+          }
+        },
+        {
+          "$ref": "CommonTransactionProperties"
+        }
+      ]
+    }
+  }
+}

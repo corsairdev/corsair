@@ -1,0 +1,1724 @@
+---
+title: "Transistor API reference"
+sidebarTitle: "API"
+description: "API reference for the Transistor plugin in Corsair: every `transistor.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Analytics
+
+### episode
+
+`analytics.episode`
+
+Get analytics for one episode. Send start_date and end_date together as dd-mm-yyyy.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.analytics.episode({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    start_date?: string | null,
+    end_date?: string | null,
+    downloads?: {
+      date?: string | null,
+      downloads?: number | string | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### episodes
+
+`analytics.episodes`
+
+Get analytics for all episodes. Send start_date and end_date together as dd-mm-yyyy.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.analytics.episodes({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    start_date?: string | null,
+    end_date?: string | null,
+    episodes?: {
+      id?: string | number | null,
+      title?: string | null,
+      published_at?: string | null,
+      downloads?: {
+        date?: string | null,
+        downloads?: number | string | null
+      }[] | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### show
+
+`analytics.show`
+
+Get analytics for a show. Send start_date and end_date together as dd-mm-yyyy.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.analytics.show({ id: 123, start_date: '01-01-2026', end_date: '02-01-2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    start_date?: string | null,
+    end_date?: string | null,
+    downloads?: {
+      date?: string | null,
+      downloads?: number | string | null
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Episodes
+
+### create
+
+`episodes.create`
+
+Create a draft episode. Use episodes.publish to release it.
+
+**Risk:** `write`
+
+```ts
+await corsair.transistor.api.episodes.create({
+	show_id: 132543,
+	number: 1,
+	season: 2,
+	title: 'Awesome podcast',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `audio_url` | `string` | No | — |
+| `transcript_text` | `string` | No | — |
+| `author` | `string` | No | — |
+| `description` | `string` | No | — |
+| `explicit` | `boolean` | No | — |
+| `image_url` | `string` | No | — |
+| `video_thumbnail_url` | `string` | No | — |
+| `keywords` | `string` | No | — |
+| `number` | `number \| string` | No | — |
+| `season` | `number \| string` | No | — |
+| `summary` | `string` | No | — |
+| `type` | `string` | No | — |
+| `title` | `string` | No | — |
+| `alternate_url` | `string` | No | — |
+| `video_url` | `string` | No | — |
+| `youtube_url` | `string` | No | — |
+| `email_notifications` | `boolean` | No | — |
+| `increment_number` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### editDetails
+
+`episodes.editDetails`
+
+Edit episode text without changing media or notifications.
+
+**Risk:** `write`
+
+```ts
+await corsair.transistor.api.episodes.editDetails({ id: 123, title: 'Updated podcast' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `summary` | `string` | No | — |
+| `author` | `string` | No | — |
+| `transcript_text` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`episodes.get`
+
+Get an episode.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.episodes.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`episodes.list`
+
+Get episodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.episodes.list({ show_id: 132543, page: 1, per: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | No | — |
+| `query` | `string` | No | — |
+| `status` | `draft \| scheduled \| published` | No | — |
+| `order` | `string` | No | — |
+| `page` | `number \| string` | No | — |
+| `per` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  currentPage?: number | string | null,
+  totalPages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`episodes.publish`
+
+Publish, schedule or unpublish the episode. Private shows can email subscribers. Set published_at in the show time zone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.episodes.publish({ id: 123, status: 'published' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `draft \| scheduled \| published` | Yes | — |
+| `published_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`episodes.update`
+
+Update an episode including media replacement and notification preferences.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.episodes.update({ id: 123, title: 'Updated podcast' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `audio_url` | `string` | No | — |
+| `transcript_text` | `string` | No | — |
+| `author` | `string` | No | — |
+| `description` | `string` | No | — |
+| `explicit` | `boolean` | No | — |
+| `image_url` | `string` | No | — |
+| `video_thumbnail_url` | `string` | No | — |
+| `keywords` | `string` | No | — |
+| `number` | `number \| string` | No | — |
+| `season` | `number \| string` | No | — |
+| `summary` | `string` | No | — |
+| `type` | `string` | No | — |
+| `title` | `string` | No | — |
+| `alternate_url` | `string` | No | — |
+| `video_url` | `string` | No | — |
+| `youtube_url` | `string` | No | — |
+| `email_notifications` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### upload
+
+`media.upload`
+
+Upload audio or video and return the hosted URL for an episode.
+
+**Risk:** `write`
+
+```ts
+await corsair.transistor.api.media.upload({
+	file: { filename: 'Episode1.mp3', contentType: 'audio/mpeg', base64: 'SGk=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Shows
+
+### get
+
+`shows.get`
+
+Get a show.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.shows.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`shows.list`
+
+Get shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.shows.list({ page: 1, per: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `private` | `boolean` | No | — |
+| `query` | `string` | No | — |
+| `page` | `number \| string` | No | — |
+| `per` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  currentPage?: number | string | null,
+  totalPages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`shows.update`
+
+Update a show.
+
+**Risk:** `write`
+
+```ts
+await corsair.transistor.api.shows.update({ id: 123, author: 'Updated Author', title: 'Updated Title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `author` | `string` | No | — |
+| `category` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `description` | `string` | No | — |
+| `explicit` | `boolean` | No | — |
+| `image_url` | `string` | No | — |
+| `keywords` | `string` | No | — |
+| `language` | `string` | No | — |
+| `owner_email` | `string` | No | — |
+| `secondary_category` | `string` | No | — |
+| `show_type` | `string` | No | — |
+| `title` | `string` | No | — |
+| `time_zone` | `string` | No | — |
+| `website` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscribers
+
+### create
+
+`subscribers.create`
+
+Grant private access and send a welcome email. With skip_welcome_email enabled, arrange access separately. The plugin omits private feed links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.subscribers.create({ show_id: 132543, email: 'carol@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `skip_welcome_email` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createBatch
+
+`subscribers.createBatch`
+
+Grant private access and send a welcome email. With skip_welcome_email enabled, arrange access separately. The plugin omits private feed links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.subscribers.createBatch({
+	show_id: 132543,
+	emails: ['carol@example.com', 'derek@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+| `skip_welcome_email` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  currentPage?: number | string | null,
+  totalPages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`subscribers.delete`
+
+Delete a single subscriber by ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.subscribers.delete({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteByEmail
+
+`subscribers.deleteByEmail`
+
+Delete a single subscriber by email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.subscribers.deleteByEmail({ show_id: 132543, email: 'carol@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`subscribers.get`
+
+Retrieve a single private podcast subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.subscribers.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`subscribers.list`
+
+Get a list of subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.subscribers.list({ show_id: 132543, page: 1, per: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+| `query` | `string` | No | — |
+| `activated` | `boolean` | No | — |
+| `page` | `number \| string` | No | — |
+| `per` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  currentPage?: number | string | null,
+  totalPages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`subscribers.update`
+
+Update a single subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.subscribers.update({ id: 123, email: 'carol@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### list
+
+`webhooks.list`
+
+Get webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.transistor.api.webhooks.list({ show_id: 132543 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `show_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  currentPage?: number | string | null,
+  totalPages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subscribe
+
+`webhooks.subscribe`
+
+Subscribe to webhook for this show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.webhooks.subscribe({ event_name: 'episode_created', show_id: 1, url: 'https://example.org/hook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_name` | `episode_created \| episode_published \| subscriber_created \| subscriber_deleted` | Yes | — |
+| `show_id` | `string \| number` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unsubscribe
+
+`webhooks.unsubscribe`
+
+Unsubscribe from webhook for this show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.transistor.api.webhooks.unsubscribe({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    title?: string | null,
+    status?: string | null,
+    name?: string | null,
+    email?: string | null,
+    description?: string | null,
+    author?: string | null,
+    audio_url?: string | null,
+    media_url?: string | null,
+    video_url?: string | null,
+    image_url?: string | null,
+    summary?: string | null,
+    published_at?: string | null,
+    event_name?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    slug?: string | null,
+    number?: number | string | null,
+    season?: number | string | null,
+    private?: boolean | null,
+    explicit?: boolean | null,
+    email_notifications?: boolean | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

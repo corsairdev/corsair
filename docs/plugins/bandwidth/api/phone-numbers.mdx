@@ -1,0 +1,1307 @@
+---
+title: "Bandwidth API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Bandwidth API reference for Phone Numbers: 15 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`phoneNumbers.count`
+
+Count numbers of the account, in total and split by the fields you name.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.count({
+	body: {
+		queryCriteria: [{
+			parameter: 'countryCodeA3',
+			values: ['USA'],
+			operation: 'EQ',
+		}],
+		multipleCriteriaOperator: 'AND',
+		aggregationCriteria: [{ parameter: 'status' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queryCriteria?: {
+    parameter: areaCode | capabilityName | city | countryCodeA3 | locationDescription | locationId | locationName | phoneNumber | phoneNumberType | rateCenterAbbreviation | rateCenterState | status | subAccountId | tagName | tagValue,
+    values: (string | number | boolean)[],
+    operation: EQ | NE | GT | GTE | LT | LTE | STARTS_WITH | ENDS_WITH | CONTAINS | MATCH
+  }[],
+  multipleCriteriaOperator?: OR | AND,
+  aggregationCriteria?: {
+    parameter: string,
+    subAggregations?: JsonValue[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  results?: {
+    parameter?: string | null,
+    value?: string | number | string | boolean | null,
+    count?: number | string | null,
+    subAggregations?: JsonValue[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  description?: string | null,
+  code?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    parameter?: string | null,
+    field?: string | null,
+    header?: string | null,
+    reference?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## countDisconnected
+
+`phoneNumbers.countDisconnected`
+
+Count the numbers the account gave back.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.countDisconnected({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+| `endDate` | `string` | No | The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## countInService
+
+`phoneNumbers.countInService`
+
+Count the numbers in service.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.countInService({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`phoneNumbers.get`
+
+Read the status, account and last order of a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.get({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `lastModifiedDate` | `string \| null` | No | — |
+| `orderCreateDate` | `string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderType` | `string \| null` | No | — |
+| `inServiceDate` | `string \| null` | No | — |
+| `subAccountId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getDetails
+
+`phoneNumbers.getDetails`
+
+Read everything about a number: features, place, carrier, messaging and emergency settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getDetails({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `countryCodeA3` | `string \| null` | No | — |
+| `features` | `object[] \| null` | No | — |
+| `hostedPhoneNumberDetails` | `object[] \| null` | No | — |
+| `hostedVoiceAccountId` | `number \| string \| null` | No | — |
+| `isHostedVoice` | `boolean \| null` | No | — |
+| `isOnNetVendor` | `boolean \| null` | No | — |
+| `isTollFree` | `boolean \| null` | No | — |
+| `lastModified` | `string \| null` | No | — |
+| `lata` | `number \| string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `messagingSettings` | `object \| null` | No | — |
+| `operatorCode` | `string \| null` | No | — |
+| `operatorId` | `number \| string \| null` | No | — |
+| `originationRoutePlan` | `object \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `phoneNumberAttributes` | `string[] \| null` | No | — |
+| `phoneNumberOptions` | `object \| null` | No | — |
+| `phoneNumberType` | `string \| null` | No | — |
+| `rateCenter` | `string \| null` | No | — |
+| `requirementsPackageId` | `number \| string \| null` | No | — |
+| `serviceTypes` | `string[] \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subAccount` | `object \| null` | No | — |
+| `tier` | `number \| string \| null` | No | — |
+| `vendorId` | `number \| string \| null` | No | — |
+| `vendorName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  featureType?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="hostedPhoneNumberDetails full type">
+
+```text
+{
+  accountId?: number | string | null,
+  features?: {
+    featureType?: string | null,
+    status?: string | null
+  }[] | null,
+  lastModified?: string | null,
+  location?: {
+    address?: {
+      addressLine2?: string | null,
+      addressType?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      houseNumber?: string | null,
+      housePrefix?: string | null,
+      houseSuffix?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      plusFour?: string | null,
+      postDirectional?: string | null,
+      preDirectional?: string | null,
+      resetAddressFields?: boolean | null,
+      stateCode?: string | null,
+      streetName?: string | null,
+      streetSuffix?: string | null,
+      zip?: string | null
+    } | null,
+    billingIdentifier?: string | null,
+    callVerificationEnabled?: boolean | null,
+    callingName?: {
+      display?: boolean | null,
+      enforced?: boolean | null
+    } | null,
+    description?: string | null,
+    finalDestinationUri?: string | null,
+    isDefaultLocation?: boolean | null,
+    locationId?: number | string | null,
+    locationName?: string | null,
+    originationRoutePlan?: {
+      action?: string | null,
+      id?: number | string | null,
+      routes?: {
+        botId?: number | string | null,
+        endpoint?: string | null,
+        endpointType?: string | null,
+        name?: string | null,
+        priority?: number | string | null,
+        weight?: number | string | null
+      }[] | null
+    } | null,
+    phoneNumberCount?: number | string | null,
+    pindropEnabled?: boolean | null,
+    premiseTrunks?: string | null,
+    products?: string[] | null,
+    ssSendToCustomer?: string | null,
+    suggestedAddresses?: {
+      addressLine2?: string | null,
+      addressType?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      houseNumber?: string | null,
+      housePrefix?: string | null,
+      houseSuffix?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      plusFour?: string | null,
+      postDirectional?: string | null,
+      preDirectional?: string | null,
+      resetAddressFields?: boolean | null,
+      stateCode?: string | null,
+      streetName?: string | null,
+      streetSuffix?: string | null,
+      zip?: string | null
+    }[] | null,
+    terminationHosts?: {
+      terminationHost?: {
+        customerTrafficAllowed?: string | null,
+        hostName?: string | null,
+        port?: string | null
+      }[] | null
+    } | null,
+    voiceHostGroups?: {
+      hosts?: {
+        hostName?: JsonValue | null,
+        port?: JsonValue | null
+      }[] | null
+    }[] | null,
+    voiceHosts?: {
+      hosts?: {
+        hostName?: string | null,
+        port?: string | null
+      }[] | null
+    } | null
+  } | null,
+  messagingSettings?: {
+    a2pState?: string | null,
+    phoneNumberDetailsNnRoute?: {
+      name?: string | number | null,
+      nnid?: number | string | null
+    } | null,
+    campaignFullyProvisioned?: boolean | null,
+    campaignId?: number | string | null,
+    messageClass?: string | null,
+    smsEnabled?: string | boolean | null
+  } | null,
+  phoneNumberAttributes?: string[] | null,
+  phoneNumberOptions?: {
+    callForward?: string | null,
+    callVerificationEnabled?: string | null,
+    callingNameDisplay?: string | null,
+    finalDestinationUri?: string | null,
+    numberFormat?: string | null,
+    pindropEnabled?: string | null,
+    rewriteUser?: string | null,
+    rpidFormat?: string | null
+  } | null,
+  serviceTypes?: string[] | null,
+  subAccount?: {
+    address?: {
+      addressLine2?: string | null,
+      addressType?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      houseNumber?: string | null,
+      housePrefix?: string | null,
+      houseSuffix?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      plusFour?: string | null,
+      postDirectional?: string | null,
+      preDirectional?: string | null,
+      resetAddressFields?: boolean | null,
+      stateCode?: string | null,
+      streetName?: string | null,
+      streetSuffix?: string | null,
+      zip?: string | null
+    } | null,
+    customerName?: string | null,
+    customerProvidedId?: number | string | null,
+    description?: string | null,
+    id?: number | string | null,
+    linkedAddresses?: {
+      AddressId?: number | string | null,
+      AddressType?: string | null
+    }[] | null,
+    locationCount?: number | string | null,
+    locations?: {
+      address?: {
+        addressLine2?: string | null,
+        addressType?: string | null,
+        city?: string | null,
+        country?: string | null,
+        county?: string | null,
+        houseNumber?: string | null,
+        housePrefix?: string | null,
+        houseSuffix?: string | null,
+        latitude?: string | null,
+        longitude?: string | null,
+        plusFour?: string | null,
+        postDirectional?: string | null,
+        preDirectional?: string | null,
+        resetAddressFields?: boolean | null,
+        stateCode?: string | null,
+        streetName?: string | null,
+        streetSuffix?: string | null,
+        zip?: string | null
+      } | null,
+      billingIdentifier?: string | null,
+      callVerificationEnabled?: boolean | null,
+      callingName?: {
+        display?: boolean | null,
+        enforced?: boolean | null
+      } | null,
+      description?: string | null,
+      finalDestinationUri?: string | null,
+      isDefaultLocation?: boolean | null,
+      locationId?: number | string | null,
+      locationName?: string | null,
+      originationRoutePlan?: {
+        action?: string | null,
+        id?: number | string | null,
+        routes?: JsonValue[] | null
+      } | null,
+      phoneNumberCount?: number | string | null,
+      pindropEnabled?: boolean | null,
+      premiseTrunks?: string | null,
+      products?: string[] | null,
+      ssSendToCustomer?: string | null,
+      suggestedAddresses?: {
+        addressLine2?: JsonValue | null,
+        addressType?: JsonValue | null,
+        city?: JsonValue | null,
+        country?: JsonValue | null,
+        county?: JsonValue | null,
+        houseNumber?: JsonValue | null,
+        housePrefix?: JsonValue | null,
+        houseSuffix?: JsonValue | null,
+        latitude?: JsonValue | null,
+        longitude?: JsonValue | null,
+        plusFour?: JsonValue | null,
+        postDirectional?: JsonValue | null,
+        preDirectional?: JsonValue | null,
+        resetAddressFields?: JsonValue | null,
+        stateCode?: JsonValue | null,
+        streetName?: JsonValue | null,
+        streetSuffix?: JsonValue | null,
+        zip?: JsonValue | null
+      }[] | null,
+      terminationHosts?: {
+        terminationHost?: JsonValue[] | null
+      } | null,
+      voiceHostGroups?: {
+        hosts?: JsonValue | null
+      }[] | null,
+      voiceHosts?: {
+        hosts?: JsonValue[] | null
+      } | null
+    }[] | null,
+    name?: string | null,
+    totalPhoneNumberCount?: number | string | null,
+    ucTrunkingConfiguration?: {
+      type?: string | null,
+      usageCategory?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  address?: {
+    addressLine2?: string | null,
+    addressType?: string | null,
+    city?: string | null,
+    country?: string | null,
+    county?: string | null,
+    houseNumber?: string | null,
+    housePrefix?: string | null,
+    houseSuffix?: string | null,
+    latitude?: string | null,
+    longitude?: string | null,
+    plusFour?: string | null,
+    postDirectional?: string | null,
+    preDirectional?: string | null,
+    resetAddressFields?: boolean | null,
+    stateCode?: string | null,
+    streetName?: string | null,
+    streetSuffix?: string | null,
+    zip?: string | null
+  } | null,
+  billingIdentifier?: string | null,
+  callVerificationEnabled?: boolean | null,
+  callingName?: {
+    display?: boolean | null,
+    enforced?: boolean | null
+  } | null,
+  description?: string | null,
+  finalDestinationUri?: string | null,
+  isDefaultLocation?: boolean | null,
+  locationId?: number | string | null,
+  locationName?: string | null,
+  originationRoutePlan?: {
+    action?: string | null,
+    id?: number | string | null,
+    routes?: {
+      botId?: number | string | null,
+      endpoint?: string | null,
+      endpointType?: string | null,
+      name?: string | null,
+      priority?: number | string | null,
+      weight?: number | string | null
+    }[] | null
+  } | null,
+  phoneNumberCount?: number | string | null,
+  pindropEnabled?: boolean | null,
+  premiseTrunks?: string | null,
+  products?: string[] | null,
+  ssSendToCustomer?: string | null,
+  suggestedAddresses?: {
+    addressLine2?: string | null,
+    addressType?: string | null,
+    city?: string | null,
+    country?: string | null,
+    county?: string | null,
+    houseNumber?: string | null,
+    housePrefix?: string | null,
+    houseSuffix?: string | null,
+    latitude?: string | null,
+    longitude?: string | null,
+    plusFour?: string | null,
+    postDirectional?: string | null,
+    preDirectional?: string | null,
+    resetAddressFields?: boolean | null,
+    stateCode?: string | null,
+    streetName?: string | null,
+    streetSuffix?: string | null,
+    zip?: string | null
+  }[] | null,
+  terminationHosts?: {
+    terminationHost?: {
+      customerTrafficAllowed?: string | null,
+      hostName?: string | null,
+      port?: string | null
+    }[] | null
+  } | null,
+  voiceHostGroups?: {
+    hosts?: {
+      hostName?: string | null,
+      port?: string | null
+    }[] | null
+  }[] | null,
+  voiceHosts?: {
+    hosts?: {
+      hostName?: string | null,
+      port?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messagingSettings full type">
+
+```text
+{
+  a2pState?: string | null,
+  phoneNumberDetailsNnRoute?: {
+    name?: string | null,
+    nnid?: number | string | null
+  } | null,
+  campaignFullyProvisioned?: boolean | null,
+  campaignId?: number | string | null,
+  messageClass?: string | null,
+  smsEnabled?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="originationRoutePlan full type">
+
+```text
+{
+  action?: string | null,
+  id?: number | string | null,
+  routes?: {
+    botId?: number | string | null,
+    endpoint?: string | null,
+    endpointType?: string | null,
+    name?: string | null,
+    priority?: number | string | null,
+    weight?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumberOptions full type">
+
+```text
+{
+  callForward?: string | null,
+  callVerificationEnabled?: string | null,
+  callingNameDisplay?: string | null,
+  finalDestinationUri?: string | null,
+  numberFormat?: string | null,
+  pindropEnabled?: string | null,
+  rewriteUser?: string | null,
+  rpidFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  address?: {
+    addressLine2?: string | null,
+    addressType?: string | null,
+    city?: string | null,
+    country?: string | null,
+    county?: string | null,
+    houseNumber?: string | null,
+    housePrefix?: string | null,
+    houseSuffix?: string | null,
+    latitude?: string | null,
+    longitude?: string | null,
+    plusFour?: string | null,
+    postDirectional?: string | null,
+    preDirectional?: string | null,
+    resetAddressFields?: boolean | null,
+    stateCode?: string | null,
+    streetName?: string | null,
+    streetSuffix?: string | null,
+    zip?: string | null
+  } | null,
+  customerName?: string | null,
+  customerProvidedId?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  linkedAddresses?: {
+    AddressId?: number | string | null,
+    AddressType?: string | null
+  }[] | null,
+  locationCount?: number | string | null,
+  locations?: {
+    address?: {
+      addressLine2?: string | null,
+      addressType?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      houseNumber?: string | null,
+      housePrefix?: string | null,
+      houseSuffix?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      plusFour?: string | null,
+      postDirectional?: string | null,
+      preDirectional?: string | null,
+      resetAddressFields?: boolean | null,
+      stateCode?: string | null,
+      streetName?: string | null,
+      streetSuffix?: string | null,
+      zip?: string | null
+    } | null,
+    billingIdentifier?: string | null,
+    callVerificationEnabled?: boolean | null,
+    callingName?: {
+      display?: boolean | null,
+      enforced?: boolean | null
+    } | null,
+    description?: string | null,
+    finalDestinationUri?: string | null,
+    isDefaultLocation?: boolean | null,
+    locationId?: number | string | null,
+    locationName?: string | null,
+    originationRoutePlan?: {
+      action?: string | null,
+      id?: number | string | null,
+      routes?: {
+        botId?: number | string | null,
+        endpoint?: string | null,
+        endpointType?: string | null,
+        name?: string | null,
+        priority?: number | string | null,
+        weight?: number | string | null
+      }[] | null
+    } | null,
+    phoneNumberCount?: number | string | null,
+    pindropEnabled?: boolean | null,
+    premiseTrunks?: string | null,
+    products?: string[] | null,
+    ssSendToCustomer?: string | null,
+    suggestedAddresses?: {
+      addressLine2?: string | null,
+      addressType?: string | null,
+      city?: string | null,
+      country?: string | null,
+      county?: string | null,
+      houseNumber?: string | null,
+      housePrefix?: string | null,
+      houseSuffix?: string | null,
+      latitude?: string | null,
+      longitude?: string | null,
+      plusFour?: string | null,
+      postDirectional?: string | null,
+      preDirectional?: string | null,
+      resetAddressFields?: boolean | null,
+      stateCode?: string | null,
+      streetName?: string | null,
+      streetSuffix?: string | null,
+      zip?: string | null
+    }[] | null,
+    terminationHosts?: {
+      terminationHost?: {
+        customerTrafficAllowed?: string | null,
+        hostName?: string | null,
+        port?: string | null
+      }[] | null
+    } | null,
+    voiceHostGroups?: {
+      hosts?: {
+        hostName?: JsonValue | null,
+        port?: JsonValue | null
+      }[] | null
+    }[] | null,
+    voiceHosts?: {
+      hosts?: {
+        hostName?: string | null,
+        port?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  name?: string | null,
+  totalPhoneNumberCount?: number | string | null,
+  ucTrunkingConfiguration?: {
+    type?: string | null,
+    usageCategory?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmergencyAddress
+
+`phoneNumbers.getEmergencyAddress`
+
+Read the address where help goes when somebody calls 911 from a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getEmergencyAddress({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | The number with + and the country code, such as +19195551234. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `emergencyNotificationGroup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  name?: string | null,
+  houseNumber?: string | null,
+  streetName?: string | null,
+  city?: string | null,
+  stateCode?: string | null,
+  zip?: string | null,
+  plusFour?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergencyNotificationGroup full type">
+
+```text
+{
+  identifier?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLata
+
+`phoneNumbers.getLata`
+
+Read the LATA, the phone region, of a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getLata({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lata` | `string \| null` | No | — |
+
+
+
+---
+
+## getLocalCallingArea
+
+`phoneNumbers.getLocalCallingArea`
+
+Read which places are a local call from a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getLocalCallingArea({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `npaNxx` | `string[] \| null` | No | — |
+| `location` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  rateCenters?: {
+    state?: string | null,
+    rateCenters?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLocation
+
+`phoneNumbers.getLocation`
+
+Read the location a number belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getLocation({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `number \| string \| null` | No | — |
+| `locationName` | `string \| null` | No | — |
+
+
+
+---
+
+## getRateCenter
+
+`phoneNumbers.getRateCenter`
+
+Read the rate center of a number.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getRateCenter({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `rateCenter` | `string \| null` | No | — |
+
+
+
+---
+
+## getSubAccount
+
+`phoneNumbers.getSubAccount`
+
+Read the sub-account a number belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.getSubAccount({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `number \| string \| null` | No | — |
+| `subAccountName` | `string \| null` | No | — |
+
+
+
+---
+
+## listDisconnected
+
+`phoneNumbers.listDisconnected`
+
+List the numbers the account gave back.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.listDisconnected({ page: 1, size: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | An ID of the first element in a page. This value will indicate the first value, not the page number, of the initial entry in the page being requested. The initial page is tagged with the ID `1` as a convention. The default is 1. |
+| `size` | `number` | Yes | The number of elements to retrieve |
+| `startDate` | `string` | No | The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+| `endDate` | `string` | No | The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInService
+
+`phoneNumbers.listInService`
+
+List the numbers in service.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.listInService({ page: 1, size: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | An ID of the first element in a page. This value will indicate the first value, not the page number, of the initial entry in the page being requested. The initial page is tagged with the ID `1` as a convention. The default is 1. |
+| `size` | `number` | Yes | The number of elements to retrieve |
+| `startDate` | `string` | No | The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+| `endDate` | `string` | No | The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair. |
+| `countryCodeA3` | `string` | No | Country code of the address in ISO 3166-1 alpha-3 format. |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | No | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+| `areaCode` | `string` | No | The 1 to 6 digit area code associated with the phone number. The system defaults to return all area codes when the query parameter is not passed. The countryCodeA3 is a required parameter with areaCode. |
+| `city` | `string` | No | The name of the city. The system defaults to return all cities when the query parameter is not passed. The countryCodeA3 is a required parameter with city. Some phone number types like TOLL_FREE may not have any associated cities. |
+| `tier` | `number` | No | A service tier indicating the the vendor class that the TN is associated with. Tier indicates whether the TN is on-net, domestic offnet, Canadian, etc. |
+| `npaNxx` | `number` | No | The 6-digit prefix associated with the TN. Allowed number ranges for NPA are [2-9] for the first digit and [0-9] for both the second and third digits. Allowed number ranges for NXX are [2-9] for the first digit and [0-9] for both the second and third digits. |
+| `npaNxxx` | `number` | No | The 7-digit prefix associated with the TN. Allowed number ranges for NPA are [2-9] for the first digit and [0-9] for both the second and third digits. Allowed number ranges for NXXX are [2-9] for the first digit and [0-9] the rest of the (X) digits. |
+| `lata` | `number` | No | A Rate Center search filter - all returned TNs will be in the entered Rate Center. Typically this is a 3 or 5 digit value. |
+| `state` | `string` | No | A State search filter - all returned TNs will be in the entered State. This is a 2-character State or Province abbreviation. |
+| `ratecenter` | `string` | No | A Rate Center search filter - all returned TNs will be in the entered Rate Center. This `ratecenter` must be combined with a `state` in the query. If State is not included in the query then the query will fail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessagingRoutes
+
+`phoneNumbers.listMessagingRoutes`
+
+List the messaging routes a number can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.listMessagingRoutes({ tn: '+19195551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tn` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nnRoutes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nnRoutes full type">
+
+```text
+{
+  nnid?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`phoneNumbers.search`
+
+Find numbers of the account by status, place, sub-account, location, tag or capability. Pass nextAfterCursor as afterCursor for the next page. This is the best way to list numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.phoneNumbers.search({
+	body: {
+		queryCriteria: [{
+			parameter: 'phoneNumber',
+			values: ['+17042666035', '+19195551000'],
+			operation: 'EQ',
+		}],
+		pageSize: 100,
+		sort: { parameter: 'phoneNumber', order: 'ASC' },
+		multipleCriteriaOperator: 'AND',
+		fieldsToReturn: ['accountId', 'phoneNumber', 'subAccountId', 'locationId', 'countryCodeA3', 'phoneNumberType', 'status'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queryCriteria?: {
+    parameter: areaCode | capabilityName | city | countryCodeA3 | locationDescription | locationId | locationName | phoneNumber | phoneNumberType | rateCenterAbbreviation | rateCenterState | status | subAccountId | tagName | tagValue,
+    values: (string | number | boolean)[],
+    operation: EQ | NE | GT | GTE | LT | LTE | STARTS_WITH | ENDS_WITH | CONTAINS | MATCH
+  }[],
+  multipleCriteriaOperator?: OR | AND,
+  pageSize?: number,
+  sort?: {
+    parameter: string,
+    order?: ASC | DESC
+  },
+  fieldsToReturn?: string[],
+  afterCursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+| `links` | `object[]` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  phoneNumbers?: {
+    accountId?: number | string | null,
+    phoneNumber?: string | null,
+    subAccountId?: number | string | null,
+    countryCodeA3?: string | null,
+    locationId?: number | string | null,
+    phoneNumberType?: string | null,
+    status?: string | null,
+    tags?: {
+      accountId?: number | string | null,
+      tagName?: string | null,
+      tagValue?: string | null
+    }[] | null
+  }[] | null,
+  nextAfterCursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  description?: string | null,
+  code?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    parameter?: string | null,
+    field?: string | null,
+    header?: string | null,
+    reference?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

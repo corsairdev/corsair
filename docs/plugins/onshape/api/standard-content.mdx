@@ -1,0 +1,301 @@
+---
+title: "Onshape API: Standard Content"
+sidebarTitle: "Standard Content"
+description: "Onshape API reference for Standard Content: 5 `onshape.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onshape API reference](/plugins/onshape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMetadata
+
+`standardContent.getMetadata`
+
+Read the properties of a standard part.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.standardContent.getMetadata({
+	did: 'e60c4803eaf2ac8be492c18e',
+	vid: '405ba186c3a70e0227ab2941',
+	eid: '6bed6b43463f6a46a37b4a22',
+	pid: 'JHD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `vid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `pid` | `string` | Yes | — |
+| `configuration` | `string` | No | The configuration, such as List_sCW2T7xBCmN6an=_500_mm, with a semicolon between two. elements.encodeConfiguration makes it. |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `companyId` | `number \| string` | No | — |
+| `includeComputedProperties` | `boolean` | No | The default is true. |
+| `includeComputedAssemblyProperties` | `boolean` | No | The default is false. |
+| `thumbnail` | `boolean` | No | The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | — |
+| `jsonType` | `string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `thumbnail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  aggregationSkippedFilteredOutValues?: boolean | null,
+  computedAssemblyProperty?: boolean | null,
+  computedProperty?: boolean | null,
+  computedPropertyError?: string | null,
+  computedPropertyEvalInfo?: string | null,
+  dateFormat?: string | null,
+  defaultValue?: JsonValue | null,
+  dirty?: boolean | null,
+  editable?: boolean | null,
+  editableInUi?: boolean | null,
+  enumValues?: JsonValue[] | null,
+  initialValue?: JsonValue | null,
+  multivalued?: boolean | null,
+  name?: string | null,
+  propertyId?: number | string | null,
+  propertyOverrideStatus?: number | string | null,
+  propertySource?: number | string | null,
+  publicPartOverridable?: boolean | null,
+  required?: boolean | null,
+  schemaId?: number | string | null,
+  uiHints?: JsonValue | null,
+  validator?: JsonValue | null,
+  value?: JsonValue | null,
+  valueType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thumbnail full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  secondarySizes?: JsonValue[][] | null,
+  sizes?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`standardContent.list`
+
+List the standard parts, such as screws and nuts.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.standardContent.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `standard` | `string` | No | If provided, list only standard content corresponding to this standard. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  class?: string | null,
+  component?: string | null,
+  id?: number | string | null,
+  standard?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listParameters
+
+`standardContent.listParameters`
+
+List the sizes and finishes of a standard part.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.standardContent.listParameters({ did: 'e60c4803eaf2ac8be492c18e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  displayName?: string | null,
+  parameterId?: number | string | null,
+  parameterValues?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setPartNumbers
+
+`standardContent.setPartNumbers`
+
+Set the part number and the description of standard parts for the whole company. The reply has a row for each part: NONE in error means that it worked, and errorMessage says what is wrong with another one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.standardContent.setPartNumbers({
+	did: 'e60c4803eaf2ac8be492c18e',
+	body: {
+		specifiers: [{
+			parameters: [{ parameterId: 'SizeId', value: 'M8' }],
+			customParameters: [{ propertyId: '57f3fb8efa3416c06701d60f', value: 'NUT-M8-ZN' }],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `companyId` | `number \| string` | No | The id of the company that owns the metadata to be modified. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  specifiers: {
+    parameters: {
+      parameterId: string,
+      value: string
+    }[],
+    customParameters: {
+      propertyId: string,
+      value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  error?: string | null,
+  errorMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetadata
+
+`standardContent.updateMetadata`
+
+Change properties of a standard part for the whole company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.standardContent.updateMetadata({
+	did: 'e60c4803eaf2ac8be492c18e',
+	body: {
+		properties: [{ propertyId: '57f3fb8efa3416c06701d60d', value: 'Drill bit' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `linkDocumentId` | `string` | No | The document that links to this one, when you can open only that one. For versions. |
+| `companyId` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  properties: {
+    propertyId: string,
+    value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

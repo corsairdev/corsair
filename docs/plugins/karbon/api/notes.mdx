@@ -1,0 +1,202 @@
+---
+title: "Karbon API: Notes"
+sidebarTitle: "Notes"
+description: "Karbon API reference for Notes: 3 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add a note to work items or clients, written as one of the firm's users. It can be assigned to a user with a due date.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.notes.create({
+	body: {
+		Subject: 'Regarding New Proposal',
+		Body: 'Amy, could you please submit the new Proposal for Acme Corp by this weekend?',
+		AuthorEmailAddress: 'jessica@samplecompany.com',
+		AssigneeEmailAddress: 'amy@samplecompany.com',
+		DueDate: '2022-07-16T02:16:06Z',
+		TodoDate: '2022-07-16T02:16:06Z',
+		Timelines: [{ EntityType: 'WorkItem', EntityKey: '2m6pSFxRzcF2' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Subject: string,
+  Body: string,
+  AuthorEmailAddress: string,
+  AssigneeEmailAddress?: string,
+  DueDate?: string,
+  TodoDate?: string,
+  Timelines?: {
+    EntityType?: WorkItem | Contact | Organization | ClientGroup,
+    EntityKey?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `Id` | `string \| number \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `AuthorEmailAddress` | `string \| null` | No | — |
+| `AssigneeEmailAddress` | `string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `TodoDate` | `string \| null` | No | — |
+| `Timelines` | `object[] \| null` | No | — |
+| `Comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Timelines full type">
+
+```text
+{
+  EntityType?: string | null,
+  EntityKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Comments full type">
+
+```text
+{
+  CommentKey?: string | null,
+  CommentBody?: string | null,
+  CreatedDate?: string | null,
+  AuthorEmailAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Get one note with its comments. The key comes from a note event, because Karbon has no list of notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.notes.get({ NoteID: 'Tz3lJgXMPdy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NoteID` | `string \| number` | Yes | The Karbon-generated Note key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `Id` | `string \| number` | Yes | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `AuthorEmailAddress` | `string \| null` | No | — |
+| `AssigneeEmailAddress` | `string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `TodoDate` | `string \| null` | No | — |
+| `Timelines` | `object[] \| null` | No | — |
+| `Comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Timelines full type">
+
+```text
+{
+  EntityType?: string | null,
+  EntityKey?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Comments full type">
+
+```text
+{
+  CommentKey?: string | null,
+  CommentBody?: string | null,
+  CreatedDate?: string | null,
+  AuthorEmailAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getComment
+
+`notes.getComment`
+
+Get one comment. The key comes from notes.get or a comment event.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.notes.getComment({ CommentKey: 'Xn2r5u7xZe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommentKey` | `string \| number` | Yes | A Karbon-generated unique value that is used to identify the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `CommentKey` | `string \| null` | No | — |
+| `CommentTypeKey` | `string \| null` | No | — |
+| `CommentBody` | `string \| null` | No | — |
+| `CreatedDate` | `string \| null` | No | — |
+| `AuthorKey` | `string \| null` | No | — |
+
+
+
+---
+

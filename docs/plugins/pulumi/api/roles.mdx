@@ -1,0 +1,237 @@
+---
+title: "Pulumi API: Roles"
+sidebarTitle: "Roles"
+description: "Pulumi API reference for Roles: 5 `pulumi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pulumi API reference](/plugins/pulumi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Creates a new custom role for an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.roles.create({
+	orgName: 'acme',
+	body: { description: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `createPolicyAndRole` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  details?: Record<string, JsonValue>,
+  name?: string,
+  resourceType?: string,
+  uxPurpose?: role | role_private | role_user_private | role_temporary | policy | set
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  details?: Record<string, JsonValue> | null,
+  name?: string | null,
+  resourceType?: string | null,
+  uxPurpose?: string | null,
+  created?: string | null,
+  defaultIdentifier?: string | null,
+  id?: string | number | null,
+  isCompatibilityRole?: boolean | null,
+  isOrgDefault?: boolean | null,
+  modified?: string | null,
+  orgId?: string | number | null,
+  version?: number | string | null
+} | {
+  status: accepted
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Deletes a custom role from an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.roles.delete({ orgName: 'acme', roleID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `roleID` | `string \| number` | Yes | — |
+| `force` | `boolean` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## listAvailableScopes
+
+`roles.listAvailableScopes`
+
+Returns all available permission scopes that can be assigned to custom roles, organized by category (e.g., stacks, teams, organization settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.pulumi.api.roles.listAvailableScopes({ orgName: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name: string,
+  scopes: {
+    name: string,
+    metadata?: {
+      description?: string
+    }
+  }[]
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`roles.update`
+
+Updates an existing custom role's name, description, or permission scopes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.roles.update({
+	orgName: 'acme',
+	roleID: 'sample',
+	body: { description: 'sample', name: 'sample' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `roleID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string,
+  details?: Record<string, JsonValue>,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `details` | `Record<string, JsonValue> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `resourceType` | `string \| null` | No | — |
+| `uxPurpose` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `defaultIdentifier` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `isCompatibilityRole` | `boolean \| null` | No | — |
+| `isOrgDefault` | `boolean \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `orgId` | `string \| number \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## updateOrganizationDefaultRole
+
+`roles.updateOrganizationDefaultRole`
+
+Sets the default custom role for the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pulumi.api.roles.updateOrganizationDefaultRole({ orgName: 'acme', roleID: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgName` | `string` | Yes | — |
+| `roleID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

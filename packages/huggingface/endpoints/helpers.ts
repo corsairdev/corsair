@@ -1,14 +1,35 @@
 import type { HuggingFaceRequestOptions } from '../client';
-import { makeHuggingFaceRequest } from '../client';
+import { HuggingFaceAPIError, makeHuggingFaceRequest } from '../client';
+
+// Hugging Face's OAuth scopes (huggingface.co/docs/hub/oauth, read 2026-12-16)
+// cover neither notifications nor notification/watch settings, so a sign-in
+// token can never call these routes. Other settings routes have scopes
+// (`webhooks`), so they are left alone.
+const ACCESS_TOKEN_ONLY =
+	/^\/api\/(notifications|settings\/notifications|settings\/watch)(\/|$|\?)/;
 
 /**
  * Shared request helper for endpoint modules (token from plugin keyBuilder).
+ * HTTP failures stay core's `ApiError`, unchanged (status, Retry-After).
  */
 export async function req<T>(
-	ctx: { key: string },
+	ctx: { key: string; authType?: string; options?: { key?: string } },
 	endpoint: string,
 	options: HuggingFaceRequestOptions = {},
 ): Promise<T> {
+	// Refused before any request: no scope exists to ask for, so a call would
+	// only come back 401, and a token refresh could not fix it. An `options.key`
+	// wins over the sign-in token in keyBuilder, so that call goes through.
+	if (
+		(ctx.authType === 'oauth_2' || ctx.authType === 'managed') &&
+		!ctx.options?.key &&
+		ACCESS_TOKEN_ONLY.test(endpoint)
+	) {
+		throw new HuggingFaceAPIError(
+			'Hugging Face lets only access tokens read or change notifications and notification settings; no sign-in (OAuth) permission covers them. Connect Hugging Face with an access token (huggingface.co/settings/tokens) to use this operation.',
+			'oauth_scope_unavailable',
+		);
+	}
 	return makeHuggingFaceRequest<T>(endpoint, ctx.key || undefined, options);
 }
 

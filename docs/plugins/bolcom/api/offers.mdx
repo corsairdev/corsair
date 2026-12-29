@@ -1,0 +1,537 @@
+---
+title: "bol Retailer API API: Offers"
+sidebarTitle: "Offers"
+description: "bol Retailer API API reference for Offers: 7 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offers.create`
+
+Publish a new offer with pricing, fulfilment and stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.offers.create({
+	body: {
+		ean: '0000007740404',
+		condition: { category: 'SECONDHAND', state: 'AS_NEW', comment: 'Slightly used' },
+		pricing: {
+			bundlePrices: [{ quantity: 1, unitPrice: 9.99 }],
+		},
+		fulfilment: { method: 'FBR' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ean: string | number,
+  unknownProductTitle?: string,
+  economicOperatorId?: string | number,
+  reference?: string,
+  onHoldByRetailer?: boolean,
+  condition: {
+    category: NEW | SECONDHAND | REFURBISHED
+  } | {
+    category: NEW | SECONDHAND | REFURBISHED,
+    state: AS_NEW | GOOD | REASONABLE | MODERATE,
+    comment?: string
+  } | {
+    category: NEW | SECONDHAND | REFURBISHED,
+    grade: A | B | C,
+    margin: boolean
+  },
+  pricing: {
+    bundlePrices: {
+      quantity: number,
+      unitPrice: number
+    }[]
+  },
+  countryAvailabilities?: {
+    countryCode: NL | BE
+  }[],
+  fulfilment: {
+    method: FBR | FBB,
+    schedule?: BOL_DELIVERY_PROMISE | MY_DELIVERY_PROMISE | SHIPPING_VIA_BOL,
+    profileId?: string | number,
+    deliveryPromise?: {
+      minimumDaysToCustomer: number,
+      maximumDaysToCustomer: number,
+      ultimateOrderTime?: string
+    }
+  },
+  stock?: {
+    amount: number,
+    managedByRetailer: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`offers.delete`
+
+Delete offer by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.offers.delete({ offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## editText
+
+`offers.editText`
+
+Edit only the reference or fallback title of an offer.
+
+**Risk:** `write`
+
+```ts
+await corsair.bolcom.api.offers.editText({
+	offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599',
+	body: { unknownProductTitle: 'unknown title', reference: 'AX1234' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unknownProductTitle?: string,
+  reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`offers.get`
+
+Get an offer by offer id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.offers.get({ offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number \| null` | No | — |
+| `ean` | `string \| number \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `onHoldByRetailer` | `boolean \| null` | No | — |
+| `economicOperatorId` | `string \| number \| null` | No | — |
+| `unknownProductTitle` | `string \| null` | No | — |
+| `stock` | `object \| null` | No | — |
+| `countryAvailabilities` | `object[] \| null` | Yes | — |
+| `condition` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `pricing` | `object \| null` | No | — |
+| `fulfilment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stock full type">
+
+```text
+{
+  amount?: number | string | null,
+  correctedStock?: number | string | null,
+  managedByRetailer?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="countryAvailabilities full type">
+
+```text
+{
+  countryCode?: string | null,
+  forSale?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  category?: string | null
+} | {
+  category?: string | null,
+  state?: string | null,
+  comment?: string | null
+} | {
+  category?: string | null,
+  grade?: string | null,
+  margin?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  bolProductId?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  bundlePrices: {
+    quantity?: number | string | null,
+    unitPrice?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fulfilment full type">
+
+```text
+{
+  method?: string | null,
+  schedule?: string | null,
+  profileId?: string | number | null,
+  deliveryPromise?: {
+    minimumDaysToCustomer?: number | string | null,
+    maximumDaysToCustomer?: number | string | null,
+    ultimateOrderTime?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSaleRestrictions
+
+`offers.getSaleRestrictions`
+
+Get not for sale reasons for an offer by offer id.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.offers.getSaleRestrictions({ offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number \| null` | No | — |
+| `countries` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  countryCode?: string | null,
+  reasons: (
+    {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null,
+      missingAttributes: JsonValue[] | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    } | {
+      category?: string | null,
+      code?: string | null,
+      description?: string | null
+    }
+  )[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offers.list`
+
+Get offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.offers.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerIds` | `(string \| number)[]` | No | — |
+| `eans` | `(string \| number)[]` | No | — |
+| `reference` | `string` | No | — |
+| `forSale` | `boolean` | No | — |
+| `lastModifiedDateTime` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[]` | Yes | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  offerId?: string | number | null,
+  ean?: string | number | null,
+  lastModifiedDateTime?: string | null,
+  reference?: string | null,
+  onHoldByRetailer?: boolean | null,
+  economicOperatorId?: string | number | null,
+  unknownProductTitle?: string | null,
+  stock?: {
+    amount?: number | string | null,
+    correctedStock?: number | string | null,
+    managedByRetailer?: boolean | null
+  } | null,
+  countryAvailabilities: {
+    countryCode?: string | null,
+    forSale?: boolean | null
+  }[] | null,
+  condition?: {
+    category?: string | null
+  } | {
+    category?: string | null,
+    state?: string | null,
+    comment?: string | null
+  } | {
+    category?: string | null,
+    grade?: string | null,
+    margin?: boolean | null
+  } | null,
+  product?: {
+    bolProductId?: string | number | null
+  } | null,
+  pricing?: {
+    bundlePrices: {
+      quantity?: number | string | null,
+      unitPrice?: number | string | null
+    }[] | null
+  } | null,
+  fulfilment?: {
+    method?: string | null,
+    schedule?: string | null,
+    profileId?: string | number | null,
+    deliveryPromise?: {
+      minimumDaysToCustomer?: number | string | null,
+      maximumDaysToCustomer?: number | string | null,
+      ultimateOrderTime?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  nextCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offers.update`
+
+Change live price, stock, availability, economic operator or fulfilment. Use editText for just the title or reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.offers.update({
+	offerId: '13722de8-8182-4e7e-be7b-5428c4a6a599',
+	body: {
+		stock: { amount: 12, managedByRetailer: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unknownProductTitle?: string,
+  economicOperatorId?: string | number,
+  onHoldByRetailer?: boolean,
+  reference?: string,
+  countryAvailabilities?: {
+    countryCode: NL | BE
+  }[],
+  pricing?: {
+    bundlePrices: {
+      quantity: number,
+      unitPrice: number
+    }[]
+  },
+  fulfilment?: {
+    method: FBR | FBB,
+    schedule?: BOL_DELIVERY_PROMISE | MY_DELIVERY_PROMISE | SHIPPING_VIA_BOL,
+    profileId?: string | number,
+    deliveryPromise?: {
+      minimumDaysToCustomer: number,
+      maximumDaysToCustomer: number,
+      ultimateOrderTime?: string
+    }
+  },
+  stock?: {
+    amount?: number,
+    managedByRetailer?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

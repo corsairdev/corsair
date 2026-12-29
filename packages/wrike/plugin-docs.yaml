@@ -1,0 +1,91 @@
+displayName: Wrike
+description: Work management with Wrike - search and manage tasks, work with folders and projects, log and read time entries, comment on tasks, and read contacts and account settings.
+domain: wrike.com
+readmeAuthLine: "A permanent Wrike access token by default. Use `wrike({ authType: 'managed' })` to let people sign in with Wrike through Corsair Hub, or `wrike({ authType: 'oauth_2' })` for your own Wrike app."
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Wrike through Corsair Hub. There is no app to register, and Hub renews the token.
+  oauth_2: In Wrike, open Apps & Integrations, then API, and create an app with the redirect URL shown here. Copy its client ID and client secret.
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  Three ways to connect:
+
+  - **`managed`**: people sign in with Wrike through Corsair Hub. There is no app to register.
+  - **`oauth_2`**: the same sign-in with your own app from Wrike's **Apps & Integrations → API** page. With Hub, set its redirect URL to `https://auth.corsair.dev/oauth/callback`.
+  - **`api_key`** (the default): a permanent access token from the same page, for your own account.
+
+  A sign-in asks for the `wsReadWrite` scope, which covers every operation here and needs no admin rights. People still see and change only what their own Wrike account can. An access token lasts one hour. Each refresh token works once, and the new one is stored.
+
+  - **Regional hosts.** Wrike runs the same v4 API on `www.wrike.com`, `app-us2.wrike.com`, `app-eu.wrike.com` and `app-ap.wrike.com`, and an account lives on exactly one. Wrike names the host when someone signs in, and it is stored with the account. If it is missing, the plugin finds it on the first call. Nothing in a permanent token says which host it belongs to, so pass `host: 'us2'`, `'eu'` or `'ap'`; the default is `www`.
+  - **Both auth failures are a 401 `not_authorized`.** The `errorDescription` is what separates them: `Authorization method unknown` means no header was sent at all, and `Access token is unknown or invalid` means one was sent and is wrong. Both are auth errors, but the distinction tells you whether a credential was configured.
+  - **There is no account-level task create.** A task always lives in a folder, so `tasks.create` takes a `folderId` and posts to `/folders/{folderId}/tasks`. For the account root, use the `rootFolderId` that `account.get` returns — it is a virtual folder, which is why reading the account once is worth doing.
+  - **Every response is `{ kind, data: [...] }`.** Even a single task comes back inside an array, so the output schemas unwrap by index rather than pretending a get returns one object.
+  - **Ids carry a prefix.** `IEAA…` is a task, `IEA…` a folder, `KU…` a contact, `TL…` a timelog. The prefix is part of the id and is never stripped or rewritten.
+  - **List filters are JSON arrays.** `status`, `responsibles` and `authors` go in the query string as JSON (`status=["Active"]`); Wrike refuses a comma-joined value as invalid, so the plugin encodes the array for you. Date filters take a date or a `start,end` range.
+  - **Folder paging needs a filter.** With no filter `folders.list` returns the whole folder tree, which Wrike does not page; set `project`, `title` or `permalink` to page with `pageSize` and `nextPageToken`. Comments and contacts have no paging: `comments.list` takes a `limit` instead.
+  - **Dates go in one `dates` object.** Wrike has no top-level start or due parameter, so `startDate` and `dueDate` on `tasks.create` and `tasks.update` are folded into `dates`; `dates: { type: 'Backlog' }` clears a schedule.
+  - **A task delete is recoverable.** Wrike moves it to the recycle bin, and `tasks.update` with `restore: true` brings it back — which is why it is destructive but undoable.
+  - **A folder delete takes its contents with it.** Wrike moves the folder and every folder and task inside it to the recycle bin unless they have parents outside the deleted folder. There is no flag that refuses a non-empty folder. Check `folders.tasks` first if that matters.
+  - **A timelog needs `trackedDate`, `hours` and `comment`.** The date is the day the work belongs to, not when it was entered, and `hours` is what every report totals. Wrike requires the comment, though it may be empty.
+  - **Comments are plain text.** The plugin sends `plainText: true`, so Wrike strips HTML tags instead of rendering them, and the text comes back as written. A comment can be edited only in the 5 minutes after it is posted.
+  - **No webhooks here.** Wrike has REST routes for webhooks, but this plugin does not implement them.
+examples:
+  read:
+    path: tasks.list
+    title: Page through active tasks
+    args:
+      pageSize: 25
+  write:
+    path: tasks.create
+    title: Create a task in a folder
+    args:
+      folderId: IEAABCDEF12345
+      title: Ship the new checkout
+apiExamples:
+  tasks.list:
+    call: "{ status: ['Active', 'Completed'], importance: 'High', pageSize: 50 }"
+  tasks.get:
+    call: "{ id: 'IEAAABCDEF12345' }"
+  tasks.create:
+    call: "{ folderId: 'IEAABCDEF12345', title: 'Ship the new checkout', importance: 'High' }"
+  tasks.update:
+    call: "{ id: 'IEAAABCDEF12345', status: 'Completed' }"
+  tasks.delete:
+    call: "{ id: 'IEAAABCDEF12345' }"
+  folders.list:
+    call: "{ project: true, pageSize: 100 }"
+  folders.get:
+    call: "{ id: 'IEAABCDEF12345' }"
+  folders.create:
+    call: "{ parentId: 'IEAABCDEF12345', title: 'Checkout revamp' }"
+  folders.tasks:
+    call: "{ id: 'IEAABCDEF12345', descendants: true }"
+  folders.update:
+    call: "{ id: 'IEAABCDEF12345', title: 'Renamed' }"
+  folders.delete:
+    call: "{ id: 'IEAABCDEF12345' }"
+  timelogs.list:
+    call: "{ me: true, trackedDate: '2024-06-01,2024-06-30' }"
+  timelogs.task:
+    call: "{ taskId: 'IEAAABCDEF12345' }"
+  timelogs.create:
+    call: "{ taskId: 'IEAAABCDEF12345', hours: 6.5, trackedDate: '2024-06-01', comment: 'Built the cart' }"
+  timelogs.delete:
+    call: "{ id: 'TLABCDEF12345' }"
+  comments.list:
+    call: "{ limit: 100 }"
+  comments.task:
+    call: "{ taskId: 'IEAAABCDEF12345' }"
+  comments.create:
+    call: "{ taskId: 'IEAAABCDEF12345', text: 'Looks good to me.' }"
+  comments.update:
+    call: "{ id: 'CMABCDEF12345', text: 'Edited.' }"
+  comments.delete:
+    call: "{ id: 'CMABCDEF12345' }"
+  contacts.list:
+    call: "{ active: true }"
+  contacts.get:
+    call: "{ id: 'me' }"
+  account.get: {}

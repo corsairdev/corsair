@@ -1,0 +1,423 @@
+---
+title: "Lark API: Meeting Reservations"
+sidebarTitle: "Meeting Reservations"
+description: "Lark API reference for Meeting Reservations: 5 `lark.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetingReservations.create`
+
+Schedule a meeting. Creates a meeting scheduling. The answer is a meeting link (and password) that lets anyone with it join. Scopes (any one): `vc:reserve`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingReservations.create({
+	end_time: '1608888867',
+	owner_id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b',
+	meeting_settings: {
+		topic: 'my meeting',
+		action_permissions: [{
+			permission: 1,
+			permission_checkers: [{
+				check_field: 1,
+				check_mode: 1,
+				check_list: ['ou_3ec3f6a28a0d08c45d895276e8e5e19b'],
+			}],
+		}],
+		meeting_initial_type: 1,
+		call_setting: {
+			callee: {
+				id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b',
+				user_type: 1,
+				pstn_sip_info: { nickname: 'dodo', main_address: '+86-02187654321' },
+			},
+		},
+		auto_record: true,
+		assign_host_list: [{ user_type: 1, id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `end_time` | `string` | No | Expiration time (Unix time in seconds), which is required for multi-person meetings. |
+| `owner_id` | `string` | No | Assign meeting owner (Only take effect when using tenant_access_token. Will not take effect when using user_access_token). Must assign user with the same tenant. |
+| `meeting_settings` | `object` | Yes | Meeting settings |
+
+<AccordionGroup>
+<Accordion title="meeting_settings full type">
+
+```text
+{
+  topic?: string,
+  action_permissions?: {
+    permission: 1 | 2 | 3,
+    permission_checkers: {
+      check_field: 1 | 2 | 3,
+      check_mode: 1 | 2,
+      check_list: string[]
+    }[]
+  }[],
+  meeting_initial_type?: 1 | 2,
+  call_setting?: {
+    callee: {
+      id?: string,
+      user_type: 1 | 2 | 3 | 4 | 5 | 6 | 7,
+      pstn_sip_info?: {
+        nickname?: string,
+        main_address: string
+      }
+    }
+  },
+  auto_record?: boolean,
+  assign_host_list?: {
+    user_type?: 1,
+    id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reserve` | `object \| null` | No | Schedule data |
+| `reserve_correction_check_info` | `object \| null` | No | Reserve params correction check infomation |
+
+<AccordionGroup>
+<Accordion title="reserve full type">
+
+```text
+{
+  id?: string | null,
+  meeting_no?: string | null,
+  url?: string | null,
+  app_link?: string | null,
+  live_link?: string | null,
+  end_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reserve_correction_check_info full type">
+
+```text
+{
+  invalid_host_id_list?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`meetingReservations.delete`
+
+Delete a schedule. Deletes a schedule. Scopes (any one): `vc:reserve`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.meetingReservations.delete({ reserve_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reserve_id` | `string` | Yes | Schedule ID (unique identifier for a schedule) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`meetingReservations.get`
+
+Obtain a schedule. Obtains details about a schedule. The answer is a meeting link (and password) that lets anyone with it join. Scopes (any one): `vc:reserve:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingReservations.get({ reserve_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_id` | `string` | Yes | Schedule ID (unique identifier of a schedule) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reserve` | `object \| null` | No | Schedule data |
+
+<AccordionGroup>
+<Accordion title="reserve full type">
+
+```text
+{
+  id?: string | null,
+  meeting_no?: string | null,
+  url?: string | null,
+  app_link?: string | null,
+  live_link?: string | null,
+  end_time?: string | null,
+  expire_status?: number | null,
+  reserve_user_id?: string | null,
+  meeting_settings?: {
+    topic?: string | null,
+    action_permissions?: {
+      permission?: number | null,
+      permission_checkers?: {
+        check_field?: number | null,
+        check_mode?: number | null,
+        check_list?: string[] | null
+      }[] | null
+    }[] | null,
+    meeting_initial_type?: number | null,
+    call_setting?: {
+      callee?: {
+        id?: string | null,
+        user_type?: number | null,
+        pstn_sip_info?: {
+          nickname?: string | null,
+          main_address?: string | null
+        } | null
+      } | null
+    } | null,
+    auto_record?: boolean | null,
+    assign_host_list?: {
+      user_type?: number | null,
+      id?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActiveMeeting
+
+`meetingReservations.getActiveMeeting`
+
+Obtain an active meeting. Obtains a scheduled meeting that is currently active. The answer is the meeting's link and password. Scopes (any one): `vc:reserve:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingReservations.getActiveMeeting({ reserve_id: '6911188411932033028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_participants` | `boolean` | No | Whether the participant list is required. The default value is false. |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_id` | `string` | Yes | Schedule ID (unique identifier for a schedule) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting` | `object \| null` | No | Meeting data |
+
+<AccordionGroup>
+<Accordion title="meeting full type">
+
+```text
+{
+  id?: string | null,
+  topic?: string | null,
+  url?: string | null,
+  meeting_no?: string | null,
+  create_time?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  host_user?: {
+    id?: string | null,
+    user_type?: number | null
+  } | null,
+  status?: number | null,
+  participant_count?: string | null,
+  participant_count_accumulated?: string | null,
+  participants?: {
+    id?: string | null,
+    first_join_time?: string | null,
+    final_leave_time?: string | null,
+    in_meeting_duration?: string | null,
+    user_type?: number | null,
+    is_host?: boolean | null,
+    is_cohost?: boolean | null,
+    is_external?: boolean | null,
+    status?: number | null
+  }[] | null,
+  ability?: {
+    use_video?: boolean | null,
+    use_audio?: boolean | null,
+    use_share_screen?: boolean | null,
+    use_follow_screen?: boolean | null,
+    use_recording?: boolean | null,
+    use_pstn?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meetingReservations.update`
+
+Update a schedule. Updates a schedule. It changes the meeting everyone with the link joins. Scopes (any one): `vc:reserve`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.meetingReservations.update({
+	reserve_id: '6911188411932033028',
+	end_time: '1608888867',
+	meeting_settings: {
+		topic: 'my meeting',
+		action_permissions: [{
+			permission: 1,
+			permission_checkers: [{
+				check_field: 1,
+				check_mode: 1,
+				check_list: ['ou_3ec3f6a28a0d08c45d895276e8e5e19b'],
+			}],
+		}],
+		meeting_initial_type: 1,
+		call_setting: {
+			callee: {
+				id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b',
+				user_type: 1,
+				pstn_sip_info: { nickname: 'dodo', main_address: '+86-02187654321' },
+			},
+		},
+		auto_record: true,
+		assign_host_list: [{ user_type: 1, id: 'ou_3ec3f6a28a0d08c45d895276e8e5e19b' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `reserve_id` | `string` | Yes | Schedule ID (unique identifier of a schedule) |
+| `end_time` | `string` | No | Expiration time (Unix time in seconds) |
+| `meeting_settings` | `object` | No | Meeting settings |
+
+<AccordionGroup>
+<Accordion title="meeting_settings full type">
+
+```text
+{
+  topic?: string,
+  action_permissions?: {
+    permission: 1 | 2 | 3,
+    permission_checkers: {
+      check_field: 1 | 2 | 3,
+      check_mode: 1 | 2,
+      check_list: string[]
+    }[]
+  }[],
+  meeting_initial_type?: 1 | 2,
+  call_setting?: {
+    callee: {
+      id?: string,
+      user_type: 1 | 2 | 3 | 4 | 5 | 6 | 7,
+      pstn_sip_info?: {
+        nickname?: string,
+        main_address: string
+      }
+    }
+  },
+  auto_record?: boolean,
+  assign_host_list?: {
+    user_type?: 1,
+    id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reserve` | `object \| null` | No | Schedule data |
+| `reserve_correction_check_info` | `object \| null` | No | Reserve params correction check infomation |
+
+<AccordionGroup>
+<Accordion title="reserve full type">
+
+```text
+{
+  id?: string | null,
+  meeting_no?: string | null,
+  url?: string | null,
+  live_link?: string | null,
+  end_time?: string | null,
+  expire_status?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reserve_correction_check_info full type">
+
+```text
+{
+  invalid_host_id_list?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

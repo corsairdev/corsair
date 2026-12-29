@@ -1,0 +1,221 @@
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+
+export async function storedValue(
+	get: () => Promise<string | null | undefined> | undefined,
+) {
+	try {
+		return (await get()) || undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message))
+			return undefined;
+		throw error;
+	}
+}
+
+export type Request = {
+	method: 'GET' | 'POST' | 'DELETE' | 'PATCH' | 'PUT';
+	path: string;
+	query?: object;
+	body?: unknown;
+	encoding?: 'form' | 'multipart';
+	headers?: Record<string, string>;
+	download?: boolean;
+	empty?: number[];
+	repeat?: boolean;
+};
+
+function retryAfter(response: Response) {
+	const value = response.headers.get('Retry-After');
+	if (!value) return undefined;
+	const wait = Number.isFinite(Number(value))
+		? Number(value) * 1000
+		: Date.parse(value) - Date.now();
+	return Number.isFinite(wait) ? Math.max(0, wait) : undefined;
+}
+
+// Keep provider data out of errors, including the URL, status text and response body.
+function failure(status: number, method: Request['method'], wait?: number) {
+	const url = '/';
+	return new ApiError(
+		{ url, method },
+		{ url, status, statusText: 'Request failed', body: undefined, ok: false },
+		'SproutSocial request failed (' +
+			status +
+			'). Check the account before resubmitting.',
+		{ retryAfter: wait },
+	);
+}
+
+async function exchange(
+	url: string,
+	method: Request['method'],
+	headers: Record<string, string>,
+	body?: string | FormData,
+	download = false,
+	empty?: number[],
+) {
+	try {
+		const response = await fetch(url, {
+			method,
+			headers,
+			body,
+			redirect: 'manual',
+			credentials: 'omit',
+			signal: AbortSignal.timeout(120000),
+		});
+		if (!response.ok) {
+			await response.body?.cancel().catch(() => {});
+			throw failure(response.status, method, retryAfter(response));
+		}
+		if (empty?.includes(response.status) && response.status === 204)
+			return { status: 204 };
+		const reader = response.body?.getReader();
+		const chunks: Uint8Array[] = [];
+		let size = 0;
+		while (reader) {
+			const { value, done } = await reader.read();
+			if (done) break;
+			size += value.byteLength;
+			if (size > 32 * 1024 * 1024) {
+				await reader.cancel();
+				throw new Error();
+			}
+			chunks.push(value);
+		}
+		const content = Buffer.concat(chunks).toString('utf8');
+		if (!content.trim() && empty?.includes(response.status))
+			return { status: response.status };
+		if (download && content.trim() && !/^\s*[\[{<]/.test(content))
+			return { content };
+		return JSON.parse(content) as unknown;
+	} catch (error) {
+		if (error instanceof ApiError) throw error;
+		throw new Error(
+			'SproutSocial did not return a valid response. Check the account before resubmitting.',
+		);
+	}
+}
+
+function fields(value: object, repeat = false, form = false) {
+	const params = new URLSearchParams();
+	for (const [field, item] of Object.entries(value)) {
+		if (item === undefined) continue;
+		if (Array.isArray(item) && repeat) {
+			for (const entry of item) params.append(field, String(entry));
+			continue;
+		}
+		params.append(
+			field,
+			Array.isArray(item) && !form
+				? item.join(',')
+				: typeof item === 'object'
+					? JSON.stringify(item)
+					: String(item),
+		);
+	}
+	return params;
+}
+export const connection = z.object({
+	key: z.string().regex(/^[!-~]+$/),
+	customerId: z
+		.string()
+		.regex(/^[1-9]\d*$/)
+		.optional(),
+	clientId: z.string().min(1).optional(),
+	oauth: z.boolean().optional(),
+});
+
+import { createHash } from 'node:crypto';
+
+const cache = new Map<string, { token: string; until: number }>();
+const grant = z.object({
+	access_token: z.string().min(1),
+	expires_in: z.number().positive(),
+});
+async function access(id: string, credentials: z.output<typeof connection>) {
+	const saved = cache.get(id);
+	if (saved && saved.until > Date.now()) return saved.token;
+	cache.delete(id);
+	const now = Date.now();
+	const data = await exchange(
+		'https://identity.sproutsocial.com/oauth2/84e39c75-d770-45d9-90a9-7b79e3037d2c/v1/token',
+		'POST',
+		{ 'Content-Type': 'application/x-www-form-urlencoded' },
+		new URLSearchParams({
+			grant_type: 'client_credentials',
+			client_id: credentials.clientId ?? '',
+			client_secret: credentials.key,
+			scope: 'organization_id',
+		}).toString(),
+	);
+	const parsed = grant.safeParse(data);
+	if (!parsed.success)
+		throw new Error('SproutSocial client credentials exchange failed');
+	const { access_token, expires_in } = parsed.data;
+	if (cache.size >= 100) cache.delete(cache.keys().next().value ?? '');
+	cache.set(id, {
+		token: access_token,
+		until: now + expires_in * 1000 - 60000,
+	});
+	return access_token;
+}
+
+export async function send(resolved: string, request: Request) {
+	const credentials = connection.parse(JSON.parse(resolved));
+	const { method, path, query, encoding } = request;
+	const discovery = path === 'metadata/client';
+	if (!discovery && !credentials.customerId)
+		throw new AuthMissingError(
+			'sproutsocial',
+			credentials.oauth ? 'oauth_2' : 'api_key',
+		);
+	const url = new URL(
+		'https://api.sproutsocial.com' +
+			'/v1/' +
+			(discovery ? '' : credentials.customerId + '/') +
+			path,
+	);
+	if (query) url.search = fields(query, request.repeat).toString();
+	const headers: Record<string, string> = {
+		Accept: 'application/json',
+		...request.headers,
+	};
+	const id = createHash('sha256').update(resolved).digest('hex');
+	headers.Authorization =
+		'Bearer ' +
+		(credentials.clientId ? await access(id, credentials) : credentials.key);
+	let body: string | FormData | undefined;
+	if (request.body !== undefined) {
+		if (encoding === 'form') {
+			headers['Content-Type'] = 'application/x-www-form-urlencoded';
+			body = fields(request.body as object, false, true).toString();
+		} else if (encoding === 'multipart') {
+			body = new FormData();
+			for (const [k, v] of Object.entries(request.body as object)) {
+				if (v === undefined) continue;
+				if (k === 'media')
+					body.set(k, new Blob([Buffer.from(String(v), 'base64')]), 'media');
+				else body.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+			}
+		} else {
+			headers['Content-Type'] = 'application/json';
+			body = JSON.stringify(request.body);
+		}
+	}
+	try {
+		const result = await exchange(
+			url.toString(),
+			method,
+			headers,
+			body,
+			request.download,
+			request.empty,
+		);
+		return result;
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 401) cache.delete(id);
+		throw error;
+	}
+}

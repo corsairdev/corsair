@@ -1,0 +1,40 @@
+displayName: CloudPDF
+description: "Check CloudPDF usage, manage documents and versions, and track PDF processing."
+category: files
+domain: cloudpdf.io
+recommendedAuth: api_key
+connect:
+  check:
+    op: account.get
+overviewNote: |
+  CloudPDF can apply organization sharing defaults if permissions are omitted. Every update must include defaultPermissions with public and download. Read the current document first and pass its settings to keep the same access, including any search, selection and information requirements.
+  The default cautious mode requires approval for document creation, metadata changes, file versions and upload completion. Set permissions.mode to "open" only if you want to allow these operations without approval.
+  Use a server-side Simple API Key from Settings → API Keys. Create a document or a file version. PUT the PDF directly to the returned private uploadUrl with Content-Type application/pdf and no CloudPDF credentials. Then call files.completeUpload and poll files.get until Completed or Failed. Never log upload links. Creation inherits organization sharing settings unless you supply permissions. Updates can change public access.
+  See the [API reference](https://cloudpdf.io/developers/api-docs) and [terms](https://cloudpdf.io/page/terms-of-service).
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: account.verify
+    title: Verify the key and identify the organization
+    args: {}
+  write:
+    path: documents.create
+    title: Create a private document
+    args: {"name": "sales.pdf", "tags": ["sales"], "defaultPermissions": {"public": false}}
+apiExamples:
+  account.verify:
+    args: {}
+  account.get:
+    args: {}
+  documents.get:
+    args: {"id": "5e6665b0-c276-494f-abfc-01e7b1151461"}
+  files.get:
+    args: {"id": "5e6665b0-c276-494f-abfc-01e7b1151461", "fileId": "804ac929-7c46-404f-a166-72c6b3cea049"}
+  documents.create:
+    args: {"name": "sales.pdf", "tags": ["sales"], "defaultPermissions": {"public": false}}
+  documents.update:
+    args: {"id": "5e6665b0-c276-494f-abfc-01e7b1151461", "name": "sales.pdf", "defaultPermissions": {"download": "NotAllowed", "public": false}}
+  files.createVersion:
+    args: {"id": "5e6665b0-c276-494f-abfc-01e7b1151461", "name": "sales.pdf"}
+  files.completeUpload:
+    args: {"id": "5e6665b0-c276-494f-abfc-01e7b1151461", "fileId": "804ac929-7c46-404f-a166-72c6b3cea049", "uploadCompleted": true}

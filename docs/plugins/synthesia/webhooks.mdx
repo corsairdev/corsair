@@ -1,0 +1,149 @@
+---
+title: "Synthesia webhooks"
+sidebarTitle: "Webhooks"
+description: "Synthesia incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Synthesia plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/synthesia/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `video`
+  - `completed` (`video.completed`)
+  - `failed` (`video.failed`)
+
+## HTTP handler setup
+
+Enable `multiTenancy` and `multiAccount` on the server. For this dedicated route, set `SYNTHESIA_RECEIVER_TENANT_ID` to the tenant and `SYNTHESIA_RECEIVER_ACCOUNT_ID` to the Corsair account row ID saved during setup. For multiple subscriptions, look up the pair in a server-side routing table for each receiver.
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // This route belongs to one subscription. Use trusted server configuration for
+    // query.tenantId and options.accountId, independent of the incoming URL.
+    const tenantId = process.env.SYNTHESIA_RECEIVER_TENANT_ID?.trim();
+    const accountId = process.env.SYNTHESIA_RECEIVER_ACCOUNT_ID?.trim();
+    if (!tenantId || !accountId) {
+        return Response.json({ success: false }, { status: 503 });
+    }
+    const body = await request.text();
+    const result = await processWebhook(
+        corsair,
+        headers,
+        body,
+        { tenantId },
+        { plugin: "synthesia", accountId, accountRequired: true },
+    );
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Video
+
+### Completed
+
+`video.completed`
+
+A video finished rendering.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `video.completed` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: complete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+synthesia({
+    webhookHooks: {
+        video: {
+            completed: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`video.failed`
+
+A video failed to render.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `video.failed` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status: error
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+synthesia({
+    webhookHooks: {
+        video: {
+            failed: {
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

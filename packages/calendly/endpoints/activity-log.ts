@@ -48,7 +48,7 @@ export const listOutgoingCommunications: CalendlyEndpoints['activityLogListOutgo
 	async (ctx, input) => {
 		const result = await makeCalendlyRequest<
 			CalendlyEndpointOutputs['activityLogListOutgoingCommunications']
-		>('scheduled_event_notifications', ctx.key, {
+		>('outgoing_communications', ctx.key, {
 			method: 'GET',
 			query: input,
 		});

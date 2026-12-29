@@ -1,0 +1,33 @@
+displayName: Eledo
+description: "Find Eledo templates, inspect their fields and generate PDF documents."
+category: files
+domain: eledo.online
+recommendedAuth: api_key
+connect:
+  check:
+    op: profile.get
+overviewNote: |
+  The default cautious mode requires approval for PDF generation and file creation. Set permissions.mode to "open" only if you want to allow these operations without approval.
+  Get an API key from Eledo. List templates, then request the schema for the selected version before submitting a file. Generate returns PDF bytes as base64 (25 MiB response limit). Create File stores data at Eledo and returns a private download link. Open the link outside Corsair and protect it like the document. Both submissions can use your plan allowance.
+  See the [API reference](https://eledo.online/documentation/api) and [terms](https://eledo.online/policies/terms).
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: templates.list
+    title: List private or public templates by page and limit
+    args: {"scope": "Mine", "page": 1, "limit": 10}
+  write:
+    path: documents.createFile
+    title: Store a temporary file
+    args: {"templateId": "invoice", "file": null, "temporary": true}
+apiExamples:
+  templates.list:
+    args: {"scope": "Mine", "page": 1, "limit": 10}
+  profile.get:
+    args: {}
+  templates.getSchema:
+    args: {"template_id": "invoice", "template_version": 1}
+  documents.generate:
+    args: {"templateId": "invoice", "file": {"name": "Demo"}}
+  documents.createFile:
+    args: {"templateId": "invoice", "file": null, "temporary": true}

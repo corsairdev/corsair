@@ -21,7 +21,7 @@ export const errorHandlers = {
 				retryAfterMs = error.retryAfter;
 			}
 			return {
-				maxRetries: 5,
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},
@@ -41,7 +41,7 @@ export const errorHandlers = {
 		},
 		handler: async (error, context) => {
 			console.warn(
-				`[TRELLO:${context.operation}] Authentication failed - check your API key/token`,
+				`[TRELLO:${context.operation}] Authentication failed - check your Trello credentials`,
 			);
 			return {
 				maxRetries: 0,
@@ -61,9 +61,7 @@ export const errorHandlers = {
 			);
 		},
 		handler: async (error, context) => {
-			console.warn(
-				`[TRELLO:${context.operation}] Permission denied: ${error.message}`,
-			);
+			console.warn(`[TRELLO:${context.operation}] Permission denied`);
 			return {
 				maxRetries: 0,
 			};
@@ -77,9 +75,7 @@ export const errorHandlers = {
 			return error.message.toLowerCase().includes('not found');
 		},
 		handler: async (error, context) => {
-			console.warn(
-				`[TRELLO:${context.operation}] Resource not found: ${error.message}`,
-			);
+			console.warn(`[TRELLO:${context.operation}] Resource not found`);
 			return {
 				maxRetries: 0,
 			};
@@ -90,9 +86,7 @@ export const errorHandlers = {
 			return true;
 		},
 		handler: async (error, context) => {
-			console.error(
-				`[TRELLO:${context.operation}] Unhandled error: ${error.message}`,
-			);
+			console.error(`[TRELLO:${context.operation}] Unhandled error`);
 			return {
 				maxRetries: 0,
 			};

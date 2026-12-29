@@ -1,9 +1,8 @@
 ---
-title: API
-description: "API reference for Instagram: every `instagram.api.*` operation with input and output types."
+title: "Instagram API reference"
+sidebarTitle: "API"
+description: "API reference for the Instagram plugin in Corsair: every `instagram.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
 ---
-
-Every `instagram.api.*` operation is listed below with parameter shapes and return types from the plugin Zod schemas.
 
 <Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
@@ -39,7 +38,7 @@ await corsair.instagram.api.carousel.post({});
 <AccordionGroup>
 <Accordion title="product_tags full type">
 
-```ts
+```text
 {
   product_id: string
 }[]
@@ -102,7 +101,7 @@ await corsair.instagram.api.comments.get({});
 <AccordionGroup>
 <Accordion title="from full type">
 
-```ts
+```text
 {
   id: string,
   username: string
@@ -112,7 +111,7 @@ await corsair.instagram.api.comments.get({});
 
 <Accordion title="media full type">
 
-```ts
+```text
 {
   id: string,
   media_product_type?: string
@@ -122,7 +121,7 @@ await corsair.instagram.api.comments.get({});
 
 <Accordion title="replies full type">
 
-```ts
+```text
 {
   id: string,
   text?: string,
@@ -169,7 +168,7 @@ await corsair.instagram.api.comments.getReplies({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   text?: string,
@@ -181,7 +180,7 @@ await corsair.instagram.api.comments.getReplies({});
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   cursors?: {
     before?: string,
@@ -229,7 +228,7 @@ await corsair.instagram.api.comments.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   text?: string,
@@ -386,7 +385,7 @@ await corsair.instagram.api.conversations.get({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `conversation_id` | `string` | Yes | The Instagram conversation or message thread ID whose messages should be retrieved. |
-| `page_id` | `string` | Yes | The Facebook Page ID connected to the Instagram professional account that owns the conversation. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts. |
 | `q` | `string` | No | Optional search query used to filter messages within the conversation. |
 | `after` | `string` | No | Cursor for the next page of results. |
 | `before` | `string` | No | Cursor for the previous page of results. |
@@ -402,7 +401,7 @@ await corsair.instagram.api.conversations.get({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   message?: string,
@@ -416,10 +415,8 @@ await corsair.instagram.api.conversations.get({});
       id?: string,
       mime_type?: string,
       name?: string,
-      image_data?: {
-      },
-      video_data?: {
-      },
+      image_data?: Record<string, any>,
+      video_data?: Record<string, any>,
       file_url?: string
     }[]
   }
@@ -448,7 +445,7 @@ await corsair.instagram.api.conversations.getConversation({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts. |
 | `conversation_id` | `string` | Yes | The DM conversation ID. |
 | `fields` | `string` | No | Optional fields to query. |
 
@@ -483,7 +480,8 @@ await corsair.instagram.api.conversations.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID connected to the Instagram professional account whose conversations should be retrieved. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
 | `q` | `string` | No | Optional search query used to filter conversations by participant, message content, or other supported criteria. |
 | `after` | `string` | No | Cursor for the next page of results. |
 | `before` | `string` | No | Cursor for the previous page of results. |
@@ -499,7 +497,7 @@ await corsair.instagram.api.conversations.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string
 }[]
@@ -541,7 +539,7 @@ await corsair.instagram.api.image.post({});
 <AccordionGroup>
 <Accordion title="user_tags full type">
 
-```ts
+```text
 {
   username: string,
   x: number,
@@ -552,7 +550,7 @@ await corsair.instagram.api.image.post({});
 
 <Accordion title="product_tags full type">
 
-```ts
+```text
 {
   product_id: string,
   x: number,
@@ -641,7 +639,7 @@ await corsair.instagram.api.media.children({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   media_type?: IMAGE | VIDEO,
@@ -652,7 +650,7 @@ await corsair.instagram.api.media.children({});
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   cursors?: {
     before?: string,
@@ -696,8 +694,8 @@ await corsair.instagram.api.media.get({});
 | `id` | `string` | Yes | The unique Instagram Media ID. |
 | `caption` | `string` | No | The caption text associated with the media. |
 | `media_type` | `IMAGE \| VIDEO \| CAROUSEL_ALBUM` | No | The type of Instagram media, such as IMAGE, VIDEO, REELS, STORY, or CAROUSEL_ALBUM. |
-| `media_url` | `string` | No | The URL of the media asset. May be null or unavailable for certain media types. |
-| `thumbnail_url` | `string` | No | The URL of the media thumbnail image, typically available for videos and reels. |
+| `media_url` | `string \| null` | No | The URL of the media asset. May be null or unavailable for certain media types. |
+| `thumbnail_url` | `string \| null` | No | The URL of the media thumbnail image, typically available for videos and reels. |
 | `permalink` | `string` | No | The permanent public URL to view the media on Instagram. |
 | `timestamp` | `string` | No | The ISO 8601 timestamp indicating when the media was created. |
 | `username` | `string` | No | The Instagram username that published the media. |
@@ -705,13 +703,13 @@ await corsair.instagram.api.media.get({});
 | `comments_count` | `number` | Yes | The total number of comments on the media. |
 | `is_comment_enabled` | `boolean` | No | Indicates whether commenting is enabled for the media. |
 | `children` | `object` | No | Carousel child media items. Present only for carousel posts. |
-| `createdAt` | `Date` | No | The date and time when this record was created in the local system. |
-| `updatedAt` | `Date` | No | The date and time when this record was last updated in the local system. |
+| `createdAt` | `Date \| null` | No | The date and time when this record was created in the local system. |
+| `updatedAt` | `Date \| null` | No | The date and time when this record was last updated in the local system. |
 
 <AccordionGroup>
 <Accordion title="children full type">
 
-```ts
+```text
 {
   data: {
     id: string,
@@ -758,7 +756,7 @@ await corsair.instagram.api.media.insights({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   name: string,
   period?: string,
@@ -766,8 +764,7 @@ await corsair.instagram.api.media.insights({});
   description?: string,
   id?: string,
   values?: {
-    value: number | string | {
-    },
+    value: number | string | Record<string, any>,
     end_time?: string
   }[]
 }[]
@@ -812,7 +809,7 @@ await corsair.instagram.api.media.list({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   caption?: string,
@@ -840,7 +837,7 @@ await corsair.instagram.api.media.list({});
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   cursors?: {
     before?: string,
@@ -905,7 +902,7 @@ await corsair.instagram.api.messages.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID connected to the Instagram professional account that owns the message. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out for an account with no page_id in profile.listAccounts. |
 | `message_id` | `string` | Yes | The unique ID of the Instagram Direct Message to retrieve. |
 | `q` | `string` | Yes | A search query or filter string used when retrieving message details. |
 
@@ -924,7 +921,7 @@ await corsair.instagram.api.messages.get({});
 <AccordionGroup>
 <Accordion title="from full type">
 
-```ts
+```text
 {
   id?: string,
   username?: string
@@ -934,16 +931,14 @@ await corsair.instagram.api.messages.get({});
 
 <Accordion title="attachments full type">
 
-```ts
+```text
 {
   data?: {
     id?: string,
     mime_type?: string,
     name?: string,
-    image_data?: {
-    },
-    video_data?: {
-    },
+    image_data?: Record<string, any>,
+    video_data?: Record<string, any>,
     file_url?: string
   }[]
 }
@@ -971,7 +966,8 @@ await corsair.instagram.api.messages.markSeen({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
 | `recipient_id` | `string` | Yes | The recipient user ID to mark messages as seen. |
 
 
@@ -1002,7 +998,8 @@ await corsair.instagram.api.messages.send({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID connected to the Instagram professional account that will send the message. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
 | `recipient` | `string` | Yes | The recipient Instagram-scoped user ID (IGSID) or Messenger user ID that will receive the message. |
 | `message` | `object` | Yes | The message content, including text, attachments, and optional quick replies. |
 | `messaging_type` | `RESPONSE \| UPDATE \| MESSAGE_TAG` | No | The type of message being sent. Determines how Meta categorizes and delivers the message. |
@@ -1011,18 +1008,16 @@ await corsair.instagram.api.messages.send({});
 <AccordionGroup>
 <Accordion title="message full type">
 
-```ts
+```text
 {
   text?: string,
   attachment?: {
     type: image | video | audio | file | template,
-    payload: {
-    }
+    payload: Record<string, any>
   },
   attachments?: {
     type: image | video | audio | file | template,
-    payload: {
-    }
+    payload: Record<string, any>
   }[],
   quick_replies?: {
     content_type: text,
@@ -1064,7 +1059,8 @@ await corsair.instagram.api.messages.sendImage({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
 | `recipient_id` | `string` | Yes | The recipient ID. |
 | `image_url` | `string` | Yes | The URL of the image to send via DM. |
 
@@ -1098,8 +1094,9 @@ await corsair.instagram.api.messenger.deleteProfile({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID. |
-| `fields` | `persistent_menu \| ice_breakers[]` | No | The Instagram Messenger Profile fields to delete. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
+| `fields` | `(persistent_menu \| ice_breakers)[]` | No | The Instagram Messenger Profile fields to delete. |
 
 
 
@@ -1129,8 +1126,9 @@ await corsair.instagram.api.messenger.getProfile({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID. |
-| `fields` | `persistent_menu \| ice_breakers[]` | No | Instagram Messenger Profile fields to query. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
+| `fields` | `(persistent_menu \| ice_breakers)[]` | No | Instagram Messenger Profile fields to query. |
 
 
 
@@ -1143,7 +1141,7 @@ await corsair.instagram.api.messenger.getProfile({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   persistent_menu?: {
     locale: string,
@@ -1184,14 +1182,15 @@ await corsair.instagram.api.messenger.updateProfile({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_id` | `string` | Yes | The Facebook Page ID. |
+| `page_id` | `string` | No | The linked Facebook Page ID, for an account connected through Facebook Login. Leave it out when ig_id is given. |
+| `ig_id` | `string` | No | The Instagram account ID, for an account connected with no Facebook Page (profile.listAccounts returns no page_id for it). |
 | `persistent_menu` | `object[]` | No | Persistent menu configuration. |
 | `ice_breakers` | `object[]` | No | Ice breaker configuration. |
 
 <AccordionGroup>
 <Accordion title="persistent_menu full type">
 
-```ts
+```text
 {
   locale: string,
   composer_input_disabled?: boolean,
@@ -1207,7 +1206,7 @@ await corsair.instagram.api.messenger.updateProfile({});
 
 <Accordion title="ice_breakers full type">
 
-```ts
+```text
 {
   question: string,
   payload: string
@@ -1259,7 +1258,7 @@ await corsair.instagram.api.profile.contentPublishingLimit({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   quota_usage?: number,
   config?: {
@@ -1303,15 +1302,15 @@ await corsair.instagram.api.profile.get({});
 | `id` | `string` | Yes | — |
 | `ig_id` | `number` | No | — |
 | `username` | `string` | No | — |
-| `name` | `string` | No | — |
-| `biography` | `string` | No | — |
-| `profile_picture_url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `biography` | `string \| null` | No | — |
+| `profile_picture_url` | `string \| null` | No | — |
 | `followers_count` | `number` | Yes | — |
 | `follows_count` | `number` | Yes | — |
 | `media_count` | `number` | Yes | — |
-| `website` | `string` | No | — |
-| `createdAt` | `Date` | No | — |
-| `updatedAt` | `Date` | No | — |
+| `website` | `string \| null` | No | — |
+| `createdAt` | `Date \| null` | No | — |
+| `updatedAt` | `Date \| null` | No | — |
 
 
 
@@ -1353,7 +1352,7 @@ await corsair.instagram.api.profile.insights({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   name: string,
   period?: string,
@@ -1361,10 +1360,55 @@ await corsair.instagram.api.profile.insights({});
   description?: string,
   id?: string,
   values?: {
-    value: number | string | {
-    },
+    value: number | string | Record<string, any>,
     end_time?: string
   }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAccounts
+
+`profile.listAccounts`
+
+list the connected instagram accounts with the ids other operations need. call it first.
+
+**Risk:** `read`
+
+```ts
+await corsair.instagram.api.profile.listAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to return per page. |
+| `after` | `string` | No | The next_cursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_cursor` | `string` | No | Pass it as after for the next page. Absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ig_id: string,
+  username?: string,
+  page_id?: string,
+  page_name?: string
 }[]
 ```
 </Accordion>
@@ -1407,7 +1451,7 @@ await corsair.instagram.api.profile.liveMedia({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   caption?: string,
@@ -1435,7 +1479,7 @@ await corsair.instagram.api.profile.liveMedia({});
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   cursors?: {
     before?: string,
@@ -1515,7 +1559,7 @@ await corsair.instagram.api.profile.stories({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   caption?: string,
@@ -1543,7 +1587,7 @@ await corsair.instagram.api.profile.stories({});
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   cursors?: {
     before?: string,
@@ -1592,7 +1636,7 @@ await corsair.instagram.api.profile.tags({});
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   caption?: string,
@@ -1620,7 +1664,7 @@ await corsair.instagram.api.profile.tags({});
 
 <Accordion title="paging full type">
 
-```ts
+```text
 {
   cursors?: {
     before?: string,
@@ -1703,7 +1747,7 @@ await corsair.instagram.api.reel.post({});
 <AccordionGroup>
 <Accordion title="user_tags full type">
 
-```ts
+```text
 {
   username: string,
   x: number,
@@ -1754,7 +1798,7 @@ await corsair.instagram.api.video.container({});
 <AccordionGroup>
 <Accordion title="user_tags full type">
 
-```ts
+```text
 {
   username: string,
   x: number,
@@ -1765,7 +1809,7 @@ await corsair.instagram.api.video.container({});
 
 <Accordion title="product_tags full type">
 
-```ts
+```text
 {
   product_id: string,
   x: number,

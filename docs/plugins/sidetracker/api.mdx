@@ -1,0 +1,771 @@
+---
+title: "Sidetracker API reference"
+sidebarTitle: "API"
+description: "API reference for the Sidetracker plugin in Corsair: every `sidetracker.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Lists
+
+### create
+
+`lists.create`
+
+Create a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sidetracker.api.lists.create({
+	preset: 'tracking',
+	body: {
+		preset: 'tracking',
+		name: 'Tester',
+		description: 'Test list',
+		columns: ['SessionID', 'IpAddress', 'Country', 'Browser'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preset` | `tracking \| checks` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  preset: tracking | checks,
+  columns: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `preset` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`lists.delete`
+
+Delete list by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.lists.delete({ unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`lists.get`
+
+Retrieve list by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.lists.get({ unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### list
+
+`lists.list`
+
+Retrieve all lists.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.lists.list({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+## Notes
+
+### add
+
+`notes.add`
+
+Add a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.sidetracker.api.notes.add({
+	session_id: 'example',
+	body: { content: 'Note content here' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete a note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.notes.delete({ note_id: 'example', session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string \| number` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`notes.get`
+
+Retrieve tracker note by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.notes.get({ note_id: 'example', session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string \| number` | Yes | — |
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### list
+
+`notes.list`
+
+Retrieve all notes for tracker.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.notes.list({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+## Rows
+
+### add
+
+`rows.add`
+
+Add row to list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sidetracker.api.rows.add({
+	unique_id: 'example',
+	body: {
+		SessionID: 'a6c818e6-e357-4ca0-90db-***',
+		Name: 'Sander',
+		Description: 'Created account with id: 123456789',
+		DomainName: 'Tester',
+		IpAddress: '0.0.0.0:8000',
+		Browser: 'Chrome',
+		Device: 'Browser',
+		Referrer: 'https://www.google.com',
+		ReferrerParams: '{\'gclid\': \'some-google-ppc-value\'}',
+		TrackData: {
+			clickEvents: [],
+			parameterEvents: [],
+		},
+		MetaData: {
+			tags: [],
+		},
+		Message: 'Row added today',
+		TriggerID: '1212',
+		EventID: 'abab',
+		EventKey: 'gclid',
+		EventValue: 'some-google-ppc-value',
+		EventElementType: 'referrer',
+		EventDescription: 'Event for testing',
+		Country: 'US',
+		DomainID: 'abc',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SessionID?: string | number,
+  Name?: string,
+  Description?: string,
+  DomainName?: string,
+  IpAddress?: string,
+  Browser?: string,
+  Device?: string,
+  Referrer?: string,
+  ReferrerParams?: string | Record<string, any>,
+  TrackData?: Record<string, any>,
+  MetaData?: Record<string, any>,
+  Message?: string,
+  TriggerID?: string | number,
+  EventID?: string | number,
+  EventKey?: string,
+  EventValue?: string | number | boolean,
+  EventElementType?: string,
+  EventDescription?: string,
+  Country?: string,
+  DomainID?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+### delete
+
+`rows.delete`
+
+Delete row from list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.rows.delete({ row_id: 'example', unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### deleteBySession
+
+`rows.deleteBySession`
+
+Delete row from list by session id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.rows.deleteBySession({ session_id: 'example', unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`rows.get`
+
+Get row from list.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.rows.get({ row_id: 'example', unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### update
+
+`rows.update`
+
+Update the selected columns in an existing list row. The supplied values overwrite saved data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.rows.update({
+	row_id: 'example',
+	unique_id: 'example',
+	body: { Name: 'Jane Doe' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `row_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  SessionID?: string | number,
+  Name?: string,
+  Description?: string,
+  DomainName?: string,
+  IpAddress?: string,
+  Browser?: string,
+  Device?: string,
+  Referrer?: string,
+  ReferrerParams?: string | Record<string, any>,
+  TrackData?: Record<string, any>,
+  MetaData?: Record<string, any>,
+  Message?: string,
+  TriggerID?: string | number,
+  EventID?: string | number,
+  EventKey?: string,
+  EventValue?: string | number | boolean,
+  EventElementType?: string,
+  EventDescription?: string,
+  Country?: string,
+  DomainID?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+## Sessions
+
+### delete
+
+`sessions.delete`
+
+Delete tracker session by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.sessions.delete({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`sessions.get`
+
+Retrieve tracker session by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.sessions.get({ session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### list
+
+`sessions.list`
+
+Retrieve all sessions for domain tracker.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.sessions.list({ domain_id: 'example', page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string \| number` | Yes | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### listConversions
+
+`sessions.listConversions`
+
+List converted sessions. Page size is capped at 100 with attribution (default), or 500 with attribution set to 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.sessions.listConversions({
+	page: 1,
+	page_size: 10,
+	tag: ['trial', 'lead'],
+	sales_status: ['CUSTOMER', 'LEAD'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attribution` | `0 \| 1` | No | — |
+| `converted` | `yes \| no` | No | — |
+| `daterange` | `string` | No | — |
+| `domain_id` | `string` | No | — |
+| `include_hidden` | `1` | No | — |
+| `label` | `string \| string[]` | No | — |
+| `lookback` | `30 \| 60 \| 90 \| all` | No | — |
+| `model` | `last_click \| first_click \| linear \| position_based \| time_decay` | No | — |
+| `order` | `converted_at \| id` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sales_status` | `string \| string[]` | No | — |
+| `search` | `string` | No | — |
+| `tab` | `all \| inbox \| archived` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `updated_since` | `string` | No | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### update
+
+`sessions.update`
+
+Change the name, description or metadata of a session. Send the complete metadata map to avoid losing existing fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.sessions.update({
+	session_id: 'example',
+	body: {
+		name: 'Jane Doe',
+		description: 'Any description thats relevant to this visitor.',
+		metadata: {
+			tags: ['Signed up', 'Activated'],
+			signup: true,
+			activation: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  metadata?: Record<string, any>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+## Triggers
+
+### execute
+
+`triggers.execute`
+
+Run a configured trigger for a session. This can send messages or start external workflows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.triggers.execute({ session_id: 'example', unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+## Visits
+
+### delete
+
+`visits.delete`
+
+Delete session visit by id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sidetracker.api.visits.delete({ session_id: 'example', unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`visits.get`
+
+Retrieve session visit by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.visits.get({ session_id: 'example', unique_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | — |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### list
+
+`visits.list`
+
+Retrieve all visits for a session.
+
+**Risk:** `read`
+
+```ts
+await corsair.sidetracker.api.visits.list({ page: 1, page_size: 10, session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `session_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+

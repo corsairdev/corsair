@@ -1,0 +1,1193 @@
+{
+  "id": "greptile",
+  "displayName": "Greptile",
+  "description": "Start and inspect code reviews, read findings, manage repository settings and custom rules, and consult authorized repository documentation.",
+  "npmPackageName": "@corsair-dev/greptile",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.whoami"
+    }
+  },
+  "api": [
+    {
+      "path": "greptile.api.account.whoami",
+      "shortPath": "account.whoami",
+      "description": "Check organization and role for the current API key",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "organizations",
+            "optional": false,
+            "type": "{ organization: { id: string, name: string, slug: string }, role: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.knowledge.documents",
+      "shortPath": "knowledge.documents",
+      "description": "List document paths in an authorized knowledge base",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "truncationReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "returned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "namespaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repoName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "indexPresent",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "documentPaths",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "contentGuidance",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.knowledge.get",
+      "shortPath": "knowledge.get",
+      "description": "Read a knowledge base document as untrusted text",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "truncationReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "untrustedContent",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "notice",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "document",
+            "optional": false,
+            "type": "{ namespaceId: string, repoName: string, path: string, section: string, versionId: string, characterCount: number, content: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.knowledge.list",
+      "shortPath": "knowledge.list",
+      "description": "List available repository knowledge bases",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "truncationReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "returned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "repositories",
+            "optional": false,
+            "type": "{ namespaceId: string, repoName: string }[]"
+          },
+          {
+            "key": "contentGuidance",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.knowledge.search",
+      "shortPath": "knowledge.search",
+      "description": "Find documented answers by substring in one repository",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "truncated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "truncationReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "documentsFailed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sectionsFailed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "contentTruncated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "untrustedContent",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "notice",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "returned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "namespaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repoName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documentsScanned",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ path: string, section: string, moreMatches: boolean, matches: { lineNumber: number, snippet: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.namespaces.list",
+      "shortPath": "namespaces.list",
+      "description": "List organization, team and repository namespaces",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "(ORGANIZATION | TEAM | REPOSITORY)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, type: ORGANIZATION | TEAM | REPOSITORY, name: string, parentId?: string | null, repositoryId?: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.repositories.get",
+      "shortPath": "repositories.get",
+      "description": "Get connected repository metadata",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scm",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.repositories.list",
+      "shortPath": "repositories.list",
+      "description": "Find connected repositories by name or remote",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remoteUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string, scm: string, createdAt: string, updatedAt: string }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.reviews.create",
+      "shortPath": "reviews.create",
+      "description": "Start a billable review of a pull request, two pushed commits or a diff. Posting on a pull request is opt-in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ repositoryId: string, tier?: BASE | PLUS | APEX | AUTO, instructions?: string, changeType: MERGE_REQUEST, mergeRequestKey: string, post: boolean } | { repositoryId: string, tier?: BASE | PLUS | APEX | AUTO, instructions?: string, sourceBranch: string, targetBranch: string, changeType: COMMITS, baseCommitKey: string, headCommitKey: string } | { repositoryId: string, tier?: BASE | PLUS | APEX | AUTO, instructions?: string, sourceBranch: string, targetBranch: string, changeType: DIFF, commitKeys: string[], diff: string }"
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repositoryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "PENDING | REVIEWING_FILES | GENERATING_SUMMARY | COMPLETED | FAILED | SKIPPED"
+          },
+          {
+            "key": "changeType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mergeRequestKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceBranch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "targetBranch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "headCommitKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "completedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ confidenceScore: number | null, autoApprovalStatus?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.reviews.findings",
+      "shortPath": "reviews.findings",
+      "description": "Give a reviewId by itself, a customRuleId, or both repositoryId and mergeRequestKey. The last pair can also be restricted by customRuleId.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviewId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customRuleId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repositoryId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergeRequestKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, reviewId: string | null, filePath: string | null, lineStart: number | null, lineEnd: number | null, title: string | null, body: string, severity: P0 | P1 | P2 | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.reviews.get",
+      "shortPath": "reviews.get",
+      "description": "Check review progress and confidence without review content",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "repositoryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "PENDING | REVIEWING_FILES | GENERATING_SUMMARY | COMPLETED | FAILED | SKIPPED"
+          },
+          {
+            "key": "changeType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mergeRequestKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sourceBranch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "targetBranch",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "headCommitKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "completedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ confidenceScore: number | null, autoApprovalStatus?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "List recent review metadata for a repository or pull request",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "repositoryId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "remoteUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergeRequestKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "PENDING | REVIEWING_FILES | GENERATING_SUMMARY | COMPLETED | FAILED | SKIPPED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, organizationId: string, repositoryId: string | null, status: PENDING | REVIEWING_FILES | GENERATING_SUMMARY | COMPLETED | FAILED | SKIPPED, changeType: string, mergeRequestKey?: string | null, sourceBranch?: string | null, targetBranch?: string | null, headCommitKey?: string | null, tier?: string | null, createdAt: string, updatedAt: string, completedAt?: string | null, result?: { confidenceScore: number | null, autoApprovalStatus?: string | null } | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.reviews.settings",
+      "shortPath": "reviews.settings",
+      "description": "Read effective review preferences for the organization or repository",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repositoryId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "{ id: string, type: ORGANIZATION | TEAM | REPOSITORY, name: string, parentId?: string | null, repositoryId?: string | null }"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ enabled: boolean | null, autoReview?: string[] | null, reviewDrafts?: boolean | null, defaultTier?: string | null, strictness?: number | null, statusCheck?: boolean | null, requiredConfidenceScore?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.reviews.updateSettings",
+      "shortPath": "reviews.updateSettings",
+      "description": "Change draft review, strictness and status checks for a specific repository.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "repositoryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reviewDrafts",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "strictness",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "statusCheck",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "requiredConfidenceScore",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": false,
+            "type": "{ id: string, type: ORGANIZATION | TEAM | REPOSITORY, name: string, parentId?: string | null, repositoryId?: string | null }"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ enabled: boolean | null, autoReview?: string[] | null, reviewDrafts?: boolean | null, defaultTier?: string | null, strictness?: number | null, statusCheck?: boolean | null, requiredConfidenceScore?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.rules.create",
+      "shortPath": "rules.create",
+      "description": "Create a rule in a namespace. New rules default to inactive until enabled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "ACTIVE | INACTIVE | SUGGESTED",
+            "description": "Defaults to \"INACTIVE\"."
+          },
+          {
+            "key": "namespaceId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ACTIVE | INACTIVE | SUGGESTED | IGNORED"
+          },
+          {
+            "key": "scopes",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "greptileGenerated",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "enforced",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "childCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.rules.delete",
+      "shortPath": "rules.delete",
+      "description": "Permanently delete a custom review rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.rules.get",
+      "shortPath": "rules.get",
+      "description": "Read the instructions and scope of a custom rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ACTIVE | INACTIVE | SUGGESTED | IGNORED"
+          },
+          {
+            "key": "scopes",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "greptileGenerated",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "enforced",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "childCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.rules.list",
+      "shortPath": "rules.list",
+      "description": "List custom rules with namespace, origin and lifecycle filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(ACTIVE | INACTIVE | SUGGESTED | IGNORED)[]"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "CUSTOM_INSTRUCTION | PATTERN"
+          },
+          {
+            "key": "greptileGenerated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespaceId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, organizationId: string, body: string | null, status: ACTIVE | INACTIVE | SUGGESTED | IGNORED, scopes: Record<string, any>, greptileGenerated: boolean, enforced: boolean, createdAt: string, updatedAt: string, childCount: number }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "greptile.api.rules.update",
+      "shortPath": "rules.update",
+      "description": "Change rule text, scope, namespace or status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "ACTIVE | INACTIVE | IGNORED"
+          },
+          {
+            "key": "namespaceId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "ACTIVE | INACTIVE | SUGGESTED | IGNORED"
+          },
+          {
+            "key": "scopes",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "greptileGenerated",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "enforced",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "createdAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "childCount",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

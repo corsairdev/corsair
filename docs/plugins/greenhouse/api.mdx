@@ -1,0 +1,789 @@
+---
+title: "Greenhouse API reference"
+sidebarTitle: "API"
+description: "API reference for the Greenhouse plugin in Corsair: every `greenhouse.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Greenhouse has 204 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Ai Opt Out Statuses
+
+Reference: [Ai Opt Out Statuses](/plugins/greenhouse/api/ai-opt-out-statuses)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`aiOptOutStatuses.list`](/plugins/greenhouse/api/ai-opt-out-statuses#list) | `read` | Lists each candidate's latest confirmed decision to opt out of AI-assisted review, per job. |
+
+## Applications
+
+Reference: [Applications](/plugins/greenhouse/api/applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applications.convertToCandidate`](/plugins/greenhouse/api/applications#converttocandidate) | `write` | Converts a prospect application into a candidate application on `job_id` and returns the candidate application. |
+| [`applications.create`](/plugins/greenhouse/api/applications#create) | `write` | Creates a candidate application on a job, or a prospect application, for an existing candidate and returns it. |
+| [`applications.delete`](/plugins/greenhouse/api/applications#delete) | `destructive` · irreversible | Deletes a candidate application with its interviews, scorecards, offers and rejection details. |
+| [`applications.hire`](/plugins/greenhouse/api/applications#hire) | `destructive` · irreversible | Hires a candidate application, a step the API cannot undo, and returns no body. |
+| [`applications.list`](/plugins/greenhouse/api/applications#list) | `read` | Lists applications, the records that place a candidate on a job or in the prospect pipeline. |
+| [`applications.move`](/plugins/greenhouse/api/applications#move) | `destructive` | Moves an application to another stage on its job, or with `to_job_id` to another job, and returns no body. |
+| [`applications.moveBulk`](/plugins/greenhouse/api/applications#movebulk) | `destructive` | Queues one `POST /v3/applications/{id}/move` per row of `data` and returns a `bulk_action_uuid` before any move runs. |
+| [`applications.reject`](/plugins/greenhouse/api/applications#reject) | `destructive` · irreversible | Rejects an in-process application with a rejection reason and returns no body. |
+| [`applications.search`](/plugins/greenhouse/api/applications#search) | `read` | Searches applications by free text and by job, hiring team, department, office, tag or stage outcome. |
+| [`applications.unreject`](/plugins/greenhouse/api/applications#unreject) | `write` | Unrejects a rejected application, putting it back in process on the stage it was rejected from, and returns no body. |
+| [`applications.update`](/plugins/greenhouse/api/applications#update) | `write` | Updates an application's source, referrer, recruiter, coordinator, prospect pool, dates and custom fields, and returns it. |
+
+## Application Stages
+
+Reference: [Application Stages](/plugins/greenhouse/api/application-stages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`applicationStages.list`](/plugins/greenhouse/api/application-stages#list) | `read` | Lists one row per interview stage on each candidate application's job, with entry and exit times and days in stage. |
+
+## Applied Candidate Tags
+
+Reference: [Applied Candidate Tags](/plugins/greenhouse/api/applied-candidate-tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`appliedCandidateTags.create`](/plugins/greenhouse/api/applied-candidate-tags#create) | `write` | Applies an existing candidate tag to a candidate and returns the applied candidate tag. |
+| [`appliedCandidateTags.delete`](/plugins/greenhouse/api/applied-candidate-tags#delete) | `destructive` · irreversible | Removes a tag from a candidate by deleting the applied candidate tag with this id, from `GET /v3/applied_candidate_tags`. |
+| [`appliedCandidateTags.list`](/plugins/greenhouse/api/applied-candidate-tags#list) | `read` | Lists applied candidate tags, each linking one candidate to one candidate tag by id. |
+
+## Approval Flows
+
+Reference: [Approval Flows](/plugins/greenhouse/api/approval-flows)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`approvalFlows.create`](/plugins/greenhouse/api/approval-flows#create) | `write` | Creates an approval flow on a job or offer and returns it with its approver groups. |
+| [`approvalFlows.list`](/plugins/greenhouse/api/approval-flows#list) | `read` | Lists approval flows on jobs and offers, with each flow's type and approval status. |
+| [`approvalFlows.replaceApproverGroups`](/plugins/greenhouse/api/approval-flows#replaceapprovergroups) | `destructive` | Replaces every approver group on an approval flow with the given ordered groups and returns the flow with them. |
+| [`approvalFlows.requestApprovals`](/plugins/greenhouse/api/approval-flows#requestapprovals) | `destructive` | Starts an approval flow by emailing approval requests to its first group. |
+| [`approvalFlows.update`](/plugins/greenhouse/api/approval-flows#update) | `write` | Updates whether an approval flow asks its approver groups one at a time or all at once, and returns it. |
+
+## Approver Groups
+
+Reference: [Approver Groups](/plugins/greenhouse/api/approver-groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`approverGroups.list`](/plugins/greenhouse/api/approver-groups#list) | `read` | Lists approver groups, the ordered steps of an approval flow, with how many approvals each step needs. |
+| [`approverGroups.replaceApprover`](/plugins/greenhouse/api/approver-groups#replaceapprover) | `destructive` | Replaces one approver in an approver group with another user, leaving the rest of the flow unchanged. |
+
+## Approvers
+
+Reference: [Approvers](/plugins/greenhouse/api/approvers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`approvers.list`](/plugins/greenhouse/api/approvers#list) | `read` | Lists approvers, the users assigned to approve in each approver group, with each one's status. |
+
+## Attachments
+
+Reference: [Attachments](/plugins/greenhouse/api/attachments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`attachments.create`](/plugins/greenhouse/api/attachments#create) | `destructive` | Attaches a file to an application and returns the attachment. |
+| [`attachments.delete`](/plugins/greenhouse/api/attachments#delete) | `destructive` · irreversible | Deletes an attachment from its application. |
+| [`attachments.list`](/plugins/greenhouse/api/attachments#list) | `read` | Lists files attached to applications, such as resumes, cover letters, take-home tests and offer documents. |
+
+## Blocked Spam Sources
+
+Reference: [Blocked Spam Sources](/plugins/greenhouse/api/blocked-spam-sources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blockedSpamSources.create`](/plugins/greenhouse/api/blocked-spam-sources#create) | `write` | Adds a blocklist entry that rejects job board applications from an IP address, CIDR range, email address or email domain. |
+| [`blockedSpamSources.createMany`](/plugins/greenhouse/api/blocked-spam-sources#createmany) | `write` | Queues one blocked spam source per row of `data` and returns a `bulk_action_uuid` before any is created. |
+| [`blockedSpamSources.delete`](/plugins/greenhouse/api/blocked-spam-sources#delete) | `destructive` · irreversible | Deletes a blocked spam source, so job board applications from it stop being rejected. |
+| [`blockedSpamSources.deleteMany`](/plugins/greenhouse/api/blocked-spam-sources#deletemany) | `destructive` · irreversible | Queues one deletion per blocked spam source id in `data` and returns a `bulk_action_uuid` before any is deleted. |
+| [`blockedSpamSources.list`](/plugins/greenhouse/api/blocked-spam-sources#list) | `read` | Lists the organization's blocked spam sources: IP addresses, CIDR ranges, email addresses and email domains. |
+| [`blockedSpamSources.update`](/plugins/greenhouse/api/blocked-spam-sources#update) | `write` | Updates the `note` on a blocked spam source. |
+| [`blockedSpamSources.updateMany`](/plugins/greenhouse/api/blocked-spam-sources#updatemany) | `write` | Queues one `note` update per row of `data` and returns a `bulk_action_uuid` before any update runs. |
+
+## Board Applications
+
+Reference: [Board Applications](/plugins/greenhouse/api/board-applications)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardApplications.submit`](/plugins/greenhouse/api/board-applications#submit) | `destructive` | Submit an application using the Greenhouse Job Board API. |
+
+## Board Degrees
+
+Reference: [Board Degrees](/plugins/greenhouse/api/board-degrees)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardDegrees.list`](/plugins/greenhouse/api/board-degrees#list) | `read` | List Degrees using the Greenhouse Job Board API. |
+
+## Board Departments
+
+Reference: [Board Departments](/plugins/greenhouse/api/board-departments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardDepartments.get`](/plugins/greenhouse/api/board-departments#get) | `read` | Retrieve a department using the Greenhouse Job Board API. |
+| [`boardDepartments.list`](/plugins/greenhouse/api/board-departments#list) | `read` | List departments using the Greenhouse Job Board API. |
+
+## Board Disciplines
+
+Reference: [Board Disciplines](/plugins/greenhouse/api/board-disciplines)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardDisciplines.list`](/plugins/greenhouse/api/board-disciplines#list) | `read` | List Disciplines using the Greenhouse Job Board API. |
+
+## Board Jobs
+
+Reference: [Board Jobs](/plugins/greenhouse/api/board-jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardJobs.get`](/plugins/greenhouse/api/board-jobs#get) | `read` | Retrieve a job using the Greenhouse Job Board API. |
+| [`boardJobs.list`](/plugins/greenhouse/api/board-jobs#list) | `read` | List jobs using the Greenhouse Job Board API. |
+
+## Board Offices
+
+Reference: [Board Offices](/plugins/greenhouse/api/board-offices)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardOffices.get`](/plugins/greenhouse/api/board-offices#get) | `read` | Retrieve an office using the Greenhouse Job Board API. |
+| [`boardOffices.list`](/plugins/greenhouse/api/board-offices#list) | `read` | List offices using the Greenhouse Job Board API. |
+
+## Boards
+
+Reference: [Boards](/plugins/greenhouse/api/boards)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boards.get`](/plugins/greenhouse/api/boards#get) | `read` | Retrieve job board using the Greenhouse Job Board API. |
+
+## Board Schools
+
+Reference: [Board Schools](/plugins/greenhouse/api/board-schools)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardSchools.list`](/plugins/greenhouse/api/board-schools#list) | `read` | List Schools using the Greenhouse Job Board API. |
+
+## Board Sections
+
+Reference: [Board Sections](/plugins/greenhouse/api/board-sections)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`boardSections.get`](/plugins/greenhouse/api/board-sections#get) | `read` | Retrieve a section using the Greenhouse Job Board API. |
+| [`boardSections.list`](/plugins/greenhouse/api/board-sections#list) | `read` | List sections using the Greenhouse Job Board API. |
+
+## Bulk Requests
+
+Reference: [Bulk Requests](/plugins/greenhouse/api/bulk-requests)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`bulkRequests.get`](/plugins/greenhouse/api/bulk-requests#get) | `read` | Retrieves a bulk request as a one-item array, with its status, row counts and links to its per-row result files. |
+| [`bulkRequests.list`](/plugins/greenhouse/api/bulk-requests#list) | `read` | Lists the bulk requests started by the calling client application, with each request's status and row counts. |
+
+## Candidate Attribute Types
+
+Reference: [Candidate Attribute Types](/plugins/greenhouse/api/candidate-attribute-types)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`candidateAttributeTypes.list`](/plugins/greenhouse/api/candidate-attribute-types#list) | `read` | Lists candidate attribute types, a job's scorecard categories such as Skills or Qualifications that group its attributes. |
+
+## Candidate Educations
+
+Reference: [Candidate Educations](/plugins/greenhouse/api/candidate-educations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`candidateEducations.create`](/plugins/greenhouse/api/candidate-educations#create) | `write` | Adds an education entry to a candidate's profile and returns it. |
+| [`candidateEducations.delete`](/plugins/greenhouse/api/candidate-educations#delete) | `destructive` · irreversible | Deletes an education entry from a candidate's profile and recomputes which remaining education is `latest`. |
+| [`candidateEducations.list`](/plugins/greenhouse/api/candidate-educations#list) | `read` | Lists education entries on candidate profiles, one row per entry, with school, degree and discipline as option ids. |
+
+## Candidate Employments
+
+Reference: [Candidate Employments](/plugins/greenhouse/api/candidate-employments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`candidateEmployments.create`](/plugins/greenhouse/api/candidate-employments#create) | `write` | Adds a work history entry to a candidate's profile and returns it. |
+| [`candidateEmployments.delete`](/plugins/greenhouse/api/candidate-employments#delete) | `destructive` · irreversible | Deletes a work history entry from a candidate's profile and recomputes which remaining employment is `latest`. |
+| [`candidateEmployments.list`](/plugins/greenhouse/api/candidate-employments#list) | `read` | Lists work history entries on candidate profiles, one row per employer and title. |
+
+## Candidates
+
+Reference: [Candidates](/plugins/greenhouse/api/candidates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`candidates.anonymize`](/plugins/greenhouse/api/candidates#anonymize) | `destructive` · irreversible | Anonymizes the groups of personal data named in `fields` on a candidate and returns the candidate. |
+| [`candidates.create`](/plugins/greenhouse/api/candidates#create) | `write` | Creates a candidate with one application and returns both. |
+| [`candidates.createMany`](/plugins/greenhouse/api/candidates#createmany) | `write` | Queues one candidate creation per row of `data` and returns a `bulk_action_uuid` before any candidate is created. |
+| [`candidates.delete`](/plugins/greenhouse/api/candidates#delete) | `destructive` · irreversible | Deletes a candidate with their applications, attachments and notes. |
+| [`candidates.list`](/plugins/greenhouse/api/candidates#list) | `read` | Lists candidates and prospects with their profile fields. |
+| [`candidates.merge`](/plugins/greenhouse/api/candidates#merge) | `destructive` · irreversible | Merges the candidate in `secondary_candidate_id` into the candidate at `{id}` and returns the merged candidate. |
+| [`candidates.search`](/plugins/greenhouse/api/candidates#search) | `read` | Searches candidates and prospects by free text and pipeline filters such as job, stage and recruiter. |
+| [`candidates.update`](/plugins/greenhouse/api/candidates#update) | `write` | Updates a candidate's profile fields and returns the candidate. |
+
+## Candidate Tags
+
+Reference: [Candidate Tags](/plugins/greenhouse/api/candidate-tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`candidateTags.create`](/plugins/greenhouse/api/candidate-tags#create) | `write` | Creates a candidate tag in the organization and returns it. |
+| [`candidateTags.delete`](/plugins/greenhouse/api/candidate-tags#delete) | `destructive` · irreversible | Deletes a candidate tag and removes it from every candidate that has it. |
+| [`candidateTags.list`](/plugins/greenhouse/api/candidate-tags#list) | `read` | Lists the organization's candidate tags, the tag names available to apply to candidates. |
+
+## Close Reasons
+
+Reference: [Close Reasons](/plugins/greenhouse/api/close-reasons)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`closeReasons.list`](/plugins/greenhouse/api/close-reasons#list) | `read` | Lists the organization's close reasons, the reasons recorded on an opening when it closes. |
+
+## Custom Field Departments
+
+Reference: [Custom Field Departments](/plugins/greenhouse/api/custom-field-departments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFieldDepartments.create`](/plugins/greenhouse/api/custom-field-departments#create) | `write` | Makes a custom field visible on one more department and returns the pairing. |
+| [`customFieldDepartments.delete`](/plugins/greenhouse/api/custom-field-departments#delete) | `destructive` · irreversible | Removes a department from a custom field's visibility list. |
+| [`customFieldDepartments.list`](/plugins/greenhouse/api/custom-field-departments#list) | `read` | Lists the department pairings that restrict where custom fields are visible. |
+
+## Custom Field Dependencies
+
+Reference: [Custom Field Dependencies](/plugins/greenhouse/api/custom-field-dependencies)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFieldDependencies.list`](/plugins/greenhouse/api/custom-field-dependencies#list) | `read` | Lists dependencies where a child custom field shows only while its parent holds a value in `parent_custom_field_option_ids` or… |
+
+## Custom Field Offices
+
+Reference: [Custom Field Offices](/plugins/greenhouse/api/custom-field-offices)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFieldOffices.create`](/plugins/greenhouse/api/custom-field-offices#create) | `write` | Makes a custom field visible on one more office and returns the pairing. |
+| [`customFieldOffices.delete`](/plugins/greenhouse/api/custom-field-offices#delete) | `destructive` · irreversible | Removes an office from a custom field's visibility list. |
+| [`customFieldOffices.list`](/plugins/greenhouse/api/custom-field-offices#list) | `read` | Lists the office pairings that restrict where custom fields are visible. |
+
+## Custom Field Options
+
+Reference: [Custom Field Options](/plugins/greenhouse/api/custom-field-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFieldOptions.create`](/plugins/greenhouse/api/custom-field-options#create) | `write` | Creates an option on a `single_select` or `multi_select` custom field and returns it. |
+| [`customFieldOptions.createMany`](/plugins/greenhouse/api/custom-field-options#createmany) | `write` | Queues the creation of many options and returns a `bulk_action_uuid` before any option is created. |
+| [`customFieldOptions.delete`](/plugins/greenhouse/api/custom-field-options#delete) | `destructive` · irreversible | Archives an option so it cannot be selected. |
+| [`customFieldOptions.deleteMany`](/plugins/greenhouse/api/custom-field-options#deletemany) | `destructive` · irreversible | Queues the archiving of many options by id and returns a `bulk_action_uuid` before any option is archived. |
+| [`customFieldOptions.list`](/plugins/greenhouse/api/custom-field-options#list) | `read` | Lists the options of select custom fields, including archived options. |
+| [`customFieldOptions.update`](/plugins/greenhouse/api/custom-field-options#update) | `write` | Updates an option's `name`, `sort_order` or `external_id` and returns it. |
+| [`customFieldOptions.updateMany`](/plugins/greenhouse/api/custom-field-options#updatemany) | `write` | Queues updates to many options and returns a `bulk_action_uuid` before any update runs. |
+
+## Custom Fields
+
+Reference: [Custom Fields](/plugins/greenhouse/api/custom-fields)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`customFields.create`](/plugins/greenhouse/api/custom-fields#create) | `write` | Creates a custom field and returns it. |
+| [`customFields.delete`](/plugins/greenhouse/api/custom-fields#delete) | `destructive` · irreversible | Deletes a custom field by marking it inactive, so it still appears in `GET /v3/custom_fields` with `active` false. |
+| [`customFields.list`](/plugins/greenhouse/api/custom-fields#list) | `read` | Lists custom fields of every `field_type`, including archived fields. |
+| [`customFields.update`](/plugins/greenhouse/api/custom-fields#update) | `write` | Updates a custom field and returns it. |
+
+## Default Interviewers
+
+Reference: [Default Interviewers](/plugins/greenhouse/api/default-interviewers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`defaultInterviewers.list`](/plugins/greenhouse/api/default-interviewers#list) | `read` | Lists the users pre-selected as the default interview panel for each interview kit. |
+
+## Demographic Answer Options
+
+Reference: [Demographic Answer Options](/plugins/greenhouse/api/demographic-answer-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`demographicAnswerOptions.list`](/plugins/greenhouse/api/demographic-answer-options#list) | `read` | Lists the choices offered on demographic questions, including free-text and decline-to-answer options. |
+
+## Demographic Answers
+
+Reference: [Demographic Answers](/plugins/greenhouse/api/demographic-answers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`demographicAnswers.list`](/plugins/greenhouse/api/demographic-answers#list) | `read` | Lists applicants' answers to demographic questions, one row per selected option, with any free-form text. |
+
+## Demographic Questions
+
+Reference: [Demographic Questions](/plugins/greenhouse/api/demographic-questions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`demographicQuestions.list`](/plugins/greenhouse/api/demographic-questions#list) | `read` | Lists demographic questions asked of applicants, with each question's set and answer type. |
+
+## Demographic Question Sets
+
+Reference: [Demographic Question Sets](/plugins/greenhouse/api/demographic-question-sets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`demographicQuestionSets.list`](/plugins/greenhouse/api/demographic-question-sets#list) | `read` | Lists the groups of demographic questions that collect applicant self-identification data. |
+
+## Departments
+
+Reference: [Departments](/plugins/greenhouse/api/departments)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`departments.create`](/plugins/greenhouse/api/departments#create) | `write` | Creates a department and returns it. |
+| [`departments.delete`](/plugins/greenhouse/api/departments#delete) | `destructive` · irreversible | Delete a department. |
+| [`departments.deleteMany`](/plugins/greenhouse/api/departments#deletemany) | `destructive` · irreversible | Queues one deletion per department id and returns before any department is deleted. |
+| [`departments.list`](/plugins/greenhouse/api/departments#list) | `read` | Lists departments, with `parent_id` and `external_parent_id` for walking the department tree. |
+| [`departments.update`](/plugins/greenhouse/api/departments#update) | `write` | Updates a department and returns it. |
+| [`departments.updateMany`](/plugins/greenhouse/api/departments#updatemany) | `write` | Queues updates to many departments and returns a `bulk_action_uuid` before any update runs. |
+
+## Eeoc
+
+Reference: [Eeoc](/plugins/greenhouse/api/eeoc)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`eeoc.list`](/plugins/greenhouse/api/eeoc#list) | `read` | Lists voluntary EEOC self-identification responses, one per application, with race, gender, veteran and disability status. |
+
+## Email Templates
+
+Reference: [Email Templates](/plugins/greenhouse/api/email-templates)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`emailTemplates.list`](/plugins/greenhouse/api/email-templates#list) | `read` | Lists reusable email templates for candidates and the hiring team, with subject, body, sender and cc settings. |
+
+## Focus Candidate Attributes
+
+Reference: [Focus Candidate Attributes](/plugins/greenhouse/api/focus-candidate-attributes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`focusCandidateAttributes.list`](/plugins/greenhouse/api/focus-candidate-attributes#list) | `read` | Lists the scorecard attributes that each interview kit marks as focus attributes. |
+
+## Future Job Permissions
+
+Reference: [Future Job Permissions](/plugins/greenhouse/api/future-job-permissions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`futureJobPermissions.create`](/plugins/greenhouse/api/future-job-permissions#create) | `write` | Grants a user a role on future jobs, optionally limited to a department, office or both, and returns the permission. |
+| [`futureJobPermissions.delete`](/plugins/greenhouse/api/future-job-permissions#delete) | `destructive` · irreversible | Deletes a future job permission, so jobs created later do not grant its role. |
+| [`futureJobPermissions.list`](/plugins/greenhouse/api/future-job-permissions#list) | `read` | Lists future job permissions, each granting one user a role on jobs created later. |
+
+## Interviewers
+
+Reference: [Interviewers](/plugins/greenhouse/api/interviewers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`interviewers.list`](/plugins/greenhouse/api/interviewers#list) | `read` | Lists the panel members on interviews, one row per interviewer on each interview, whether a user or an external email. |
+
+## Interviewer Tags
+
+Reference: [Interviewer Tags](/plugins/greenhouse/api/interviewer-tags)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`interviewerTags.list`](/plugins/greenhouse/api/interviewer-tags#list) | `read` | Lists the interviewer tags, called Interviewer Groups in the Greenhouse UI, defined for the organization. |
+
+## Interview Kits
+
+Reference: [Interview Kits](/plugins/greenhouse/api/interview-kits)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`interviewKits.list`](/plugins/greenhouse/api/interview-kits#list) | `read` | Lists interview kits, the per-interview packets on a job's interview plan that hold Interview Prep and scorecard questions. |
+| [`interviewKits.update`](/plugins/greenhouse/api/interview-kits#update) | `write` | Replaces a kit's Interview Prep, the `exercises` content interviewers read before the interview, and returns the kit. |
+
+## Interview Media
+
+Reference: [Interview Media](/plugins/greenhouse/api/interview-media)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`interviewMedia.list`](/plugins/greenhouse/api/interview-media#list) | `read` | Lists the recordings and transcripts that Greenhouse AI notetaking created for interviews, as temporary download links. |
+
+## Interviews
+
+Reference: [Interviews](/plugins/greenhouse/api/interviews)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`interviews.create`](/plugins/greenhouse/api/interviews#create) | `destructive` | Records an interview already scheduled on an external calendar against an application and returns it. |
+| [`interviews.delete`](/plugins/greenhouse/api/interviews#delete) | `destructive` · irreversible | Cancels an interview that is scheduled or awaiting feedback and deletes it. |
+| [`interviews.list`](/plugins/greenhouse/api/interviews#list) | `read` | Lists interviews on applications with their time window, location, organizer, video link and status. |
+| [`interviews.update`](/plugins/greenhouse/api/interviews#update) | `destructive` | Updates the time, location, video link, external event id, organizer or panel of an interview and returns it. |
+
+## Job Board Custom Locations
+
+Reference: [Job Board Custom Locations](/plugins/greenhouse/api/job-board-custom-locations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobBoardCustomLocations.list`](/plugins/greenhouse/api/job-board-custom-locations#list) | `read` | Lists the custom location values that admins maintain for each job board. |
+
+## Job Boards
+
+Reference: [Job Boards](/plugins/greenhouse/api/job-boards)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobBoards.list`](/plugins/greenhouse/api/job-boards#list) | `read` | Lists job boards, the internal or external destinations an organization publishes job posts to. |
+
+## Job Candidate Attributes
+
+Reference: [Job Candidate Attributes](/plugins/greenhouse/api/job-candidate-attributes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobCandidateAttributes.list`](/plugins/greenhouse/api/job-candidate-attributes#list) | `read` | Lists the scorecard attributes on jobs, the traits interviewers rate candidates on, each linked to its `candidate_attribute_type_id`. |
+
+## Job Hiring Managers
+
+Reference: [Job Hiring Managers](/plugins/greenhouse/api/job-hiring-managers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobHiringManagers.create`](/plugins/greenhouse/api/job-hiring-managers#create) | `write` | Makes a user a hiring manager on a job and returns the job hiring manager row. |
+| [`jobHiringManagers.delete`](/plugins/greenhouse/api/job-hiring-managers#delete) | `destructive` · irreversible | Removes a user's hiring manager role on a job, given the row `id` from `GET /v3/job_hiring_managers`. |
+| [`jobHiringManagers.list`](/plugins/greenhouse/api/job-hiring-managers#list) | `read` | Lists job hiring managers, the rows that make a user a hiring manager on a job. |
+
+## Job Interviews
+
+Reference: [Job Interviews](/plugins/greenhouse/api/job-interviews)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobInterviews.list`](/plugins/greenhouse/api/job-interviews#list) | `read` | Lists the interview slots on jobs' interview plans, each belonging to a job interview stage. |
+
+## Job Interview Stages
+
+Reference: [Job Interview Stages](/plugins/greenhouse/api/job-interview-stages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobInterviewStages.list`](/plugins/greenhouse/api/job-interview-stages#list) | `read` | Lists the stages of jobs' interview plans. |
+
+## Job Notes
+
+Reference: [Job Notes](/plugins/greenhouse/api/job-notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobNotes.create`](/plugins/greenhouse/api/job-notes#create) | `write` | Creates a note on a job, authored by `user_id`, and returns it. |
+| [`jobNotes.delete`](/plugins/greenhouse/api/job-notes#delete) | `destructive` · irreversible | Deletes a job note. |
+| [`jobNotes.list`](/plugins/greenhouse/api/job-notes#list) | `read` | Lists notes attached to jobs. |
+| [`jobNotes.update`](/plugins/greenhouse/api/job-notes#update) | `write` | Updates the `body` or `visibility` of a job note. |
+
+## Job Owners
+
+Reference: [Job Owners](/plugins/greenhouse/api/job-owners)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobOwners.create`](/plugins/greenhouse/api/job-owners#create) | `write` | Adds a user to a job's hiring team as recruiter, coordinator or sourcer, and returns the job owner row. |
+| [`jobOwners.delete`](/plugins/greenhouse/api/job-owners#delete) | `destructive` · irreversible | Removes a user from one hiring team role on a job, given the job owner row `id` from `GET /v3/job_owners`. |
+| [`jobOwners.list`](/plugins/greenhouse/api/job-owners#list) | `read` | Lists job owners, the rows that put a user on a job's hiring team as recruiter, coordinator or sourcer. |
+
+## Job Post Locations
+
+Reference: [Job Post Locations](/plugins/greenhouse/api/job-post-locations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobPostLocations.create`](/plugins/greenhouse/api/job-post-locations#create) | `write` | Adds a location to a job post and returns the new job post location. |
+| [`jobPostLocations.delete`](/plugins/greenhouse/api/job-post-locations#delete) | `destructive` · irreversible | Removes a location from its job post. |
+| [`jobPostLocations.list`](/plugins/greenhouse/api/job-post-locations#list) | `read` | Lists the locations attached to job posts, one row per post and location. |
+
+## Job Posts
+
+Reference: [Job Posts](/plugins/greenhouse/api/job-posts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobPosts.create`](/plugins/greenhouse/api/job-posts#create) | `write` | Creates a job post by copying an existing post onto a job board, on the same job as the original. |
+| [`jobPosts.list`](/plugins/greenhouse/api/job-posts#list) | `read` | Lists job posts, the candidate-facing listings of jobs, each published to one job board. |
+| [`jobPosts.update`](/plugins/greenhouse/api/job-posts#update) | `destructive` | Updates a job post's title or content. |
+
+## Job Post Searchable Locations
+
+Reference: [Job Post Searchable Locations](/plugins/greenhouse/api/job-post-searchable-locations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobPostSearchableLocations.list`](/plugins/greenhouse/api/job-post-searchable-locations#list) | `read` | Lists the structured locations of job posts that job board feeds use, with city, region, postal code, country and coordinates. |
+
+## Jobs
+
+Reference: [Jobs](/plugins/greenhouse/api/jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobs.create`](/plugins/greenhouse/api/jobs#create) | `write` | Creates a job as a copy of an existing job, usually a template, with `number_of_openings` new openings. |
+| [`jobs.createMany`](/plugins/greenhouse/api/jobs#createmany) | `write` | Queues one job creation per row of `data` and returns a `bulk_action_uuid` before any job is created. |
+| [`jobs.list`](/plugins/greenhouse/api/jobs#list) | `read` | Lists jobs, template jobs included. |
+| [`jobs.search`](/plugins/greenhouse/api/jobs#search) | `read` | Searches jobs by name, requisition id, opening id or job post title, with hiring team and custom field filters. |
+| [`jobs.update`](/plugins/greenhouse/api/jobs#update) | `write` | Updates a job's details, department, offices and custom fields, and returns the updated job. |
+
+## Notes
+
+Reference: [Notes](/plugins/greenhouse/api/notes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`notes.create`](/plugins/greenhouse/api/notes#create) | `write` | Creates a candidate note, logged email or activity-feed entry, chosen by `note_type`, and returns it. |
+| [`notes.delete`](/plugins/greenhouse/api/notes#delete) | `destructive` · irreversible | Deletes a candidate note. |
+| [`notes.list`](/plugins/greenhouse/api/notes#list) | `read` | Lists candidate notes of every type, including logged emails, activity entries and read-only entries such as interview notes. |
+| [`notes.update`](/plugins/greenhouse/api/notes#update) | `write` | Updates the `body` or `visibility` of a candidate note. |
+| [`notes.updateMany`](/plugins/greenhouse/api/notes#updatemany) | `write` | Queues one note update per row of `data` and returns a `bulk_action_uuid` before any update runs. |
+
+## Offers
+
+Reference: [Offers](/plugins/greenhouse/api/offers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`offers.create`](/plugins/greenhouse/api/offers#create) | `destructive` | Creates an offer on an application and returns it. |
+| [`offers.list`](/plugins/greenhouse/api/offers#list) | `read` | Lists offers on applications, including superseded `Deprecated` versions unless `current_only` is `true`. |
+| [`offers.update`](/plugins/greenhouse/api/offers#update) | `destructive` | Updates an offer and returns the application's latest offer. |
+
+## Offices
+
+Reference: [Offices](/plugins/greenhouse/api/offices)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`offices.create`](/plugins/greenhouse/api/offices#create) | `write` | Creates an office and returns it. |
+| [`offices.list`](/plugins/greenhouse/api/offices#list) | `read` | Lists offices, with `parent_id` and `external_parent_id` for walking the office tree. |
+| [`offices.update`](/plugins/greenhouse/api/offices#update) | `write` | Updates an office and returns it. |
+| [`offices.updateMany`](/plugins/greenhouse/api/offices#updatemany) | `write` | Queues updates to many offices and returns a `bulk_action_uuid` before any update runs. |
+
+## Openings
+
+Reference: [Openings](/plugins/greenhouse/api/openings)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`openings.create`](/plugins/greenhouse/api/openings#create) | `write` | Adds one open opening to a job and returns it. |
+| [`openings.createMany`](/plugins/greenhouse/api/openings#createmany) | `write` | Queues one opening creation per row of `data` and returns a `bulk_action_uuid` before any opening is created. |
+| [`openings.delete`](/plugins/greenhouse/api/openings#delete) | `destructive` · irreversible | Deletes a closed opening that has no offer and is not filled. |
+| [`openings.deleteMany`](/plugins/greenhouse/api/openings#deletemany) | `destructive` · irreversible | Queues one deletion per opening id in `data` and returns a `bulk_action_uuid` before any opening is deleted. |
+| [`openings.list`](/plugins/greenhouse/api/openings#list) | `read` | Lists openings, the headcount slots on each job, both open and closed. |
+| [`openings.update`](/plugins/greenhouse/api/openings#update) | `write` | Updates an opening's details, or opens or closes it with `status`, and returns the opening. |
+| [`openings.updateMany`](/plugins/greenhouse/api/openings#updatemany) | `write` | Queues one opening update per row of `data` and returns a `bulk_action_uuid` before any update runs. |
+
+## Pay Input Ranges
+
+Reference: [Pay Input Ranges](/plugins/greenhouse/api/pay-input-ranges)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`payInputRanges.list`](/plugins/greenhouse/api/pay-input-ranges#list) | `read` | Lists the minimum and maximum amount of each pay component on each job post. |
+
+## Pay Inputs
+
+Reference: [Pay Inputs](/plugins/greenhouse/api/pay-inputs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`payInputs.list`](/plugins/greenhouse/api/pay-inputs#list) | `read` | Lists the pay components, such as base salary or bonus, that make up pay transparency rules. |
+
+## Prospect Details
+
+Reference: [Prospect Details](/plugins/greenhouse/api/prospect-details)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`prospectDetails.list`](/plugins/greenhouse/api/prospect-details#list) | `read` | Lists each prospect's CRM record, with its current pool, pool stage, owner, department and office. |
+
+## Prospect Pools
+
+Reference: [Prospect Pools](/plugins/greenhouse/api/prospect-pools)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`prospectPools.list`](/plugins/greenhouse/api/prospect-pools#list) | `read` | Lists prospect pools, with the departments, offices and jobs each pool is restricted to. |
+
+## Prospect Pool Stages
+
+Reference: [Prospect Pool Stages](/plugins/greenhouse/api/prospect-pool-stages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`prospectPoolStages.list`](/plugins/greenhouse/api/prospect-pool-stages#list) | `read` | Lists the stages prospects move through within each prospect pool. |
+
+## Referrers
+
+Reference: [Referrers](/plugins/greenhouse/api/referrers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`referrers.create`](/plugins/greenhouse/api/referrers#create) | `write` | Creates an outside referrer who is not a Greenhouse user, or returns the existing one with the same name. |
+| [`referrers.list`](/plugins/greenhouse/api/referrers#list) | `read` | Lists referrers, the people credited with referring candidates, including outside referrers who are not Greenhouse users. |
+
+## Rejection Details
+
+Reference: [Rejection Details](/plugins/greenhouse/api/rejection-details)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rejectionDetails.list`](/plugins/greenhouse/api/rejection-details#list) | `read` | Lists rejection details, each recording one application's rejection reason, rejecting user, rejection note and rejection question answers. |
+| [`rejectionDetails.update`](/plugins/greenhouse/api/rejection-details#update) | `write` | Updates the rejection reason or rejection question answers of a rejected application and returns its rejection detail. |
+
+## Rejection Reasons
+
+Reference: [Rejection Reasons](/plugins/greenhouse/api/rejection-reasons)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`rejectionReasons.get`](/plugins/greenhouse/api/rejection-reasons#get) | `read` | Retrieves a rejection reason by id with its name and `type`, such as `We rejected them` or `They rejected us`. |
+| [`rejectionReasons.list`](/plugins/greenhouse/api/rejection-reasons#list) | `read` | Lists the organization's rejection reasons, each with a `type` such as `We rejected them` or `They rejected us`. |
+
+## Scorecard Candidate Attributes
+
+Reference: [Scorecard Candidate Attributes](/plugins/greenhouse/api/scorecard-candidate-attributes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecardCandidateAttributes.list`](/plugins/greenhouse/api/scorecard-candidate-attributes#list) | `read` | Lists the ratings interviewers gave scorecard attributes on each scorecard, with their optional notes. |
+
+## Scorecard Question Answer Options
+
+Reference: [Scorecard Question Answer Options](/plugins/greenhouse/api/scorecard-question-answer-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecardQuestionAnswerOptions.list`](/plugins/greenhouse/api/scorecard-question-answer-options#list) | `read` | Lists the options interviewers picked on select-question answers, with one row per answer and option. |
+
+## Scorecard Question Answers
+
+Reference: [Scorecard Question Answers](/plugins/greenhouse/api/scorecard-question-answers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecardQuestionAnswers.list`](/plugins/greenhouse/api/scorecard-question-answers#list) | `read` | Lists interviewers' answers to scorecard questions. |
+
+## Scorecard Question Candidate Attributes
+
+Reference: [Scorecard Question Candidate Attributes](/plugins/greenhouse/api/scorecard-question-candidate-attributes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecardQuestionCandidateAttributes.create`](/plugins/greenhouse/api/scorecard-question-candidate-attributes#create) | `write` | Links an interview kit question to an attribute on its job's scorecard and returns the link. |
+| [`scorecardQuestionCandidateAttributes.list`](/plugins/greenhouse/api/scorecard-question-candidate-attributes#list) | `read` | Lists the links between scorecard questions and the focus attributes they ask interviewers to assess. |
+| [`scorecardQuestionCandidateAttributes.update`](/plugins/greenhouse/api/scorecard-question-candidate-attributes#update) | `write` | Moves a kit question's link to another attribute on the job's scorecard and returns the link, keeping its `id`. |
+
+## Scorecard Question Options
+
+Reference: [Scorecard Question Options](/plugins/greenhouse/api/scorecard-question-options)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecardQuestionOptions.create`](/plugins/greenhouse/api/scorecard-question-options#create) | `write` | Adds an answer option to a `single_select` or `multi_select` question on an interview kit and returns the option. |
+| [`scorecardQuestionOptions.list`](/plugins/greenhouse/api/scorecard-question-options#list) | `read` | Lists the answer options of `single_select` and `multi_select` scorecard questions. |
+| [`scorecardQuestionOptions.update`](/plugins/greenhouse/api/scorecard-question-options#update) | `write` | Renames an answer option on a kit question, moves it within the question, or both, and returns the resulting option. |
+
+## Scorecard Questions
+
+Reference: [Scorecard Questions](/plugins/greenhouse/api/scorecard-questions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecardQuestions.create`](/plugins/greenhouse/api/scorecard-questions#create) | `write` | Adds a question or instruction line to an interview kit and returns it without its answer options. |
+| [`scorecardQuestions.list`](/plugins/greenhouse/api/scorecard-questions#list) | `read` | Lists the questions and instruction lines on interview kits, newest first rather than in kit order. |
+| [`scorecardQuestions.update`](/plugins/greenhouse/api/scorecard-questions#update) | `write` | Edits the text, `required` flag or position of a question or instruction line on an interview kit and returns it. |
+
+## Scorecards
+
+Reference: [Scorecards](/plugins/greenhouse/api/scorecards)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scorecards.create`](/plugins/greenhouse/api/scorecards#create) | `destructive` | Creates a scorecard for an application against an interview kit and returns it. |
+| [`scorecards.list`](/plugins/greenhouse/api/scorecards#list) | `read` | Lists scorecards with their ratings, notes and status. |
+| [`scorecards.update`](/plugins/greenhouse/api/scorecards#update) | `destructive` | Updates draft scorecard `{id}` and returns it. |
+
+## Sources
+
+Reference: [Sources](/plugins/greenhouse/api/sources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sources.list`](/plugins/greenhouse/api/sources#list) | `read` | Lists sources, the channels candidates come through, each with its sourcing strategy as `type`. |
+
+## Tracking Links
+
+Reference: [Tracking Links](/plugins/greenhouse/api/tracking-links)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`trackingLinks.list`](/plugins/greenhouse/api/tracking-links#list) | `read` | Lists tracking links, each with its `token` and the source, referrer, job, job board and job post it ties to. |
+
+## User Emails
+
+Reference: [User Emails](/plugins/greenhouse/api/user-emails)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userEmails.create`](/plugins/greenhouse/api/user-emails#create) | `destructive` | Adds an email address to a user and returns it. |
+| [`userEmails.list`](/plugins/greenhouse/api/user-emails#list) | `read` | Lists the email addresses on users, primary and secondary, with whether each is verified. |
+
+## User Job Permissions
+
+Reference: [User Job Permissions](/plugins/greenhouse/api/user-job-permissions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userJobPermissions.create`](/plugins/greenhouse/api/user-job-permissions#create) | `write` | Grants a user a role on one job and returns the user job permission. |
+| [`userJobPermissions.createMany`](/plugins/greenhouse/api/user-job-permissions#createmany) | `write` | Queues many user job permission grants and returns a `bulk_action_uuid` before any grant runs. |
+| [`userJobPermissions.delete`](/plugins/greenhouse/api/user-job-permissions#delete) | `destructive` · irreversible | Deletes a user job permission, removing the user's role on that job. |
+| [`userJobPermissions.list`](/plugins/greenhouse/api/user-job-permissions#list) | `read` | Lists user job permissions, each granting one user one role on one job. |
+
+## User Roles
+
+Reference: [User Roles](/plugins/greenhouse/api/user-roles)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userRoles.list`](/plugins/greenhouse/api/user-roles#list) | `read` | Lists user roles, the permission levels users can hold, such as Site Admin, Job Admin: Standard and Job Admin: Private. |
+
+## Users
+
+Reference: [Users](/plugins/greenhouse/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.activate`](/plugins/greenhouse/api/users#activate) | `write` | Reactivates a deactivated user. |
+| [`users.activateBulk`](/plugins/greenhouse/api/users#activatebulk) | `write` | Queues the reactivation of many users by id and returns a `bulk_action_uuid` before any user is reactivated. |
+| [`users.create`](/plugins/greenhouse/api/users#create) | `destructive` | Creates a user at the Basic permission level and returns the user. |
+| [`users.createMany`](/plugins/greenhouse/api/users#createmany) | `destructive` | Queues the creation of many users and returns a `bulk_action_uuid` before any user is created. |
+| [`users.deactivate`](/plugins/greenhouse/api/users#deactivate) | `destructive` | Deactivates a user and clears their hiring team responsibilities and their default approver and default interviewer assignments. |
+| [`users.deactivateBulk`](/plugins/greenhouse/api/users#deactivatebulk) | `destructive` | Queues the deactivation of many users by id and returns a `bulk_action_uuid` before any user is deactivated. |
+| [`users.list`](/plugins/greenhouse/api/users#list) | `read` | Lists the organization's users, active and deactivated. |
+| [`users.revokePermissions`](/plugins/greenhouse/api/users#revokepermissions) | `destructive` | Demotes a user to the Basic permission level, removing Site Admin access, job permissions and future job permissions. |
+| [`users.revokePermissionsBulk`](/plugins/greenhouse/api/users#revokepermissionsbulk) | `destructive` | Queues the demotion of many users by id to the Basic permission level. |
+| [`users.update`](/plugins/greenhouse/api/users#update) | `write` | Updates a user's profile, offices, departments, interviewer tags and custom fields, and returns the user. |
+| [`users.updateMany`](/plugins/greenhouse/api/users#updatemany) | `write` | Queues updates to many users and returns a `bulk_action_uuid` before any update runs. |

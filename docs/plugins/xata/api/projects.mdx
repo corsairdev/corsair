@@ -1,0 +1,243 @@
+---
+title: "Xata API: Projects"
+sidebarTitle: "Projects"
+description: "Xata API reference for Projects: 5 `xata.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Xata API reference](/plugins/xata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create an empty project in the organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.xata.api.projects.create({
+	organization_id: 'org_123',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  configuration?: {
+    scaleToZero: {
+      baseBranches: {
+        enabled: boolean,
+        inactivityPeriodMinutes: number
+      },
+      childBranches: {
+        enabled: boolean,
+        inactivityPeriodMinutes: number
+      }
+    },
+    ipFiltering?: {
+      enabled: boolean,
+      cidr: {
+        cidr: string,
+        description?: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete this project and all of its branches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.projects.delete({ organization_id: 'org_123', project_id: 'project_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projects.get`
+
+Get project details.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.projects.get({ organization_id: 'org_123', project_id: 'project_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.xata.api.projects.list({ organization_id: 'org_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Edit project settings, including network access and scale-to-zero behavior.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.xata.api.projects.update({
+	organization_id: 'org_123',
+	project_id: 'project_123',
+	body: { name: 'preview' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  configuration?: {
+    scaleToZero?: {
+      baseBranches: {
+        enabled: boolean,
+        inactivityPeriodMinutes: number
+      },
+      childBranches: {
+        enabled: boolean,
+        inactivityPeriodMinutes: number
+      }
+    },
+    ipFiltering?: {
+      enabled: boolean,
+      cidr: {
+        cidr: string,
+        description?: string
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+

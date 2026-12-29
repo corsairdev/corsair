@@ -1,0 +1,96 @@
+---
+title: "Photoroom API reference"
+sidebarTitle: "API"
+description: "API reference for the Photoroom plugin in Corsair: every `photoroom.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read remaining image edits or an enterprise currency balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.photoroom.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  plan: string,
+  images: {
+    available: number,
+    subscription: number
+  }
+} | {
+  plan: string,
+  balance: {
+    amount: string,
+    amountHundredths: number,
+    currency: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Images
+
+### edit
+
+`images.edit`
+
+Spend Plus credits to edit one image and return PNG bytes as base64.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.photoroom.api.images.edit({
+	imageUrl: 'https://example.org/item.png',
+	removeBackground: true,
+	'background.color': 'FFFFFF',
+	padding: 0.1,
+	outputSize: '800x800',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageUrl` | `string` | Yes | — |
+| `removeBackground` | `boolean` | No | — |
+| `background.color` | `string` | No | — |
+| `background.prompt` | `string` | No | — |
+| `outputSize` | `string` | No | — |
+| `padding` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pngBase64` | `string` | Yes | — |
+
+
+
+---

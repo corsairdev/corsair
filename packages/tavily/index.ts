@@ -12,6 +12,11 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import { tryGetStoredKey } from './client';
 import { Crawl, Extract, Map, Search } from './endpoints';
 import type {
 	TavilyEndpointInputs,
@@ -26,7 +31,12 @@ import { TavilySchema } from './schema';
 import { matchTavilyTenantWebhook } from './webhooks/tenant-matcher';
 
 export type TavilyPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs calls on Corsair's Tavily key, billed in Corsair
+	 * credits for the Tavily credits each call used.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
+	/** Tavily API key, sent as a Bearer token. */
 	key?: string;
 	hooks?: InternalTavilyPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -92,6 +102,10 @@ export const tavilyEndpointSchemas = {
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+// Short-lived keys Hub mints for Corsair's own Tavily account, one per
+// metered operation, cached until they expire.
+const tavilyManagedPricingCache = createManagedPricingCredentialCache();
+
 const tavilyEndpointMeta = {
 	'search.search': {
 		riskLevel: 'read',
@@ -132,6 +146,14 @@ export function tavily<const T extends TavilyPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	// managed_pricing runs on Corsair's key, which core gets from Hub without
+	// asking the keyBuilder, so an explicit key would be dropped silently and
+	// the call billed to Corsair credits. The two can't both apply.
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"tavily: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Tavily key. Drop `key`, or use authType 'api_key' to call Tavily with your own key.",
+		);
+	}
 	return {
 		id: 'tavily',
 		schema: TavilySchema,
@@ -143,22 +165,32 @@ export function tavily<const T extends TavilyPluginOptions>(
 		endpointSchemas: tavilyEndpointSchemas,
 		pluginWebhookMatcher: () => false,
 		pluginTenantWebhookMatcher: matchTavilyTenantWebhook,
-		errorHandlers: {
-			...errorHandlers,
-			...options.errorHandlers,
-		},
+		errorHandlers: (() => {
+			// The caller's handlers go before the built-in catch-all, so a
+			// caller-specific handler is checked before DEFAULT matches everything.
+			const { DEFAULT: builtInDefault, ...specific } = errorHandlers;
+			const { DEFAULT: callerDefault, ...caller } = options.errorHandlers ?? {};
+			return {
+				...specific,
+				...caller,
+				DEFAULT: callerDefault ?? builtInDefault,
+			};
+		})(),
+		// Returns the explicit option, a key Hub mints on Corsair's account
+		// (managed_pricing), or the stored Tavily key. Tavily has no webhooks, so
+		// a webhook gets no key.
 		keyBuilder: async (ctx: TavilyKeyBuilderContext, source) => {
-			const authType = ctx.authType;
-
-			if (source === 'endpoint' && options.key) {
-				return options.key;
+			if (source !== 'endpoint') return '';
+			if (options.key?.trim()) return options.key;
+			if (ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'tavily',
+					cache: tavilyManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
-
-			if (source === 'endpoint' && ctx.authType === 'api_key') {
-				const res = await ctx.keys.get_api_key();
-				return res ?? '';
-			}
-
+			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
+			if (stored) return stored;
 			throw new AuthMissingError('tavily', 'api_key');
 		},
 	} satisfies InternalTavilyPlugin;

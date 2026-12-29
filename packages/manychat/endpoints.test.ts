@@ -1,0 +1,263 @@
+import { randomBytes } from 'node:crypto';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { endpointMeta, endpointSchemas } from './endpoints';
+import type { routes } from './endpoints/routes';
+import { manychat } from './index';
+
+type Fixture = {
+	op: keyof typeof routes;
+	path: string;
+	args: { body?: object };
+	method: string;
+	status: number;
+	risk: string;
+	query: Record<string, string | number | string[]>;
+	// One table covers unrelated responses. Each endpoint parses its own fixture.
+	reply: unknown;
+};
+const cases: Fixture[] = require('./wire.json');
+const key = randomBytes(24).toString('hex');
+const plugin = manychat({ key, permissions: { mode: 'open' } });
+const api = createCorsair({ plugins: [plugin] }).manychat.api;
+const wire = jest
+	.spyOn(globalThis, 'fetch')
+	.mockRejectedValue(new Error('Offline'));
+afterEach(() => wire.mockReset().mockRejectedValue(new Error('Offline')));
+afterAll(() => wire.mockRestore());
+// The operation name comes from JSON, so its result cannot be typed
+// until the matching endpoint validates the provider response.
+async function invoke(id: string, args: object): Promise<unknown> {
+	const [group, action] = id.split('.');
+	if (!group || !action || !Object.hasOwn(api, group))
+		throw new Error('Missing group');
+	// A dynamic group lookup may return a non-object.
+	const tree: unknown = Reflect.get(api, group);
+	if (!tree || typeof tree !== 'object')
+		throw new Error('Expected operation group');
+	// A fixture-supplied name is not guaranteed to select a callable member.
+	const method: unknown = Reflect.get(tree, action);
+	if (typeof method !== 'function') throw new Error('Missing operation');
+	return method(args);
+}
+it('checks every endpoint and uses a read for connection verification', () => {
+	expect(Object.keys(endpointSchemas).sort()).toEqual(
+		cases.map((t) => t.op).sort(),
+	);
+	expect(endpointMeta['page.getInfo'].riskLevel).toBe('read');
+	expect(endpointSchemas['page.getInfo'].input.safeParse({}).success).toBe(
+		true,
+	);
+});
+it.each(cases)(
+	'$op sends $method to $path and validates the result',
+	async (test) => {
+		const { op, method, path, args, status, reply, risk } = test;
+		expect(endpointMeta[op].riskLevel).toBe(risk);
+		expect(
+			endpointSchemas[op].input.safeParse({ ...args, apiKey: key }).success,
+		).toBe(false);
+		expect(endpointSchemas[op].output.safeParse(null).success).toBe(false);
+		wire.mockResolvedValueOnce(
+			status === 204
+				? new Response(null, { status })
+				: Response.json(reply, { status }),
+		);
+		const result = await invoke(op, args);
+		expect(result).toEqual(reply);
+		expect(wire).toHaveBeenCalledTimes(1);
+		const [location, init] = wire.mock.calls[0]!;
+		const url = new URL(String(location));
+		expect(url.origin + url.pathname).toBe('https://api.manychat.com' + path);
+		expect(url.toString()).not.toContain(key);
+		for (const [field, value] of Object.entries(test.query))
+			expect(url.searchParams.getAll(field)).toEqual(
+				Array.isArray(value) ? value.map(String) : [String(value)],
+			);
+		expect(init).toMatchObject({
+			method,
+			redirect: 'manual',
+			credentials: 'omit',
+		});
+		const headers = new Headers(init?.headers);
+		expect(headers.get('Authorization')).toBe('Bearer ' + key);
+		if (args.body !== undefined)
+			expect(JSON.parse(String(init?.body))).toEqual(args.body);
+		else expect(init?.body).toBeUndefined();
+	},
+);
+it('keeps provider failures and credentials out of errors and never retries an uncertain write', async () => {
+	const item = cases.find((x) => x.risk !== 'read')!;
+	wire.mockResolvedValueOnce(new Response(key, { status: 503 }));
+	try {
+		await invoke(item.op, item.args);
+		throw new Error('Expected a provider error');
+	} catch (err) {
+		expect(err).toBeInstanceOf(ApiError);
+		expect(err).toMatchObject({ status: 503 });
+		expect(JSON.stringify(err) + String(err)).not.toContain(key);
+	}
+	expect(wire).toHaveBeenCalledTimes(1);
+});
+it('fails closed on malformed success and surfaces long rate limits', async () => {
+	wire
+		.mockResolvedValueOnce(Response.json(null))
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '80' } }),
+		);
+	await expect(api.page.getInfo({})).rejects.toThrow();
+	await expect(api.page.getInfo({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 80000,
+	});
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('retries a short read throttle once', async () => {
+	const t = cases.find((x) => x.op === 'page.getInfo')!;
+	wire
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'retry-after': '0' } }),
+		)
+		.mockResolvedValueOnce(Response.json(t.reply));
+	await expect(api.page.getInfo({})).resolves.toEqual(t.reply);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
+it('does not fall back to factory credentials for explicit accounts or tenants', async () => {
+	const build = plugin.keyBuilder!;
+	// This fixture supplies just the tenant selection used by the key builder.
+	const resolve = (context: object) =>
+		build(context as Parameters<typeof build>[0], 'endpoint');
+	for (const scope of [
+		{ tenantId: 'default', hasExplicitAccount: true },
+		{ tenantId: 'other', hasExplicitAccount: false },
+	])
+		await expect(resolve(scope)).rejects.toThrow();
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('requires channel consent fields and rejects failed 200 responses', async () => {
+	const input = endpointSchemas['subscriber.createSubscriber'].input;
+	expect(
+		input.safeParse({ body: { email: 'person@example.org' } }).success,
+	).toBe(false);
+	expect(
+		input.safeParse({ body: { phone: '+12025550123', has_opt_in_sms: true } })
+			.success,
+	).toBe(false);
+	expect(
+		input.safeParse({
+			body: { email: 'person@example.org', has_opt_in_email: false },
+		}).success,
+	).toBe(true);
+	wire.mockResolvedValueOnce(Response.json({ status: 'error', message: key }));
+	await expect(api.page.getInfo({})).rejects.toThrow('Invalid');
+});
+
+it('allows either selector and rejects ambiguous or empty bulk field updates', () => {
+	const fields = [
+		{ field_id: 12, field_value: false },
+		{ field_name: 'plan', field_value: 'free' },
+	];
+	const page = endpointSchemas['page.setBotFields'].input;
+	expect(page.parse({ body: { fields } })).toEqual({ body: { fields } });
+	expect(
+		endpointSchemas['subscriber.setCustomFields'].input.safeParse({
+			body: { subscriber_id: 1, fields },
+		}).success,
+	).toBe(true);
+	for (const invalid of [
+		[],
+		[{ field_value: 1 }],
+		[{ field_id: 12, field_name: 'plan', field_value: 1 }],
+		Array(21).fill(fields[0]),
+	]) {
+		expect(page.safeParse({ body: { fields: invalid } }).success).toBe(false);
+	}
+});
+it('requires exactly one lookup value and a supported field type', () => {
+	const lookup = endpointSchemas['subscriber.findBySystemField'].input;
+	for (const invalid of [
+		{},
+		{ email: ' ' },
+		{ email: 'name@example.org', phone: '+12025550101' },
+	])
+		expect(lookup.safeParse(invalid).success).toBe(false);
+	expect(lookup.safeParse({ phone: '+12025550101' }).success).toBe(true);
+	expect(
+		endpointSchemas['page.createBotField'].input.safeParse({
+			body: { type: 'example', name: 'plan' },
+		}).success,
+	).toBe(false);
+});
+
+it('rejects success envelopes containing malformed data', async () => {
+	for (const row of cases) {
+		if (!row.reply || typeof row.reply !== 'object' || !('data' in row.reply))
+			continue;
+		wire.mockResolvedValueOnce(Response.json({ status: 'success', data: 42 }));
+		await expect(invoke(row.op, row.args)).rejects.toThrow('Invalid');
+	}
+});
+
+it('accepts arrays for custom user fields and rejects them for bot fields', async () => {
+	const input = { caption: 'Items', type: 'array' } as const;
+	const field = {
+		id: 27,
+		name: input.caption,
+		type: input.type,
+		description: 'Item codes',
+	};
+	const created = { status: 'success', data: { field } };
+	wire.mockResolvedValueOnce(Response.json(created));
+	await expect(api.page.createCustomField({ body: input })).resolves.toEqual(
+		created,
+	);
+	const fields = { status: 'success', data: [field] };
+	expect(endpointSchemas['page.getCustomFields'].output.parse(fields)).toEqual(
+		fields,
+	);
+	expect(
+		endpointSchemas['page.createBotField'].input.safeParse({
+			body: { name: field.name, type: field.type },
+		}).success,
+	).toBe(false);
+	expect(
+		endpointSchemas['page.getBotFields'].output.safeParse({
+			status: 'success',
+			data: [{ ...field, value: [] }],
+		}).success,
+	).toBe(false);
+});
+it('retains array values on subscriber records', async () => {
+	const sample = cases.find((f) => f.op === 'subscriber.getInfo')!;
+	const reply = endpointSchemas['subscriber.getInfo'].output.parse(
+		sample.reply,
+	);
+	const field = {
+		id: 28,
+		name: 'Items',
+		type: 'array',
+		description: 'Item codes',
+		value: ['A', 'B'],
+	};
+	const record = { ...reply, data: { ...reply.data, custom_fields: [field] } };
+	wire.mockResolvedValueOnce(Response.json(record));
+	await expect(api.subscriber.getInfo({ subscriber_id: 1 })).resolves.toEqual(
+		record,
+	);
+});
+it('preserves the supplied bulk field name while rejecting blank selectors', async () => {
+	const fields = [{ field_name: ' plan ', field_value: 2 }];
+	const input = { body: { fields } };
+	wire.mockResolvedValueOnce(Response.json({ status: 'success' }));
+	await api.page.setBotFields(input);
+	expect(JSON.parse(String(wire.mock.calls[0]?.[1]?.body))).toEqual(input.body);
+	expect(
+		endpointSchemas['subscriber.setCustomFields'].input.safeParse({
+			body: {
+				subscriber_id: 1,
+				fields: [{ field_name: '  ', field_value: 2 }],
+			},
+		}).success,
+	).toBe(false);
+});

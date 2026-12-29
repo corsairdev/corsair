@@ -7,7 +7,7 @@ icon: "/icons/go.svg"
 
 `corsaircloud` is a small Go client for a hosted [Corsair Cloud](/cloud/overview)
 project. It uses only the standard library. Give it your API key, and every
-plugin your runtime has is callable over HTTP.
+plugin on your project's instances is callable over HTTP.
 
 ## 1. Install
 
@@ -15,12 +15,12 @@ plugin your runtime has is callable over HTTP.
 go get github.com/corsairdev/corsair/clients/go
 ```
 
-The module lives in a subdirectory of the `corsair` monorepo, so `go get`
-resolves it against subdirectory-scoped tags (`clients/go/vX.Y.Z`). To pin an
-exact version:
+The module lives in a subdirectory of the `corsair` monorepo, so Go resolves
+versions against subdirectory-scoped tags (`clients/go/vX.Y.Z`). None has been
+pushed yet, so for now track the branch:
 
 ```bash
-go get github.com/corsairdev/corsair/clients/go@v0.1.0
+go get github.com/corsairdev/corsair/clients/go@main
 ```
 
 ## 2. Add your API key
@@ -39,13 +39,27 @@ corsair := corsaircloud.New(os.Getenv("CORSAIR_CLOUD_KEY"))
 // dev/testing: point at a local runtime with corsaircloud.WithURL("http://localhost:…")
 ```
 
-## 3. Make a call
+## 3. Pick an instance
 
-Pick a user (a "tenant"), then call any operation on any plugin your runtime has.
+A project has one or more instances, each with its own plugins, tenants and
+connected accounts. Name the instance you want to work in:
+
+```go
+prod := corsair.Instance("prod")
+```
+
+There is no default instance, so adding a second one never reroutes existing
+code. The client fetches the project's instance list once and reuses it. A key
+it doesn't know triggers one fresh fetch, then returns
+`*corsaircloud.UnknownInstanceError`, which lists the instances that do exist.
+
+## 4. Make a call
+
+Pick a user (a "tenant"), then call any operation on any plugin the instance has.
 `Call` returns the raw JSON result, which you unmarshal into your own type:
 
 ```go
-raw, err := corsair.Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{"query": "roadmap"})
+raw, err := prod.Tenant("acme").Call(ctx, "notion", "pages.searchPage", map[string]any{"query": "roadmap"})
 if err != nil {
     return err
 }
@@ -57,16 +71,24 @@ if err := json.Unmarshal(raw, &pages); err != nil {
 ```
 
 `Tenant("acme")` runs the call as your user "acme". The arguments map onto one
-request: `POST /acme/notion/call/pages.searchPage` with body
-`{"args": {"query": "roadmap"}}`.
+request: `POST /acme/notion/call/pages.searchPage` on the instance's URL, with
+body `{"args": {"query": "roadmap"}}`.
 
-## 4. Connect a user's account
+When a tenant has connected more than one account for a plugin, pick one per
+plugin with `WithAccounts`:
+
+```go
+work := prod.Tenant("acme", corsaircloud.WithAccounts(map[string]string{"slack": "work"}))
+_, err = work.Call(ctx, "slack", "messages.post", map[string]any{"channel": "#general", "text": "hi"})
+```
+
+## 5. Connect a user's account
 
 A tenant can only call Notion after they have connected their Notion account.
 Create a connect link and send the user to it:
 
 ```go
-link, err := corsair.CreateConnectLink(ctx, "notion", "acme", "") // last arg: optional redirectURI
+link, err := prod.CreateConnectLink(ctx, "notion", "acme", nil) // or &corsaircloud.ConnectLinkOptions{OAuthMode: "managed"}
 if err != nil {
     return err
 }
@@ -76,11 +98,27 @@ if err != nil {
 After they authorize, check who is connected:
 
 ```go
-status, err := corsair.ConnectionStatus(ctx, "acme")
+status, err := prod.ConnectionStatus(ctx, "acme")
 if err != nil {
     return err
 }
 // status is map[string]string{"notion": "connected"}
+```
+
+`ConnectLinkOptions` takes `OAuthMode` (`"managed"` for Corsair's OAuth app,
+`"byo"` for your own) and `ProviderName`.
+
+## Manage tenants and connections
+
+Tenants, connections and permissions belong to an instance, so these live on the
+instance too:
+
+```go
+tenant, err := prod.CreateTenant(ctx, "acme")     // add a tenant
+tenants, err := prod.Tenants(ctx)                 // list tenants
+err = prod.Disconnect(ctx, "notion", "acme", nil) // revoke every account for the plugin
+err = prod.Disconnect(ctx, "slack", "acme", &corsaircloud.DisconnectOptions{Account: "work"})
+perm, err := prod.GetPermission(ctx, "perm_123")  // read a permission record
 ```
 
 ## Handle errors
@@ -88,12 +126,15 @@ if err != nil {
 A non-2xx response comes back as `*corsaircloud.CorsairError`:
 
 ```go
-raw, err := corsair.Tenant("acme").Call(ctx, "notion", "pages.searchPage", nil)
+raw, err := prod.Tenant("acme").Call(ctx, "notion", "pages.searchPage", nil)
 var cerr *corsaircloud.CorsairError
 if errors.As(err, &cerr) && cerr.Code == "not_connected" {
     // send the user through CreateConnectLink first
 }
 ```
 
-Its fields: `Code` (machine reason, branch on this), `Message`, `Reason`, and
-`ProviderStatus` (the upstream provider's status, when the error came from them).
+Its fields: `Code` (machine reason, branch on this), `Status` (HTTP status),
+`Message`, `Reason`, `ProviderStatus` (the upstream provider's status, when the
+error came from them), `Retryable` (whether the same request is safe to send
+again), `RequestID` (quote it when you report a problem), and `Body` for anything
+else the server sent.

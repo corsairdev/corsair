@@ -1,0 +1,235 @@
+{
+  "id": "tomorrowio",
+  "displayName": "Tomorrow.io",
+  "description": "Read real-time weather, forecasts and recent history or request a custom weather timeline from Tomorrow.io.",
+  "npmPackageName": "@corsair-dev/tomorrowio",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 4,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_id",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "check": {
+      "op": "weather.get",
+      "args": {
+        "location": "london"
+      },
+      "paid": true
+    }
+  },
+  "api": [
+    {
+      "path": "tomorrowio.api.timelines.retrieve",
+      "shortPath": "timelines.retrieve",
+      "description": "Select weather fields, intervals and a time window for one location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "metric | imperial"
+          },
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "timesteps",
+            "optional": true,
+            "type": "(1m | 5m | 15m | 30m | 1h | 1d | current)[]"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dailyStartHour",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ timelines: { timestep: string, startTime: string, endTime: string, intervals: { startTime: string, values: Record<string, number | string | boolean | null> }[] }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tomorrowio.api.weather.get",
+      "shortPath": "weather.get",
+      "description": "Read current weather at one location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "metric | imperial"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ time: string, values: Record<string, number | string | boolean | null> }"
+          },
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ lat: number, lon: number, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tomorrowio.api.weather.getForecast",
+      "shortPath": "weather.getForecast",
+      "description": "Get hourly or daily forecasts. Omit timesteps to request available resolutions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "metric | imperial"
+          },
+          {
+            "key": "timesteps",
+            "optional": true,
+            "type": "1h | 1d"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ lat: number, lon: number, name?: string | null }"
+          },
+          {
+            "key": "timelines",
+            "optional": false,
+            "type": "{ minutely?: { time: string, values: Record<string, number | string | boolean | null> }[], hourly?: { time: string, values: Record<string, number | string | boolean | null> }[], daily?: { time: string, values: Record<string, number | string | boolean | null> }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tomorrowio.api.weather.getRecentHistory",
+      "shortPath": "weather.getRecentHistory",
+      "description": "Read recent hourly or daily historical conditions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "metric | imperial"
+          },
+          {
+            "key": "timesteps",
+            "optional": true,
+            "type": "1h | 1d"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": false,
+            "type": "{ lat: number, lon: number, name?: string | null }"
+          },
+          {
+            "key": "timelines",
+            "optional": false,
+            "type": "{ minutely?: { time: string, values: Record<string, number | string | boolean | null> }[], hourly?: { time: string, values: Record<string, number | string | boolean | null> }[], daily?: { time: string, values: Record<string, number | string | boolean | null> }[] }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "tomorrowio.webhooks.alerts.received",
+      "shortPath": "alerts.received",
+      "description": "Receive alert.received notifications.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "alert.received"
+          }
+        ]
+      },
+      "usageExample": "tomorrowio({\n    webhookHooks: {\n        alerts: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

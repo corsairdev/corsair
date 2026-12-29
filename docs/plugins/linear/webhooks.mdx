@@ -1,6 +1,8 @@
 ---
-title: Webhooks
-description: "Linear incoming webhooks: event paths, payloads, and response data."
+title: "Linear webhooks"
+sidebarTitle: "Webhooks"
+description: "Linear incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
 ---
 
 The Linear plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/linear/overview) for setup context and the exact URL shape).
@@ -32,9 +34,22 @@ import { corsair } from "@/server/corsair";
 
 export async function POST(request: Request) {
     const headers = Object.fromEntries(request.headers);
-    const body = await request.json();
-    const result = await processWebhook(corsair, headers, body);
-    return result.response;
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
 }
 ```
 
@@ -63,7 +78,7 @@ A comment was added to an issue
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   body: string,
@@ -82,7 +97,7 @@ A comment was added to an issue
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: create,
   type: Comment,
@@ -145,7 +160,7 @@ A comment was deleted
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   body: string,
@@ -164,7 +179,7 @@ A comment was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: remove,
   type: Comment,
@@ -228,7 +243,7 @@ A comment was updated
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   body: string,
@@ -243,7 +258,7 @@ A comment was updated
 
 <Accordion title="updatedFrom full type">
 
-```ts
+```text
 {
   id?: string,
   body?: string,
@@ -262,7 +277,7 @@ A comment was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: update,
   type: Comment,
@@ -336,7 +351,7 @@ A new issue was created
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   identifier: string,
@@ -360,7 +375,7 @@ A new issue was created
   customerTicketCount: number,
   stateId: string,
   teamId: string,
-  creatorId: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -371,7 +386,7 @@ A new issue was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: create,
   type: Issue,
@@ -398,7 +413,7 @@ A new issue was created
     customerTicketCount: number,
     stateId: string,
     teamId: string,
-    creatorId: string
+    creatorId?: string | null
   },
   url: string,
   createdAt: string,
@@ -450,7 +465,7 @@ An issue was deleted
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   identifier: string,
@@ -474,7 +489,7 @@ An issue was deleted
   customerTicketCount: number,
   stateId: string,
   teamId: string,
-  creatorId: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -485,7 +500,7 @@ An issue was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: remove,
   type: Issue,
@@ -512,7 +527,7 @@ An issue was deleted
     customerTicketCount: number,
     stateId: string,
     teamId: string,
-    creatorId: string
+    creatorId?: string | null
   },
   url: string,
   createdAt: string,
@@ -565,7 +580,7 @@ An issue was updated
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   identifier: string,
@@ -589,14 +604,14 @@ An issue was updated
   customerTicketCount: number,
   stateId: string,
   teamId: string,
-  creatorId: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
 
 <Accordion title="updatedFrom full type">
 
-```ts
+```text
 {
   id?: string,
   identifier?: string,
@@ -620,7 +635,7 @@ An issue was updated
   customerTicketCount?: number,
   stateId?: string,
   teamId?: string,
-  creatorId?: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -631,7 +646,7 @@ An issue was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: update,
   type: Issue,
@@ -658,7 +673,7 @@ An issue was updated
     customerTicketCount: number,
     stateId: string,
     teamId: string,
-    creatorId: string
+    creatorId?: string | null
   },
   updatedFrom?: {
     id?: string,
@@ -683,7 +698,7 @@ An issue was updated
     customerTicketCount?: number,
     stateId?: string,
     teamId?: string,
-    creatorId?: string
+    creatorId?: string | null
   },
   url: string,
   createdAt: string,
@@ -737,7 +752,7 @@ A new project was created
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name: string,
@@ -769,7 +784,7 @@ A new project was created
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: create,
   type: Project,
@@ -845,7 +860,7 @@ A project was deleted
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name: string,
@@ -877,7 +892,7 @@ A project was deleted
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: remove,
   type: Project,
@@ -954,7 +969,7 @@ A project was updated
 <AccordionGroup>
 <Accordion title="data full type">
 
-```ts
+```text
 {
   id: string,
   name: string,
@@ -982,7 +997,7 @@ A project was updated
 
 <Accordion title="updatedFrom full type">
 
-```ts
+```text
 {
   id?: string,
   name?: string,
@@ -1014,7 +1029,7 @@ A project was updated
 <AccordionGroup>
 <Accordion title="Response data full type">
 
-```ts
+```text
 {
   action: update,
   type: Project,

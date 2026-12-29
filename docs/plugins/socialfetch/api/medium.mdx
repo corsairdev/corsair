@@ -1,0 +1,519 @@
+---
+title: "Social Fetch API: Medium"
+sidebarTitle: "Medium"
+description: "Social Fetch API reference for Medium: 6 `socialfetch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Social Fetch API reference](/plugins/socialfetch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSitemapIndex
+
+`medium.getSitemapIndex`
+
+List one page of the available Medium sitemap files of one kind, with the newest real file. Cost: 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.medium.getSitemapIndex({ kind: 'posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `posts \| users \| publications \| tags \| lists \| catalogs \| topics \| removed-posts \| removed-users \| staticpaths` | Yes | Only files of this kind. `posts` has one file per day from 2000 through the most recent day with a file. |
+| `limit` | `number` | No | Rows per page, 1 to 500. Default: 100. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  kind?: string | null,
+  files?: {
+    url?: string | null,
+    path?: string | null,
+    kind?: string | null,
+    date?: string | null,
+    lastModified?: string | null
+  }[] | null,
+  count?: number | null,
+  latest?: {
+    url?: string | null,
+    path?: string | null,
+    kind?: string | null,
+    date?: string | null,
+    lastModified?: string | null
+  } | null,
+  page?: {
+    limit?: number | null,
+    returned?: number | null,
+    total?: number | null,
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAuthorPosts
+
+`medium.listAuthorPosts`
+
+List an author's ten newest Medium posts, with the full article HTML when the article body is available. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.medium.listAuthorPosts({ username: 'ev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Medium handle, with or without the leading `@`, e.g. `ev`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  author?: {
+    username?: string | null,
+    name?: string | null,
+    title?: string | null,
+    description?: string | null,
+    id?: string | null,
+    avatarUrl?: string | null,
+    url?: string | null,
+    host?: string | null,
+    isCustomDomain?: boolean | null
+  } | null,
+  posts?: {
+    postId?: string | null,
+    title?: string | null,
+    url?: string | null,
+    authorName?: string | null,
+    authorUsername?: string | null,
+    publicationSlug?: string | null,
+    tags?: string[] | null,
+    publishedAt?: string | null,
+    updatedAt?: string | null,
+    host?: string | null,
+    isCustomDomain?: boolean | null,
+    contentAvailable?: boolean | null,
+    contentHtml?: string | null,
+    contentText?: string | null,
+    snippet?: string | null,
+    imageUrl?: string | null,
+    wordCount?: number | null,
+    readingMinutes?: number | null
+  }[] | null,
+  complete?: boolean | null,
+  page?: {
+    depth?: number | null,
+    hasMore?: any | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPublicationPosts
+
+`medium.listPublicationPosts`
+
+List a publication's ten newest Medium posts by Medium slug or its own domain, optionally filtered by tag. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.medium.listPublicationPosts({ slug: 'netflix-techblog', tag: 'ios' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Medium publication slug (`netflix-techblog`) or its own domain (`uxdesign.cc`). |
+| `domain` | `string` | No | The publication's own domain (`uxdesign.cc`), when it runs on one. Overrides the slug. |
+| `tag` | `string` | No | Only posts of the publication carrying this tag (medium.com publications only; not supported on a custom domain). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  publication?: {
+    slug?: string | null,
+    name?: string | null,
+    title?: string | null,
+    description?: string | null,
+    id?: string | null,
+    url?: string | null,
+    host?: string | null,
+    isCustomDomain?: boolean | null
+  } | null,
+  posts?: {
+    postId?: string | null,
+    title?: string | null,
+    url?: string | null,
+    authorName?: string | null,
+    authorUsername?: string | null,
+    publicationSlug?: string | null,
+    tags?: string[] | null,
+    publishedAt?: string | null,
+    updatedAt?: string | null,
+    host?: string | null,
+    isCustomDomain?: boolean | null,
+    contentAvailable?: boolean | null,
+    contentHtml?: string | null,
+    contentText?: string | null,
+    snippet?: string | null,
+    imageUrl?: string | null,
+    wordCount?: number | null,
+    readingMinutes?: number | null
+  }[] | null,
+  complete?: boolean | null,
+  page?: {
+    depth?: number | null,
+    hasMore?: any | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSitemapEntities
+
+`medium.listSitemapEntities`
+
+List the user, publication, tag, list, topic, removed-post or removed-user URLs in one day's Medium sitemap. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.medium.listSitemapEntities({ kind: 'users', date: '2024-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `users \| publications \| tags \| lists \| catalogs \| topics \| removed-posts \| removed-users` | Yes | Kind of entity sitemap: `users`, `publications`, `tags`, `lists`, `catalogs`, `topics`, `removed-posts` or `removed-users`. |
+| `date` | `string` | Yes | The day named by the sub-sitemap's file name (the index lists the available days). |
+| `limit` | `number` | No | Rows per page, 1 to 500. Default: 100. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  kind?: string | null,
+  date?: string | null,
+  entries?: {
+    url?: string | null,
+    lastModified?: string | null,
+    kind?: string | null,
+    username?: string | null,
+    slug?: string | null,
+    tag?: string | null,
+    postId?: string | null,
+    listId?: string | null,
+    priority?: number | null,
+    changefreq?: string | null,
+    removed?: boolean | null
+  }[] | null,
+  page?: {
+    limit?: number | null,
+    returned?: number | null,
+    total?: number | null,
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSitemapPosts
+
+`medium.listSitemapPosts`
+
+List the post URLs and last-modified dates in one UTC day's Medium sitemap, paged with a cursor. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.medium.listSitemapPosts({ date: '2011-06-29' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | UTC day from 1970 to 2100, `YYYY-MM-DD`, e.g. `2026-11-02`. |
+| `limit` | `number` | No | Rows per page, 1 to 500. Default: 100. |
+| `cursor` | `string` | No | Cursor from `page.nextCursor` of the previous response. It only works with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  date?: string | null,
+  entries?: {
+    url?: string | null,
+    lastModified?: string | null,
+    kind?: string | null,
+    username?: string | null,
+    slug?: string | null,
+    tag?: string | null,
+    postId?: string | null,
+    listId?: string | null,
+    priority?: number | null,
+    changefreq?: string | null,
+    removed?: boolean | null
+  }[] | null,
+  page?: {
+    limit?: number | null,
+    returned?: number | null,
+    total?: number | null,
+    hasMore?: boolean | null,
+    nextCursor?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagPosts
+
+`medium.listTagPosts`
+
+List the ten newest Medium posts carrying a tag, with snippets and first image when available. Cost: 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.socialfetch.api.medium.listTagPosts({ tag: 'javascript' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Tag slug, e.g. `javascript`. Non-Latin tags are supported. An unused tag is still found, with no posts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lookupStatus?: string | null,
+  tag?: {
+    slug?: string | null,
+    title?: string | null,
+    description?: string | null,
+    url?: string | null,
+    host?: string | null,
+    isCustomDomain?: boolean | null
+  } | null,
+  posts?: {
+    postId?: string | null,
+    title?: string | null,
+    url?: string | null,
+    authorName?: string | null,
+    authorUsername?: string | null,
+    publicationSlug?: string | null,
+    tags?: string[] | null,
+    publishedAt?: string | null,
+    updatedAt?: string | null,
+    host?: string | null,
+    isCustomDomain?: boolean | null,
+    contentAvailable?: boolean | null,
+    contentHtml?: string | null,
+    contentText?: string | null,
+    snippet?: string | null,
+    imageUrl?: string | null,
+    wordCount?: number | null,
+    readingMinutes?: number | null
+  }[] | null,
+  complete?: boolean | null,
+  page?: {
+    depth?: number | null,
+    hasMore?: any | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  requestId?: string | null,
+  creditsCharged?: number | null,
+  version?: string | null,
+  stale?: boolean | null,
+  fetchedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

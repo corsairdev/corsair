@@ -1,0 +1,743 @@
+---
+title: "GoDaddy API: Certificates"
+sidebarTitle: "Certificates"
+description: "GoDaddy API reference for Certificates: 17 `godaddy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoDaddy API reference](/plugins/godaddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmail
+
+`certificates.addEmail`
+
+Add alternate email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.addEmail({ certificateId: 'example', email: 'admin@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `email` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `templateType` | `string \| null` | No | — |
+| `fromType` | `string \| null` | No | — |
+| `recipients` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `dateEntered` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+
+
+
+---
+
+## cancel
+
+`certificates.cancel`
+
+Cancel a pending certificate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.cancel({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`certificates.create`
+
+Purchase an SSL certificate and charge the account. Check the price and run certificates.validate first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.create({
+	body: {
+		csr: 'PEM-encoded CSR',
+		commonName: 'example.com',
+		period: 1,
+		productType: 'DV_SSL',
+		contact: {
+			nameFirst: 'Alex',
+			nameLast: 'Smith',
+			email: 'admin@example.org',
+			phone: '+1.2025550100',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: {
+    name: string,
+    phone: string,
+    assumedName?: string,
+    registrationAgent?: string,
+    registrationNumber?: string,
+    address?: {
+      address1: string,
+      address2?: string,
+      city?: string,
+      country: string,
+      postalCode?: string,
+      state?: string
+    }
+  },
+  csr: string,
+  commonName?: string,
+  subjectAlternativeNames?: string[],
+  productType: string,
+  period: number,
+  contact: {
+    nameFirst: string,
+    nameLast: string,
+    email: string,
+    phone: string,
+    nameMiddle?: string,
+    jobTitle?: string,
+    suffix?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## download
+
+`certificates.download`
+
+Download certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.certificates.download({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pems` | `object` | Yes | — |
+| `serialNumber` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pems full type">
+
+```text
+Record<string, {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`certificates.get`
+
+Retrieve certificate details.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.certificates.get({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number \| null` | No | — |
+| `commonName` | `string \| null` | No | — |
+| `contact` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `deniedReason` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `period` | `number \| string \| null` | No | — |
+| `productType` | `string \| null` | No | — |
+| `progress` | `number \| string \| null` | No | — |
+| `revokedAt` | `string \| null` | No | — |
+| `rootType` | `string \| null` | No | — |
+| `serialNumber` | `string \| null` | No | — |
+| `serialNumberHex` | `string \| null` | No | — |
+| `slotSize` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subjectAlternativeNames` | `object[] \| null` | No | — |
+| `validEnd` | `string \| null` | No | — |
+| `validStart` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  email?: string | null,
+  jobTitle?: string | null,
+  nameFirst?: string | null,
+  nameLast?: string | null,
+  nameMiddle?: string | null,
+  phone?: string | null,
+  suffix?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    postalCode?: string | null,
+    state?: string | null
+  } | null,
+  assumedName?: string | null,
+  jurisdictionOfIncorporation?: {
+    city?: string | null,
+    country?: string | null,
+    county?: string | null,
+    state?: string | null
+  } | null,
+  name: string,
+  phone?: string | null,
+  registrationAgent?: string | null,
+  registrationNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subjectAlternativeNames full type">
+
+```text
+{
+  status?: string | null,
+  subjectAlternativeName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailHistory
+
+`certificates.getEmailHistory`
+
+Retrieve email history.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.certificates.getEmailHistory({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `templateType` | `string \| null` | No | — |
+| `fromType` | `string \| null` | No | — |
+| `recipients` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `dateEntered` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+
+
+
+---
+
+## getSiteSeal
+
+`certificates.getSiteSeal`
+
+Get Site seal.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.certificates.getSiteSeal({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string \| null` | No | — |
+
+
+
+---
+
+## listActions
+
+`certificates.listActions`
+
+Retrieve all certificate actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.certificates.listActions({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reissue
+
+`certificates.reissue`
+
+Reissue active certificate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.reissue({
+	certificateId: 'example',
+	body: { csr: 'PEM-encoded CSR', commonName: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  csr?: string,
+  commonName?: string,
+  subjectAlternativeNames?: string[],
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeCallback
+
+`certificates.removeCallback`
+
+Unregister system callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.removeCallback({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## renew
+
+`certificates.renew`
+
+Renew the certificate and charge the account. Confirm the renewal price first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.renew({
+	certificateId: 'example',
+	body: { csr: 'PEM-encoded CSR', commonName: 'example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  csr?: string,
+  commonName?: string,
+  subjectAlternativeNames?: string[],
+  period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## resendEmail
+
+`certificates.resendEmail`
+
+Resend an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.resendEmail({ certificateId: 'example', emailId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `emailId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## resendToAddress
+
+`certificates.resendToAddress`
+
+Resend email to email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.resendToAddress({ certificateId: 'example', emailId: 'example', email: 'admin@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `emailId` | `string \| number` | Yes | — |
+| `email` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## revoke
+
+`certificates.revoke`
+
+Revoke active certificate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.revoke({
+	certificateId: 'example',
+	body: { reason: 'CESSATION_OF_OPERATION' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setCallback
+
+`certificates.setCallback`
+
+Register of certificate action callback.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.setCallback({ certificateId: 'example', callbackUrl: 'https://example.org/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+| `callbackUrl` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## validate
+
+`certificates.validate`
+
+Validate a pending order for certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.godaddy.api.certificates.validate({
+	body: {
+		csr: 'PEM-encoded CSR',
+		commonName: 'example.com',
+		period: 1,
+		productType: 'DV_SSL',
+		contact: {
+			nameFirst: 'Alex',
+			nameLast: 'Smith',
+			email: 'admin@example.org',
+			phone: '+1.2025550100',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  organization?: {
+    name: string,
+    phone: string,
+    assumedName?: string,
+    registrationAgent?: string,
+    registrationNumber?: string,
+    address?: {
+      address1: string,
+      address2?: string,
+      city?: string,
+      country: string,
+      postalCode?: string,
+      state?: string
+    }
+  },
+  csr: string,
+  commonName?: string,
+  subjectAlternativeNames?: string[],
+  productType: string,
+  period: number,
+  contact: {
+    nameFirst: string,
+    nameLast: string,
+    email: string,
+    phone: string,
+    nameMiddle?: string,
+    jobTitle?: string,
+    suffix?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## verifyDomainControl
+
+`certificates.verifyDomainControl`
+
+Check Domain Control.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.godaddy.api.certificates.verifyDomainControl({ certificateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

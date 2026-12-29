@@ -1,0 +1,1393 @@
+---
+title: "Walmart Marketplace API: Multichannel"
+sidebarTitle: "Multichannel"
+description: "Walmart Marketplace API reference for Multichannel: 10 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelOrder
+
+`multichannel.cancelOrder`
+
+Cancels a customer fulfillment order that was created through Walmart Multichannel Solutions (MCS).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.multichannel.cancelOrder({
+	header: {
+		headerAttributes: { martId: '202', buId: '0' },
+	},
+	payload: {
+		customerOrderNo: 'sellername001ABC123',
+		orderItems: [{
+			sellerLineId: '1232456',
+			qty: { unitOfMeasure: 'EACH', measurementValue: 2 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `object` | No | header to support build and martId |
+| `payload` | `object` | Yes | request payload |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes?: {
+    martId?: string,
+    buId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  sellerOrderId?: string,
+  customerOrderNo: string,
+  orderItems: {
+    sellerLineId: string,
+    qty: {
+      unitOfMeasure: string,
+      measurementValue: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null
+    } | null
+  } | null,
+  payload?: {
+    requestId?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelReturn
+
+`multichannel.cancelReturn`
+
+Cancels a customer return order created through Walmart Multichannel Solutions (MCS).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.multichannel.cancelReturn({ orderId: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | Unique ID identifying each orderId. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null,
+      pageCount?: number | string | null,
+      totalCount?: number | string | null
+    } | null
+  } | null,
+  payload?: {
+    returnOrderId?: string | null
+  } | null,
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createChannel
+
+`multichannel.createChannel`
+
+Set up a new sales channel for Walmart Multichannel Solutions (MCS).
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.multichannel.createChannel({
+	payload: {
+		partnerId: '123456789',
+		mcsDetails: [{
+			returnAddress: {
+				firstName: 'sample',
+				line1: 'sample',
+				line2: 'sample',
+				line3: 'sample',
+				city: 'sample',
+				state: 'sample',
+				country: 'sample',
+				zip: '10001',
+				addressType: 'sample',
+			},
+			orderChannelName: 'sample',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `object` | No | Service header |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes: {
+    martId: string,
+    buId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  partnerId: string,
+  mcsDetails: {
+    boxCatalogType?: string,
+    shipping?: string,
+    returnAddress: {
+      firstName: string,
+      line1: string,
+      line2: string,
+      line3: string,
+      city: string,
+      state: string,
+      country: string,
+      zip: string,
+      addressType: string
+    },
+    active?: string,
+    sellerId?: string,
+    sellerName?: string,
+    createdDate?: string,
+    modifiedDate?: string,
+    orderChannelName: string,
+    partialFulfillment?: string,
+    martId?: string,
+    carrierPreferences?: packageA | packageB | packageC,
+    rapResponse?: Record<string, {
+    }>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: Record<string, {
+    orderChannelId?: string | null,
+    boxCatalogType?: string | null,
+    shipping?: string | null,
+    returnAddress?: {
+      firstName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      addressType?: string | null
+    } | null,
+    active?: string | null,
+    sellerId?: string | null,
+    sellerName?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    orderChannelName?: string | null,
+    partialFulfillment?: string | null,
+    martId?: string | null,
+    rapResponse?: Record<string, {
+    }> | null
+  }[]> | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrder
+
+`multichannel.createOrder`
+
+Create a fulfillment order for a customer through Walmart Multichannel Solutions (MCS).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.multichannel.createOrder({
+	header: {
+		headerAttributes: { martId: '202', buId: '0' },
+	},
+	payload: {
+		orderChannelId: 'Enter the orderChannelId',
+		customerOrderNo: 'A unique alphanumeric identifier for',
+		orderPlacedTime: '2026-12-01T00:00:00Z',
+		customer: {
+			contact: {
+				name: { firstName: 'sample', lastName: 'sample' },
+				phone: 'sample',
+				email: 'sample',
+			},
+		},
+		orderItems: [{
+			sellerLineId: 'sample',
+			itemDetail: { sku: 'MUG-BLUE' },
+			qty: { unitOfMeasure: 'EACH', measurementValue: 2 },
+			shippingMethod: 'EXPEDITED',
+			shippingTo: {
+				contact: {
+					name: { firstName: 'sample', lastName: 'sample' },
+					phone: 'sample',
+					email: 'sample',
+				},
+				address: {
+					line1: 'Enter delivery address line1',
+					line2: 'Enter delivery address line2',
+					city: 'Enter delivery city',
+					state: 'En',
+					country: 'USA',
+					zip: '10001',
+					addressType: 'sample',
+				},
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `object` | No | Header to support build and martId. |
+| `payload` | `object` | Yes | request payload |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes?: {
+    martId?: string,
+    buId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  orderChannelId: string,
+  customerOrderNo: string,
+  orderPlacedTime?: string,
+  customer: {
+    contact: {
+      name: {
+        firstName: string,
+        lastName: string
+      },
+      phone: string,
+      email?: string
+    }
+  },
+  orderItems: {
+    sellerLineId: string,
+    itemDetail: {
+      sku: string
+    },
+    qty: {
+      unitOfMeasure: string,
+      measurementValue: number
+    },
+    shippingMethod?: EXPEDITED | STANDARD,
+    shippingTo: {
+      contact: {
+        name: {
+          firstName: string,
+          lastName: string
+        },
+        phone: string,
+        email?: string
+      },
+      address: {
+        line1: string,
+        line2?: string,
+        city: string,
+        state: string,
+        country: string,
+        zip: string,
+        addressType?: string
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null
+    } | null
+  } | null,
+  payload?: {
+    requestId?: string | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createReturn
+
+`multichannel.createReturn`
+
+Creates a return order for a customer through Walmart Multichannel Solutions (MCS).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.multichannel.createReturn({
+	header: {
+		headerAttributes: { martId: '202', buId: '0' },
+	},
+	payload: {
+		sellerReturnOrderId: '98966341-2944-49c5-bba3-ee167f667e04',
+		sellerOrderId: 'Seller Order Id',
+		orderItems: [{
+			returnReason: 'Reason for return',
+			itemDetail: { sku: 'sku of the Item' },
+			qty: { unitOfMeasure: 'EA', measurementValue: 1 },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `object` | Yes | header to support build and martId |
+| `payload` | `object` | Yes | request payload |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes?: {
+    martId?: string,
+    buId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  sellerReturnOrderId?: string,
+  sellerOrderId: string,
+  orderItems: {
+    returnReason?: string,
+    itemDetail: {
+      sku: string
+    },
+    qty: {
+      unitOfMeasure: string,
+      measurementValue: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null
+    } | null
+  } | null,
+  payload?: {
+    returnOrderId?: string | null,
+    sellerReturnOrderId?: string | null,
+    sellerOrderId?: string | null,
+    originSystemOrderId?: string | null,
+    channelName?: string | null,
+    returnOrderLines?: {
+      lineNo?: string | null,
+      sellerOrderId?: string | null,
+      returnReason?: string | null,
+      returnReasonDesc?: string | null,
+      itemDetail?: {
+        sku?: string | null
+      } | null,
+      qty?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      lineQuantityInfo?: {
+        status?: string | null,
+        statusCode?: number | string | null,
+        statusDescription?: string | null,
+        statusQuantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      imageURL?: string | null,
+      faultCategory?: string | null,
+      inspectionComments?: string | null,
+      dispositionCode?: {
+        disputeCreationTime?: string | null,
+        disputeDescription?: string | null,
+        disputeReasonCode?: string | null,
+        currentDisputeStatus?: string | null,
+        upc?: string | null
+      } | null,
+      currentTrackingStatuses?: {
+        trackingStatus?: string | null,
+        quantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null,
+        currentTrackingStatusTime?: string | null
+      }[] | null
+    }[] | null,
+    returnLineGroups?: {
+      groupNo?: string | null,
+      returnOrderGroupLines?: {
+        lineNo?: string | null,
+        qty?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      labelImageUrl?: string | null,
+      carrierInfo?: {
+        carrierName?: string | null,
+        trackingNo?: string | null,
+        trackingUrl?: string | null
+      } | null,
+      shipFrom?: {
+        address?: {
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          city?: string | null,
+          stateCode?: string | null,
+          countryCode?: string | null,
+          postalCode?: string | null,
+          phone?: string | null
+        } | null,
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          lastName?: string | null
+        } | null,
+        phone?: string | null,
+        email?: string | null
+      } | null,
+      shipTo?: {
+        address?: {
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          city?: string | null,
+          stateCode?: string | null,
+          countryCode?: string | null,
+          postalCode?: string | null,
+          phone?: string | null
+        } | null,
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          lastName?: string | null
+        } | null,
+        phone?: string | null,
+        email?: string | null
+      } | null
+    }[] | null
+  } | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrderStatus
+
+`multichannel.getOrderStatus`
+
+Returns a list of Walmart Multichannel Solutions (MCS) fulfillment orders with their current status and associated details.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.multichannel.getOrderStatus({ limit: '10', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Limiting the number of records fetched. Valid range is from 1 to 50 inclusive. |
+| `offset` | `string` | No | Setting an offset to skip records. Valid range is from 0 to 50000 inclusive. |
+| `orderNumber` | `string` | No | Search the order based on an order number. |
+| `trackingNumber` | `string` | No | Search the order based on a tracking number. |
+| `shipmentNumber` | `string` | No | Search the order based on a shipment number. |
+| `fromOrderDate` | `string` | No | Search the order based on a start date (Date in YYYY-MM-DD format). |
+| `toOrderDate` | `string` | No | Search the order based on an endDate date (Date in YYYY-MM-DD format). |
+| `sortOrder` | `string` | No | Order of sorting (asc/desc). |
+| `sortBy` | `string` | No | Key on which sorting is done (Supported Attributes: orderDate). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null,
+      pageCount?: number | string | null,
+      totalCount?: number | string | null
+    } | null
+  } | null,
+  payload?: {
+    orderChannelId?: string | null,
+    sellerOrderId?: string | null,
+    orderType?: string | null,
+    status?: string | null,
+    orderDate?: string | null,
+    preShipmentTrackingNumber?: string | null,
+    wtrnTrackingURL?: string | null,
+    buyerInfo?: {
+      primaryContact?: {
+        name?: {
+          firstName?: string | null,
+          lastName?: string | null
+        } | null
+      } | null
+    } | null,
+    shipments?: {
+      status?: string | null,
+      statusDescription?: string | null,
+      purchaseOrderId?: string | null,
+      scac?: string | null,
+      trackingNo?: string | null,
+      externalTrackingURL?: string | null,
+      carrierTrackingURL?: string | null,
+      shipmentNo?: string | null,
+      actualShipmentDate?: string | null,
+      packageASN?: string | null,
+      carrierDescription?: string | null,
+      carrierServiceCode?: string | null,
+      packageId?: string | null,
+      lastModified?: string | null,
+      shipmentLines?: {
+        shipmentLineNo?: string | null,
+        fulfillerLineId?: string | null,
+        quantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      shipmentDates?: {
+        actualDate?: string | null,
+        dateTypeId?: string | null,
+        expectedDate?: string | null
+      }[] | null
+    }[] | null,
+    orderLines?: {
+      fulfillmentType?: string | null,
+      lastModified?: string | null,
+      shippingMethod?: string | null,
+      shippingTier?: string | null,
+      orderLineQuantityInfo?: {
+        status?: string | null,
+        statusDescription?: string | null,
+        statusQuantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      orderProduct?: {
+        productName?: string | null
+      } | null,
+      orderedQty?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      customerShipToAddress?: {
+        address?: {
+          addressLine1?: string | null,
+          addressLine2?: string | null,
+          city?: string | null,
+          stateCode?: string | null,
+          countryCode?: string | null,
+          postalCode?: string | null,
+          phone?: string | null
+        } | null,
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          lastName?: string | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPromiseOptions
+
+`multichannel.getPromiseOptions`
+
+Returns fulfillment options, delivery promise details, and estimated MCS fulfillment fees for an eligible item and offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.multichannel.getPromiseOptions({
+	header: {
+		headerAttributes: { martId: '202', buId: '0' },
+	},
+	payload: {
+		destinations: [{
+			address: {
+				city: 'Milpitas',
+				addressType: 'sample',
+				zip: '10001',
+				state: 'sample',
+			},
+			fulfillmentType: 'DELIVERY',
+		}],
+		offerSelections: [{
+			offers: [{
+				sku: 'OMP-B01-L',
+				lineId: '249ac8e1-e6c2-4806-81a5-54215eb16b00',
+				salesUnit: 'Each',
+				requestedQuantity: { measurementValue: 1, unitOfMeasure: 'EA' },
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `header` | `object` | No | header to support build and martId |
+| `payload` | `object` | Yes | Request payload. |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes?: {
+    martId?: string,
+    buId?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  destinations: {
+    address: {
+      city?: string,
+      addressType?: string,
+      zip: string,
+      line1?: string,
+      line2?: string,
+      country?: string,
+      state: string
+    },
+    fulfillmentType: string
+  }[],
+  offerSelections: {
+    offers: {
+      sku: string,
+      lineId: string,
+      salesUnit: string,
+      requestedQuantity: {
+        measurementValue: number,
+        unitOfMeasure: string
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null
+    } | null
+  } | null,
+  payload?: {
+    offers?: {
+      availableQuantity?: {
+        measurementValue?: number | string | null,
+        unitOfMeasure?: string | null
+      } | null,
+      requestedQuantity?: {
+        measurementValue?: number | string | null,
+        unitOfMeasure?: string | null
+      } | null,
+      lineId?: string | null,
+      salesUnit?: string | null,
+      sku?: string | null
+    }[] | null,
+    destinations?: {
+      address?: {
+        city?: string | null,
+        addressType?: string | null,
+        postalCode?: string | null,
+        addressLineOne?: string | null,
+        addressLineTwo?: string | null,
+        countryCode?: string | null,
+        stateCode?: string | null,
+        isPOBox?: boolean | null
+      } | null,
+      fulfillmentType?: string | null
+    }[] | null,
+    fulfillmentPlans?: {
+      fulfillmentModules?: {
+        name?: string | null,
+        fulfillmentGroups?: {
+          fulfillmentOptions?: {
+            fulfillmentMode?: string | null,
+            accessType?: string | null,
+            fulfillments?: {
+              fulfillmentId?: string | null,
+              lineItemAttributesList?: {
+                availableQuantity?: {
+                  measurementValue?: number | string | null,
+                  unitOfMeasure?: string | null
+                } | null,
+                fulfillmentChannel?: string[] | null,
+                lineId?: string | null
+              }[] | null,
+              sla?: {
+                tier?: string | null,
+                speed?: string | null
+              } | null,
+              nodeType?: string | null,
+              accessMode?: {
+                mode?: string | null
+              } | null,
+              fulfillmentTime?: {
+                date?: {
+                  minPromiseDate?: string | null,
+                  maxPromiseDate?: string | null
+                } | null
+              } | null,
+              errors?: {
+                code?: string | null,
+                field?: string | null,
+                description?: string | null,
+                info?: string | null,
+                severity?: string | null,
+                category?: string | null,
+                causes?: {
+                  code?: string | null,
+                  field?: string | null,
+                  type?: string | null,
+                  description?: string | null
+                }[] | null
+              }[] | null
+            }[] | null,
+            fulfillmentType?: string | null
+          }[] | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    estimatedFees?: {
+      status?: string | null,
+      errors?: {
+        code?: string | null,
+        field?: string | null,
+        description?: string | null,
+        info?: string | null,
+        severity?: string | null,
+        category?: string | null,
+        causes?: {
+          code?: string | null,
+          field?: string | null,
+          type?: string | null,
+          description?: string | null
+        }[] | null
+      }[] | null,
+      itemDetails?: {
+        offerId?: string | null,
+        gtin?: string | null,
+        chargeDetails?: {
+          chargeType?: string | null,
+          currency?: string | null,
+          netCharge?: number | string | null
+        }[] | null
+      }[] | null
+    } | null
+  } | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReturnStatus
+
+`multichannel.getReturnStatus`
+
+Returns a list of customer return orders created through Walmart Multichannel Solutions (MCS), with the current status and associated details for each return.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.multichannel.getReturnStatus({ limit: '10', offset: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | No | Limiting the number of records fetched. Valid range is from 1 to 50 inclusive. |
+| `offset` | `string` | No | Setting an offset to skip records. Valid range is from 0 to 50000 inclusive. |
+| `fromOrderDate` | `string` | No | Search the order based on a start date (Date in YYYY-MM-DD format). |
+| `toOrderDate` | `string` | No | Search the order based on an endDate date (Date in YYYY-MM-DD format). |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  header?: {
+    headerAttributes?: {
+      martId?: string | null,
+      buId?: string | null,
+      pageCount?: number | string | null,
+      totalCount?: number | string | null
+    } | null
+  } | null,
+  payload?: {
+    returnOrderId?: string | null,
+    sellerOrderId?: string | null,
+    ReturnLineDispute?: {
+      disputeCreationTime?: string | null,
+      disputeDescription?: string | null,
+      disputeReasonCode?: string | null,
+      currentDisputeStatus?: string | null,
+      upc?: string | null
+    } | null,
+    returnOrderLines?: {
+      lineNo?: string | null,
+      sellerOrderId?: string | null,
+      returnReason?: string | null,
+      returnReasonDesc?: string | null,
+      itemDetail?: {
+        sku?: string | null
+      } | null,
+      qty?: {
+        unitOfMeasure?: string | null,
+        measurementValue?: number | string | null
+      } | null,
+      lineQuantityInfo?: {
+        status?: string | null,
+        statusCode?: number | string | null,
+        statusDescription?: string | null,
+        statusQuantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      imageURL?: string | null,
+      faultCategory?: string | null,
+      inspectionComments?: string | null,
+      dispositionCode?: string | null,
+      currentTrackingStatuses?: {
+        trackingStatus?: string | null,
+        quantity?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null,
+        currentTrackingStatusTime?: string | null
+      }[] | null
+    }[] | null,
+    returnLineGroups?: {
+      groupNo?: string | null,
+      returnOrderGroupLines?: {
+        lineNo?: string | null,
+        qty?: {
+          unitOfMeasure?: string | null,
+          measurementValue?: number | string | null
+        } | null
+      }[] | null,
+      labelImageUrl?: string | null,
+      carrierInfo?: {
+        carrierName?: string | null,
+        trackingNo?: string | null,
+        trackingUrl?: string | null
+      } | null,
+      shipFrom?: {
+        address?: {
+          addressLineOne?: string | null,
+          addressLine2?: string | null,
+          addressType?: string | null,
+          city?: string | null,
+          stateCode?: string | null,
+          countryCode?: string | null,
+          postalCode?: string | null,
+          stateOrProvinceCode?: string | null,
+          phone?: string | null
+        } | null,
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          lastName?: string | null
+        } | null,
+        phone?: string | null,
+        email?: string | null
+      } | null,
+      shipTo?: {
+        address?: {
+          addressLineOne?: string | null,
+          addressLine2?: string | null,
+          addressType?: string | null,
+          city?: string | null,
+          countryCode?: string | null,
+          postalCode?: string | null,
+          stateOrProvinceCode?: string | null,
+          phone?: string | null
+        } | null,
+        name?: {
+          completeName?: string | null,
+          firstName?: string | null,
+          lastName?: string | null
+        } | null,
+        phone?: string | null,
+        email?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChannels
+
+`multichannel.listChannels`
+
+Returns all sales channels configured for Walmart Multichannel Solutions (MCS) for a given partner ID, including sales channel name, ship-from address, return address, and carrier preferences for each channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.multichannel.listChannels({ partnerId: '123456789', loggedInUser: 'Test Seller' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partnerId` | `string` | Yes | The unique identifier assigned to a partner. |
+| `loggedInUser` | `string` | Yes | A unique identifier assigned to the user currently authenticated and logged into the system. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: {
+    orderChannelId?: string | null,
+    boxCatalogType?: string | null,
+    shipping?: string | null,
+    returnAddress?: {
+      firstName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      addressType?: string | null
+    } | null,
+    active?: string | null,
+    sellerId?: string | null,
+    sellerName?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    orderChannelName?: string | null,
+    partialFulfillment?: string | null,
+    martId?: string | null,
+    rapResponse?: Record<string, {
+    }> | null
+  }[] | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateChannel
+
+`multichannel.updateChannel`
+
+Updates an existing Multichannel Solutions (MCS) sales channel details.
+
+**Risk:** `write`
+
+```ts
+await corsair.walmart.api.multichannel.updateChannel({
+	loggedInUser: 'Test Seller',
+	payload: {
+		partnerId: '123456789',
+		mcsDetails: [{
+			orderChannelId: 'sample',
+			returnAddress: {
+				firstName: 'sample',
+				line1: 'sample',
+				line2: 'sample',
+				line3: 'sample',
+				city: 'sample',
+				state: 'sample',
+				country: 'sample',
+				zip: '10001',
+				addressType: 'sample',
+			},
+			orderChannelName: 'sample',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `loggedInUser` | `string` | Yes | Logged in user identifier |
+| `header` | `object` | No | Service header |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="header full type">
+
+```text
+{
+  headerAttributes: {
+    martId: string,
+    buId: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  partnerId: string,
+  mcsDetails: {
+    orderChannelId: string,
+    boxCatalogType?: string,
+    shipping?: string,
+    returnAddress: {
+      firstName: string,
+      line1: string,
+      line2: string,
+      line3: string,
+      city: string,
+      state: string,
+      country: string,
+      zip: string,
+      addressType: string
+    },
+    active?: string,
+    sellerId?: string,
+    sellerName?: string,
+    createdDate?: string,
+    modifiedDate?: string,
+    orderChannelName: string,
+    partialFulfillment?: string,
+    martId?: string,
+    carrierPreferences?: packageA | packageB | packageC,
+    rapResponse?: Record<string, {
+    }>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null,
+  payload?: Record<string, {
+    orderChannelId?: string | null,
+    boxCatalogType?: string | null,
+    shipping?: string | null,
+    returnAddress?: {
+      firstName?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      addressType?: string | null
+    } | null,
+    active?: string | null,
+    sellerId?: string | null,
+    sellerName?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    orderChannelName?: string | null,
+    partialFulfillment?: string | null,
+    martId?: string | null,
+    rapResponse?: Record<string, {
+    }> | null
+  }[]> | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,56 @@
+---
+title: "arXiv plugin"
+sidebarTitle: "Overview"
+description: "Search arXiv papers, retrieve versioned records and author metadata, and follow daily subject announcements through Atom feeds."
+---
+
+Use **arXiv** through Corsair: one client, typed API calls.
+
+Use arxiv() for public metadata without credentials. Follow the [arXiv API terms](https://info.arxiv.org/help/api/tou.html). Keep to a single connection and at most one request every three seconds across all your machines and all legacy arXiv APIs. This package serializes requests and waits just over three seconds between reads within a module instance. Coordinate separate workers yourself and cache results.
+
+Use papers.find for exact phrases and date intervals or papers.search for [advanced queries](https://info.arxiv.org/help/api/user-manual.html). Page with zero-based start and a limit of up to 100. Refine broad searches before reaching the 30,000-result boundary. Use papers.batch to request known IDs together.
+
+The [daily feeds](https://info.arxiv.org/help/rss.html) are snapshots. Entries include untrusted author-supplied text and links. No PDFs or article sources are downloaded. Check the article license before redistributing any e-print.
+
+**What you get:**
+
+- 5 typed API operations
+
+## Setup
+
+```bash
+pnpm add corsair @corsair-dev/arxiv
+```
+
+```ts
+import { createCorsair } from 'corsair';
+import { arxiv } from '@corsair-dev/arxiv';
+
+export const corsair = createCorsair({
+	plugins: [
+		arxiv(),
+	],
+});
+```
+
+## Example API calls
+
+**Read one arXiv paper by modern or legacy ID. Add a version suffix to retrieve a particular revision.**
+
+```ts
+await corsair.arxiv.api.papers.get({ id: 'hep-ex/0307015v1' });
+```
+
+
+See the full list on the [API](/plugins/arxiv/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/arxiv/api">
+    Every `arxiv.api.*` operation with input and output types.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

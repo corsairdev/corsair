@@ -11,9 +11,10 @@ OAuth 2 (`oauth_2`).
 2. Create a Web application OAuth client. Add the Corsair callback as a
    redirect URI.
 3. Give Corsair the client ID and secret. The flow requests:
-   - `https://www.googleapis.com/auth/analytics` for Data API reports
-   - `https://www.googleapis.com/auth/analytics.edit` for Admin API reads
-     and writes. The bare `analytics` scope is not enough for Admin calls.
+   - `https://www.googleapis.com/auth/analytics.readonly` for Data API reports
+     and Admin API reads
+   - `https://www.googleapis.com/auth/analytics.edit` for Admin API writes.
+     The Data API does not accept it, so both are needed.
 
 Corsair refreshes the access token and retries once on 401.
 

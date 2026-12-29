@@ -1,0 +1,294 @@
+---
+title: "Walmart Marketplace API: Promotions"
+sidebarTitle: "Promotions"
+description: "Walmart Marketplace API reference for Promotions: 2 `walmart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Walmart Marketplace API reference](/plugins/walmart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`promotions.get`
+
+Retrieves a list of promotional prices for a single SKU.
+
+**Risk:** `read`
+
+```ts
+await corsair.walmart.api.promotions.get({ sku: 'MUG-BLUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | An arbitrary alphanumeric unique ID, specified by the seller, which identifies each item. This will be used by the seller in the XSD file to refer to each item. Special characters in the sku needing encoding are: ':', '?', '#', '[', ']', '@', '!', '$', '&', "'", '(', ')', '*', '+', ',', ';', '=', as well as '%' itself. Other characters don't need to be encoded. |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payload?: {
+    itemIdentifier?: {
+      sku?: string | null,
+      offerId?: string | null,
+      itemId?: string | null,
+      wpid?: string | null,
+      productType?: string | null
+    } | null,
+    pricingList?: {
+      replaceAll?: boolean | null,
+      pricing?: {
+        currentPrice?: {
+          value?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          uomType?: string | null,
+          minValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          maxValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          perUnitValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          minUnitValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          maxUnitValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null
+        } | null,
+        currentPriceType?: string | null,
+        comparisonPrice?: {
+          value?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          uomType?: string | null,
+          minValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          maxValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          perUnitValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          minUnitValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null,
+          maxUnitValue?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null
+        } | null,
+        comparisonPriceType?: string | null,
+        savingsAmount?: number | string | null,
+        savingsPercent?: number | string | null,
+        priceDisplayCodes?: {
+          isClearance?: boolean | null,
+          hidePriceForSOI?: {
+          } | null,
+          submapType?: {
+          } | null,
+          isRollback?: boolean | null,
+          isReducedPrice?: boolean | null,
+          isEligibleForAssociateDiscount?: {
+          } | null,
+          isStrikethrough?: boolean | null
+        } | null,
+        pickupDiscount?: {
+          isPickUpDiscountEligible?: boolean | null,
+          pickupDiscountAmt?: {
+            value?: string | null,
+            currency?: string | null,
+            amount?: number | string | null
+          } | null
+        } | null,
+        effectiveDate?: number | string | null,
+        expirationDate?: number | string | null,
+        processMode?: string | null,
+        pid?: string | null
+      }[] | null
+    } | null,
+    maxSalesRetailPrice?: {
+      value?: string | null,
+      currency?: string | null,
+      amount?: number | string | null
+    } | null,
+    minAdvtPrice?: {
+      value?: string | null,
+      currency?: string | null,
+      amount?: number | string | null
+    } | null,
+    rebate?: {
+      rebateAmt?: {
+        value?: string | null,
+        currency?: string | null,
+        amount?: number | string | null
+      } | null,
+      infoUrl?: string | null,
+      rebateType?: string | null,
+      startDate?: string | null,
+      endDate?: string | null
+    } | null,
+    additionalAttributes?: {
+      additionalAttribute?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null
+    } | null
+  } | null,
+  header?: {
+    headerAttributes?: {
+    } | null
+  } | null,
+  status?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`promotions.update`
+
+Updates the promotional price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.walmart.api.promotions.update({
+	sku: '97964_KFTest',
+	pricing: [{
+		effectiveDate: '2019-11-03T09:49:57.943Z',
+		expirationDate: '2019-12-03T09:49:57.943Z',
+		processMode: 'UPSERT',
+		currentPriceType: 'BASE',
+		currentPrice: { currency: 'USD', amount: 4 },
+		comparisonPriceType: 'BASE',
+		comparisonPrice: { currency: 'USD', amount: 4 },
+		priceDisplayCodes: 'CART',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offerId` | `string` | No | Applicable only for promotions. Indicates the promotional offer being applied. |
+| `sku` | `string` | Yes | SKU of the item for which the promotional price is being updated. |
+| `replaceAll` | `true \| false` | No | Applicable only for promotions. Indicates whether to replace all existing promotions for the SKU. |
+| `pricing` | `object[]` | Yes | — |
+| `definitions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pricing full type">
+
+```text
+{
+  effectiveDate?: string,
+  expirationDate?: string,
+  promoId?: string,
+  processMode?: UPSERT | DELETE,
+  currentPriceType: BASE | REDUCED | CLEARANCE,
+  currentPrice: {
+    currency?: USD | CAD,
+    amount?: number
+  },
+  comparisonPriceType?: BASE,
+  comparisonPrice?: {
+    currency?: USD | CAD,
+    amount?: number
+  },
+  priceDisplayCodes?: CART | CHECKOUT
+}[]
+```
+</Accordion>
+
+<Accordion title="definitions full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  errors?: {
+    code?: string | null,
+    field?: string | null,
+    description?: string | null,
+    info?: string | null,
+    severity?: string | null,
+    category?: string | null,
+    causes?: {
+      code?: string | null,
+      field?: string | null,
+      type?: string | null,
+      description?: string | null
+    }[] | null,
+    errorIdentifiers?: Record<string, {
+    }> | null,
+    component?: string | null,
+    type?: string | null,
+    serviceName?: string | null,
+    gatewayErrorCategory?: string | null
+  }[] | null,
+  statusCode?: number | string | null,
+  mart?: string | null,
+  sku?: string | null,
+  message?: string | null
+} | Record<string, JsonValue> | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
