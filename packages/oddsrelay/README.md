@@ -30,7 +30,7 @@ pnpm add @corsair-dev/oddsrelay
 | `pricing.get` | `oddsrelay.api.pricing.get` | `read` | Read the table of a region that every price is worked out from. For the price of one call, pass quote to that call instead. Costs no tokens. |
 | `regions.list` | `oddsrelay.api.regions.list` | `read` | List the regions this API key can read, and whether each has matched boards and exchanges. Costs no tokens. |
 | `sports.list` | `oddsrelay.api.sports.list` | `read` | List every name of a sport or competition in a region with its key, 250 a page and over 1,000 in uk. To find one, sports.search is shorter. Costs no tokens. |
-| `sports.search` | `oddsrelay.api.sports.search` | `read` | Find the key of a sport or competition by its name, such as premier league or nba. The other operations take it as sports. One competition has many names at the bookmakers, and this gives each competition once. Costs no tokens. |
+| `sports.search` | `oddsrelay.api.sports.search` | `read` | Find the key of a sport or competition by its name, such as premier league or nba. The other operations take it as sports, except historical.getOdds and historical.getClosing, which go by an event's sport_key: events.listStates shows it. One competition has many names at the bookmakers, and this gives each competition once. Costs no tokens. |
 | `status.get` | `oddsrelay.api.status.get` | `read` | See whether the prices of each board in a region are up to date: ok, slow or stale. Costs no tokens. |
 | `usage.get` | `oddsrelay.api.usage.get` | `read` | See the plan of the account, the tokens left and when they reset, and what this API key can read. Costs no tokens. |
 

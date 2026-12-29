@@ -105,7 +105,7 @@ const pastMarkets = keys(20).describe(
 	'Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter.',
 );
 const pastSports = keys(20).describe(
-	"Sport keys, or the start of one: soccer, soccer_premier_league. Here they are compared with an event's sport_key, not with its competition_key.",
+	"Sport keys, or the start of one: soccer, soccer_premier_league. Here they are compared with an event's sport_key, not with its competition_key, so a key from sports.search can miss events without an error. events.listStates takes that key and shows the sport_key of each event: pass all of those.",
 );
 const bothSides = (args: {
 	exchanges?: string[];
@@ -622,7 +622,11 @@ export const oddsrelayEndpointOutputSchemas = {
 		data: z
 			.array(
 				z.strictObject({
-					key: z.string().describe('Pass it as sports, or as sport.'),
+					key: z
+						.string()
+						.describe(
+							"Pass it as sports, or as sport. Past prices go by an event's sport_key instead.",
+						),
 					title: text,
 					group: text.describe('The sport.'),
 					shared: z

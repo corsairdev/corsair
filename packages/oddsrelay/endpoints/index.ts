@@ -38,6 +38,9 @@ function tooMuch(id: Id, cost: number, maxTokens: number) {
 /** A market key of another board is no error to OddsRelay. It finds nothing, which looks like no prices at all. */
 const NOTHING =
 	'Nothing matched, so nothing was spent. Market keys differ from board to board: a total is over_under in odds.getRaw and in the past, and totals on standard and dutching. coverage.get lists them.';
+/** The Premier League of sports.search is soccer_english_premier_league, and most of its past prices are under soccer_premier_league. */
+const OTHER_NAME =
+	" Past prices go by an event's sport_key, which can differ from the key that sports.search gives. events.listStates takes that key and shows the sport_key of each event.";
 
 const spent = (cost: number) =>
 	`It may have cost ${say(cost)} tokens all the same: look at usage.get before you send it again.`;
@@ -98,7 +101,12 @@ async function priced(
 		...Object(data),
 		// The quote stands in when the answer does not say what it cost.
 		tokens: { ...tokens, cost: tokens.cost ?? cost },
-		...(empty && { note: NOTHING }),
+		...(empty && {
+			note:
+				id === 'historical.getOdds' || id === 'historical.getClosing'
+					? NOTHING + OTHER_NAME
+					: NOTHING,
+		}),
 	};
 }
 

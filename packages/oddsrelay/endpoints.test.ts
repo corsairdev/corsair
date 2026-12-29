@@ -372,6 +372,34 @@ describe('the operations that spend tokens', () => {
 			note: expect.stringContaining('over_under in odds.getRaw'),
 		});
 	});
+	it.each([
+		[
+			'getOdds',
+			() =>
+				api.historical.getOdds({
+					date: '2026-12-26T12:00:00Z',
+					sports: ['soccer_english_premier_league'],
+					markets: ['h2h'],
+				}),
+		],
+		[
+			'getClosing',
+			() =>
+				api.historical.getClosing({
+					date: '2026-12-26',
+					sports: ['soccer_english_premier_league'],
+					markets: ['h2h'],
+				}),
+		],
+	])(
+		'historical.%s says that past prices can be under another name',
+		async (_, call) => {
+			answer(quote(0), paid({ meta: {}, data: [] }, 0, 'unlimited'));
+			expect(await call()).toMatchObject({
+				note: expect.stringContaining('events.listStates'),
+			});
+		},
+	);
 	it('lets fields through that OddsRelay adds later', async () => {
 		const body = {
 			meta: { region: 'uk', new_in_meta: 1 },
