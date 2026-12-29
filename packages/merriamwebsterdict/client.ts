@@ -32,6 +32,7 @@ export const MERRIAMWEBSTERDICT_REFERENCES = Object.keys(
 	REFERENCE_NAMES,
 ) as MerriamWebsterDictReference[];
 
+/** The one asked first when nothing says which one a key is for. */
 export const DEFAULT_MERRIAMWEBSTERDICT_REFERENCE: MerriamWebsterDictReference =
 	'collegiate';
 
@@ -99,33 +100,38 @@ export async function lookupWord(
 	}
 
 	const id = hashOf(apiKey);
-	const first = known.get(id) ?? DEFAULT_MERRIAMWEBSTERDICT_REFERENCE;
-	const answer = await ask(first, word, apiKey);
-	if (answer) return remember(id, answer);
+	const last = known.get(id);
+	const answer = last && (await ask(last, word, apiKey));
+	if (answer) return answer;
 	known.delete(id);
 
-	const others = MERRIAMWEBSTERDICT_REFERENCES.filter((r) => r !== first);
 	const refusal = keyRefusal(
 		word,
 		'Invalid API key: none of the Merriam-Webster dictionaries accepts it',
 	);
-	const taken = await Promise.any(
-		others.map(async (other) => {
-			const found = await ask(other, word, apiKey);
-			if (found) return found;
-			throw refusal;
-		}),
-	).catch((error: AggregateError) => {
-		// One that didn't answer may be the one the key is for, so its error counts first.
-		throw error.errors.find((reason) => reason !== refusal) ?? refusal;
-	});
-	return remember(id, taken);
-}
-
-function remember(id: string, answer: MWLookup): MWLookup {
-	if (!known.has(id) && known.size >= MAX_KNOWN) known.clear();
-	known.set(id, answer.reference);
-	return answer;
+	const failures: unknown[] = [];
+	const first = DEFAULT_MERRIAMWEBSTERDICT_REFERENCE;
+	const others = MERRIAMWEBSTERDICT_REFERENCES.filter((r) => r !== first);
+	for (const references of [[first], others]) {
+		try {
+			const taken = await Promise.any(
+				references.map(async (each) => {
+					const found = await ask(each, word, apiKey);
+					if (found) return found;
+					throw refusal;
+				}),
+			);
+			// The key known the longest makes room.
+			if (known.size >= MAX_KNOWN) known.delete([...known.keys()][0]!);
+			known.set(id, taken.reference);
+			return taken;
+		} catch (error) {
+			// Promise.any rejects with nothing else.
+			failures.push(...(error as AggregateError).errors);
+		}
+	}
+	// One that didn't answer may be the one the key is for, so its error counts first.
+	throw failures.find((failure) => failure !== refusal) ?? refusal;
 }
 
 /**

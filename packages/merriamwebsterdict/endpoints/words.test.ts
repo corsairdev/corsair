@@ -199,6 +199,28 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 		).resolves.toMatchObject({ dictionary: 'School Dictionary' });
 	});
 
+	it('goes on when the first dictionary it asks is down', async () => {
+		mockRequest.mockImplementation(async (config: { BASE: string }) => {
+			if (config.BASE.includes('/collegiate/')) throw new Error('down');
+			return config.BASE.includes('/sd3/')
+				? [apple]
+				: 'Invalid API key. Not subscribed for this reference.';
+		});
+		await expect(
+			get({ ...createTestContext(), key: 'past' } as never, { word: 'apple' }),
+		).resolves.toMatchObject({ dictionary: 'Intermediate Dictionary' });
+	});
+
+	it('asks only the known dictionary when that one is down', async () => {
+		const ctx = { ...createTestContext(), key: 'known' };
+		keyFor('sd3', [apple]);
+		await get(ctx as never, { word: 'apple' });
+		mockRequest.mockClear();
+		mockRequest.mockRejectedValue(new Error('down'));
+		await expect(get(ctx as never, { word: 'apple' })).rejects.toThrow('down');
+		expect(asked()).toEqual(['sd3']);
+	});
+
 	it('does not repeat the search after a rate limit', async () => {
 		const limited = new ApiError(
 			{ method: 'GET', url: '/apple' },
@@ -224,7 +246,7 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 		expect(asked()).toHaveLength(9);
 	});
 
-	it('keeps what it knows when a known key is used again at the limit', async () => {
+	it('forgets one key at the limit, and none for a key it knows', async () => {
 		// A module of its own, so its memory starts empty.
 		await jest.isolateModulesAsync(async () => {
 			const http = await import('corsair/http');
@@ -237,6 +259,12 @@ describe('Words.get (mocked Merriam-Webster responses)', () => {
 			);
 			for (let n = 0; n < 1000; n++) await lookupWord('apple', `many-${n}`);
 			await lookupWord('apple', 'many-999');
+			wire.mockClear();
+			await lookupWord('apple', 'many-998');
+			expect(wire).toHaveBeenCalledTimes(1);
+
+			// A new key takes the place of one, not of all.
+			await lookupWord('apple', 'one more');
 			wire.mockClear();
 			await lookupWord('apple', 'many-998');
 			expect(wire).toHaveBeenCalledTimes(1);
