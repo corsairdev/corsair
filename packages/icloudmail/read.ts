@@ -401,13 +401,23 @@ export const gone = (op: string) =>
 		'iCloud Mail no longer has that message there. It was moved or deleted: list or search again.',
 	);
 
+/**
+ * Marked for removal: gone for the owner, though the server still has it.
+ * icloud.com leaves every autosaved version of a draft behind like that.
+ */
+export const isDeleted = ({ flags }: Pick<FetchMessageObject, 'flags'>) =>
+	flags?.has('\\Deleted') ?? false;
+
 /** Uids that match, lowest first. A search the server didn't answer is never taken for "none". */
 export async function find(
 	client: ImapFlow,
 	op: string,
 	query: SearchObject,
 ): Promise<number[]> {
-	const found = await client.search(query, { uid: true });
+	const found = await client.search(
+		{ ...query, deleted: false },
+		{ uid: true },
+	);
 	if (!found) throw unanswered(client, op);
 	return found.sort((a, b) => a - b);
 }
@@ -425,7 +435,7 @@ export async function fetchMessage(
 		{ ...SUMMARY, headers: ['references'] },
 		{ uid: true },
 	);
-	if (!message) throw gone(op);
+	if (!message || isDeleted(message)) throw gone(op);
 	await mendHeaders(client, [message]);
 	return message;
 }

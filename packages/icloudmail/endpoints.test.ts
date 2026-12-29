@@ -1120,7 +1120,7 @@ describe('filing', () => {
 		cloud.add('INBOX', mail({ subject: 'Marked elsewhere' }), {
 			flags: ['\\Deleted'],
 		});
-		const [, lunch] = await ids();
+		const [lunch] = await ids();
 		await api().messages.trash({ messageIds: [lunch as string] });
 		expect(cloud.box('Deleted Messages').messages).toHaveLength(1);
 		await expect(
@@ -1218,6 +1218,32 @@ describe('drafts', () => {
 		});
 		expect(draft.text).toMatch(/^Sure\n\nOn .*\n> Are you free/);
 		expect(cloud.delivered).toHaveLength(0);
+	});
+
+	it('leaves out the versions of a draft that icloud.com marks for removal', async () => {
+		const old = cloud.add('Drafts', mail({ subject: 'Plan, half' }), {
+			flags: ['\\Draft', '\\Seen'],
+		});
+		const drafts = () => api().messages.list({ mailbox: 'drafts' });
+		const [half] = (await drafts()).messages;
+		old.flags.add('\\Deleted');
+		cloud.add('Drafts', mail({ subject: 'Plan, whole' }), {
+			flags: ['\\Draft', '\\Seen'],
+		});
+		const subjects = async (
+			found: Promise<{ messages: { subject: string }[] }>,
+		) => (await found).messages.map((m) => m.subject);
+		expect(await subjects(drafts())).toEqual(['Plan, whole']);
+		expect(
+			await subjects(
+				api().messages.search({ subject: 'Plan', mailbox: 'drafts' }),
+			),
+		).toEqual(['Plan, whole']);
+		// An id from before must not send the half-written one.
+		await expect(
+			api().drafts.send({ messageId: half?.id ?? '' }),
+		).rejects.toMatchObject({ status: 404 });
+		expect(cloud.delivered).toEqual([]);
 	});
 
 	it('never calls a saved draft refused when its id cannot be looked up', async () => {

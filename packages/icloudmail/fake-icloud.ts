@@ -588,6 +588,8 @@ export class FakeICloud {
 					return message.flags.has('\\Seen');
 				case 'UNSEEN':
 					return !message.flags.has('\\Seen');
+				case 'UNDELETED':
+					return !message.flags.has('\\Deleted');
 				case 'FLAGGED':
 					return message.flags.has('\\Flagged');
 				case 'UNFLAGGED':

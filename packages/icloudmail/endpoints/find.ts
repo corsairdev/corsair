@@ -6,6 +6,7 @@ import type { Summary } from '../read';
 import {
 	fetchMessage,
 	find,
+	isDeleted,
 	mailboxes,
 	mailboxPath,
 	open,
@@ -70,9 +71,18 @@ export const list = (key: string, input: Input<'messagesList'>) =>
 		}
 		if (exists === 0 || before === 1) return { messages: [] };
 
+		const filtered =
+			before || input.unread !== undefined || input.flagged !== undefined;
+		// The newest page of a mailbox with 100,000 messages needs no search.
+		const last = filtered
+			? []
+			: await client.fetchAll(`${Math.max(1, exists - limit + 1)}:*`, {
+					uid: true,
+					flags: true,
+				});
 		let uids: number[];
 		let more: boolean;
-		if (before || input.unread !== undefined || input.flagged !== undefined) {
+		if (filtered || last.some(isDeleted)) {
 			const all = await find(client, 'messages.list', {
 				...(before ? { uid: `1:${before - 1}` } : { all: true }),
 				...(input.unread !== undefined ? { seen: !input.unread } : {}),
@@ -81,11 +91,6 @@ export const list = (key: string, input: Input<'messagesList'>) =>
 			uids = all.slice(-limit);
 			more = all.length > limit;
 		} else {
-			// The newest page of a mailbox with 100,000 messages needs no search.
-			const last = await client.fetchAll(
-				`${Math.max(1, exists - limit + 1)}:*`,
-				{ uid: true },
-			);
 			uids = last.map((m) => m.uid).sort((a, b) => a - b);
 			more = exists > limit;
 		}
