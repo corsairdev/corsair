@@ -101,6 +101,24 @@ const ASKS: Record<string, string[]> = {
 		'List my products that have no images, with the link to each one.',
 		'Which orders are still waiting to be fulfilled? Show the oldest first.',
 	],
+	googlecalendar: [
+		'What is on my calendar tomorrow, and where do I have a free hour?',
+		'Add a 30-minute call with maria@example.com on Thursday at 3 pm.',
+		'Move my dentist appointment to next Tuesday at the same time.',
+		"Who am I meeting tomorrow? Read each company's website and tell me in two lines what it does.",
+	],
+	jira: [
+		'List the Jira issues assigned to me that are due this week.',
+		'Create a bug in the WEB project: the login button does nothing on mobile. Set the priority to High.',
+		'Which issues in the current sprint of the Web board have no assignee?',
+		'Move WEB-142 to In Review and comment that the fix is on staging.',
+	],
+	stripe: [
+		'List the failed payments from the last 7 days, with the reason for each.',
+		'Which subscriptions were cancelled last month, and how much did each one pay?',
+		'Show open disputes and the last day to answer each one.',
+		'Create a draft Stripe invoice for Acme: 10 hours of consulting at $120. Do not send it.',
+	],
 };
 
 export function integrationAsks(id: string): string[] {
