@@ -1220,6 +1220,18 @@ describe('drafts', () => {
 		expect(cloud.delivered).toHaveLength(0);
 	});
 
+	it('never calls a saved draft refused when its id cannot be looked up', async () => {
+		// A server may leave the new id out, and then refuse the look for it.
+		cloud.answers = { APPEND: 'OK saved' };
+		cloud.before = (command) => {
+			if (command === 'APPEND') cloud.answers.EXAMINE = 'NO [LIMIT] slow down';
+		};
+		await expect(api().drafts.create({ text: 'Later' })).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringMatching(/Look in the Drafts mailbox/),
+		});
+	});
+
 	it('keeps a draft with nobody to send it to', async () => {
 		const { messageId } = await api().drafts.create({ text: 'Later' });
 		await expect(api().drafts.send({ messageId })).rejects.toThrow(

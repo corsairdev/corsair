@@ -205,18 +205,23 @@ export async function save(
 			uidValidity: String(saved.uidValidity),
 			uid: saved.uid,
 		});
-	const box = await client.mailboxOpen(path, { readOnly: true });
-	const found = await find(client, 'the search for the saved copy', {
-		header: { 'message-id': internetMessageId },
-	});
-	const uid = found.at(-1);
-	return uid
-		? messageId({
-				mailbox: path,
-				uidValidity: String(box.uidValidity),
-				uid,
-			})
-		: undefined;
+	try {
+		const box = await client.mailboxOpen(path, { readOnly: true });
+		const found = await find(client, 'the search for the saved copy', {
+			header: { 'message-id': internetMessageId },
+		});
+		const uid = found.at(-1);
+		return uid
+			? messageId({
+					mailbox: path,
+					uidValidity: String(box.uidValidity),
+					uid,
+				})
+			: undefined;
+	} catch {
+		// It is saved. A refusal of this second look would read as if it were not.
+		return undefined;
+	}
 }
 
 /**
