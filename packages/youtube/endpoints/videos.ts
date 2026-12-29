@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpoints } from '../index';
 import type { YoutubeEndpointOutputs } from './types';
+import { videoChanges } from './video-status';
 import { linkOf, uploadVideo } from './video-upload';
 
 export const get: YoutubeEndpoints['videosGet'] = async (ctx, input) => {
@@ -195,30 +196,22 @@ export const listMostPopular: YoutubeEndpoints['videosListMostPopular'] =
 	};
 
 export const update: YoutubeEndpoints['videosUpdate'] = async (ctx, input) => {
-	const snippet = {
-		...(input.title !== undefined && { title: input.title }),
-		...(input.description !== undefined && { description: input.description }),
-		...(input.tags !== undefined && { tags: input.tags }),
-		...(input.categoryId !== undefined && { categoryId: input.categoryId }),
-	};
+	const { current, changes } = await videoChanges(ctx, input);
 
 	const response = await makeYoutubeRequest<
 		YoutubeEndpointOutputs['videosUpdate']
 	>('/videos', ctx.key, {
 		method: 'PUT',
-		query: { part: 'snippet,status' },
-		body: {
-			id: input.video_id,
-			...(Object.keys(snippet).length > 0 && { snippet }),
-			...(input.privacy_status !== undefined && {
-				status: { privacyStatus: input.privacy_status },
-			}),
-		},
+		query: { part: Object.keys(changes).join(',') },
+		body: { id: input.video_id, ...changes },
 	});
 
 	if (response.id && ctx.db.videos) {
 		try {
+			// YouTube answers with the parts that were sent, and this replaces the row.
 			await ctx.db.videos.upsertByEntityId(response.id, {
+				...current.snippet,
+				...current.status,
 				...response.snippet,
 				...response.status,
 				id: response.id,

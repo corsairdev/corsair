@@ -507,11 +507,15 @@ const youtubeEndpointMeta = {
 		riskLevel: 'read',
 		description: 'List most popular videos on YouTube',
 	},
-	'videos.update': { riskLevel: 'write', description: 'Update video metadata' },
+	'videos.update': {
+		riskLevel: 'write',
+		description:
+			"Change a video's title, description, tags, category or privacy, schedule when it goes public (publishAt), or mark it as AI-generated (containsSyntheticMedia). What you leave out stays as it is",
+	},
 	'videos.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload a video file (file: a public URL, or {base64} for a small one; up to 100 MB) with its title, description and privacy',
+			'Upload a video file (file: a public URL, or {base64} for a small one; up to 100 MB) with its title, description and privacy. publishAt schedules when it goes public, containsSyntheticMedia marks it as AI-generated',
 	},
 	'videos.uploadMultipart': {
 		riskLevel: 'write',

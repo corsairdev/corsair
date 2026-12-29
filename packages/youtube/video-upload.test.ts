@@ -66,6 +66,21 @@ describe('videos.upload', () => {
 		);
 	});
 
+	it('sends the schedule and the AI label with the video', async () => {
+		const publishAt = new Date(Date.now() + 86_400_000).toISOString();
+		await upload(ctx, {
+			...details,
+			file: mp4,
+			publishAt,
+			containsSyntheticMedia: true,
+		});
+		expect(JSON.parse(String(sent[0]!.init.body)).status).toEqual({
+			privacyStatus: 'private',
+			publishAt,
+			containsSyntheticMedia: true,
+		});
+	});
+
 	it('uploadMultipart sends the video too, and answers it as { video }', async () => {
 		expect(await uploadMultipart(ctx, { ...details, file: mp4 })).toMatchObject(
 			{ video: { id: 'vid1' } },

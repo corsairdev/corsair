@@ -2,6 +2,7 @@ import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpointOutputs } from './types';
+import { checkSchedule } from './video-status';
 
 /** The most sent in one call: the video is held in memory. YouTube itself takes 256 GB. */
 export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
@@ -25,6 +26,8 @@ type VideoDetails = {
 	privacyStatus: 'public' | 'private' | 'unlisted';
 	categoryId?: string;
 	tags?: string[];
+	publishAt?: string;
+	containsSyntheticMedia?: boolean;
 };
 
 /** The link in the older file shape, whichever of its fields holds one. */
@@ -48,6 +51,9 @@ export async function uploadVideo(
 		throw new Error(
 			'Give the video as file: a public URL, or {base64} for a small one.',
 		);
+	}
+	if (details.publishAt) {
+		checkSchedule(details.publishAt, details.privacyStatus);
 	}
 	const video = await resolveFileInput(file, {
 		maxBytes: UPLOAD_MAX_BYTES,
@@ -99,7 +105,11 @@ export async function uploadVideo(
 				...(details.tags && { tags: details.tags }),
 				categoryId: details.categoryId || DEFAULT_CATEGORY,
 			},
-			status: { privacyStatus: details.privacyStatus },
+			status: {
+				privacyStatus: details.privacyStatus,
+				publishAt: details.publishAt,
+				containsSyntheticMedia: details.containsSyntheticMedia,
+			},
 		},
 		responseHeader: 'Location',
 	});

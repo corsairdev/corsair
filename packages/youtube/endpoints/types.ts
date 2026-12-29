@@ -254,6 +254,7 @@ const VideoSnippetSchema = z.object({
 	tags: z.array(z.string()).optional(),
 	categoryId: z.string().optional(),
 	defaultLanguage: z.string().optional(),
+	defaultAudioLanguage: z.string().optional(),
 	liveBroadcastContent: z.string().optional(),
 });
 
@@ -271,6 +272,7 @@ const VideoResourceSchema = z
 				license: z.string().optional(),
 				embeddable: z.boolean().optional(),
 				publicStatsViewable: z.boolean().optional(),
+				containsSyntheticMedia: z.boolean().optional(),
 			})
 			.optional(),
 		statistics: z
@@ -372,6 +374,8 @@ const VideosListMostPopularInputSchema = z.object({
 
 const VideosListMostPopularResponseSchema = VideosListResponseSchema;
 
+const PublishAtSchema = z.iso.datetime({ offset: true });
+
 const VideosUpdateInputSchema = z.object({
 	video_id: z.string().describe('The ID of the video to update'),
 	title: z.string().optional().describe('Updated video title'),
@@ -382,6 +386,17 @@ const VideosUpdateInputSchema = z.object({
 		.string()
 		.optional()
 		.describe('Updated privacy status (public, private, unlisted)'),
+	publishAt: PublishAtSchema.nullable()
+		.optional()
+		.describe(
+			'When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Only for a private video that was never published. null cancels the schedule.',
+		),
+	containsSyntheticMedia: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether the video has realistic altered or AI-generated content',
+		),
 });
 
 const VideosUpdateResponseSchema = z
@@ -394,6 +409,8 @@ const VideosUpdateResponseSchema = z
 			.object({
 				privacyStatus: z.string().optional(),
 				uploadStatus: z.string().optional(),
+				publishAt: z.string().optional(),
+				containsSyntheticMedia: z.boolean().optional(),
 			})
 			.optional(),
 		statistics: z
@@ -429,6 +446,15 @@ const uploadDetails = {
 		.optional()
 		.describe('Video category ID. Defaults to 22 (People & Blogs).'),
 	tags: z.array(z.string()).optional().describe('Video tags'),
+	publishAt: PublishAtSchema.optional().describe(
+		'When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Needs privacyStatus private.',
+	),
+	containsSyntheticMedia: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether the video has realistic altered or AI-generated content',
+		),
 };
 
 const VideosUploadInputSchema = z.object({
