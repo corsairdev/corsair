@@ -25,6 +25,9 @@ const next = async () => {
 	return events.map((one) => one.id);
 };
 
+const nothing = (what: string) =>
+	process.stderr.write(`OddsRelay has no ${what}, so that part was not run.\n`);
+
 free('finds a competition by its name', async () => {
 	const { data } = await api.sports.search({
 		search: 'english premier league',
@@ -92,8 +95,12 @@ const renamed = async (sports: string[]) => {
 
 free('shows the name that past prices are under', async () => {
 	const [one] = await renamed(['soccer']);
-	const same = await renamed([one!.competition_key!]);
-	expect(same.map((event) => event.sport_key)).toContain(one!.sport_key);
+	if (!one) {
+		nothing(`soccer under another name on ${day(1)}`);
+		return;
+	}
+	const same = await renamed([one.competition_key!]);
+	expect(same.map((event) => event.sport_key)).toContain(one.sport_key);
 });
 
 free('prices calls, and stops above the limit', async () => {
@@ -138,9 +145,6 @@ spends(
 );
 
 const past = { sports: ['tennis'], markets: ['h2h'], region: 'uk' as const };
-const nothing = (what: string) =>
-	process.stderr.write(`OddsRelay has no ${what}, so that part was not run.\n`);
-
 spends(
 	'reads the closing prices of a day, and how one event moved',
 	async () => {
@@ -173,8 +177,12 @@ spends(
 	'finds past prices under that name',
 	async () => {
 		const [one] = await renamed(['soccer']);
+		if (!one) {
+			nothing(`soccer under another name on ${day(1)}`);
+			return;
+		}
 		const closing = await api.historical.getClosing({
-			sports: [one!.sport_key!],
+			sports: [one.sport_key!],
 			markets: ['h2h'],
 			region: 'uk',
 			date: day(1),

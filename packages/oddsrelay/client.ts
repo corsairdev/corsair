@@ -198,19 +198,19 @@ export async function send(call: Call): Promise<Response> {
 }
 
 /** The bytes of a good answer. */
-export async function readBytes(id: OperationId, response: Response) {
+export async function readBytes(
+	id: OperationId,
+	response: Response,
+	limit = 100 * MB,
+	tooLong = 'the answer is over 100 MB. Name fewer markets, bookmakers or events.',
+) {
 	let bytes: Buffer | undefined;
 	try {
-		bytes = await read(response, 100 * MB);
+		bytes = await read(response, limit);
 	} catch {
 		throw refusal(id, 502, 'the answer broke off.');
 	}
-	if (!bytes)
-		throw refusal(
-			id,
-			413,
-			'the answer is over 100 MB. Name fewer markets, bookmakers or events.',
-		);
+	if (!bytes) throw refusal(id, 413, tooLong);
 	return bytes;
 }
 

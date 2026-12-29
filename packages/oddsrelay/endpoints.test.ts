@@ -464,6 +464,12 @@ describe('historical.downloadFile', () => {
 			message: expect.stringContaining('could not be read'),
 		});
 	});
+	it('stops at 25 MB when the list was wrong about the size', async () => {
+		answer(files(), new Response(Buffer.alloc(25_000_001)));
+		const error = await caught(download());
+		expect(error).toMatchObject({ status: 413, body: { cost: 10 } });
+		expect(error.message).toMatch(/over 25 MB.*It may have cost 10 tokens/);
+	});
 	it('says that a download that broke off is paid for', async () => {
 		const broken = new ReadableStream({
 			start: (controller) => controller.error(new Error('reset')),

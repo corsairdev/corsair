@@ -44,7 +44,7 @@ function nothing(id: Id, cost: number): string {
 		// The Premier League is soccer_english_premier_league in sports.search, and most of its past prices are under soccer_premier_league.
 		...(past
 			? [
-					"Past prices go by an event's sport_key, which can differ from the key that sports.search gives. To see it, call events.listStates with that key, the state started and the day as commenceTimeFrom and commenceTimeTo.",
+					"Past prices go by an event's sport_key, which can differ from the key that sports.search gives. To see it, call events.listStates with that key, the state started, and commenceTimeFrom and commenceTimeTo around the time the events started.",
 				]
 			: []),
 	].join(' ');
@@ -202,7 +202,13 @@ const handlers: {
 				timeout: 170_000,
 			});
 			return [
-				await readBytes(id, response),
+				// The list can be wrong about the size.
+				await readBytes(
+					id,
+					response,
+					FILE_LIMIT,
+					'this file is over 25 MB. Download it from the OddsRelay API itself.',
+				),
 				response.headers.get('Content-Type'),
 			] as const;
 		});
