@@ -19,7 +19,7 @@ pnpm add @corsair-dev/netapi
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, optional for `compromised.check` and `domains.rank` and required for `domains.lookup` and `ips.lookup`.
 
 ## Webhooks
 

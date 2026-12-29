@@ -85,4 +85,25 @@ describe('netapi keyBuilder options', () => {
 			),
 		).resolves.toBe('from-options');
 	});
+
+	it('does not lend that key to an account picked with withTenant', async () => {
+		const options: NetapiPluginOptions = { key: 'from-options' };
+		const plugin = netapi(options);
+		const picked = (get: () => Promise<string | null>): KeyContext => ({
+			...ctx(get),
+			hasExplicitAccount: true,
+		});
+		await expect(
+			plugin.keyBuilder?.(
+				picked(async () => 'account-b'),
+				'endpoint',
+			),
+		).resolves.toBe('account-b');
+		await expect(
+			plugin.keyBuilder?.(
+				picked(async () => null),
+				'endpoint',
+			),
+		).resolves.toBe('');
+	});
 });

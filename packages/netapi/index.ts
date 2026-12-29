@@ -137,7 +137,9 @@ export function netapi<const T extends NetapiPluginOptions>(
 		endpointSchemas: netapiEndpointSchemas,
 		errorHandlers: { ...errorHandlers, ...options.errorHandlers },
 		keyBuilder: async (ctx: NetapiKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) return options.key;
+			// An account picked with withTenant never borrows the configured key.
+			if (source === 'endpoint' && options.key && !ctx.hasExplicitAccount)
+				return options.key;
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				// The key is optional: compromised.check and domains.rank answer
 				// without one. No stored account or key means "call without a
