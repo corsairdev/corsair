@@ -13,11 +13,11 @@ type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
 // Where a reply differs from GoTo's docs: the field and the types, never a value.
-function difference(error: z.ZodError): string {
+function difference(first: z.core.$ZodIssue) {
 	const path: PropertyKey[] = [];
-	let issue = error.issues[0];
+	let issue = first;
 	let expected: string[] = [];
-	while (issue) {
+	for (;;) {
 		path.push(...issue.path);
 		if (issue.code !== 'invalid_union') break;
 		// GoTo has several forms for some replies. Take the one this reply comes
@@ -38,16 +38,31 @@ function difference(error: z.ZodError): string {
 				? [form[0].expected]
 				: [],
 		);
-		issue = closest[0];
+		const [inner] = closest;
+		if (!inner) break;
+		issue = inner;
 	}
-	if (!issue) return '';
 	let reason = issue.message.replace(/^Invalid input: /, '');
 	if (expected.length > 1)
 		reason = reason.replace(
 			/^expected \w+/,
 			'expected ' + expected.join(' or '),
 		);
-	return (path.length ? ' at ' + path.join('.') : '') + ': ' + reason;
+	return { path, reason };
+}
+
+// Up to five fields, each once however many rows have it.
+function differences(error: z.ZodError): string {
+	const fields = new Map<string, string>();
+	for (const issue of error.issues) {
+		const { path, reason } = difference(issue);
+		const field = path.filter((part) => typeof part !== 'number').join('.');
+		if (!fields.has(field))
+			fields.set(field, (path.length ? path.join('.') : '') + ': ' + reason);
+		if (fields.size === 5) break;
+	}
+	const list = [...fields.values()].join('; ');
+	return (list.startsWith(':') ? '' : ' at ') + list;
 }
 
 function operation<K extends Id>(
@@ -84,7 +99,7 @@ function operation<K extends Id>(
 				'Invalid or empty GoToMeeting ' +
 					id +
 					' response' +
-					difference(output.error) +
+					differences(output.error) +
 					'.' +
 					(riskLevel === 'read' ? '' : ' Check the outcome before retrying.'),
 			);

@@ -155,6 +155,36 @@ it.each(['webinars.create', 'webinars.schedule'] as const)(
 	},
 );
 
+// Seen live: a trial account has no account key in its list of meetings.
+it('accepts the empty text GoTo sends for a key it has none of', async () => {
+	const meeting = {
+		subject: 'Weekly',
+		accountKey: '',
+		organizerKey: '1',
+		meetingId: 947208629,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json([meeting]));
+	// Only the key and the arguments are read here.
+	const ctx = { key: 'k' } as never;
+	await expect(endpoints.meetings.upcoming(ctx, {})).resolves.toEqual([
+		meeting,
+	]);
+	await expect(
+		endpoints.meetingReports.organizerUpcoming(ctx, { organizerKey: '1' }),
+	).resolves.toEqual([meeting]);
+	expect(
+		endpointSchemas['registrants.list'].output.safeParse([
+			{ registrantKey: '' },
+		]).success,
+	).toBe(true);
+	// Without this one nothing else can be called, so it stays required.
+	expect(
+		endpointSchemas['identity.me'].output.safeParse({ id: '' }).success,
+	).toBe(false);
+});
+
 it.each([
 	[
 		'meetings.upcoming',
@@ -166,6 +196,16 @@ it.each([
 		'meetings.upcoming',
 		[{ meetingId: { private: 'Private plan' } }],
 		' at 0.meetingId: expected string or number, received object',
+	],
+	[
+		'meetings.upcoming',
+		[
+			{ subject: 'Private plan', passwordRequired: false, status: 1 },
+			{ passwordRequired: true, meetingId: {} },
+		],
+		' at 0.passwordRequired: expected string, received boolean;' +
+			' 0.status: expected string, received number;' +
+			' 1.meetingId: expected string or number, received object',
 	],
 	// GoTo has two forms for these. The one the reply comes closest to counts.
 	[
