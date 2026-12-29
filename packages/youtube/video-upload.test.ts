@@ -81,6 +81,32 @@ describe('videos.upload', () => {
 		});
 	});
 
+	it('sends the other settings in the parts YouTube keeps them in', async () => {
+		await upload(ctx, {
+			...details,
+			file: mp4,
+			selfDeclaredMadeForKids: false,
+			license: 'creativeCommon',
+			defaultLanguage: 'en',
+			hasPaidProductPlacement: true,
+			notifySubscribers: false,
+		});
+		const query = new URL(sent[0]!.url).searchParams;
+		expect(query.get('part')).toBe(
+			'snippet,status,paidProductPlacementDetails',
+		);
+		expect(query.get('notifySubscribers')).toBe('false');
+		expect(JSON.parse(String(sent[0]!.init.body))).toEqual({
+			snippet: { title: 'My talk', categoryId: '22', defaultLanguage: 'en' },
+			status: {
+				privacyStatus: 'private',
+				selfDeclaredMadeForKids: false,
+				license: 'creativeCommon',
+			},
+			paidProductPlacementDetails: { hasPaidProductPlacement: true },
+		});
+	});
+
 	it('uploadMultipart sends the video too, and answers it as { video }', async () => {
 		expect(await uploadMultipart(ctx, { ...details, file: mp4 })).toMatchObject(
 			{ video: { id: 'vid1' } },

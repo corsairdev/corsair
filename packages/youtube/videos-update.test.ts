@@ -5,6 +5,7 @@ const SOON = new Date(Date.now() + 86_400_000).toISOString();
 const LATER = new Date(Date.now() + 172_800_000).toISOString();
 const PAST = new Date(Date.now() - 60_000).toISOString();
 
+// unknown: the stub stores any field, so a test sees one the plugin adds or drops.
 type Part = Record<string, unknown>;
 type Stored = { id: string; snippet: Part; status: Part };
 
@@ -32,6 +33,7 @@ const scheduled = (): Stored => ({
 describe('videos.update', () => {
 	const realFetch = global.fetch;
 	const saved = jest.fn();
+	// never: the endpoints read only these fields of the full plugin context.
 	const ctx = {
 		key: 'tok',
 		db: { videos: { upsertByEntityId: saved } },
@@ -45,6 +47,7 @@ describe('videos.update', () => {
 		puts = [];
 		saved.mockReset();
 		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+		// never: fetch has overloads this stub doesn't need.
 		// Google's documented rule: a part that is sent replaces the stored one, and
 		// what it leaves out goes back to its default, apart from a few kept fields.
 		global.fetch = jest.fn(
@@ -211,8 +214,50 @@ describe('videos.update', () => {
 		},
 	);
 
+	it('checks the time again after the file has loaded', async () => {
+		const publishAt = new Date(Date.now() + 30_000).toISOString();
+		// The first check is in time. The file then takes a minute to load.
+		const now = jest
+			.spyOn(Date, 'now')
+			.mockReturnValueOnce(Date.now())
+			.mockReturnValue(Date.parse(publishAt) + 30_000);
+		await expect(
+			upload(ctx, {
+				title: 't',
+				privacyStatus: 'private',
+				publishAt,
+				file: { base64: 'dmlkZW8=', contentType: 'video/mp4' },
+			}),
+		).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining('in the past'),
+		});
+		now.mockRestore();
+		expect(global.fetch).not.toHaveBeenCalled();
+	});
+
+	it('changes the other settings one by one', async () => {
+		await update(ctx, {
+			video_id: 'vid1',
+			selfDeclaredMadeForKids: true,
+			embeddable: false,
+			hasPaidProductPlacement: true,
+		});
+		expect(puts[0]!.parts).toEqual(['status', 'paidProductPlacementDetails']);
+		expect(puts[0]!.body).toMatchObject({
+			status: {
+				privacyStatus: 'private',
+				publishAt: SOON,
+				license: 'creativeCommon',
+				selfDeclaredMadeForKids: true,
+				embeddable: false,
+			},
+			paidProductPlacementDetails: { hasPaidProductPlacement: true },
+		});
+	});
+
 	it('takes a time only with its time zone', () => {
-		const time = (publishAt: unknown) =>
+		const time = (publishAt: string | null) =>
 			YoutubeEndpointInputSchemas.videosUpdate.safeParse({
 				video_id: 'vid1',
 				publishAt,

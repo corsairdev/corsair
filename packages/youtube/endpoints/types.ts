@@ -56,6 +56,7 @@ const PlaylistSnippetSchema = z.object({
 	channelTitle: z.string().optional(),
 	publishedAt: z.string().optional(),
 	thumbnails: ThumbnailsSchema.optional(),
+	defaultLanguage: z.string().optional(),
 	localized: z
 		.object({
 			title: z.string().optional(),
@@ -63,6 +64,14 @@ const PlaylistSnippetSchema = z.object({
 		})
 		.optional(),
 });
+
+const LocalizationsSchema = z.record(
+	z.string(),
+	z.object({
+		title: z.string().optional(),
+		description: z.string().optional(),
+	}),
+);
 
 const PlaylistItemSchema = z
 	.object({
@@ -72,6 +81,7 @@ const PlaylistItemSchema = z
 		snippet: PlaylistSnippetSchema.optional(),
 		status: z.object({ privacyStatus: z.string().optional() }).optional(),
 		contentDetails: z.object({ itemCount: z.number().optional() }).optional(),
+		localizations: LocalizationsSchema.optional(),
 	})
 	.loose();
 
@@ -272,8 +282,13 @@ const VideoResourceSchema = z
 				license: z.string().optional(),
 				embeddable: z.boolean().optional(),
 				publicStatsViewable: z.boolean().optional(),
+				madeForKids: z.boolean().optional(),
+				selfDeclaredMadeForKids: z.boolean().optional(),
 				containsSyntheticMedia: z.boolean().optional(),
 			})
+			.optional(),
+		paidProductPlacementDetails: z
+			.object({ hasPaidProductPlacement: z.boolean().optional() })
 			.optional(),
 		statistics: z
 			.object({
@@ -344,8 +359,10 @@ const VideosListInputSchema = z.object({
 	mine: z
 		.boolean()
 		.optional()
-		.describe('List videos for the authenticated user'),
-	channelId: z.string().optional().describe('Filter by channel ID'),
+		.describe(
+			'List videos of the signed-in channel, private ones too. Used when no channelId is given.',
+		),
+	channelId: z.string().optional().describe('List videos of this channel'),
 	part: z.string().optional(),
 	pageToken: z.string().optional(),
 	maxResults: z.number().int().optional(),
@@ -374,7 +391,44 @@ const VideosListMostPopularInputSchema = z.object({
 
 const VideosListMostPopularResponseSchema = VideosListResponseSchema;
 
-const PublishAtSchema = z.iso.datetime({ offset: true });
+const TimeSchema = z.iso.datetime({ offset: true });
+
+const videoSettings = {
+	containsSyntheticMedia: z
+		.boolean()
+		.optional()
+		.describe(
+			'Whether the video has realistic altered or AI-generated content',
+		),
+	selfDeclaredMadeForKids: z
+		.boolean()
+		.optional()
+		.describe('Whether the video is made for kids'),
+	hasPaidProductPlacement: z
+		.boolean()
+		.optional()
+		.describe('Whether the video has a paid promotion, such as a sponsor'),
+	embeddable: z
+		.boolean()
+		.optional()
+		.describe('Whether other websites can embed the video'),
+	license: z
+		.enum(['youtube', 'creativeCommon'])
+		.optional()
+		.describe('The license of the video'),
+	publicStatsViewable: z
+		.boolean()
+		.optional()
+		.describe('Whether everyone sees the extended statistics'),
+	defaultLanguage: z
+		.string()
+		.optional()
+		.describe('Language of the title and description, e.g. en'),
+	defaultAudioLanguage: z
+		.string()
+		.optional()
+		.describe('Language spoken in the video, e.g. en-US'),
+};
 
 const VideosUpdateInputSchema = z.object({
 	video_id: z.string().describe('The ID of the video to update'),
@@ -386,17 +440,12 @@ const VideosUpdateInputSchema = z.object({
 		.string()
 		.optional()
 		.describe('Updated privacy status (public, private, unlisted)'),
-	publishAt: PublishAtSchema.nullable()
+	publishAt: TimeSchema.nullable()
 		.optional()
 		.describe(
 			'When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Only for a private video that was never published. null cancels the schedule.',
 		),
-	containsSyntheticMedia: z
-		.boolean()
-		.optional()
-		.describe(
-			'Whether the video has realistic altered or AI-generated content',
-		),
+	...videoSettings,
 });
 
 const VideosUpdateResponseSchema = z
@@ -446,15 +495,16 @@ const uploadDetails = {
 		.optional()
 		.describe('Video category ID. Defaults to 22 (People & Blogs).'),
 	tags: z.array(z.string()).optional().describe('Video tags'),
-	publishAt: PublishAtSchema.optional().describe(
+	publishAt: TimeSchema.optional().describe(
 		'When YouTube makes the video public, with a time zone: 2027-01-15T18:00:00Z or 2027-01-15T19:00:00+01:00. Needs privacyStatus private.',
 	),
-	containsSyntheticMedia: z
+	notifySubscribers: z
 		.boolean()
 		.optional()
 		.describe(
-			'Whether the video has realistic altered or AI-generated content',
+			'Whether subscribers get a notification. YouTube starts with true.',
 		),
+	...videoSettings,
 };
 
 const VideosUploadInputSchema = z.object({
@@ -539,6 +589,10 @@ const ChannelResourceSchema = z
 						title: z.string().optional(),
 						description: z.string().optional(),
 						keywords: z.string().optional(),
+						country: z.string().optional(),
+						defaultLanguage: z.string().optional(),
+						trackingAnalyticsAccountId: z.string().optional(),
+						unsubscribedTrailer: z.string().optional(),
 					})
 					.optional(),
 			})
@@ -658,7 +712,12 @@ const ChannelsUpdateInputSchema = z.object({
 		.object({
 			channel: z
 				.object({
-					title: z.string().optional(),
+					title: z
+						.string()
+						.optional()
+						.describe(
+							'YouTube ignores this: change the name in YouTube Studio',
+						),
 					description: z.string().optional(),
 					keywords: z.string().optional(),
 					country: z.string().optional(),
@@ -667,7 +726,12 @@ const ChannelsUpdateInputSchema = z.object({
 		})
 		.optional(),
 	// localizations is a map of language code to localized strings — shape varies per channel
-	localizations: z.record(z.string(), z.unknown()).optional(),
+	localizations: z
+		.record(z.string(), z.unknown())
+		.optional()
+		.describe(
+			'All translations by language: one you leave out is removed. Send it without brandingSettings.',
+		),
 	onBehalfOfContentOwner: z.string().optional(),
 });
 
@@ -998,12 +1062,56 @@ const CommentsSetModerationStatusResponseSchema = z.object({
 // ── Search ────────────────────────────────────────────────────────────────────
 
 const SearchYouTubeInputSchema = z.object({
-	q: z.string().describe('Search query'),
+	q: z
+		.string()
+		.optional()
+		.describe('Search query. Optional with another filter, such as channelId.'),
 	part: z.string().optional(),
 	type: z
 		.string()
 		.optional()
-		.describe('Resource type to search (video, channel, playlist)'),
+		.describe(
+			'Resource type to search (video, channel, playlist). forMine, eventType and the video filters set it to video.',
+		),
+	channelId: z.string().optional().describe('Only from this channel'),
+	forMine: z
+		.boolean()
+		.optional()
+		.describe("Only the signed-in channel's own videos"),
+	order: z
+		.enum(['date', 'rating', 'relevance', 'title', 'videoCount', 'viewCount'])
+		.optional()
+		.describe('Sort order. YouTube starts with relevance.'),
+	publishedAfter: TimeSchema.optional().describe(
+		'Only from this time on, e.g. 2026-12-01T00:00:00Z',
+	),
+	publishedBefore: TimeSchema.optional().describe(
+		'Only up to this time, e.g. 2026-12-31T00:00:00Z',
+	),
+	regionCode: z
+		.string()
+		.optional()
+		.describe('Only what can be watched in this country, e.g. US'),
+	relevanceLanguage: z
+		.string()
+		.optional()
+		.describe('Prefer results in this language, e.g. en'),
+	safeSearch: z.enum(['moderate', 'none', 'strict']).optional(),
+	eventType: z
+		.enum(['completed', 'live', 'upcoming'])
+		.optional()
+		.describe('Only live streams in this state'),
+	videoDuration: z
+		.enum(['any', 'short', 'medium', 'long'])
+		.optional()
+		.describe('short is under 4 minutes, medium 4 to 20, long over 20'),
+	videoDefinition: z.enum(['any', 'high', 'standard']).optional(),
+	videoCaption: z
+		.enum(['any', 'closedCaption', 'none'])
+		.optional()
+		.describe('Only videos with or without captions'),
+	videoLicense: z.enum(['any', 'creativeCommon', 'youtube']).optional(),
+	videoCategoryId: z.string().optional(),
 	pageToken: z.string().optional(),
 	maxResults: z.number().int().optional(),
 });
@@ -1549,6 +1657,7 @@ export type YoutubeEndpointInputs = {
 	videosUploadMultipart: z.infer<typeof VideosUploadMultipartInputSchema>;
 	videosDelete: z.infer<typeof VideosDeleteInputSchema>;
 	// Channels
+	channelsList: z.infer<typeof ChannelsGetStatisticsInputSchema>;
 	channelsGetStatistics: z.infer<typeof ChannelsGetStatisticsInputSchema>;
 	channelsGetIdByHandle: z.infer<typeof ChannelsGetIdByHandleInputSchema>;
 	channelsGetActivities: z.infer<typeof ChannelsGetActivitiesInputSchema>;
@@ -1623,6 +1732,7 @@ export type YoutubeEndpointOutputs = {
 	videosUploadMultipart: z.infer<typeof VideosUploadMultipartResponseSchema>;
 	videosDelete: z.infer<typeof VideosDeleteResponseSchema>;
 	// Channels
+	channelsList: z.infer<typeof ChannelsGetStatisticsResponseSchema>;
 	channelsGetStatistics: z.infer<typeof ChannelsGetStatisticsResponseSchema>;
 	channelsGetIdByHandle: z.infer<typeof ChannelsGetIdByHandleResponseSchema>;
 	channelsGetActivities: z.infer<typeof ChannelsGetActivitiesResponseSchema>;
@@ -1701,6 +1811,7 @@ export const YoutubeEndpointInputSchemas = {
 	videosUploadMultipart: VideosUploadMultipartInputSchema,
 	videosDelete: VideosDeleteInputSchema,
 	// Channels
+	channelsList: ChannelsGetStatisticsInputSchema,
 	channelsGetStatistics: ChannelsGetStatisticsInputSchema,
 	channelsGetIdByHandle: ChannelsGetIdByHandleInputSchema,
 	channelsGetActivities: ChannelsGetActivitiesInputSchema,
@@ -1767,6 +1878,7 @@ export const YoutubeEndpointOutputSchemas = {
 	videosUploadMultipart: VideosUploadMultipartResponseSchema,
 	videosDelete: VideosDeleteResponseSchema,
 	// Channels
+	channelsList: ChannelsGetStatisticsResponseSchema,
 	channelsGetStatistics: ChannelsGetStatisticsResponseSchema,
 	channelsGetIdByHandle: ChannelsGetIdByHandleResponseSchema,
 	channelsGetActivities: ChannelsGetActivitiesResponseSchema,
@@ -1859,6 +1971,8 @@ export type VideosUploadMultipartResponse =
 export type VideosDeleteInput = YoutubeEndpointInputs['videosDelete'];
 export type VideosDeleteResponse = YoutubeEndpointOutputs['videosDelete'];
 
+export type ChannelsListInput = YoutubeEndpointInputs['channelsList'];
+export type ChannelsListResponse = YoutubeEndpointOutputs['channelsList'];
 export type ChannelsGetStatisticsInput =
 	YoutubeEndpointInputs['channelsGetStatistics'];
 export type ChannelsGetStatisticsResponse =

@@ -80,6 +80,7 @@ export type YoutubeEndpoints = {
 	videosUploadMultipart: YoutubeEndpoint<'videosUploadMultipart'>;
 	videosDelete: YoutubeEndpoint<'videosDelete'>;
 	// Channels
+	channelsList: YoutubeEndpoint<'channelsList'>;
 	channelsGetStatistics: YoutubeEndpoint<'channelsGetStatistics'>;
 	channelsGetIdByHandle: YoutubeEndpoint<'channelsGetIdByHandle'>;
 	channelsGetActivities: YoutubeEndpoint<'channelsGetActivities'>;
@@ -184,6 +185,7 @@ const youtubeEndpointsNested = {
 		delete: VideosEndpoints.delete,
 	},
 	channels: {
+		list: ChannelsEndpoints.list,
 		getStatistics: ChannelsEndpoints.getStatistics,
 		getIdByHandle: ChannelsEndpoints.getIdByHandle,
 		getActivities: ChannelsEndpoints.getActivities,
@@ -313,6 +315,10 @@ export const youtubeEndpointSchemas: RequiredPluginEndpointSchemas<
 	'videos.delete': {
 		input: YoutubeEndpointInputSchemas.videosDelete,
 		output: YoutubeEndpointOutputSchemas.videosDelete,
+	},
+	'channels.list': {
+		input: YoutubeEndpointInputSchemas.channelsList,
+		output: YoutubeEndpointOutputSchemas.channelsList,
 	},
 	'channels.getStatistics': {
 		input: YoutubeEndpointInputSchemas.channelsGetStatistics,
@@ -469,7 +475,8 @@ const youtubeEndpointMeta = {
 	},
 	'playlists.update': {
 		riskLevel: 'write',
-		description: 'Update an existing playlist',
+		description:
+			"Change a playlist's title, description or privacy. What you leave out stays as it is",
 	},
 	'playlists.delete': {
 		riskLevel: 'destructive',
@@ -485,7 +492,8 @@ const youtubeEndpointMeta = {
 	},
 	'playlistItems.update': {
 		riskLevel: 'write',
-		description: 'Update a playlist item',
+		description:
+			"Change a video's position or note in a playlist. What you leave out stays as it is",
 	},
 	'playlistItems.delete': {
 		riskLevel: 'destructive',
@@ -501,7 +509,7 @@ const youtubeEndpointMeta = {
 	},
 	'videos.list': {
 		riskLevel: 'read',
-		description: 'List videos for a channel',
+		description: 'List the videos of your own channel or another',
 	},
 	'videos.listMostPopular': {
 		riskLevel: 'read',
@@ -523,9 +531,14 @@ const youtubeEndpointMeta = {
 			'The same upload as videos.upload, answered as { video }. Use videos.upload',
 	},
 	'videos.delete': { riskLevel: 'destructive', description: 'Delete a video' },
+	'channels.list': {
+		riskLevel: 'read',
+		description:
+			'Get channels with their details and statistics: your own (mine), or by id, handle or username',
+	},
 	'channels.getStatistics': {
 		riskLevel: 'read',
-		description: 'Get channel statistics and details',
+		description: 'The same as channels.list. Use channels.list',
 	},
 	'channels.getIdByHandle': {
 		riskLevel: 'read',
@@ -537,7 +550,8 @@ const youtubeEndpointMeta = {
 	},
 	'channels.update': {
 		riskLevel: 'write',
-		description: 'Update channel branding settings',
+		description:
+			"Change a channel's description, keywords or country, or its translations. Settings you leave out stay as they are",
 	},
 	'channelSections.list': {
 		riskLevel: 'read',
@@ -549,7 +563,8 @@ const youtubeEndpointMeta = {
 	},
 	'channelSections.update': {
 		riskLevel: 'write',
-		description: 'Update a channel section',
+		description:
+			"Change a channel section's title, type, position or contents. What you leave out stays as it is",
 	},
 	'channelSections.delete': {
 		riskLevel: 'destructive',
@@ -579,7 +594,8 @@ const youtubeEndpointMeta = {
 	},
 	'comments.markSpam': {
 		riskLevel: 'write',
-		description: 'Mark a comment as spam',
+		description:
+			'No longer supported by YouTube. Use comments.setModerationStatus with rejected',
 	},
 	'comments.setModerationStatus': {
 		riskLevel: 'write',
@@ -587,7 +603,8 @@ const youtubeEndpointMeta = {
 	},
 	'search.youtube': {
 		riskLevel: 'read',
-		description: 'Search YouTube for videos, channels, and playlists',
+		description:
+			'Search YouTube for videos, channels and playlists, by words, channel, date, length, region or live state',
 	},
 	'subscriptions.list': {
 		riskLevel: 'read',
@@ -789,6 +806,8 @@ export type {
 	ChannelsGetIdByHandleResponse,
 	ChannelsGetStatisticsInput,
 	ChannelsGetStatisticsResponse,
+	ChannelsListInput,
+	ChannelsListResponse,
 	ChannelsUpdateInput,
 	ChannelsUpdateResponse,
 	CommentsCreateReplyInput,

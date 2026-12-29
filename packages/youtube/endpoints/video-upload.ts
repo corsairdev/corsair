@@ -2,7 +2,8 @@ import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { makeYoutubeRequest } from '../client';
 import type { YoutubeEndpointOutputs } from './types';
-import { checkSchedule } from './video-status';
+import type { VideoSettings } from './video-status';
+import { checkSchedule, videoParts } from './video-status';
 
 /** The most sent in one call: the video is held in memory. YouTube itself takes 256 GB. */
 export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
@@ -20,14 +21,11 @@ const NOT_VIDEO = [
 
 const SESSION_ORIGIN = 'https://www.googleapis.com';
 
-type VideoDetails = {
+type VideoDetails = VideoSettings & {
 	title: string;
-	description?: string;
 	privacyStatus: 'public' | 'private' | 'unlisted';
-	categoryId?: string;
-	tags?: string[];
 	publishAt?: string;
-	containsSyntheticMedia?: boolean;
+	notifySubscribers?: boolean;
 };
 
 /** The link in the older file shape, whichever of its fields holds one. */
@@ -87,10 +85,21 @@ export async function uploadVideo(
 		? stated
 		: 'application/octet-stream';
 
+	// Again, because the file can take minutes to load.
+	if (details.publishAt) {
+		checkSchedule(details.publishAt, details.privacyStatus);
+	}
+	const { snippet, status, paidProductPlacementDetails } = videoParts(details);
+	const paid = details.hasPaidProductPlacement !== undefined;
+
 	// `unknown`: the call resolves with the Location header, checked as a string below.
 	const location = await makeYoutubeRequest<unknown>('/videos', ctx.key, {
 		method: 'POST',
-		query: { part: 'snippet,status', uploadType: 'resumable' },
+		query: {
+			part: `snippet,status${paid ? ',paidProductPlacementDetails' : ''}`,
+			uploadType: 'resumable',
+			notifySubscribers: details.notifySubscribers,
+		},
 		upload: true,
 		headers: {
 			'X-Upload-Content-Type': contentType,
@@ -98,18 +107,15 @@ export async function uploadVideo(
 		},
 		body: {
 			snippet: {
-				title: details.title,
-				...(details.description !== undefined && {
-					description: details.description,
-				}),
-				...(details.tags && { tags: details.tags }),
+				...snippet,
 				categoryId: details.categoryId || DEFAULT_CATEGORY,
 			},
 			status: {
+				...status,
 				privacyStatus: details.privacyStatus,
 				publishAt: details.publishAt,
-				containsSyntheticMedia: details.containsSyntheticMedia,
 			},
+			...(paid && { paidProductPlacementDetails }),
 		},
 		responseHeader: 'Location',
 	});

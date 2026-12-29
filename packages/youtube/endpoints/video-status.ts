@@ -1,30 +1,28 @@
-import { ApiError } from 'corsair/http';
 import { makeYoutubeRequest } from '../client';
+import { found, refusal } from './refusal';
 import type { YoutubeEndpointInputs, YoutubeEndpointOutputs } from './types';
 
 type VideoUpdate = YoutubeEndpointInputs['videosUpdate'];
 type Video = NonNullable<YoutubeEndpointOutputs['videosGet']['items']>[number];
+type VideoParts = {
+	snippet: NonNullable<Video['snippet']>;
+	status: NonNullable<Video['status']>;
+	paidProductPlacementDetails: NonNullable<
+		Video['paidProductPlacementDetails']
+	>;
+};
+/** What a video can be given at upload and later, but for its privacy and schedule. */
+export type VideoSettings = Omit<
+	VideoUpdate,
+	'video_id' | 'privacy_status' | 'publishAt'
+>;
 
-/**
- * A request refused before anything is sent. An ApiError with a 4xx, because
- * core then gives the owner's approval back and callers see the words.
- */
-function refusal(
-	message: string,
-	status: 400 | 404 = 400,
-	statusText = 'Bad Request',
-): ApiError {
-	return new ApiError(
-		{ method: 'PUT', url: '/videos' },
-		{
-			url: '/videos',
-			ok: false,
-			status,
-			statusText,
-			body: { error: { code: status, message } },
-		},
-		message,
-	);
+/** Leaves out what the caller did not give, so it can't overwrite a current value. */
+function given<T extends object>(fields: T): T {
+	return Object.fromEntries(
+		Object.entries(fields).filter(([, value]) => value !== undefined),
+		// Every key left is one of T's, and the keys taken out held undefined.
+	) as T;
 }
 
 const isPast = (time: string) => Date.parse(time) <= Date.now();
@@ -46,6 +44,30 @@ export function checkSchedule(publishAt: string, privacyStatus?: string): void {
 	}
 }
 
+/** The settings that upload and update take, in the parts YouTube keeps them in. */
+export function videoParts(input: VideoSettings): VideoParts {
+	return {
+		snippet: given({
+			title: input.title,
+			description: input.description,
+			tags: input.tags,
+			categoryId: input.categoryId,
+			defaultLanguage: input.defaultLanguage,
+			defaultAudioLanguage: input.defaultAudioLanguage,
+		}),
+		status: given({
+			license: input.license,
+			embeddable: input.embeddable,
+			publicStatsViewable: input.publicStatsViewable,
+			selfDeclaredMadeForKids: input.selfDeclaredMadeForKids,
+			containsSyntheticMedia: input.containsSyntheticMedia,
+		}),
+		paidProductPlacementDetails: given({
+			hasPaidProductPlacement: input.hasPaidProductPlacement,
+		}),
+	};
+}
+
 /**
  * The parts to send for an update. YouTube clears what a sent part leaves out,
  * so each part carries the video's current values, and a part with no change
@@ -54,37 +76,27 @@ export function checkSchedule(publishAt: string, privacyStatus?: string): void {
 export async function videoChanges(
 	ctx: { key: string },
 	input: VideoUpdate,
-): Promise<{ current: Video; changes: Pick<Video, 'snippet' | 'status'> }> {
-	const snippet = {
-		...(input.title !== undefined && { title: input.title }),
-		...(input.description !== undefined && { description: input.description }),
-		...(input.tags !== undefined && { tags: input.tags }),
-		...(input.categoryId !== undefined && { categoryId: input.categoryId }),
-	};
-	const changesSnippet = Object.keys(snippet).length > 0;
+): Promise<{ current: Video; changes: Partial<VideoParts> }> {
+	const { snippet, status, paidProductPlacementDetails } = videoParts(input);
 	const changesStatus =
 		input.privacy_status !== undefined ||
 		input.publishAt !== undefined ||
-		input.containsSyntheticMedia !== undefined;
-	if (!changesSnippet && !changesStatus) {
+		Object.keys(status).length > 0;
+	const changesSnippet = Object.keys(snippet).length > 0;
+	const changesPaid = Object.keys(paidProductPlacementDetails).length > 0;
+	if (!changesSnippet && !changesStatus && !changesPaid) {
 		throw refusal('Give at least one field to change.');
 	}
 
-	const found = await makeYoutubeRequest<YoutubeEndpointOutputs['videosGet']>(
-		'/videos',
-		ctx.key,
-		{ method: 'GET', query: { id: input.video_id, part: 'snippet,status' } },
-	);
-	const current = found.items?.[0];
-	if (!current) {
-		throw refusal(
-			`YouTube has no video ${input.video_id} that this account can see.`,
-			404,
-			'Not Found',
-		);
-	}
+	const response = await makeYoutubeRequest<
+		YoutubeEndpointOutputs['videosGet']
+	>('/videos', ctx.key, {
+		method: 'GET',
+		query: { id: input.video_id, part: 'snippet,status' },
+	});
+	const current = found(response.items, `video ${input.video_id}`);
 
-	const changes: Pick<Video, 'snippet' | 'status'> = {};
+	const changes: Partial<VideoParts> = {};
 	if (changesSnippet) {
 		const now = current.snippet;
 		changes.snippet = {
@@ -118,8 +130,11 @@ export async function videoChanges(
 			license: now?.license,
 			embeddable: now?.embeddable,
 			publicStatsViewable: now?.publicStatsViewable,
-			containsSyntheticMedia: input.containsSyntheticMedia,
+			...status,
 		};
+	}
+	if (changesPaid) {
+		changes.paidProductPlacementDetails = paidProductPlacementDetails;
 	}
 	return { current, changes };
 }
