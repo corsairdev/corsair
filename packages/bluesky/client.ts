@@ -38,11 +38,10 @@ const sessionCache = new Map<string, CachedSession>();
  * email address and refuses it.
  */
 export function signInHandle(typed: string): string {
-	return typed
-		.trim()
-		.replace(/^https?:\/\/(?:www\.)?bsky\.app\/profile\//i, '')
-		.replace(/[/?#].*$/, '')
-		.replace(/^@+/, '');
+	const text = typed.trim();
+	const profile =
+		/^(?:https?:\/\/)?(?:www\.)?bsky\.app\/profile\/([^/?#]+)/i.exec(text);
+	return (profile?.[1] ?? text).replace(/^@+/, '');
 }
 
 async function getOrUpdateSession(

@@ -16,7 +16,9 @@ describe('signing in to Bluesky', () => {
 			'ada.bsky.social',
 		],
 		['https://bsky.app/profile/ada.bsky.social#top', 'ada.bsky.social'],
+		['bsky.app/profile/@ada.bsky.social/', 'ada.bsky.social'],
 		['ada@example.org', 'ada@example.org'],
+		['ada#tag/a?b@example.org', 'ada#tag/a?b@example.org'],
 		['did:plc:abc123', 'did:plc:abc123'],
 	])('reads "%s" as %s', (typed, handle) => {
 		expect(signInHandle(typed)).toBe(handle);
