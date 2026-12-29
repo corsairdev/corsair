@@ -506,6 +506,9 @@ export const events = {
 			const { bytes } = await resolveFileInput(file, {
 				maxBytes: MAX_IMPORT_BYTES,
 				fallbackName: 'events.ics',
+			}).catch((error) => {
+				// Nothing has gone to iCloud yet.
+				throw invalid(error.message);
 			});
 			const parts = splitForImport(
 				parseFiles(

@@ -1222,6 +1222,8 @@ describe('what the catalog says', () => {
 			api.events.list({ from: '2026-02-01', to: '2026-01-01' }),
 			400,
 		);
+		const file = { base64: '!' };
+		await refused(api.events.import({ calendarId: 'home', file }), 400);
 		await refused(api.events.get({ ...invited, eventId: 'nope' }), 404);
 		await refused(api.events.update({ ...invited, title: 'Mine' }), 409);
 		jest.mocked(fetch).mockRejectedValue(new TypeError('fetch failed'));

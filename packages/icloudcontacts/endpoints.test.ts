@@ -758,6 +758,12 @@ it('says why with a status, so a refusal does not use up an approval', async () 
 		expect(error.status).toBe(status);
 	};
 	await refused(api.contacts.get({ contactId: '..' }), 400);
+	const file = { base64: '!' };
+	await refused(api.contacts.import({ file }), 400);
+	await refused(
+		api.contacts.updatePhoto({ contactId: 'a.vcf', photo: file }),
+		400,
+	);
 	await refused(api.contacts.get({ contactId: 'nope.vcf' }), 404);
 	jest.mocked(fetch).mockRejectedValue(new TypeError('fetch failed'));
 	await refused(api.contacts.delete({ contactId: 'nope.vcf' }), 504);
