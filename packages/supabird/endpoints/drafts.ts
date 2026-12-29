@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import type { SupabirdEndpoints } from '..';
-import { makeSupabirdRequest } from '../client';
+import { makeSupabirdRequest, parseWriteResponse } from '../client';
 import {
 	SupabirdEndpointInputSchemas as inputs,
 	SupabirdEndpointOutputSchemas as outputs,
@@ -24,7 +24,7 @@ export const create: SupabirdEndpoints['draftsCreate'] = async (ctx, input) => {
 		checkWith: 'drafts.list',
 	});
 	await logEventFromContext(ctx, 'supabird.drafts.create', {}, 'completed');
-	return outputs.draftsCreate.parse(response);
+	return parseWriteResponse(outputs.draftsCreate, response, 'drafts.list');
 };
 
 export const schedule: SupabirdEndpoints['draftsSchedule'] = async (
@@ -44,5 +44,9 @@ export const schedule: SupabirdEndpoints['draftsSchedule'] = async (
 		{ id },
 		'completed',
 	);
-	return outputs.draftsSchedule.parse(response);
+	return parseWriteResponse(
+		outputs.draftsSchedule,
+		response,
+		'posts.listScheduled',
+	);
 };

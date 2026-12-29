@@ -198,3 +198,29 @@ it('waits past the point where SupaBird hands a long call to a job', async () =>
 	await api.drafts.schedule({ id: 'd1', next_slot: true });
 	expect(timeout).toHaveBeenCalledWith(30_000);
 });
+
+it.each([
+	[
+		'posts.schedule',
+		() => api.posts.schedule({ text: 'Hi', next_slot: true }),
+		'posts.listScheduled',
+	],
+	['drafts.create', () => api.drafts.create({ text: 'Hi' }), 'drafts.list'],
+	[
+		'drafts.schedule',
+		() => api.drafts.schedule({ id: 'd1', next_slot: true }),
+		'posts.listScheduled',
+	],
+])(
+	'%s says where to look when a saved answer is cut off',
+	async (_name, run, checkWith) => {
+		jest.spyOn(console, 'error').mockImplementation(() => {});
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response('{"id":', {
+				status: 201,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+		await expect(run()).rejects.toThrow(`check ${checkWith}`);
+	},
+);

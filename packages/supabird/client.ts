@@ -37,6 +37,22 @@ function describeError(error: ApiError): string {
 const doubt = (checkWith: string) =>
 	` SupaBird may still have saved it: check ${checkWith} before sending it again.`;
 
+/** A write whose answer can't be read may still have been saved. */
+export function parseWriteResponse<T>(
+	schema: { parse: (value: unknown) => T },
+	response: unknown,
+	checkWith: string,
+): T {
+	try {
+		return schema.parse(response);
+	} catch (error) {
+		throw new Error(
+			'SupaBird answered with something unexpected.' + doubt(checkWith),
+			{ cause: error },
+		);
+	}
+}
+
 // The endpoint's zod output schema parses what is returned here.
 export async function makeSupabirdRequest(
 	apiKey: string,

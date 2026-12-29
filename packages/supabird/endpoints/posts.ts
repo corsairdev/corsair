@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import type { SupabirdEndpoints } from '..';
-import { makeSupabirdRequest } from '../client';
+import { makeSupabirdRequest, parseWriteResponse } from '../client';
 import {
 	SupabirdEndpointInputSchemas as inputs,
 	SupabirdEndpointOutputSchemas as outputs,
@@ -64,7 +64,11 @@ export const schedule: SupabirdEndpoints['postsSchedule'] = async (
 		checkWith: 'posts.listScheduled',
 	});
 	await logEventFromContext(ctx, 'supabird.posts.schedule', {}, 'completed');
-	return outputs.postsSchedule.parse(response);
+	return parseWriteResponse(
+		outputs.postsSchedule,
+		response,
+		'posts.listScheduled',
+	);
 };
 
 export const unschedule: SupabirdEndpoints['postsUnschedule'] = async (
