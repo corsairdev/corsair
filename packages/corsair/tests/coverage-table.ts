@@ -2,7 +2,7 @@ import type { RemoteToolCoverage } from '../core/plugins/coverage';
 
 /** What a plugin's README prints of its `remoteTools`. A test holds the two together. */
 export function coverageTable({ operations }: RemoteToolCoverage): string {
-	const cell = (text: string) => text.replace(/\|/g, '\\|');
+	const cell = (text: string) => text.replace(/[\\|]/g, '\\$&');
 	return [
 		'| Operation | Google tool | What differs | What it refuses |',
 		'|-----------|-------------|--------------|-----------------|',

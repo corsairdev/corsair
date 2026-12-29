@@ -6,12 +6,12 @@
 type Token = { kind: 'text' | 'word' | 'op' | 'braces'; value: string };
 
 const TOKEN =
-	/\s*(?:('(?:\\.|[^'\\])*')|(\{(?:'(?:\\.|[^'\\])*'|[^'}])*\})|(<=|>=|!=|=|<|>|\(|\))|([A-Za-z][\w.]*))/y;
+	/(?:('(?:\\.|[^'\\])*')|(\{(?:'(?:\\.|[^'\\])*'|[^'}])*\})|(<=|>=|!=|=|<|>|\(|\))|([A-Za-z][\w.]*))\s*/y;
 
 function tokens(q: string): Token[] | null {
 	const out: Token[] = [];
-	TOKEN.lastIndex = 0;
-	while (TOKEN.lastIndex < q.trimEnd().length) {
+	TOKEN.lastIndex = q.length - q.trimStart().length;
+	while (TOKEN.lastIndex < q.length) {
 		const match = TOKEN.exec(q);
 		if (!match) return null;
 		const [, text, braces, op, word] = match;

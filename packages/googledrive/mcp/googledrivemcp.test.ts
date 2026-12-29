@@ -131,6 +131,9 @@ describe('toolQuery', () => {
 		const q = Array.from({ length: 20_000 }, () => "name = 'a'").join(' or ');
 		const started = Date.now();
 		expect(toolQuery(`${q} or '`)).toBeNull();
+		expect(toolQuery(` ${q}${' '.repeat(80_000)}`)).toHaveLength(
+			q.length + 20_000,
+		);
 		expect(Date.now() - started).toBeLessThan(1000);
 	});
 
