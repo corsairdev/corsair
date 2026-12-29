@@ -104,6 +104,23 @@ describe('photos', () => {
 		expectAuthenticated('/v1/photos/2014422');
 	});
 
+	it.each([{ id: 2014422 }, { id: '2014422' }, { photoId: '2014422' }])(
+		'get takes the id as a search result gives it: %j',
+		async (input) => {
+			respond(photo);
+			await invoke(Photos.get, input);
+			expectAuthenticated('/v1/photos/2014422');
+		},
+	);
+
+	it.each([{}, { id: 'abc' }, { id: null }])(
+		'get still refuses %j, naming the field, and sends nothing',
+		async (input) => {
+			await expect(invoke(Photos.get, input)).rejects.toThrow(/photoId/);
+			expect(fetchMock).not.toHaveBeenCalled();
+		},
+	);
+
 	it('curated lists the curated feed', async () => {
 		respond(curatedPhotos);
 		await invoke(Photos.curated, { per_page: 10 });
@@ -136,6 +153,15 @@ describe('videos', () => {
 		expectAuthenticated('/v1/videos/videos/2499611');
 	});
 
+	it('get takes `id`, and the named id wins when both are given', async () => {
+		respond(video);
+		await invoke(Videos.get, { id: 2499611 });
+		expectAuthenticated('/v1/videos/videos/2499611');
+		respond(video);
+		await invoke(Videos.get, { videoId: 2499611, id: 1 });
+		expectAuthenticated('/v1/videos/videos/2499611');
+	});
+
 	it('popular sends size and duration filters', async () => {
 		respond(popularVideos);
 		await invoke(Videos.popular, { min_width: 1280, min_duration: 5 });
@@ -147,6 +173,12 @@ describe('videos', () => {
 });
 
 describe('collections', () => {
+	it('listMedia takes `id` as text, also one made of digits', async () => {
+		respond(collectionMedia);
+		await invoke(Collections.listMedia, { id: '1234567' });
+		expectAuthenticated('/v1/collections/1234567');
+	});
+
 	it('list and listFeatured call their routes', async () => {
 		respond(collectionsList);
 		await invoke(Collections.list, {});
