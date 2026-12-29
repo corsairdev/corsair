@@ -1,6 +1,6 @@
 import type { IntegrationFaqItem } from '@/lib/integration-page.types';
 
-/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets and QuickBooks 28 Dec 2026. */
+/** Questions people ask about the app's MCP server, by app id. Slack and GitHub checked 16 Dec 2026; Apollo and LinkedIn 22 Dec 2026; Splitwise 15 Dec 2026; Linear, Gmail, Outlook, Google Sheets, QuickBooks and Squarespace 28 Dec 2026. */
 export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 	slack: [
 		{
@@ -244,6 +244,27 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			question: 'Which QuickBooks reports can an AI agent read?',
 			answer:
 				'Profit and loss, balance sheet, cash flow, general ledger, trial balance, unpaid invoices and bills by age, sales by customer and product, and tax summary. Ask in plain words, for example: who owes me money, and for how long?',
+		},
+	],
+	squarespace: [
+		{
+			id: 'official-server',
+			question: 'Does Squarespace have an official MCP server?',
+			answer:
+				'Yes. Squarespace runs one at `https://mcp.squarespace.com/mcp`. Sign in as an Administrator or Store Manager. In Claude and ChatGPT it adds and updates contacts and products, and looks up orders. In other clients it only searches for domains. If you need only Squarespace in Claude or ChatGPT, use it. Corsair is for Squarespace next to your other apps, in any client, behind one link with approval modes.',
+		},
+		{
+			id: 'edit-website',
+			question: 'Can Claude edit my Squarespace website?',
+			answer:
+				"It can change your store: products, prices, stock, discounts and product images. It can't edit the text on your pages, change the layout or publish a blog post, because Squarespace's APIs don't cover them.",
+		},
+		{
+			id: 'read-only',
+			question:
+				'Can I give an AI agent read-only access to my Squarespace store?',
+			answer:
+				"Yes, in two places. When you make the API key, choose Read Only for each API. In Corsair, put Squarespace on a link in Read mode, and every change is refused. Squarespace doesn't let you change the permissions of a key later, so make a new key if your agent needs more.",
 		},
 	],
 };
